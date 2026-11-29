@@ -1,0 +1,218 @@
+import '/app/common/domain/difficulty_curve.dart';
+import '/app/common/domain/game_banner.dart';
+import '/app/common/domain/train_color.dart';
+
+// Every tunable value of the ride mode lives in this file (see docs/DECISIONS.md, "Mode 2: ride").
+
+/// Ride mode levels, shown in the level list on the pause screen.
+enum RideLevel { start, roadworks, threeTracks, rush, fourTracks }
+
+class RideStage {
+  const RideStage({
+    required this.at,
+    required this.level,
+    this.banner,
+    this.palette,
+    this.arms,
+    this.roadworks,
+    this.rush,
+  });
+
+  /// Junction number where the stage starts.
+  final int at;
+  final RideLevel level;
+  final GameBanner? banner;
+
+  // Everything below is inherited from the stage before when null.
+  final List<TrainColor>? palette;
+
+  /// Chance of each number of tracks (2 to 4) at a junction.
+  final Map<int, double>? arms;
+  final bool? roadworks;
+  final bool? rush;
+}
+
+/// A stage with everything inherited filled in.
+class ResolvedRideStage {
+  const ResolvedRideStage({required this.palette, required this.arms, required this.roadworks, required this.rush});
+
+  final List<TrainColor> palette;
+  final Map<int, double> arms;
+  final bool roadworks;
+  final bool rush;
+}
+
+class RideConfig {
+  const RideConfig({
+    this.lives = 3,
+    this.points = 10,
+    this.comboEvery = 5,
+    this.comboMax = 5,
+    this.screenWidth = 720,
+    this.trainX = 190,
+    this.trackY = 236,
+    this.cars = 3,
+    this.carLength = 26,
+    this.carWidth = 18,
+    this.carSpacing = 31,
+    this.armLength = 340,
+    this.armOffsets = const {
+      2: [-64, 64],
+      3: [-80, 0, 80],
+      4: [-108, -36, 36, 108],
+    },
+    this.curve = 105,
+    this.signLead = 150,
+    this.minGap = 60,
+    this.barrierAt = 120,
+    this.speed = const DifficultyCurve(base: 110, step: 1.5, limit: 230),
+    this.gapTime = const DifficultyCurve(base: 1.6, step: -0.02, limit: 0.3),
+    this.react = const DifficultyCurve(base: 1.7, step: -0.012, limit: 1.0),
+    this.tapLead = 0.15,
+    this.tapSpacing = 0.25,
+    this.minRevealLead = 0.05,
+    this.roadworksChance = 0.35,
+    this.revealBefore = 1.6,
+    this.closeSetArmChance = 0.65,
+    this.rushEvery = 12,
+    this.rushLength = 5,
+    this.rushGapMul = 0.15,
+    this.botDelay = 0.3,
+    this.firstSplitAt = 720,
+    this.stationAt = 0.5,
+    this.stages = defaultStages,
+  });
+
+  final int lives;
+  final int points;
+  final int comboEvery;
+  final int comboMax;
+
+  /// Screen width in world units; where the locomotive sits on screen; the main line height.
+  final double screenWidth;
+  final double trainX;
+  final double trackY;
+
+  /// Passenger cars behind the locomotive.
+  final int cars;
+  final double carLength;
+  final double carWidth;
+  final double carSpacing;
+
+  /// A junction splits the line into 2–4 tracks; each passes one station, then they join again.
+  final double armLength;
+
+  /// Track offsets from the main line, top to bottom, by number of tracks.
+  final Map<int, List<double>> armOffsets;
+  final double curve;
+
+  /// The sign stands this far before the split.
+  final double signLead;
+
+  /// Plain line between a join and the next sign.
+  final double minGap;
+
+  /// Distance after the split where a roadworks barrier stands.
+  final double barrierAt;
+
+  /// Difficulty grows with the junction number.
+  final DifficultyCurve speed;
+  final DifficultyCurve gapTime;
+  final DifficultyCurve react;
+
+  /// A tap must land this long before the split.
+  final double tapLead;
+
+  /// One finger: each extra track to cycle through adds this much time.
+  final double tapSpacing;
+  final double minRevealLead;
+
+  /// Roadworks: a barrier appears late on one track.
+  final double roadworksChance;
+  final double revealBefore;
+  final double closeSetArmChance;
+
+  /// Rush sections: [rushLength] junctions in a row with very little line between them.
+  final int rushEvery;
+  final int rushLength;
+  final double rushGapMul;
+
+  /// Seconds the autopilot waits before tapping (stays below react).
+  final double botDelay;
+  final double firstSplitAt;
+
+  /// Station position along a track (0..1).
+  final double stationAt;
+  final List<RideStage> stages;
+
+  static const List<TrainColor> sixColours = [
+    TrainColor.red,
+    TrainColor.yellow,
+    TrainColor.blue,
+    TrainColor.green,
+    TrainColor.purple,
+    TrainColor.orange,
+  ];
+
+  static const List<TrainColor> eightColours = [
+    TrainColor.red,
+    TrainColor.white,
+    TrainColor.yellow,
+    TrainColor.purple,
+    TrainColor.blue,
+    TrainColor.orange,
+    TrainColor.green,
+    TrainColor.black,
+  ];
+
+  // Colours needed: the 4 that may be on board + one per wrong track, so 3 tracks need 6
+  // colours and 4 tracks need 8.
+  static const List<RideStage> defaultStages = [
+    RideStage(at: 0, level: RideLevel.start, palette: sixColours, arms: {2: 1}, roadworks: false, rush: false),
+    RideStage(at: 12, level: RideLevel.roadworks, banner: GameBanner.roadworks, roadworks: true),
+    RideStage(at: 22, level: RideLevel.threeTracks, banner: GameBanner.threeTracks, arms: {2: 0.5, 3: 0.5}),
+    RideStage(at: 32, level: RideLevel.rush, banner: GameBanner.rush, rush: true),
+    RideStage(
+      at: 45,
+      level: RideLevel.fourTracks,
+      banner: GameBanner.fourTracks,
+      palette: eightColours,
+      arms: {2: 0.3, 3: 0.35, 4: 0.35},
+    ),
+  ];
+
+  ResolvedRideStage stageAt(int j) {
+    List<TrainColor> palette = sixColours;
+    Map<int, double> arms = const {2: 1};
+    bool roadworks = false;
+    bool rush = false;
+    for (final RideStage s in stages) {
+      if (s.at > j) {
+        break;
+      }
+      palette = s.palette ?? palette;
+      arms = s.arms ?? arms;
+      roadworks = s.roadworks ?? roadworks;
+      rush = s.rush ?? rush;
+    }
+    return ResolvedRideStage(palette: palette, arms: arms, roadworks: roadworks, rush: rush);
+  }
+
+  int stageIndex(int j) {
+    int k = 0;
+    for (int i = 0; i < stages.length; i++) {
+      if (stages[i].at <= j) {
+        k = i;
+      }
+    }
+    return k;
+  }
+
+  bool inRush(int j) {
+    final int first = stages.indexWhere((s) => s.rush == true);
+    if (first < 0 || stages[first].at > j || !stageAt(j).rush) {
+      return false;
+    }
+    return (j - stages[first].at) % rushEvery < rushLength;
+  }
+}

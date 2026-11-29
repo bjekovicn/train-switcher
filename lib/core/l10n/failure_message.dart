@@ -1,0 +1,10 @@
+import '/core/error_handling/failure.dart';
+import '/core/gen/l10n/app_localizations.dart';
+
+extension FailureMessage on Failure {
+  String message(AppLocalizations l10n) => switch (type) {
+    FailureType.storage => l10n.errorStorage,
+    FailureType.audio => l10n.errorAudio,
+    FailureType.unexpected => l10n.errorUnexpected,
+  };
+}

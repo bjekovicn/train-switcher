@@ -1,0 +1,15 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - guidelines/**
+    - lib/core/gen/**
+    - "**/*.g.dart"
+    - "**/*.config.dart"
+    - web/**
+
+formatter:
+  page_width: 120

@@ -1,0 +1,424 @@
+import 'dart:math' as math;
+
+import '/app/common/domain/score_effect.dart';
+import '/app/common/domain/train_color.dart';
+import '/app/common/domain/vec.dart';
+import '/app/ride/domain/ride_config.dart';
+import '/app/ride/domain/ride_event.dart';
+
+/// A junction: the line splits into 2–4 tracks (top to bottom), each passes one station,
+/// then they join again. Part of the running simulation.
+class Junction {
+  Junction({
+    required this.index,
+    required this.split,
+    required this.length,
+    required this.offsets,
+    required this.stations,
+    required this.need,
+    required this.board,
+    required this.lever,
+    required this.react,
+    required this.rush,
+  });
+
+  final int index;
+
+  /// World x of the split; the tracks join again at [join].
+  final double split;
+  final double length;
+  final List<double> offsets;
+
+  /// Station colour on each track, top to bottom.
+  final List<TrainColor> stations;
+
+  /// The only track whose station colour is on the train.
+  final int need;
+
+  /// Colour of the passengers who board when [need] is served.
+  final TrainColor board;
+  final double react;
+  final bool rush;
+
+  int lever;
+  int? locked;
+
+  /// Colours on board when the train reaches this junction (known once the one before is passed).
+  List<TrainColor>? before;
+
+  // roadworks: decided on generation, shown late
+  bool roadworks = false;
+  double _closedPick = 0;
+  double? revealX;
+  bool revealed = false;
+  double? revealT;
+  int? closed;
+  bool hit = false;
+
+  bool served = false;
+  double? signT;
+
+  double get join => split + length;
+  int get arms => stations.length;
+  int get current => locked ?? lever;
+}
+
+/// Ride mode simulation: your train drives on its own and you pick the track at every junction.
+/// Pure logic, no drawing. Guarantees (tested): the sign never lies and never changes, exactly one
+/// track is right, the player always has enough time, and a perfect player never loses a life.
+class RideGame {
+  RideGame({this.cfg = const RideConfig(), int? seed, this.autopilot = false, int startStage = 0})
+    : _rng = math.Random(seed ?? DateTime.now().microsecondsSinceEpoch) {
+    first = cfg.stages[startStage.clamp(0, cfg.stages.length - 1)].at;
+    passed = first;
+    stageIdx = cfg.stageIndex(first);
+    speed = cfg.speed.at(first);
+    lives = cfg.lives;
+    final List<TrainColor> pal = List.of(cfg.stageAt(first).palette);
+    for (int i = 0; i < cfg.cars; i++) {
+      cars.add(pal.removeAt(_rng.nextInt(pal.length)));
+    }
+    _gen(first, List.of(cars));
+    _gen(first + 1, null);
+    _windowStart[first] = 0;
+  }
+
+  final RideConfig cfg;
+  final bool autopilot;
+  final math.Random _rng;
+
+  late final int first;
+  double time = 0;
+  double headX = 0;
+  late double speed;
+  late int lives;
+  int score = 0;
+  int streak = 0;
+  int delivered = 0;
+  late int passed;
+  late int stageIdx;
+  bool over = false;
+  RideLoss? lastLoss;
+  final List<TrainColor> cars = [];
+  final List<Junction> junctions = [];
+  final List<RideEvent> events = [];
+  final List<ScoreEffect> effects = [];
+  final Map<int, double> _windowStart = {};
+
+  /// Test counters.
+  int unfair = 0;
+  int wrongSigns = 0;
+  int builtOnScreen = 0;
+  double minSpare = double.infinity;
+  final List<RideLifeReason> lifeReasons = [];
+
+  double get visibleAhead => cfg.screenWidth - cfg.trainX;
+  int get multiplier => math.min(cfg.comboMax, 1 + streak ~/ cfg.comboEvery);
+
+  Junction? junction(int i) {
+    for (final Junction j in junctions) {
+      if (j.index == i) {
+        return j;
+      }
+    }
+    return null;
+  }
+
+  T _pick<T>(List<T> list) => list[_rng.nextInt(list.length)];
+
+  int _pickArms(Map<int, double> w) {
+    double r = _rng.nextDouble() * w.values.fold<double>(0, (a, b) => a + b);
+    for (final MapEntry<int, double> e in w.entries) {
+      r -= e.value;
+      if (r <= 0) {
+        return e.key;
+      }
+    }
+    return w.keys.last;
+  }
+
+  /// Time a player needs at a junction with [arms] tracks: read the sign, then tap up to arms - 1 times.
+  double needTime(double react, int arms) => react + (arms - 2) * cfg.tapSpacing;
+
+  // Junction i is built while the outcome of junction i-1 is still open. The needed colour is one
+  // that is on board whatever happens at i-1; every other colour is one that cannot be on board
+  // either way. So the sign is never wrong and never changes.
+  Junction _gen(int i, List<TrainColor>? before) {
+    final Junction? prev = junction(i - 1);
+    final ResolvedRideStage stg = cfg.stageAt(i);
+    final List<TrainColor> pal = stg.palette;
+    final List<TrainColor> surely;
+    final List<TrainColor> maybe;
+    if (before != null) {
+      surely = List.of(before);
+      maybe = List.of(before);
+    } else {
+      surely = prev!.before!.where((c) => c != prev.stations[prev.need]).toList();
+      maybe = [...prev.before!, prev.board];
+    }
+    final TrainColor needCol = _pick(surely);
+    final List<TrainColor> others = pal.where((c) => !maybe.contains(c)).toList();
+    final int arms = math.min(_pickArms(stg.arms), others.length + 1);
+    final List<TrainColor> wrong = [];
+    while (wrong.length < arms - 1) {
+      wrong.add(others.removeAt(_rng.nextInt(others.length)));
+    }
+    final int need = _rng.nextInt(arms);
+    final List<TrainColor> stations = [...wrong]..insert(need, needCol);
+    final List<TrainColor> boardFrom = pal.where((c) => !maybe.contains(c)).toList();
+    final TrainColor board = _pick(boardFrom);
+
+    final double v = cfg.speed.at(i);
+    final double react = cfg.react.at(i);
+    final double gapT = cfg.gapTime.at(i) * (cfg.inRush(i) ? cfg.rushGapMul : 1);
+    final double prevJoin = prev?.join ?? 0;
+    final double gap = [
+      cfg.signLead + cfg.minGap,
+      v * gapT,
+      v * (needTime(react, arms) + cfg.tapLead) - cfg.armLength,
+    ].reduce(math.max);
+    final double split = i == first ? cfg.firstSplitAt : prevJoin + gap;
+    final Junction j = Junction(
+      index: i,
+      split: split,
+      length: cfg.armLength,
+      offsets: cfg.armOffsets[arms]!,
+      stations: stations,
+      need: need,
+      board: board,
+      lever: _rng.nextInt(arms),
+      react: needTime(react, arms),
+      rush: cfg.inRush(i),
+    )..before = before == null ? null : List.of(before);
+    if (stg.roadworks && _rng.nextDouble() < cfg.roadworksChance) {
+      j.roadworks = true;
+      j._closedPick = _rng.nextDouble();
+      final double rt = math.max(cfg.revealBefore, j.react + cfg.tapLead + cfg.minRevealLead);
+      j.revealX = split - v * rt;
+    }
+    if (split - cfg.signLead - 40 - headX < visibleAhead) {
+      builtOnScreen++;
+    }
+    junctions.add(j);
+    return j;
+  }
+
+  /// The next junction the lever works on.
+  Junction? get active {
+    for (final Junction j in junctions) {
+      if (j.locked == null) {
+        return j;
+      }
+    }
+    return null;
+  }
+
+  /// Moves the lever to [arm], or to the next track down (wrapping to the top) when null.
+  void tap([int? arm]) {
+    if (over) {
+      return;
+    }
+    final Junction? j = active;
+    if (j == null) {
+      return;
+    }
+    final int to = arm == null ? (j.lever + 1) % j.arms : arm.clamp(0, j.arms - 1);
+    if (to == j.lever) {
+      return;
+    }
+    j.lever = to;
+    events.add(LeverMoved(j.index));
+  }
+
+  /// The best track from what the player can see right now.
+  int bestArm(Junction j) {
+    if (j.revealed && j.closed == j.need) {
+      // the needed track is closed: any open track is a detour
+      return j.lever != j.closed ? j.lever : (j.need + 1) % j.arms;
+    }
+    return j.need;
+  }
+
+  /// Perfect-player autopilot (tests and demo).
+  void botStep() {
+    final Junction? j = active;
+    if (j == null || j.signT == null) {
+      return;
+    }
+    final double since = time - [_windowStart[j.index] ?? 0, j.signT!, j.revealT ?? 0].reduce(math.max);
+    if (since < cfg.botDelay) {
+      return;
+    }
+    final int b = bestArm(j);
+    if (j.lever != b) {
+      tap(b);
+    }
+  }
+
+  double armY(Junction j, int arm, double x) => cfg.trackY + j.offsets[arm] * armShape(x - j.split);
+
+  /// 0..1: how far a track is from the main line at distance t after the split.
+  double armShape(double t) {
+    double smooth(double v) {
+      final double c = v.clamp(0.0, 1.0);
+      return c * c * (3 - 2 * c);
+    }
+
+    if (t <= 0 || t >= cfg.armLength) {
+      return 0;
+    }
+    if (t < cfg.curve) {
+      return smooth(t / cfg.curve);
+    }
+    if (t > cfg.armLength - cfg.curve) {
+      return smooth((cfg.armLength - t) / cfg.curve);
+    }
+    return 1;
+  }
+
+  double pathY(double x) {
+    for (final Junction j in junctions) {
+      if (x > j.split && x < j.join) {
+        return armY(j, j.current, x);
+      }
+    }
+    return cfg.trackY;
+  }
+
+  /// Centre of the locomotive and every car.
+  List<TrackPoint> carPositions() => [
+    for (int k = 0; k <= cfg.cars; k++)
+      () {
+        final double x = headX - k * cfg.carSpacing;
+        return TrackPoint(x, pathY(x), math.atan2(pathY(x + 3) - pathY(x - 3), 6));
+      }(),
+  ];
+
+  void _loseLife(RideLifeReason reason, TrainColor? station, double x, double y) {
+    lives--;
+    streak = 0;
+    lastLoss = RideLoss(reason, station);
+    lifeReasons.add(reason);
+    events.add(RideLifeLost(reason));
+    effects.add(
+      ScoreEffect(
+        kind: reason == RideLifeReason.closedTrack ? ScoreEffectKind.poof : ScoreEffectKind.miss,
+        x: x,
+        y: y,
+        time: time,
+        color: station,
+      ),
+    );
+    if (lives <= 0) {
+      over = true;
+      events.add(const RideGameOver());
+    }
+  }
+
+  void update(double dt) {
+    if (over) {
+      return;
+    }
+    time += dt;
+    final double target = cfg.speed.at(passed);
+    speed = math.min(target, speed + (target - speed) * math.min(1, dt * 1.5) + 0.0001);
+    headX += speed * dt;
+    if (autopilot) {
+      botStep();
+    }
+
+    for (final Junction j in List.of(junctions)) {
+      if (j.signT == null && j.split - cfg.signLead - 30 - headX <= visibleAhead) {
+        j.signT = time;
+      }
+      // roadworks appear, often on the track the lever points to right now
+      if (j.roadworks && !j.revealed && headX >= j.revealX!) {
+        if (j._closedPick < cfg.closeSetArmChance || j.arms < 2) {
+          j.closed = j.lever;
+        } else {
+          final List<int> other = [
+            for (int a = 0; a < j.arms; a++)
+              if (a != j.lever) a,
+          ];
+          j.closed = other[(j._closedPick * 1000).floor() % other.length];
+        }
+        j.revealed = true;
+        j.revealT = time;
+        events.add(RoadworksAppeared(j.index));
+      }
+      if (j.locked == null && headX >= j.split) {
+        _passSplit(j);
+      }
+      if (j.locked != null && j.locked == j.closed && !j.hit && headX >= j.split + cfg.barrierAt) {
+        j.hit = true;
+        j.served = true;
+        final double bx = j.split + cfg.barrierAt;
+        _loseLife(RideLifeReason.closedTrack, null, bx, armY(j, j.locked!, bx));
+      }
+      final double sx = j.split + j.length * cfg.stationAt;
+      if (j.locked != null && !j.served && headX >= sx) {
+        _serve(j, sx);
+      }
+    }
+    junctions.removeWhere((j) => j.join < headX - 1200);
+    effects.removeWhere((e) => time - e.time >= 1.4);
+  }
+
+  void _passSplit(Junction j) {
+    j.locked = j.lever;
+    // fairness: time from "lever works here, sign visible, barrier shown" to the deadline
+    final double avail = [_windowStart[j.index] ?? 0, j.signT ?? double.infinity, j.revealT ?? 0].reduce(math.max);
+    final double spare = (time - cfg.tapLead) - avail - j.react;
+    minSpare = math.min(minSpare, spare);
+    if (spare < -0.02) {
+      unfair++;
+    }
+    _windowStart[j.index + 1] = time;
+    final Junction? nx = junction(j.index + 1);
+    final bool ok = j.locked == j.need && j.closed != j.locked;
+    if (nx != null) {
+      nx.before = ok
+          ? [for (final TrainColor c in j.before!) c == j.stations[j.need] ? j.board : c]
+          : List.of(j.before!);
+    }
+    passed = j.index + 1;
+    _gen(j.index + 2, null);
+    final int si = cfg.stageIndex(passed);
+    if (si != stageIdx) {
+      stageIdx = si;
+      final RideStage s = cfg.stages[si];
+      if (s.banner != null) {
+        events.add(RideBanner(s.banner!));
+      }
+    }
+  }
+
+  void _serve(Junction j, double sx) {
+    j.served = true;
+    final TrainColor col = j.stations[j.locked!];
+    final double y = armY(j, j.locked!, sx) + (j.offsets[j.locked!] <= 0 ? -66 : -24);
+    // sanity: the needed colour is on board, the other ones are not
+    for (int a = 0; a < j.arms; a++) {
+      if ((a == j.need) != cars.contains(j.stations[a])) {
+        wrongSigns++;
+      }
+    }
+    if (j.locked == j.need) {
+      final int k = cars.indexOf(col);
+      cars[k] = j.board;
+      streak++;
+      delivered++;
+      final int m = math.min(cfg.comboMax, 1 + (streak - 1) ~/ cfg.comboEvery);
+      score += cfg.points * m;
+      events.add(PassengersDelivered(junction: j.index, car: k, multiplier: m));
+      effects.add(
+        ScoreEffect(kind: ScoreEffectKind.points, x: sx, y: y, time: time, points: cfg.points * m, color: col),
+      );
+    } else if (j.closed == j.need) {
+      events.add(const DetourTaken());
+      effects.add(ScoreEffect(kind: ScoreEffectKind.detour, x: sx, y: y, time: time));
+    } else {
+      _loseLife(RideLifeReason.wrongStation, col, sx, y);
+    }
+  }
+}

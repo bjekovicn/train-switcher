@@ -1,0 +1,162 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '/app/ride/domain/ride_config.dart';
+import '/app/ride/domain/ride_event.dart';
+import '/core/extensions/context_extensions.dart';
+import '/ui/ride/state/ride/ride_cubit.dart';
+import '/ui/ride/state/ride/ride_state.dart';
+import '/ui/ride/widgets/ride_painter.dart';
+import '/ui/shared/extensions/game_texts.dart';
+import '/ui/shared/widgets/banner_pop.dart';
+import '/ui/shared/widgets/game_hud.dart';
+import '/ui/shared/widgets/game_loop.dart';
+import '/ui/shared/widgets/game_over_overlay.dart';
+import '/ui/shared/widgets/game_stage.dart';
+import '/ui/shared/widgets/hint_line.dart';
+import '/ui/shared/widgets/pause_overlay.dart';
+
+class RideView extends StatefulWidget {
+  const RideView({super.key});
+
+  @override
+  State<RideView> createState() => _RideViewState();
+}
+
+class _RideViewState extends State<RideView> {
+  final ValueNotifier<int> _frame = ValueNotifier(0);
+  final FocusNode _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _frame.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _onKey(RideCubit cubit, KeyEvent e) {
+    if (e is! KeyDownEvent) {
+      return KeyEventResult.ignored;
+    }
+    if (e.logicalKey == LogicalKeyboardKey.space || e.logicalKey == LogicalKeyboardKey.enter) {
+      cubit.tap();
+    } else if (e.logicalKey == LogicalKeyboardKey.arrowUp) {
+      cubit.step(-1);
+    } else if (e.logicalKey == LogicalKeyboardKey.arrowDown) {
+      cubit.step(1);
+    } else if (e.logicalKey == LogicalKeyboardKey.escape) {
+      cubit.pause();
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  String _lossText(BuildContext context, RideLoss? loss) {
+    if (loss == null) {
+      return '';
+    }
+    if (loss.reason == RideLifeReason.closedTrack) {
+      return context.l10n.lossTrackClosed;
+    }
+    return context.l10n.lossNoPassengers(loss.station == null ? '' : context.l10n.colorName(loss.station!));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final RideCubit cubit = context.read<RideCubit>();
+    final List<String> levels = [for (final RideStage s in cubit.game.cfg.stages) context.l10n.rideLevel(s.level)];
+    return Focus(
+      focusNode: _focus,
+      autofocus: true,
+      onKeyEvent: (_, e) => _onKey(cubit, e),
+      child: GameStage(
+        child: GameLoop(
+          repaint: _frame,
+          onTick: cubit.tick,
+          onBackground: cubit.pause,
+          child: BlocBuilder<RideCubit, RideState>(
+            builder: (context, state) => Stack(
+              children: [
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: (_) => cubit.tap(),
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: RidePainter(
+                          game: cubit.game,
+                          colors: context.colors,
+                          scoreStyle: context.textTheme.titleMedium!,
+                          detourText: context.l10n.detour,
+                          now: cubit.game.time,
+                          lastFlip: cubit.lastFlip,
+                          carFlash: cubit.carFlash,
+                          served: cubit.served,
+                          hurtAt: cubit.hurtAt,
+                          repaint: _frame,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  child: GameHud(
+                    score: state.score,
+                    multiplier: state.multiplier,
+                    lives: state.lives,
+                    maxLives: state.maxLives,
+                    level: state.stageIdx + 1,
+                    levels: levels.length,
+                    onPause: cubit.pause,
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 12,
+                  child: HintLine(text: context.l10n.rideHint, visible: state.showHint),
+                ),
+                if (state.banner != null)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 168,
+                    child: BannerPop(key: ValueKey(state.bannerId), text: context.l10n.bannerText(state.banner!)),
+                  ),
+                if (state.paused)
+                  Positioned.fill(
+                    child: PauseOverlay(
+                      levels: levels,
+                      current: state.stageIdx,
+                      onResume: cubit.resume,
+                      onRestart: cubit.restart,
+                      onMenu: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                if (state.over)
+                  Positioned.fill(
+                    child: GameOverOverlay(
+                      title: context.l10n.outOfLivesTitle,
+                      text: _lossText(context, state.loss),
+                      score: state.score,
+                      countLabel: context.l10n.statJunctions,
+                      count: state.junctions,
+                      best: state.best,
+                      isRecord: state.isRecord,
+                      onAgain: cubit.restart,
+                      onMenu: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,96 @@
+# Odluke – Switchman (radni naziv Skretničar)
+
+Ovo je jedini važeći spisak dogovorenih odluka (prenesen iz web prototipa). Kad se razlikuje od starog koncepta, važi ovaj fajl.
+
+## Opšte
+- Igra je strogo offline: nema dnevnog izazova, online tabela ni backenda.
+- Prvo radimo beskonačni mod. Karijera sa oko 100 nivoa dolazi tek kad je on gotov.
+- Igra je globalna: tekst je na engleskom, a ostali jezici idu preko prevoda.
+- Izgled i zvukovi su kao u React prototipu: tamna tema, Fredoka font, jake boje vozova.
+- Prototip je u React + Canvas, bez game engine-a. Logika (`core.js`) je odvojena od crtanja, pa se prenosi u Dart. Autopilot ide duplo brže.
+- Flutter je počeo 29.11. (Nick: „spoji sve u jednu igru“): jedna aplikacija sa dva moda, beskonačni i vožnja. `flutter-guidelines` je subrepo (`guidelines/`) i mora se poštovati.
+- Testovi: bez unit testova i bez ičega što usporava build. Pišemo samo testove glavnih funkcionalnosti igre (`test/endless_game_test.dart`, `test/ride_game_test.dart`).
+
+## Ekran i mapa
+- Igra se igra u landscape modu (svijet 720×400). Tuneli su lijevo, stanice desno, vozovi idu s lijeva na desno. Aplikacija je zaključana na landscape.
+- Bez križanja pruga.
+- Ista šansa: do svake stanice vodi isti broj skretnica. Zato je broj stanica uvijek 2, 4 ili 8, bez trosmjernih skretnica.
+- Početna mapa: jedan glavni tunel lijevo na sredini, prva skretnica, pa po jedna skretnica za gornji i donji par. Do svake od 4 stanice vode 2 skretnice. Stanice su odozgo: crvena, žuta, plava, zelena.
+- Mapa sa 8 stanica (level 4): do svake stanice vode 3 skretnice. Stanice su odozgo: crvena, bijela, žuta, ljubičasta, plava, narandžasta, zelena, crna. Svih 8 boja mora biti jasno različito, bez sličnih nijansi (zato crna i bijela, a ne roze i tirkizna), i susjedne stanice nikad nisu slične. Crni vozovi i stanice imaju svijetli obrub da se vide na tamnoj pozadini. Mreža izgleda kao razgranato stablo: skretnice su razmaknute, a stanice čine izraženu krošnju (polukrug: srednje stanice su najdalje desno, a krajnje su dosta pomjerene ulijevo). Stanice su malo manje. Prelaz sa 4 na 8 ide uz animaciju širenja mape, kad se pruga isprazni.
+- Gornja i donja grana su simetrične, kao u ogledalu.
+- Pruga od tunela do prve skretnice je duga, a vrijeme za reakciju se računa od izlaska voza iz tunela.
+- Stanice su stanične zgrade sa satom i lučnim ulazom, a stoje desno od kraja pruge.
+
+## Skretnice
+- Skretnica se nikad ne zaključava. Voz koji je prešao skretnicu ide svojim putem, pa tap utiče samo na sljedeći voz.
+- Na skretnici je bijeli krug sa strelicom smjera. Pored nje je poluga (postolje, polukrug, ručka sa žutom kuglom, po Nickovoj slici). Poluga je nagnuta na jednu stranu za gornji put, a na drugu za donji, i pri tapu se prebaci uz kratku animaciju.
+- Prebacivanje ima zvuk mehaničke poluge: metalni „klak“, kratko klizanje pa težak udar reze.
+- H prečka, ljestve, popravne šine i rezervne (duple) kućice su izbačeni.
+
+## Pravila igre
+- 3 života. Život se gubi samo kad voz uđe u pogrešnu stanicu, pa su 3 pogrešna voza kraj igre.
+- Sudari se nikad ne dešavaju, šta god igrač uradio (detalji su pod „Garancija“).
+- Voz koji je skrenuo pogrešno trepće i ide do stanice u koju ga pruga vodi.
+- Brzina i gustina dolazaka rastu sa brojem dostavljenih vozova, sve vrijeme.
+- Kombinacija: svakih 5 tačnih dostava zaredom diže množilac bodova (do x5).
+- Na ekranu nema kartice sa sljedećim vozom ni brojača do sljedeće novine. Gore su samo bodovi, životi i „Level N of 4“. Na pauzi je spisak levela.
+- Semafor, novčići i reklame nisu u MVP-u.
+
+## Leveli (breakpointi)
+- Sve vrijednosti beskonačnog moda su na jednom mjestu (`lib/app/endless/domain/endless_config.dart`).
+- 1. Start: jedan tunel, 4 stanice, obični, dvobojni i rijetki dugini vozovi.
+- 2. Brzi vozovi (od 10 dostavljenih).
+- 3. Teretni vozovi (od 20).
+- 4. Osam boja (od 35): mapa se proširi na 8 stanica. Igra tada kreće SPORIJE da se igrač navikne (brzina 65%, razmak između vozova 160%, više vremena za reakciju), pa se kroz 20 vozova postepeno vrati na normalnu krivu. Podešava se u `ease` tog levela.
+
+## Vozovi
+- Obični: 3 vagona. Teretni: dug (6 vagona) i spor, otvoreni vagoni sa teretom. Brzi: kratak (2 vagona) i brz.
+- Dvobojni voz (npr. crveni i žuti vagoni) smije u bilo koju od svoje 2 boje. Dugin voz je rijedak i smije svugdje.
+- Izgled: lokomotiva ima zaobljen nos, tamniju kabinu, vjetrobran i far. Putnički vagoni imaju krov sa ventilacijom, a brzi voz ima oštriji nos i bijele pruge. Između vagona su spojnice.
+
+## Brzi voz
+- PRAVILO: pauza (2 s bez novog voza) → tunel blica neutralnom bijelom bojom (oko 1,8 s) → brzi voz izleti → dok god ne uđe u stanicu, nijedan drugi voz ne izlazi.
+- Boja brzog voza se ne zna unaprijed i nikad nije ista kao boja voza prije njega.
+- Dok je brzi voz najavljen ili na pruzi, čuje se samo njegov zvuk (upozorenje + sirena). Ostali zvukovi, i poluga, tada ćute.
+- Nema zvuka kad voz uđe u stanicu.
+
+## Rush sesije
+- Uz animaciju (tunel i njegova pruga se pojave) i natpis „Rush!“ uključi se dodatni tunel, gore ili dole lijevo.
+- Dodatni tunel pošalje 5 vozova, sačeka da njegov posljednji voz izađe na glavnu prugu, pa nestane.
+- Od 30 dostavljenih vozova rush ponekad uključi oba dodatna tunela odjednom, i svaki pošalje 5 vozova.
+- Dodatni tuneli se spajaju u glavnu prugu prije prve skretnice (odozgo i odozdo). Zato nema ukrštanja, a šansa za svaku stanicu ostaje ista.
+- Config `rush`: prvi rush poslije 8 vozova, 14 vozova između dva rusha, 5 vozova po tunelu, dupli od 30 vozova sa šansom 40%.
+
+## Garancija: nikad nemoguća situacija i nikad sudar
+- Pruga je graf. Do svake stanice iz svakog tunela postoji tačno jedan put, pa boja voza određuje put.
+- Bez sudara: svaki voz unaprijed rezerviše sve puteve kojima bi uopšte mogao proći (bilo koji položaj skretnica). Voz se pušta tek kad se ni na jednom čvoru ne preklapa sa drugima i ni na jednoj dionici ne bi nikog prestigao. Pogrešno skrenuti voz ostaje u rezervacijama, pa ni greška ne može izazvati sudar.
+- Rješivost: voz se pušta samo ako postoji raspored tapova jednim prstom sa dovoljno vremena za reakciju za sve vozove na pruzi.
+- Ako voz ne može fer da izađe, poslije 2 s bira se drugi voz.
+- Test (`node test.js`, bez dodatnih paketa): savršen, nasumičan i nemaran igrač (povremeno pogrešan tap), plus „brutalna“ podešavanja na svakom levelu, sa brzim vozovima, rushom i 8 boja. Rezultat: 0 sudara u desetinama hiljada vozova, savršen igrač nikad ne gubi život, i brzi voz nikad nije iste boje kao prethodni.
+
+## Za kasnije
+- Karijera sa oko 100 nivoa.
+- Novčići i reklame.
+- Ranžiranje kao poseban mod.
+
+## Mod 2: vožnja (29.11.)
+Prvo napravljen kao web prototip, pa prenesen u Flutter.
+- Tvoj voz (lokomotiva i 3 putnička vagona) ide sam s lijeva na desno, kamera ga prati, a pruga se generiše ispred. Pozadina (brda) se kreće sporije od pruge, drveće uz prugu ide istom brzinom.
+- Raskrsnica: pruga se dijeli na 2, 3 ili 4 kraka (najviše 4, Nick 29.11.), svaki krak prođe pored jedne stanice, pa se spoje nazad. Bez ukrštanja. Broj krakova raste kroz levele.
+- Svaki vagon nosi putnike jedne boje (vagon je te boje). Prije raskrsnice stoji tabla sa po jednim redom za svaki krak, odozgo prema dole, i bojom stanice na tom kraku.
+- Tačno jedan krak vodi do stanice čija je boja u vozu. Tu putnici izađu, uđu novi druge boje (vagon promijeni boju), i dobiješ bodove. Pogrešna stanica = gubiš život. 3 života, kombinacija kao u beskonačnom modu.
+- Tap bilo gdje na ekranu pomjera polugu sljedeće raskrsnice na sljedeći krak, odozgo prema dole, pa ukrug (na računaru i Space, strelice gore/dole). Poluga i bijeli krug sa strelicom stoje kod skretnice, isti kao u beskonačnom modu, sa istim metalnim „klak“ zvukom. Na tabli je žutim okvirom označen krak na koji poluga trenutno pokazuje.
+- Leveli (po broju raskrsnica): 1. Start (2 kraka, 6 boja), 2. Radovi na pruzi (od 12), 3. Tri pruge (od 22, pola raskrsnica ima 3 kraka), 4. Rush (od 32), 5. Četiri pruge (od 45, 8 boja, raskrsnice sa 2, 3 i 4 kraka). Za 4 kraka treba 8 boja: 4 boje koje mogu biti u vozu i po jedna za svaki pogrešan krak. Brzina i gustina raskrsnica rastu sve vrijeme.
+- Radovi: u zadnji čas (ali na vrijeme, vidi garancije) na jedan krak padne barijera, uz zvuk upozorenja, a na tabli se ta boja precrta. Ulazak u zatvoren krak = gubiš život. Ako je zatvoren baš tačan krak, svaki otvoren krak je obilaznica (Detour), bez bodova i bez kazne.
+- Rush dionice: 5 raskrsnica zaredom sa skoro bez razmaka, uz natpis „Rush!“.
+- Garancije (testirane): tabla nikad ne laže i nikad se ne mijenja, uvijek postoji tačno jedan tačan krak, igrač uvijek ima bar `react` sekundi plus `tapSpacing` za svaki dodatni krak (više tapova), od trenutka kad poluga pređe na tu raskrsnicu i tabla je na ekranu, ništa se ne generiše na ekranu, a savršen igrač nikad ne gubi život.
+- Sve vrijednosti su u jednom configu (`lib/app/ride/domain/ride_config.dart`).
+- Za kasnije: noćna vožnja (vidi se samo dio pruge pod farom), teretni zadatak.
+
+## Flutter aplikacija (29.11.)
+- Jedna aplikacija, meni sa dva moda (Endless i Ride), svaki sa svojim rekordom. Zvuk se pali i gasi u meniju.
+- Samo landscape, preko cijelog ekrana. Svijet je 720×400 i skalira se na ekran.
+- Izgled je isti kao u prototipovima: tamna tema, Fredoka font (ugrađen u aplikaciju, jer je igra offline), iste boje vozova.
+- Zvukovi se sintetizuju u Dartu isto kao u prototipu (poluga, ding, greška, brzi voz, baner, upozorenje), bez zvučnih fajlova.
+- Jezici: engleski i srpski (latinica, ekavica, po pravilima iz guidelines).
+- Tune panel i autopilot iz prototipa nisu u aplikaciji; vrijednosti se mijenjaju u config fajlovima.
