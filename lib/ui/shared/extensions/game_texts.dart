@@ -25,6 +25,9 @@ extension GameTexts on AppLocalizations {
     GameBanner.threeTracks => bannerThreeTracks,
     GameBanner.fourTracks => bannerFourTracks,
     GameBanner.rocket => bannerRocket,
+    GameBanner.shield => bannerShield,
+    GameBanner.slowMotion => bannerSlowMotion,
+    GameBanner.magnet => bannerMagnet,
   };
 
   String endlessLevel(EndlessLevel l) => switch (l) {

@@ -21,6 +21,9 @@ class RideState extends Equatable {
     this.isRecord = false,
     this.showHint = true,
     this.rocket = 0,
+    this.shield = 0,
+    this.slow = 0,
+    this.magnet = 0,
   });
 
   final int score;
@@ -41,6 +44,11 @@ class RideState extends Equatable {
   /// Rocket time left, 0..1 (0 = no rocket).
   final double rocket;
 
+  /// Shield, slow motion and magnet time left, 0..1 (0 = off).
+  final double shield;
+  final double slow;
+  final double magnet;
+
   RideState copyWith({
     int? score,
     int? lives,
@@ -56,6 +64,9 @@ class RideState extends Equatable {
     bool? isRecord,
     bool? showHint,
     double? rocket,
+    double? shield,
+    double? slow,
+    double? magnet,
   }) => RideState(
     score: score ?? this.score,
     lives: lives ?? this.lives,
@@ -72,6 +83,9 @@ class RideState extends Equatable {
     isRecord: isRecord ?? this.isRecord,
     showHint: showHint ?? this.showHint,
     rocket: rocket ?? this.rocket,
+    shield: shield ?? this.shield,
+    slow: slow ?? this.slow,
+    magnet: magnet ?? this.magnet,
   );
 
   @override
@@ -85,6 +99,9 @@ class RideState extends Equatable {
     banner,
     bannerId,
     rocket,
+    shield,
+    slow,
+    magnet,
     paused,
     over,
     loss,

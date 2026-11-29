@@ -13,9 +13,34 @@ class SoundRepositoryImpl implements SoundRepository {
   final Map<GameSound, int> _turn = {};
   Future<void>? _ready;
   bool _muted = false;
+  AudioPlayer? _music;
+  bool _musicWanted = false;
+  bool _musicPlaying = false;
 
   @override
-  set muted(bool value) => _muted = value;
+  set muted(bool value) {
+    _muted = value;
+    _applyMusic();
+  }
+
+  @override
+  void music({required bool on}) {
+    if (_musicWanted == on) {
+      return;
+    }
+    _musicWanted = on;
+    _applyMusic();
+  }
+
+  void _applyMusic() {
+    final AudioPlayer? m = _music;
+    final bool play = _musicWanted && !_muted;
+    if (m == null || play == _musicPlaying) {
+      return;
+    }
+    _musicPlaying = play;
+    (play ? m.resume() : m.pause()).catchError((Object _) {});
+  }
 
   @override
   Future<void> init() => _ready ??= _load();
@@ -35,6 +60,16 @@ class SoundRepositoryImpl implements SoundRepository {
       } catch (_) {
         // A missing sound never stops the game.
       }
+    }
+    try {
+      final AudioPlayer m = AudioPlayer();
+      await m.setReleaseMode(ReleaseMode.loop);
+      await m.setVolume(0.35);
+      await m.setSource(BytesSource(synth.buildMusic(), mimeType: 'audio/wav'));
+      _music = m;
+      _applyMusic();
+    } catch (_) {
+      // No music is fine.
     }
   }
 

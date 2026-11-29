@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -31,6 +33,10 @@ class RideCubit extends Cubit<RideState> {
   double? hurtAt;
   double _overAt = -1;
 
+  /// Game time of the next horn (every 18–35 s of play).
+  double _hornAt = 0;
+  final math.Random _rnd = math.Random();
+
   void _start() {
     game = RideGame();
     lastFlip = null;
@@ -38,6 +44,7 @@ class RideCubit extends Cubit<RideState> {
     served.clear();
     hurtAt = null;
     _overAt = -1;
+    _hornAt = 8 + _rnd.nextDouble() * 10;
     emit(
       RideState(
         lives: game.lives,
@@ -86,10 +93,15 @@ class RideCubit extends Cubit<RideState> {
   }
 
   void tick(double dt, double wallClock) {
+    _sounds.music(on: !state.paused && !state.over && !game.over);
     if (state.paused || state.over) {
       return;
     }
     game.update(dt);
+    if (!game.over && game.time >= _hornAt) {
+      _sounds.play(GameSound.horn);
+      _hornAt = game.time + 18 + _rnd.nextDouble() * 17;
+    }
     RideState next = state;
     for (final RideEvent e in game.events) {
       switch (e) {
@@ -99,16 +111,28 @@ class RideCubit extends Cubit<RideState> {
           _sounds.play(GameSound.values[GameSound.ding1.index + multiplier.clamp(1, 5) - 1]);
           carFlash[car] = game.time;
           served[junction] = game.time;
-        case DetourTaken() || RocketEnded():
+        case DetourTaken(:final int multiplier):
+          _sounds.play(GameSound.values[GameSound.ding1.index + multiplier.clamp(1, 5) - 1]);
+        case RocketEnded():
           break;
         case GiftTaken(:final GiftKind kind):
-          _sounds.play(kind == GiftKind.rocket ? GameSound.rocket : GameSound.gift);
+          _sounds.play(switch (kind) {
+            GiftKind.life => GameSound.gift,
+            GiftKind.rocket => GameSound.rocket,
+            GiftKind.shield => GameSound.shield,
+            GiftKind.slow => GameSound.slow,
+            GiftKind.magnet => GameSound.magnet,
+          });
+        case ShieldSaved():
+          _sounds.play(GameSound.shieldPop);
+        case MagnetPulled():
+          _sounds.play(GameSound.magnet);
         case TrapSprung():
           _sounds.play(GameSound.trap);
         case RoadworksAppeared():
           _sounds.play(GameSound.warn);
         case RideLifeLost(:final RideLifeReason reason):
-          _sounds.play(reason == RideLifeReason.closedTrack ? GameSound.crash : GameSound.wrong);
+          _sounds.play(reason == RideLifeReason.wrongStation ? GameSound.wrong : GameSound.crash);
           hurtAt = game.time;
         case RideBanner(:final banner):
           _sounds.play(GameSound.banner);
@@ -122,7 +146,10 @@ class RideCubit extends Cubit<RideState> {
       score: game.score,
       lives: game.lives,
       multiplier: game.multiplier,
-      rocket: game.rocket ? (game.rocketLeft / game.cfg.rocketDuration * 20).ceil() / 20 : 0,
+      rocket: _left(game.rocketLeft, game.cfg.rocketDuration),
+      shield: _left(game.shieldLeft, game.cfg.shieldDuration),
+      slow: _left(game.slowLeft, game.cfg.slowDuration),
+      magnet: _left(game.magnetLeft, game.cfg.magnetDuration),
       stageIdx: game.stageIdx,
       junctions: game.passed - game.first,
       showHint: game.time < 9 && game.delivered == 0,
@@ -134,6 +161,15 @@ class RideCubit extends Cubit<RideState> {
       _overAt = -2;
       _finish();
     }
+  }
+
+  // Time left as 0..1 in steps of 1/20, so the HUD rebuilds only now and then.
+  double _left(double left, double total) => left <= 0 ? 0 : (left / total * 20).ceil() / 20;
+
+  @override
+  Future<void> close() {
+    _sounds.music(on: false);
+    return super.close();
   }
 
   Future<void> _finish() async {

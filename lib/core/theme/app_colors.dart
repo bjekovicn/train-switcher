@@ -41,7 +41,16 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.tunnelPortalRim,
     required this.darkness,
     required this.sun,
+    required this.water,
+    required this.waterLight,
+    required this.bridgeDeck,
+    required this.bridgeRailing,
     required this.moon,
+    required this.shield,
+    required this.shieldLight,
+    required this.slowMotion,
+    required this.magnet,
+    required this.hourglass,
     required this.tree,
     required this.treeLight,
     required this.trunk,
@@ -104,7 +113,16 @@ class AppColors extends ThemeExtension<AppColors> {
     tunnelPortalRim: AppPalette.stoneGrey,
     darkness: AppPalette.blackout,
     sun: AppPalette.yellow,
+    water: AppPalette.riverBlue,
+    waterLight: AppPalette.riverLight,
+    bridgeDeck: AppPalette.deckWood,
+    bridgeRailing: AppPalette.steel,
     moon: AppPalette.railWhite,
+    shield: AppPalette.shieldBlue,
+    shieldLight: AppPalette.shieldPale,
+    slowMotion: AppPalette.slowLavender,
+    magnet: AppPalette.red,
+    hourglass: AppPalette.sand,
     tree: AppPalette.pine,
     treeLight: AppPalette.pineLight,
     trunk: AppPalette.bark,
@@ -172,7 +190,20 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color tunnelPortalRim;
   final Color darkness;
   final Color sun;
+
+  /// Ride rivers and bridges.
+  final Color water;
+  final Color waterLight;
+  final Color bridgeDeck;
+  final Color bridgeRailing;
   final Color moon;
+
+  // Ride gifts: shield bubble and icon, slow motion tint, magnet, hourglass frame.
+  final Color shield;
+  final Color shieldLight;
+  final Color slowMotion;
+  final Color magnet;
+  final Color hourglass;
   final Color tree;
   final Color treeLight;
   final Color trunk;

@@ -54,8 +54,29 @@ class SoundSynth {
       case GameSound.rocket:
         _tone(buf, 0, 180, 0.7, _Wave.sawtooth, 0.1, slide: 900);
         _noise(buf, 0, 0.6, _Filter.bandpass, 1800, 0.7, 0.12);
+      case GameSound.horn:
+        for (final (double, double) b in [(0.0, 0.22), (0.32, 0.75)]) {
+          for (final double f in [311.0, 370.0]) {
+            _held(buf, b.$1, f, b.$2, 0.05);
+          }
+        }
       case GameSound.trap:
         _tone(buf, 0, 520, 0.25, _Wave.square, 0.08, slide: 180);
+      case GameSound.shield:
+        for (int i = 0; i < 3; i++) {
+          final double f = const [523.0, 659.0, 784.0][i];
+          _tone(buf, i * 0.07, f, 0.3, _Wave.triangle, 0.09, slide: f * 1.5);
+        }
+      case GameSound.shieldPop:
+        _tone(buf, 0, 1400, 0.3, _Wave.sine, 0.1, slide: 500);
+        _noise(buf, 0, 0.25, _Filter.bandpass, 3000, 0.7, 0.08);
+      case GameSound.slow:
+        _tone(buf, 0, 700, 0.9, _Wave.sine, 0.1, slide: 220);
+        _tone(buf, 0, 705, 0.9, _Wave.triangle, 0.05, slide: 224);
+      case GameSound.magnet:
+        for (int i = 0; i < 3; i++) {
+          _tone(buf, i * 0.12, 300, 0.2, _Wave.square, 0.05, slide: 600);
+        }
     }
     return _wav(buf);
   }
@@ -69,8 +90,62 @@ class SoundSynth {
     GameSound.banner => 0.4,
     GameSound.warn => 0.3,
     GameSound.rocket => 0.75,
+    GameSound.horn => 1.15,
+    GameSound.slow => 0.95,
+    GameSound.magnet => 0.5,
     _ => 0.4,
   };
+
+  /// Background music, one seamless loop: C – G – Am – F, 104 bpm, bass on the beats, a soft arpeggio
+  /// in eighths, a quiet shaker, and a short tune on the second round (same as the prototype).
+  Uint8List buildMusic() {
+    const double e = 60 / 104 / 2;
+    const List<List<int>> chords = [
+      [48, 52, 55],
+      [43, 47, 50],
+      [45, 48, 52],
+      [41, 45, 48],
+    ];
+    const List<int> arp = [0, 1, 2, 1, 0, 2, 1, 2];
+    const List<int> tune = [72, 74, 76, 79, 76, 74, 72, 67];
+    double hz(int m) => 440 * math.pow(2, (m - 69) / 12).toDouble();
+    final List<double> buf = List<double>.filled((rate * e * 64).round(), 0);
+    for (int step = 0; step < 64; step++) {
+      final int bar = (step ~/ 8) % 4;
+      final int k = step % 8;
+      final List<int> ch = chords[bar];
+      final double t = step * e;
+      if (k % 4 == 0) {
+        _tone(buf, t, hz(ch[0] - 12), e * 3.6, _Wave.triangle, 0.16);
+      }
+      if (k == 6) {
+        _tone(buf, t, hz(ch[0] - 5), e * 1.6, _Wave.triangle, 0.1);
+      }
+      _tone(buf, t, hz(ch[arp[k]] + 12), e * 0.9, _Wave.triangle, 0.07);
+      if (k.isOdd) {
+        _noise(buf, t, 0.05, _Filter.bandpass, 6000, 0.8, 0.05);
+      }
+      if (step >= 32 && k.isEven) {
+        _tone(buf, t, hz(tune[(bar * 2 + k ~/ 2) % 8]), e * 1.8, _Wave.sine, 0.08);
+      }
+    }
+    return _wav(buf);
+  }
+
+  // Held note (flat, short attack and release) with a soft sawtooth+triangle mix, for the horn.
+  void _held(List<double> buf, double start, double f, double d, double vol) {
+    final int s0 = (start * rate).round();
+    final int n = (d * rate).round();
+    double phase = 0;
+    for (int i = 0; i < n && s0 + i < buf.length; i++) {
+      phase += f / rate;
+      final double p = phase - phase.floorToDouble();
+      final double v = 0.35 * (2 * p - 1) + 0.65 * (1 - 4 * (p - 0.5).abs());
+      final double tt = i / rate;
+      final double env = math.min(1, math.min(tt / 0.04, (d - tt) / 0.08));
+      buf[s0 + i] += v * vol * env;
+    }
+  }
 
   // Oscillator with an exponential fade from [vol] to 0.001, optional exponential pitch slide.
   void _tone(List<double> buf, double start, double f, double d, _Wave wave, double vol, {double? slide}) {
