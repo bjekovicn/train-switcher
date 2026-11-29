@@ -100,6 +100,7 @@ Prvo napravljen kao web prototip, pa prenesen u Flutter.
 - Za kasnije: noćna vožnja (vidi se samo dio pruge pod farom), teretni zadatak.
 - Izgled pruge i boje (Nick, 29.11. 18:04–18:54; testna app v15–v17): svijetlosivi tucanik, tamni pragovi (vezani za svijet, ne klize sa ekranom) i bijele šine sa tamnom ivicom. Danju plavo nebo, zelena brda i sunce; noć tamna. Dan i noć se smjenjuju svakih 20 raskrsnica. Vagoni su veći (32×22, razmak 37). Boje vagona koje se jasno razlikuju: crvena, žuta, bijela, crna, plava, zelena, a za 4 kraka još narandžasta i roze (umjesto ljubičaste).
 - Tap na brzinomjer odmah dodaje 10 km/h (do 100). Zato se svaka raskrsnica gradi i za brzinu koju tapovi mogu dostići.
+- Veći voz i noć (Nick, 29.11. 19:11; testna app v18): vagoni i lokomotiva 42×28, razmak 48. Noć je tamnoplava, sa punim mjesecom (sjaj i krateri) i 80 zvjezdica koje trepere, neke veće sa krstićem. Boje ostaju 8: šest osnovnih (crvena, žuta, bijela, crna, plava, zelena) i za 4 kraka narandžasta i roze.
 
 ## Flutter aplikacija (29.11.)
 - Samo landscape, preko cijelog ekrana. Svijet je 720×400 i skalira se na ekran.

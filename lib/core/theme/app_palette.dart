@@ -36,9 +36,12 @@ abstract final class AppPalette {
   static const Color duskViolet = Color(0xFF3A2D52);
   static const Color duskHillFar = Color(0xFF2E3A3A);
   static const Color duskHillNear = Color(0xFF2A3334);
-  static const Color nightSky = Color(0xFF121822);
-  static const Color nightHillFar = Color(0xFF151C28);
-  static const Color nightHillNear = Color(0xFF19212F);
+  static const Color nightSky = Color(0xFF0E1A30);
+  static const Color nightHillFar = Color(0xFF13223A);
+  static const Color nightHillNear = Color(0xFF172943);
+  static const Color moonWhite = Color(0xFFF2F4FA);
+  static const Color moonGrey = Color(0xFFD5DAE6);
+  static const Color starWhite = Color(0xFFF4F7FF);
   static const Color dawnIndigo = Color(0xFF2E3156);
   static const Color dawnHillFar = Color(0xFF2B3A3C);
   static const Color dawnHillNear = Color(0xFF283436);

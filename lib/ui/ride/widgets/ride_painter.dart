@@ -396,17 +396,34 @@ class RidePainter extends CustomPainter {
     final double night = math.max(0, 1 - (ph - 0.5).abs() / 0.2);
     final double day = math.max(0, 1 - math.min(ph, 1 - ph) / 0.3);
     if (night > 0) {
-      for (int k = 0; k < 40; k++) {
+      // stars: many small ones that twinkle, and a few bright ones with a cross
+      for (int k = 0; k < 80; k++) {
         final double x = (_hash(k * 3.1) * size.width - camX * 0.03) % size.width;
-        final double y = 8 + _hash(k * 7.7) * 110;
-        canvas.drawRect(
-          Rect.fromLTWH(x, y, 1.6, 1.6),
-          PaintKit.fill(colors.moon, night * (0.35 + 0.5 * _hash(k * 1.3))),
-        );
+        final double y = 6 + _hash(k * 7.7) * 150;
+        final bool big = _hash(k * 5.3) > 0.88;
+        final double r = big ? 1.9 : 0.8 + _hash(k * 2.9) * 0.9;
+        final double twinkle = 0.15 * math.sin(now * (1.5 + _hash(k.toDouble()) * 2) + k);
+        final Paint p = PaintKit.fill(colors.star, (night * (0.45 + 0.4 * _hash(k * 1.3) + twinkle)).clamp(0.0, 1.0));
+        canvas.drawCircle(Offset(x, y), r, p);
+        if (big) {
+          canvas
+            ..drawRect(Rect.fromLTWH(x - 5, y - 0.5, 10, 1), p)
+            ..drawRect(Rect.fromLTWH(x - 0.5, y - 5, 1, 10), p);
+        }
       }
+      // full moon with a soft glow and a few craters
+      const Offset m = Offset(470, 50);
       canvas
-        ..drawCircle(const Offset(560, 46), 13, PaintKit.fill(colors.moon, night))
-        ..drawCircle(const Offset(566, 41), 11, PaintKit.fill(sky));
+        ..drawCircle(m, 24, PaintKit.glow(colors.moon.withValues(alpha: 0.6 * night), 14))
+        ..drawCircle(m, 21, PaintKit.fill(colors.moon, night));
+      for (final (double dx, double dy, double r) in const [
+        (-7.0, -5.0, 4.5),
+        (6.0, 4.0, 3.5),
+        (-3.0, 9.0, 2.5),
+        (8.0, -8.0, 2.0),
+      ]) {
+        canvas.drawCircle(m + Offset(dx, dy), r, PaintKit.fill(colors.moonCrater, night));
+      }
     }
     if (day > 0) {
       canvas
