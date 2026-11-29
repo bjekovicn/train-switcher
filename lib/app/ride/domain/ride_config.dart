@@ -5,7 +5,7 @@ import '/app/common/domain/train_color.dart';
 // Every tunable value of the ride mode lives in this file (see docs/DECISIONS.md, "Mode 2: ride").
 
 /// Ride mode levels, shown in the level list on the pause screen.
-enum RideLevel { start, roadworks, threeTracks, rush, fourTracks }
+enum RideLevel { start, threeTracks, roadworks, rush, fourTracks }
 
 class RideStage {
   const RideStage({
@@ -169,15 +169,16 @@ class RideConfig {
   // colours and 4 tracks need 8.
   static const List<RideStage> defaultStages = [
     RideStage(at: 0, level: RideLevel.start, palette: sixColours, arms: {2: 1}, roadworks: false, rush: false),
-    RideStage(at: 12, level: RideLevel.roadworks, banner: GameBanner.roadworks, roadworks: true),
-    RideStage(at: 22, level: RideLevel.threeTracks, banner: GameBanner.threeTracks, arms: {2: 0.5, 3: 0.5}),
-    RideStage(at: 32, level: RideLevel.rush, banner: GameBanner.rush, rush: true),
+    // 3 tracks come early but only now and then (about one junction in four).
+    RideStage(at: 8, level: RideLevel.threeTracks, banner: GameBanner.threeTracks, arms: {2: 0.75, 3: 0.25}),
+    RideStage(at: 16, level: RideLevel.roadworks, banner: GameBanner.roadworks, roadworks: true),
+    RideStage(at: 30, level: RideLevel.rush, banner: GameBanner.rush, rush: true),
     RideStage(
       at: 45,
       level: RideLevel.fourTracks,
       banner: GameBanner.fourTracks,
       palette: eightColours,
-      arms: {2: 0.3, 3: 0.35, 4: 0.35},
+      arms: {2: 0.45, 3: 0.35, 4: 0.2},
     ),
   ];
 
