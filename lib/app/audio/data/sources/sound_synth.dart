@@ -1,0 +1,149 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import '/app/audio/domain/game_sound.dart';
+
+enum _Wave { sine, triangle, square, sawtooth }
+
+enum _Filter { bandpass, lowpass }
+
+/// Synthesizes every game sound into a WAV file in memory, the same way the prototype
+/// does with Web Audio (oscillators, filtered noise, exponential fades).
+class SoundSynth {
+  SoundSynth({this.rate = 44100});
+
+  final int rate;
+  final math.Random _rnd = math.Random(7);
+
+  Uint8List build(GameSound s) {
+    final List<double> buf = List<double>.filled((rate * _length(s)).ceil(), 0);
+    switch (s) {
+      case GameSound.lever:
+        _noise(buf, 0, 0.06, _Filter.bandpass, 2600, 1.2, 0.35);
+        _noise(buf, 0.075, 0.09, _Filter.lowpass, 900, 0.8, 0.9);
+        _tone(buf, 0.075, 140, 0.14, _Wave.sine, 0.22);
+        _tone(buf, 0.075, 1870, 0.12, _Wave.triangle, 0.05);
+        _tone(buf, 0.075, 2630, 0.09, _Wave.triangle, 0.035);
+      case GameSound.ding1 || GameSound.ding2 || GameSound.ding3 || GameSound.ding4 || GameSound.ding5:
+        final int m = s.index - GameSound.ding1.index;
+        _tone(buf, 0, 880 + 60.0 * m, 0.25, _Wave.sine, 0.14);
+        _tone(buf, 0.07, 1320 + 60.0 * m, 0.3, _Wave.sine, 0.1);
+      case GameSound.wrong:
+        _tone(buf, 0, 330, 0.35, _Wave.triangle, 0.18, slide: 150);
+      case GameSound.crash:
+        _tone(buf, 0, 220, 0.5, _Wave.sawtooth, 0.2, slide: 40);
+      case GameSound.express:
+        for (int i = 0; i < 6; i++) {
+          _tone(buf, i * 0.26, 1240, 0.12, _Wave.square, 0.07);
+        }
+        _tone(buf, 1.75, 392, 0.55, _Wave.sawtooth, 0.12);
+        _tone(buf, 1.75, 494, 0.55, _Wave.sawtooth, 0.1);
+      case GameSound.whistle:
+        _tone(buf, 0, 1500, 0.18, _Wave.sine, 0.05, slide: 1700);
+      case GameSound.banner:
+        for (int i = 0; i < 3; i++) {
+          _tone(buf, i * 0.09, 660.0 + 220 * i, 0.18, _Wave.triangle, 0.1);
+        }
+      case GameSound.warn:
+        _tone(buf, 0, 980, 0.1, _Wave.square, 0.06);
+        _tone(buf, 0.17, 980, 0.1, _Wave.square, 0.06);
+    }
+    return _wav(buf);
+  }
+
+  double _length(GameSound s) => switch (s) {
+    GameSound.lever => 0.25,
+    GameSound.wrong => 0.4,
+    GameSound.crash => 0.55,
+    GameSound.express => 2.35,
+    GameSound.whistle => 0.2,
+    GameSound.banner => 0.4,
+    GameSound.warn => 0.3,
+    _ => 0.4,
+  };
+
+  // Oscillator with an exponential fade from [vol] to 0.001, optional exponential pitch slide.
+  void _tone(List<double> buf, double start, double f, double d, _Wave wave, double vol, {double? slide}) {
+    final int s0 = (start * rate).round();
+    final int n = (d * rate).round();
+    double phase = 0;
+    for (int i = 0; i < n && s0 + i < buf.length; i++) {
+      final double t = i / n;
+      final double freq = slide == null ? f : f * math.pow(slide / f, t);
+      phase += freq / rate;
+      final double p = phase - phase.floorToDouble();
+      final double v = switch (wave) {
+        _Wave.sine => math.sin(2 * math.pi * p),
+        _Wave.triangle => 1 - 4 * (p - 0.5).abs(),
+        _Wave.square => p < 0.5 ? 1 : -1,
+        _Wave.sawtooth => 2 * p - 1,
+      };
+      buf[s0 + i] += v * vol * math.pow(0.001 / vol, t);
+    }
+  }
+
+  // Noise burst fading out, through a biquad filter (RBJ cookbook).
+  void _noise(List<double> buf, double start, double d, _Filter type, double freq, double q, double vol) {
+    final int s0 = (start * rate).round();
+    final int n = math.max(1, (d * rate).round());
+    final double w0 = 2 * math.pi * freq / rate;
+    final double alpha = math.sin(w0) / (2 * q);
+    final double cosw = math.cos(w0);
+    final double b0;
+    final double b1;
+    final double b2;
+    if (type == _Filter.bandpass) {
+      b0 = alpha;
+      b1 = 0;
+      b2 = -alpha;
+    } else {
+      b0 = (1 - cosw) / 2;
+      b1 = 1 - cosw;
+      b2 = (1 - cosw) / 2;
+    }
+    final double a0 = 1 + alpha;
+    final double a1 = -2 * cosw;
+    final double a2 = 1 - alpha;
+    double x1 = 0;
+    double x2 = 0;
+    double y1 = 0;
+    double y2 = 0;
+    for (int i = 0; i < n && s0 + i < buf.length; i++) {
+      final double x = (_rnd.nextDouble() * 2 - 1) * math.pow(1 - i / n, 2);
+      final double y = (b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+      x2 = x1;
+      x1 = x;
+      y2 = y1;
+      y1 = y;
+      buf[s0 + i] += y * vol;
+    }
+  }
+
+  Uint8List _wav(List<double> buf) {
+    final int n = buf.length;
+    final ByteData b = ByteData(44 + n * 2);
+    void str(int o, String s) {
+      for (int i = 0; i < s.length; i++) {
+        b.setUint8(o + i, s.codeUnitAt(i));
+      }
+    }
+
+    str(0, 'RIFF');
+    b.setUint32(4, 36 + n * 2, Endian.little);
+    str(8, 'WAVE');
+    str(12, 'fmt ');
+    b.setUint32(16, 16, Endian.little);
+    b.setUint16(20, 1, Endian.little);
+    b.setUint16(22, 1, Endian.little);
+    b.setUint32(24, rate, Endian.little);
+    b.setUint32(28, rate * 2, Endian.little);
+    b.setUint16(32, 2, Endian.little);
+    b.setUint16(34, 16, Endian.little);
+    str(36, 'data');
+    b.setUint32(40, n * 2, Endian.little);
+    for (int i = 0; i < n; i++) {
+      b.setInt16(44 + i * 2, (buf[i].clamp(-1.0, 1.0) * 32767).round(), Endian.little);
+    }
+    return b.buffer.asUint8List();
+  }
+}

@@ -1,0 +1,108 @@
+// Main functionality of the ride mode: the sign never lies, the player always gets enough time,
+// nothing is built on screen, a perfect player never loses a life, and lives are lost only for a
+// wrong station or a closed track.
+import 'dart:math' as math;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:switchman/app/common/domain/difficulty_curve.dart';
+import 'package:switchman/app/ride/domain/ride_config.dart';
+import 'package:switchman/app/ride/domain/ride_event.dart';
+import 'package:switchman/app/ride/domain/ride_game.dart';
+
+class RideResult {
+  int junctions = 0;
+  int livesLost = 0;
+  int unfair = 0;
+  int wrongSigns = 0;
+  int builtOnScreen = 0;
+  int roadworks = 0;
+  Set<int> armCounts = {};
+}
+
+RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int startStage = 0}) {
+  final RideResult res = RideResult();
+  for (int seed = 1; seed <= seeds; seed++) {
+    final RideGame g = RideGame(cfg: cfg, seed: seed, autopilot: player == 'perfect', startStage: startStage);
+    final math.Random r = math.Random(seed * 13);
+    while (g.time < seconds && !g.over) {
+      if (player == 'random' && r.nextDouble() < 0.03) {
+        g.tap();
+      }
+      if (player == 'sloppy') {
+        g.botStep();
+        if (r.nextDouble() < 0.004) {
+          g.tap();
+        }
+      }
+      g.update(1 / 60);
+      for (final RideEvent e in g.events) {
+        if (e is RoadworksAppeared) {
+          res.roadworks++;
+        }
+      }
+      g.events.clear();
+      for (final Junction j in g.junctions) {
+        res.armCounts.add(j.arms);
+      }
+    }
+    res.junctions += g.passed - g.first;
+    res.livesLost += g.lifeReasons.length;
+    res.unfair += g.unfair;
+    res.wrongSigns += g.wrongSigns;
+    res.builtOnScreen += g.builtOnScreen;
+  }
+  return res;
+}
+
+void main() {
+  test('perfect player: every level reached, no life lost, always enough time', () {
+    final RideResult r = ride(const RideConfig(), 'perfect', 20, 900);
+    expect(r.junctions, greaterThan(1500));
+    expect(r.livesLost, 0);
+    expect(r.unfair, 0);
+    expect(r.wrongSigns, 0);
+    expect(r.builtOnScreen, 0);
+    expect(r.roadworks, greaterThan(0));
+    expect(r.armCounts, containsAll(<int>[2, 3, 4]));
+  });
+
+  test('random and sloppy players: signs stay right and fair', () {
+    for (final String p in ['random', 'sloppy']) {
+      final RideResult r = ride(const RideConfig(), p, 20, 600);
+      expect(r.unfair, 0, reason: p);
+      expect(r.wrongSigns, 0, reason: p);
+      expect(r.builtOnScreen, 0, reason: p);
+    }
+  });
+
+  test('a tap on a track or a sign row picks that track', () {
+    final RideGame g = RideGame(seed: 3);
+    final Junction j = g.active!;
+    final double camX = g.headX - g.cfg.trainX;
+    for (int a = 0; a < j.arms; a++) {
+      final double x = j.split + j.length / 2;
+      expect(g.armAt(x - camX, g.armY(j, a, x)), a);
+    }
+    expect(g.armAt(10, 390), isNull);
+  });
+
+  test('brutal settings on every level stay fair', () {
+    const RideConfig hard = RideConfig(
+      speed: DifficultyCurve(base: 230, step: 0, limit: 230),
+      gapTime: DifficultyCurve(base: 0, step: 0, limit: 0),
+      react: DifficultyCurve(base: 1.0, step: 0, limit: 1.0),
+      roadworksChance: 0.9,
+      revealBefore: 0,
+      rushEvery: 3,
+      rushLength: 2,
+    );
+    for (int st = 0; st < hard.stages.length; st++) {
+      final RideResult perfect = ride(hard, 'perfect', 8, 300, startStage: st);
+      expect(perfect.livesLost, 0, reason: 'stage $st');
+      expect(perfect.unfair, 0, reason: 'stage $st');
+      expect(perfect.wrongSigns + perfect.builtOnScreen, 0, reason: 'stage $st');
+      final RideResult random = ride(hard, 'random', 8, 300, startStage: st);
+      expect(random.unfair + random.wrongSigns + random.builtOnScreen, 0, reason: 'stage $st random');
+    }
+  });
+}

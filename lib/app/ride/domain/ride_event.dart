@@ -1,0 +1,57 @@
+import '/app/common/domain/game_banner.dart';
+import '/app/common/domain/train_color.dart';
+
+enum RideLifeReason { wrongStation, closedTrack }
+
+/// Something that happened during one update; the UI plays sounds and shows banners for these.
+sealed class RideEvent {
+  const RideEvent();
+}
+
+class LeverMoved extends RideEvent {
+  const LeverMoved(this.junction);
+
+  final int junction;
+}
+
+class PassengersDelivered extends RideEvent {
+  const PassengersDelivered({required this.junction, required this.car, required this.multiplier});
+
+  final int junction;
+  final int car;
+  final int multiplier;
+}
+
+class DetourTaken extends RideEvent {
+  const DetourTaken();
+}
+
+class RoadworksAppeared extends RideEvent {
+  const RoadworksAppeared(this.junction);
+
+  final int junction;
+}
+
+class RideLifeLost extends RideEvent {
+  const RideLifeLost(this.reason);
+
+  final RideLifeReason reason;
+}
+
+class RideBanner extends RideEvent {
+  const RideBanner(this.banner);
+
+  final GameBanner banner;
+}
+
+class RideGameOver extends RideEvent {
+  const RideGameOver();
+}
+
+/// Why the last life was lost, for the game over screen.
+class RideLoss {
+  const RideLoss(this.reason, this.station);
+
+  final RideLifeReason reason;
+  final TrainColor? station;
+}

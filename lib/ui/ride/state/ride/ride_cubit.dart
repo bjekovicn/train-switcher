@@ -1,0 +1,138 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
+
+import '/app/audio/domain/game_sound.dart';
+import '/app/audio/domain/sound_repository.dart';
+import '/app/common/domain/game_mode.dart';
+import '/app/ride/domain/ride_event.dart';
+import '/app/ride/domain/ride_game.dart';
+import '/app/scores/domain/score_repository.dart';
+import '/ui/ride/state/ride/ride_state.dart';
+
+/// Runs the ride simulation: the screen calls [tick] every frame and [tap] on a tap.
+@injectable
+class RideCubit extends Cubit<RideState> {
+  RideCubit(this._sounds, this._scores) : super(const RideState()) {
+    _start();
+  }
+
+  final SoundRepository _sounds;
+  final ScoreRepository _scores;
+  late RideGame game;
+
+  /// Junction, game time and lever position before the last tap (lever swing).
+  (int, double, int)? lastFlip;
+
+  /// Car index → game time when its passengers changed.
+  final Map<int, double> carFlash = {};
+
+  /// Junction index → game time when its station was served.
+  final Map<int, double> served = {};
+  double? hurtAt;
+  double _overAt = -1;
+
+  void _start() {
+    game = RideGame();
+    lastFlip = null;
+    carFlash.clear();
+    served.clear();
+    hurtAt = null;
+    _overAt = -1;
+    emit(
+      RideState(
+        lives: game.lives,
+        maxLives: game.cfg.lives,
+        best: _scores.best(GameMode.ride),
+        bannerId: state.bannerId,
+      ),
+    );
+  }
+
+  void restart() => _start();
+
+  void pause() {
+    if (!state.over) {
+      emit(state.copyWith(paused: true));
+    }
+  }
+
+  void resume() => emit(state.copyWith(paused: false));
+
+  /// Next track down (wrapping), or a given track ([arm], keyboard arrows).
+  void tap([int? arm]) {
+    if (state.paused || state.over || game.over) {
+      return;
+    }
+    final Junction? j = game.active;
+    if (j == null) {
+      return;
+    }
+    final int from = j.lever;
+    game.tap(arm);
+    if (j.lever != from) {
+      lastFlip = (j.index, game.time, from);
+    }
+  }
+
+  /// A tap on a track or a sign row picks that track; anywhere else moves the lever to the next one.
+  void tapAt(double x, double y) => tap(game.armAt(x, y));
+
+  /// Up/down arrow keys: one track up or down.
+  void step(int delta) {
+    final Junction? j = game.active;
+    if (j != null) {
+      tap((j.lever + delta).clamp(0, j.arms - 1));
+    }
+  }
+
+  void tick(double dt, double wallClock) {
+    if (state.paused || state.over) {
+      return;
+    }
+    game.update(dt);
+    RideState next = state;
+    for (final RideEvent e in game.events) {
+      switch (e) {
+        case LeverMoved():
+          _sounds.play(GameSound.lever);
+        case PassengersDelivered(:final int junction, :final int car, :final int multiplier):
+          _sounds.play(GameSound.values[GameSound.ding1.index + multiplier.clamp(1, 5) - 1]);
+          carFlash[car] = game.time;
+          served[junction] = game.time;
+        case DetourTaken():
+          break;
+        case RoadworksAppeared():
+          _sounds.play(GameSound.warn);
+        case RideLifeLost(:final RideLifeReason reason):
+          _sounds.play(reason == RideLifeReason.closedTrack ? GameSound.crash : GameSound.wrong);
+          hurtAt = game.time;
+        case RideBanner(:final banner):
+          _sounds.play(GameSound.banner);
+          next = next.copyWith(banner: banner, bannerId: next.bannerId + 1);
+        case RideGameOver():
+          _overAt = wallClock;
+      }
+    }
+    game.events.clear();
+    next = next.copyWith(
+      score: game.score,
+      lives: game.lives,
+      multiplier: game.multiplier,
+      stageIdx: game.stageIdx,
+      junctions: game.passed - game.first,
+      showHint: game.time < 9 && game.delivered == 0,
+    );
+    if (next != state) {
+      emit(next);
+    }
+    if (_overAt >= 0 && wallClock - _overAt > 1.1) {
+      _overAt = -2;
+      _finish();
+    }
+  }
+
+  Future<void> _finish() async {
+    final bool record = (await _scores.submit(GameMode.ride, game.score)).getOrElse((_) => false);
+    emit(state.copyWith(over: true, loss: game.lastLoss, isRecord: record, best: _scores.best(GameMode.ride)));
+  }
+}

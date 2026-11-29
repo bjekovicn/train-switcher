@@ -1,0 +1,45 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Raw colours, named by appearance. Used only by [AppColors] and the theme.
+abstract final class AppPalette {
+  static const Color night = Color(0xFF18202E);
+  static const Color nightPanel = Color(0xFF222C3D);
+  static const Color nightButton = Color(0xFF2A3447);
+  static const Color nightLine = Color(0xFF33405A);
+  static const Color nightDeep = Color(0xFF0D121B);
+  static const Color nightDim = Color(0xE60E131C);
+  static const Color slate = Color(0xFF3A4559);
+  static const Color cream = Color(0xFFF3F1EA);
+  static const Color mist = Color(0xFFA9B3C4);
+  static const Color steel = Color(0xFF8A96AB);
+  static const Color silver = Color(0xFFC9CED8);
+  static const Color railWhite = Color(0xFFE9EDF3);
+  static const Color railGrey = Color(0xFF46516A);
+  static const Color rimGrey = Color(0xFF2F3B52);
+  static const Color outlineGrey = Color(0xFF9AA4B6);
+  static const Color darkCab = Color(0xFF3A4252);
+  static const Color darkRoof = Color(0xFF2C323D);
+  static const Color coupler = Color(0xFF2A2F3A);
+  static const Color wood = Color(0xFF5C4A3D);
+  static const Color bark = Color(0xFF4A3B30);
+  static const Color hillFar = Color(0xFF1B2433);
+  static const Color hillNear = Color(0xFF1F2939);
+  static const Color pine = Color(0xFF24463F);
+  static const Color pineLight = Color(0xFF2F5A4F);
+  static const Color warmLight = Color(0xFFFFE9A8);
+  static const Color headlight = Color(0xFFFFF4C8);
+  static const Color windowLight = Color(0xBFFFE9A8);
+  static const Color glass = Color(0xE6BEE1FF);
+  static const Color black = Color(0xFF000000);
+  static const Color white = Color(0xFFFFFFFF);
+
+  // train, passenger and station colours (all clearly different)
+  static const Color red = Color(0xFFE5484D);
+  static const Color blue = Color(0xFF3E8BFF);
+  static const Color yellow = Color(0xFFF5C542);
+  static const Color green = Color(0xFF3DBE74);
+  static const Color purple = Color(0xFFB04DFF);
+  static const Color orange = Color(0xFFFF7A1A);
+  static const Color snow = Color(0xFFF4F4F0);
+  static const Color coal = Color(0xFF101216);
+}

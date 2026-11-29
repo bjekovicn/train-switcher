@@ -1,0 +1,116 @@
+{
+  "@@locale": "en",
+  "appTitle": "Switchman",
+  "menuSubtitle": "Two ways to play",
+  "modeEndless": "Endless",
+  "modeEndlessHint": "Set the switches and send every train to the station of its colour.",
+  "modeRide": "Ride",
+  "modeRideHint": "Drive your train and pick the right track at every junction.",
+  "bestScore": "Best {score}",
+  "play": "Play",
+  "score": "SCORE",
+  "levelOf": "Level {level} of {total}",
+  "pause": "Pause",
+  "resume": "Resume",
+  "restart": "Restart",
+  "mainMenu": "Main menu",
+  "levels": "LEVELS",
+  "levelNow": "now",
+  "muteSound": "Mute sound",
+  "unmuteSound": "Turn sound on",
+  "lives": "{count} lives left",
+  "wrongStationTitle": "Wrong station!",
+  "crashTitle": "Crash!",
+  "outOfLivesTitle": "Out of lives!",
+  "lossWrongStation": "The {train} train went to the {station} station.",
+  "lossNoPassengers": "No passengers for {station}!",
+  "lossTrackClosed": "Track closed!",
+  "trainColours": "{first} and {second}",
+  "rainbowTrain": "rainbow",
+  "statScore": "Score",
+  "statTrains": "Trains",
+  "statJunctions": "Junctions",
+  "statBest": "Best",
+  "statNewBest": "New best!",
+  "playAgain": "Play again",
+  "detour": "Detour",
+  "rideHint": "Tap a track (or anywhere to switch to the next one). Take the track whose station colour is on your train.",
+  "endlessHint": "Tap a switch to change its way. Every train goes to the station of its colour.",
+  "bannerExpress": "Express trains!",
+  "bannerFreight": "Freight trains!",
+  "bannerEightStations": "8 stations!",
+  "bannerRush": "Rush!",
+  "bannerRoadworks": "Roadworks!",
+  "bannerThreeTracks": "Three tracks!",
+  "bannerFourTracks": "Four tracks!",
+  "levelStart": "Start",
+  "levelExpress": "Express trains",
+  "levelFreight": "Freight trains",
+  "levelEightColours": "8 colours",
+  "levelRoadworks": "Roadworks",
+  "levelThreeTracks": "Three tracks",
+  "levelRush": "Rush",
+  "levelFourTracks": "Four tracks",
+  "colorRed": "red",
+  "colorBlue": "blue",
+  "colorYellow": "yellow",
+  "colorGreen": "green",
+  "colorPurple": "purple",
+  "colorOrange": "orange",
+  "colorWhite": "white",
+  "colorBlack": "black",
+  "errorStorage": "Could not save your score on this device.",
+  "errorAudio": "Sound could not be played.",
+  "errorUnexpected": "Something went wrong. Try again.",
+  "@bestScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "@levelOf": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@lives": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@lossWrongStation": {
+    "placeholders": {
+      "train": {
+        "type": "String"
+      },
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "@lossNoPassengers": {
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "@trainColours": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  }
+}
