@@ -1,6 +1,7 @@
 // Main functionality of the ride mode: the sign never lies, the player always gets enough time,
 // nothing is built on screen, a perfect player never loses a life, and lives are lost only for a
-// wrong station or a closed track.
+// wrong station or a closed track. Gifts: nothing costs a life in a rocket, and the junction after a
+// rocket still gets its full time.
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +17,10 @@ class RideResult {
   int wrongSigns = 0;
   int builtOnScreen = 0;
   int roadworks = 0;
+  int gifts = 0;
+  int rockets = 0;
+  int traps = 0;
+  int livesLostInRocket = 0;
   Set<int> armCounts = {};
 }
 
@@ -26,7 +31,7 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
     final math.Random r = math.Random(seed * 13);
     while (g.time < seconds && !g.over) {
       if (player == 'random' && r.nextDouble() < 0.03) {
-        g.tap();
+        g.tap(r.nextBool() ? null : r.nextInt(4));
       }
       if (player == 'sloppy') {
         g.botStep();
@@ -38,6 +43,10 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
       for (final RideEvent e in g.events) {
         if (e is RoadworksAppeared) {
           res.roadworks++;
+        } else if (e is GiftTaken) {
+          res.gifts++;
+        } else if (e is TrapSprung) {
+          res.traps++;
         }
       }
       g.events.clear();
@@ -50,6 +59,8 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
     res.unfair += g.unfair;
     res.wrongSigns += g.wrongSigns;
     res.builtOnScreen += g.builtOnScreen;
+    res.rockets += g.rockets;
+    res.livesLostInRocket += g.livesLostInRocket;
   }
   return res;
 }
@@ -64,6 +75,9 @@ void main() {
     expect(r.builtOnScreen, 0);
     expect(r.roadworks, greaterThan(0));
     expect(r.armCounts, containsAll(<int>[2, 3, 4]));
+    expect(r.rockets, greaterThan(0));
+    expect(r.gifts, greaterThan(r.rockets));
+    expect(r.traps, 0);
   });
 
   test('random and sloppy players: signs stay right and fair', () {
@@ -72,6 +86,7 @@ void main() {
       expect(r.unfair, 0, reason: p);
       expect(r.wrongSigns, 0, reason: p);
       expect(r.builtOnScreen, 0, reason: p);
+      expect(r.livesLostInRocket, 0, reason: p);
     }
   });
 
@@ -102,7 +117,11 @@ void main() {
       expect(perfect.unfair, 0, reason: 'stage $st');
       expect(perfect.wrongSigns + perfect.builtOnScreen, 0, reason: 'stage $st');
       final RideResult random = ride(hard, 'random', 8, 300, startStage: st);
-      expect(random.unfair + random.wrongSigns + random.builtOnScreen, 0, reason: 'stage $st random');
+      expect(
+        random.unfair + random.wrongSigns + random.builtOnScreen + random.livesLostInRocket,
+        0,
+        reason: 'stage $st random',
+      );
     }
   });
 }

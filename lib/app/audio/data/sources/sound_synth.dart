@@ -47,6 +47,15 @@ class SoundSynth {
       case GameSound.warn:
         _tone(buf, 0, 980, 0.1, _Wave.square, 0.06);
         _tone(buf, 0.17, 980, 0.1, _Wave.square, 0.06);
+      case GameSound.gift:
+        for (int i = 0; i < 4; i++) {
+          _tone(buf, i * 0.06, const [784.0, 988.0, 1175.0, 1568.0][i], 0.16, _Wave.sine, 0.11);
+        }
+      case GameSound.rocket:
+        _tone(buf, 0, 180, 0.7, _Wave.sawtooth, 0.1, slide: 900);
+        _noise(buf, 0, 0.6, _Filter.bandpass, 1800, 0.7, 0.12);
+      case GameSound.trap:
+        _tone(buf, 0, 520, 0.25, _Wave.square, 0.08, slide: 180);
     }
     return _wav(buf);
   }
@@ -59,6 +68,7 @@ class SoundSynth {
     GameSound.whistle => 0.2,
     GameSound.banner => 0.4,
     GameSound.warn => 0.3,
+    GameSound.rocket => 0.75,
     _ => 0.4,
   };
 

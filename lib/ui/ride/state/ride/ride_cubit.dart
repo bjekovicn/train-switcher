@@ -99,8 +99,12 @@ class RideCubit extends Cubit<RideState> {
           _sounds.play(GameSound.values[GameSound.ding1.index + multiplier.clamp(1, 5) - 1]);
           carFlash[car] = game.time;
           served[junction] = game.time;
-        case DetourTaken():
+        case DetourTaken() || RocketEnded():
           break;
+        case GiftTaken(:final GiftKind kind):
+          _sounds.play(kind == GiftKind.rocket ? GameSound.rocket : GameSound.gift);
+        case TrapSprung():
+          _sounds.play(GameSound.trap);
         case RoadworksAppeared():
           _sounds.play(GameSound.warn);
         case RideLifeLost(:final RideLifeReason reason):
@@ -118,6 +122,7 @@ class RideCubit extends Cubit<RideState> {
       score: game.score,
       lives: game.lives,
       multiplier: game.multiplier,
+      rocket: game.rocket ? (game.rocketLeft / game.cfg.rocketDuration * 20).ceil() / 20 : 0,
       stageIdx: game.stageIdx,
       junctions: game.passed - game.first,
       showHint: game.time < 9 && game.delivered == 0,

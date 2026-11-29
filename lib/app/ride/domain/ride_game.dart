@@ -1,10 +1,25 @@
 import 'dart:math' as math;
 
+import '/app/common/domain/game_banner.dart';
 import '/app/common/domain/score_effect.dart';
 import '/app/common/domain/train_color.dart';
 import '/app/common/domain/vec.dart';
 import '/app/ride/domain/ride_config.dart';
 import '/app/ride/domain/ride_event.dart';
+
+/// A gift on one track of a junction. A bait gift stands on a wrong track and looks the same.
+class Gift {
+  Gift({required this.arm, required this.kind, required this.bait, required this.x});
+
+  final int arm;
+  final GiftKind kind;
+  final bool bait;
+
+  /// World x where the train picks it up.
+  final double x;
+  bool taken = false;
+  double? takenT;
+}
 
 /// A junction: the line splits into 2–4 tracks (top to bottom), each passes one station,
 /// then they join again. Part of the running simulation.
@@ -15,7 +30,7 @@ class Junction {
     required this.length,
     required this.offsets,
     required this.stations,
-    required this.need,
+    required this.needs,
     required this.board,
     required this.lever,
     required this.react,
@@ -32,8 +47,11 @@ class Junction {
   /// Station colour on each track, top to bottom.
   final List<TrainColor> stations;
 
-  /// The only track whose station colour is on the train.
-  final int need;
+  /// Tracks whose station colour is on the train: usually one, sometimes two (then one has a gift).
+  final List<int> needs;
+
+  /// The first right track.
+  int get need => needs.first;
 
   /// Colour of the passengers who board when [need] is served.
   final TrainColor board;
@@ -58,14 +76,22 @@ class Junction {
   bool served = false;
   double? signT;
 
+  Gift? gift;
+
+  /// Passed during a rocket: every track is right.
+  bool rocket = false;
+
+  /// The track whose passengers get off at the station (null: none).
+  int? cargo;
+
   double get join => split + length;
   int get arms => stations.length;
   int get current => locked ?? lever;
 }
 
 /// Ride mode simulation: your train drives on its own and you pick the track at every junction.
-/// Pure logic, no drawing. Guarantees (tested): the sign never lies and never changes, exactly one
-/// track is right, the player always has enough time, and a perfect player never loses a life.
+/// Pure logic, no drawing. Guarantees (tested): the sign never lies and never changes, the right
+/// tracks are exactly those whose colour is on board, nothing costs a life in a rocket, the player always has enough time, and a perfect player never loses a life.
 class RideGame {
   RideGame({this.cfg = const RideConfig(), int? seed, this.autopilot = false, int startStage = 0})
     : _rng = math.Random(seed ?? DateTime.now().microsecondsSinceEpoch) {
@@ -105,14 +131,22 @@ class RideGame {
   final List<ScoreEffect> effects = [];
   final Map<int, double> _windowStart = {};
 
+  /// While a rocket runs: when it may end (it ends at the next split after this time) and when it started.
+  double? rocketUntil;
+  double rocketFrom = 0;
+
   /// Test counters.
   int unfair = 0;
   int wrongSigns = 0;
   int builtOnScreen = 0;
+  int livesLostInRocket = 0;
+  int rockets = 0;
   double minSpare = double.infinity;
   final List<RideLifeReason> lifeReasons = [];
 
   double get visibleAhead => cfg.screenWidth - cfg.trainX;
+  bool get rocket => rocketUntil != null;
+  double get rocketLeft => rocketUntil == null ? 0 : math.max(0, rocketUntil! - time);
   int get multiplier => math.min(cfg.comboMax, 1 + streak ~/ cfg.comboEvery);
 
   Junction? junction(int i) {
@@ -153,21 +187,31 @@ class RideGame {
       surely = List.of(before);
       maybe = List.of(before);
     } else {
-      surely = prev!.before!.where((c) => c != prev.stations[prev.need]).toList();
+      surely = prev!.before!.where((c) => !prev.needs.any((a) => prev.stations[a] == c)).toList();
       maybe = [...prev.before!, prev.board];
     }
-    final TrainColor needCol = _pick(surely);
+    final bool giftsOn = i >= cfg.giftsFrom;
+    final bool twoRight = giftsOn && surely.length >= 2 && _rng.nextDouble() < cfg.doubleChance;
+    final List<TrainColor> needCols = [];
+    while (needCols.length < (twoRight ? 2 : 1)) {
+      needCols.add(surely.removeAt(_rng.nextInt(surely.length)));
+    }
     final List<TrainColor> others = pal.where((c) => !maybe.contains(c)).toList();
     // The first junction of a level that brings more tracks always shows the most it allows.
     final bool intro = cfg.stages.any((s) => s.at == i && s.arms != null);
     final int want = intro ? stg.arms.keys.reduce(math.max) : _pickArms(stg.arms);
-    final int arms = math.min(want, others.length + 1);
-    final List<TrainColor> wrong = [];
-    while (wrong.length < arms - 1) {
-      wrong.add(others.removeAt(_rng.nextInt(others.length)));
+    final int arms = math.max(needCols.length, math.min(want, others.length + needCols.length));
+    final List<TrainColor> stations = [];
+    while (stations.length < arms - needCols.length) {
+      stations.add(others.removeAt(_rng.nextInt(others.length)));
     }
-    final int need = _rng.nextInt(arms);
-    final List<TrainColor> stations = [...wrong]..insert(need, needCol);
+    for (final TrainColor c in needCols) {
+      stations.insert(_rng.nextInt(stations.length + 1), c);
+    }
+    final List<int> needs = [
+      for (int a = 0; a < arms; a++)
+        if (needCols.contains(stations[a])) a,
+    ];
     final List<TrainColor> boardFrom = pal.where((c) => !maybe.contains(c)).toList();
     final TrainColor board = _pick(boardFrom);
 
@@ -187,13 +231,22 @@ class RideGame {
       length: cfg.armLength,
       offsets: cfg.armOffsets[arms]!,
       stations: stations,
-      need: need,
+      needs: needs,
       board: board,
       lever: _rng.nextInt(arms),
       react: needTime(react, arms),
       rush: cfg.inRush(i),
     )..before = before == null ? null : List.of(before);
-    if (stg.roadworks && _rng.nextDouble() < cfg.roadworksChance) {
+    if (twoRight) {
+      j.gift = _makeGift(j, needs[_rng.nextInt(needs.length)], bait: false);
+    } else if (giftsOn && arms > 1 && _rng.nextDouble() < cfg.baitChance) {
+      final List<int> wrongArms = [
+        for (int a = 0; a < arms; a++)
+          if (a != j.need) a,
+      ];
+      j.gift = _makeGift(j, wrongArms[_rng.nextInt(wrongArms.length)], bait: true);
+    }
+    if (j.gift == null && stg.roadworks && _rng.nextDouble() < cfg.roadworksChance) {
       j.roadworks = true;
       j._closedPick = _rng.nextDouble();
       final double rt = math.max(cfg.revealBefore, j.react + cfg.tapLead + cfg.minRevealLead);
@@ -205,6 +258,13 @@ class RideGame {
     junctions.add(j);
     return j;
   }
+
+  Gift _makeGift(Junction j, int arm, {required bool bait}) => Gift(
+    arm: arm,
+    kind: _rng.nextDouble() < cfg.lifeGiftChance ? GiftKind.life : GiftKind.rocket,
+    bait: bait,
+    x: j.split + j.length * cfg.giftAt,
+  );
 
   /// The next junction the lever works on.
   Junction? get active {
@@ -268,11 +328,18 @@ class RideGame {
 
   /// The best track from what the player can see right now.
   int bestArm(Junction j) {
+    if (rocket) {
+      // every track is right: take the gift if there is one
+      return j.gift?.arm ?? j.lever;
+    }
+    if (j.gift != null && !j.gift!.bait) {
+      return j.gift!.arm;
+    }
     if (j.revealed && j.closed == j.need) {
       // the needed track is closed: any open track is a detour
       return j.lever != j.closed ? j.lever : (j.need + 1) % j.arms;
     }
-    return j.need;
+    return j.needs.contains(j.lever) ? j.lever : j.need;
   }
 
   /// Perfect-player autopilot (tests and demo).
@@ -331,6 +398,9 @@ class RideGame {
   ];
 
   void _loseLife(RideLifeReason reason, TrainColor? station, double x, double y) {
+    if (rocket) {
+      livesLostInRocket++;
+    }
     lives--;
     streak = 0;
     lastLoss = RideLoss(reason, station);
@@ -356,8 +426,12 @@ class RideGame {
       return;
     }
     time += dt;
-    final double target = cfg.speed.at(passed);
-    speed = math.min(target, speed + (target - speed) * math.min(1, dt * 1.5) + 0.0001);
+    final double base = cfg.speed.at(passed);
+    if (rocket) {
+      speed = math.min(base * cfg.rocketSpeedMul, speed + base * 6 * dt);
+    } else {
+      speed = math.min(base, speed + (base - speed) * math.min(1, dt * 1.5) + 0.0001);
+    }
     headX += speed * dt;
     if (autopilot) {
       botStep();
@@ -385,11 +459,20 @@ class RideGame {
       if (j.locked == null && headX >= j.split) {
         _passSplit(j);
       }
+      final Gift? g = j.gift;
+      if (g != null && !g.taken && j.locked == g.arm && headX >= g.x) {
+        _takeGift(j, g);
+      }
       if (j.locked != null && j.locked == j.closed && !j.hit && headX >= j.split + cfg.barrierAt) {
         j.hit = true;
-        j.served = true;
         final double bx = j.split + cfg.barrierAt;
-        _loseLife(RideLifeReason.closedTrack, null, bx, armY(j, j.locked!, bx));
+        if (j.rocket) {
+          // a rocket smashes through
+          effects.add(ScoreEffect(kind: ScoreEffectKind.poof, x: bx, y: armY(j, j.locked!, bx), time: time));
+        } else {
+          j.served = true;
+          _loseLife(RideLifeReason.closedTrack, null, bx, armY(j, j.locked!, bx));
+        }
       }
       final double sx = j.split + j.length * cfg.stationAt;
       if (j.locked != null && !j.served && headX >= sx) {
@@ -400,21 +483,59 @@ class RideGame {
     effects.removeWhere((e) => time - e.time >= 1.4);
   }
 
+  void _takeGift(Junction j, Gift g) {
+    g.taken = true;
+    g.takenT = time;
+    final double y = armY(j, g.arm, g.x) - 34;
+    if (g.bait && !j.rocket) {
+      events.add(const TrapSprung());
+      effects.add(ScoreEffect(kind: ScoreEffectKind.trap, x: g.x, y: y, time: time));
+      return;
+    }
+    events.add(GiftTaken(g.kind));
+    if (g.kind == GiftKind.life) {
+      if (lives < cfg.lives) {
+        lives++;
+        effects.add(ScoreEffect(kind: ScoreEffectKind.extraLife, x: g.x, y: y, time: time));
+      } else {
+        score += cfg.fullLifePoints;
+        effects.add(ScoreEffect(kind: ScoreEffectKind.points, x: g.x, y: y, time: time, points: cfg.fullLifePoints));
+      }
+    } else {
+      rockets++;
+      if (!rocket) {
+        rocketFrom = time;
+      }
+      rocketUntil = math.max(rocketUntil ?? 0, time + cfg.rocketDuration);
+      events.add(const RideBanner(GameBanner.rocket));
+    }
+  }
+
   void _passSplit(Junction j) {
     j.locked = j.lever;
+    j.rocket = rocket;
+    // the rocket ends right after a split, so the next junction gets its full time at normal speed
+    if (rocket && time >= rocketUntil!) {
+      rocketUntil = null;
+      speed = cfg.speed.at(j.index + 1);
+      events.add(const RocketEnded());
+    }
     // fairness: time from "lever works here, sign visible, barrier shown" to the deadline
-    final double avail = [_windowStart[j.index] ?? 0, j.signT ?? double.infinity, j.revealT ?? 0].reduce(math.max);
-    final double spare = (time - cfg.tapLead) - avail - j.react;
-    minSpare = math.min(minSpare, spare);
-    if (spare < -0.02) {
-      unfair++;
+    if (!j.rocket) {
+      final double avail = [_windowStart[j.index] ?? 0, j.signT ?? double.infinity, j.revealT ?? 0].reduce(math.max);
+      final double spare = (time - cfg.tapLead) - avail - j.react;
+      minSpare = math.min(minSpare, spare);
+      if (spare < -0.02) {
+        unfair++;
+      }
     }
     _windowStart[j.index + 1] = time;
     final Junction? nx = junction(j.index + 1);
-    final bool ok = j.locked == j.need && j.closed != j.locked;
+    // in a rocket every track is right: the passengers of the first right track get off
+    j.cargo = j.needs.contains(j.locked) && j.closed != j.locked ? j.locked : (j.rocket ? j.need : null);
     if (nx != null) {
-      nx.before = ok
-          ? [for (final TrainColor c in j.before!) c == j.stations[j.need] ? j.board : c]
+      nx.before = j.cargo != null
+          ? [for (final TrainColor c in j.before!) c == j.stations[j.cargo!] ? j.board : c]
           : List.of(j.before!);
     }
     passed = j.index + 1;
@@ -435,12 +556,13 @@ class RideGame {
     final double y = armY(j, j.locked!, sx) + (j.offsets[j.locked!] <= 0 ? -66 : -24);
     // sanity: the needed colour is on board, the other ones are not
     for (int a = 0; a < j.arms; a++) {
-      if ((a == j.need) != cars.contains(j.stations[a])) {
+      if (j.needs.contains(a) != cars.contains(j.stations[a])) {
         wrongSigns++;
       }
     }
-    if (j.locked == j.need) {
-      final int k = cars.indexOf(col);
+    if (j.cargo != null) {
+      final TrainColor out = j.stations[j.cargo!];
+      final int k = cars.indexOf(out);
       cars[k] = j.board;
       streak++;
       delivered++;
@@ -448,7 +570,7 @@ class RideGame {
       score += cfg.points * m;
       events.add(PassengersDelivered(junction: j.index, car: k, multiplier: m));
       effects.add(
-        ScoreEffect(kind: ScoreEffectKind.points, x: sx, y: y, time: time, points: cfg.points * m, color: col),
+        ScoreEffect(kind: ScoreEffectKind.points, x: sx, y: y, time: time, points: cfg.points * m, color: out),
       );
     } else if (j.closed == j.need) {
       events.add(const DetourTaken());

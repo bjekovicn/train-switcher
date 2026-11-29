@@ -17,4 +17,9 @@ enum GameSound {
 
   /// Roadworks appear.
   warn,
+
+  /// Ride gifts: a life, a rocket, a bait gift.
+  gift,
+  rocket,
+  trap,
 }

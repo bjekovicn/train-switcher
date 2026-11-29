@@ -8,6 +8,7 @@ import '/core/extensions/context_extensions.dart';
 import '/ui/ride/state/ride/ride_cubit.dart';
 import '/ui/ride/state/ride/ride_state.dart';
 import '/ui/ride/widgets/ride_painter.dart';
+import '/ui/ride/widgets/rocket_bar.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/banner_pop.dart';
 import '/ui/shared/widgets/game_hud.dart';
@@ -90,6 +91,8 @@ class _RideViewState extends State<RideView> {
                           colors: context.colors,
                           scoreStyle: context.textTheme.titleMedium!,
                           detourText: context.l10n.detour,
+                          extraLifeText: context.l10n.extraLife,
+                          trapText: context.l10n.trap,
                           now: cubit.game.time,
                           lastFlip: cubit.lastFlip,
                           carFlash: cubit.carFlash,
@@ -115,6 +118,7 @@ class _RideViewState extends State<RideView> {
                     onPause: cubit.pause,
                   ),
                 ),
+                if (state.rocket > 0) Positioned(left: 0, right: 0, top: 72, child: RocketBar(left: state.rocket)),
                 Positioned(
                   left: 0,
                   right: 0,
