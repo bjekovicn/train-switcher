@@ -75,6 +75,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.trainOrange,
     required this.trainWhite,
     required this.trainBlack,
+    required this.playGradient,
   });
 
   static const AppColors dark = AppColors(
@@ -147,6 +148,7 @@ class AppColors extends ThemeExtension<AppColors> {
     trainOrange: AppPalette.orange,
     trainWhite: AppPalette.snow,
     trainBlack: AppPalette.coal,
+    playGradient: [AppPalette.yellow, AppPalette.orange],
   );
 
   final Color background;
@@ -232,6 +234,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color trainOrange;
   final Color trainWhite;
   final Color trainBlack;
+
+  /// The Play button on the home screen.
+  final List<Color> playGradient;
 
   @override
   AppColors copyWith() => this;

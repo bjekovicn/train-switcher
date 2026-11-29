@@ -1,5 +1,10 @@
 abstract final class AppRoutes {
-  static const String menu = '/';
-  static const String endless = '/endless';
+  static const String home = '/';
   static const String ride = '/ride';
+  static const String info = '/info';
+  static const String suggestions = '/suggestions';
+  static const String settings = '/settings';
+
+  // The endless mode is hidden for the first release; its code stays in the repo.
+  // static const String endless = '/endless';
 }

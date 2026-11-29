@@ -29,6 +29,13 @@ enum GameSound {
   /// The shield took a mistake.
   shieldPop,
 
+  /// Extra car joins, and uncouples.
+  carJoin,
+  carLeft,
+
+  /// A tap on the speedometer.
+  boost,
+
   /// The ride train's own horn, now and then: a short and a long two-note blast.
   horn,
 }

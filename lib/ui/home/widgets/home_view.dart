@@ -1,0 +1,47 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '/core/config/app_routes.dart';
+import '/core/extensions/context_extensions.dart';
+import '/ui/home/state/home/home_cubit.dart';
+import '/ui/home/state/home/home_state.dart';
+import '/ui/home/widgets/home_app_bar.dart';
+import '/ui/home/widgets/leaderboard_panel.dart';
+import '/ui/home/widgets/play_button.dart';
+import '/ui/shared/widgets/game_stage.dart';
+
+/// Home: app bar (how to play, suggestions, settings), the Play button and the leaderboard under it.
+class HomeView extends StatelessWidget {
+  const HomeView({super.key});
+
+  Future<void> _play(BuildContext context) async {
+    final HomeCubit cubit = context.read<HomeCubit>();
+    await Navigator.of(context).pushNamed(AppRoutes.ride);
+    await cubit.refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GameStage(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+        child: Column(
+          children: [
+            const HomeAppBar(),
+            const SizedBox(height: 10),
+            BlocSelector<HomeCubit, HomeState, int>(
+              selector: (s) => s.best,
+              builder: (context, best) => PlayButton(
+                label: context.l10n.play,
+                subtitle: best > 0 ? context.l10n.bestScore(best) : null,
+                onPressed: () => _play(context),
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Expanded(child: LeaderboardPanel()),
+          ],
+        ),
+      ),
+    );
+  }
+}

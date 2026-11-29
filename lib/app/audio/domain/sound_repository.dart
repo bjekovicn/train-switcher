@@ -4,11 +4,15 @@ abstract interface class SoundRepository {
   /// Prepares every sound. Safe to call more than once.
   Future<void> init();
 
-  /// Plays a sound; does nothing while muted or when the sound cannot be played.
+  /// Plays a sound effect; does nothing while effects are off or when the sound cannot be played.
   void play(GameSound sound);
 
-  /// Background music (one synthesized loop) on or off. Stays off while muted.
+  /// The game asks for background music (one synthesized loop) or stops it. It plays only while
+  /// music is on in the settings.
   void music({required bool on});
 
-  set muted(bool value);
+  /// Settings: music and sound effects, each on or off.
+  set musicOn(bool value);
+
+  set effectsOn(bool value);
 }

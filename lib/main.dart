@@ -6,10 +6,13 @@ import '/core/config/app_routes.dart';
 import '/core/config/dependencies_config.dart';
 import '/core/gen/l10n/app_localizations.dart';
 import '/core/theme/app_theme.dart';
-import '/ui/endless/screens/endless_screen.dart';
-import '/ui/menu/screens/menu_screen.dart';
+import '/ui/home/screens/home_screen.dart';
+import '/ui/info/screens/info_screen.dart';
 import '/ui/ride/screens/ride_screen.dart';
+import '/ui/settings/screens/settings_screen.dart';
 import '/ui/shared/state/settings/settings_cubit.dart';
+import '/ui/shared/state/settings/settings_state.dart';
+import '/ui/suggestions/screens/suggestions_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,18 +30,26 @@ class SwitchmanApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [BlocProvider(create: (_) => getIt<SettingsCubit>())],
-      child: MaterialApp(
-        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.dark,
-        localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
-        supportedLocales: AppLocalizations.supportedLocales,
-        initialRoute: AppRoutes.menu,
-        routes: {
-          AppRoutes.menu: (_) => const MenuScreen(),
-          AppRoutes.endless: (_) => const EndlessScreen(),
-          AppRoutes.ride: (_) => const RideScreen(),
-        },
+      child: BlocSelector<SettingsCubit, SettingsState, String?>(
+        selector: (s) => s.languageCode,
+        builder: (context, code) => MaterialApp(
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.dark,
+          locale: code == null ? null : Locale(code),
+          localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
+          supportedLocales: AppLocalizations.supportedLocales,
+          initialRoute: AppRoutes.home,
+          routes: {
+            AppRoutes.home: (_) => const HomeScreen(),
+            AppRoutes.ride: (_) => const RideScreen(),
+            AppRoutes.info: (_) => const InfoScreen(),
+            AppRoutes.suggestions: (_) => const SuggestionsScreen(),
+            AppRoutes.settings: (_) => const SettingsScreen(),
+            // The endless mode is hidden for the first release; its code stays in the repo.
+            // AppRoutes.endless: (_) => const EndlessScreen(),
+          },
+        ),
       ),
     );
   }

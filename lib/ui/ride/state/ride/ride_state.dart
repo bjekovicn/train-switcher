@@ -24,6 +24,11 @@ class RideState extends Equatable {
     this.shield = 0,
     this.slow = 0,
     this.magnet = 0,
+    this.car = 0,
+    this.kmh = 0,
+    this.canBoost = false,
+    this.boosts = 0,
+    this.maxKmh = 0,
   });
 
   final int score;
@@ -49,6 +54,15 @@ class RideState extends Equatable {
   final double slow;
   final double magnet;
 
+  /// Extra car time left, 0..1 (0 = none or leaving).
+  final double car;
+
+  /// Speedometer: km/h now, whether a tap still adds speed, taps so far, top speed of the game.
+  final int kmh;
+  final bool canBoost;
+  final int boosts;
+  final int maxKmh;
+
   RideState copyWith({
     int? score,
     int? lives,
@@ -67,6 +81,11 @@ class RideState extends Equatable {
     double? shield,
     double? slow,
     double? magnet,
+    double? car,
+    int? kmh,
+    bool? canBoost,
+    int? boosts,
+    int? maxKmh,
   }) => RideState(
     score: score ?? this.score,
     lives: lives ?? this.lives,
@@ -86,6 +105,11 @@ class RideState extends Equatable {
     shield: shield ?? this.shield,
     slow: slow ?? this.slow,
     magnet: magnet ?? this.magnet,
+    car: car ?? this.car,
+    kmh: kmh ?? this.kmh,
+    canBoost: canBoost ?? this.canBoost,
+    boosts: boosts ?? this.boosts,
+    maxKmh: maxKmh ?? this.maxKmh,
   );
 
   @override
@@ -102,6 +126,11 @@ class RideState extends Equatable {
     shield,
     slow,
     magnet,
+    car,
+    kmh,
+    canBoost,
+    boosts,
+    maxKmh,
     paused,
     over,
     loss,

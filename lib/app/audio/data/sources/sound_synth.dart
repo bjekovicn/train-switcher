@@ -73,6 +73,16 @@ class SoundSynth {
       case GameSound.slow:
         _tone(buf, 0, 700, 0.9, _Wave.sine, 0.1, slide: 220);
         _tone(buf, 0, 705, 0.9, _Wave.triangle, 0.05, slide: 224);
+      case GameSound.carJoin:
+        for (int i = 0; i < 4; i++) {
+          _tone(buf, i * 0.07, const [392.0, 523.0, 659.0, 784.0][i], 0.14, _Wave.triangle, 0.1);
+        }
+        _tone(buf, 0, 1100, 0.08, _Wave.square, 0.04);
+      case GameSound.carLeft:
+        _tone(buf, 0, 600, 0.25, _Wave.triangle, 0.08, slide: 300);
+      case GameSound.boost:
+        _tone(buf, 0, 260, 0.35, _Wave.sawtooth, 0.07, slide: 620);
+        _tone(buf, 0, 520, 0.2, _Wave.triangle, 0.05, slide: 900);
       case GameSound.magnet:
         for (int i = 0; i < 3; i++) {
           _tone(buf, i * 0.12, 300, 0.2, _Wave.square, 0.05, slide: 600);
@@ -93,6 +103,7 @@ class SoundSynth {
     GameSound.horn => 1.15,
     GameSound.slow => 0.95,
     GameSound.magnet => 0.5,
+    GameSound.carJoin => 0.5,
     _ => 0.4,
   };
 

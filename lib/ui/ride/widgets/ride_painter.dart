@@ -21,7 +21,7 @@ class RidePainter extends CustomPainter {
     required this.game,
     required this.colors,
     required this.scoreStyle,
-    required this.detourText,
+    required this.extraCarText,
     required this.extraLifeText,
     required this.trapText,
     required this.shieldText,
@@ -36,7 +36,7 @@ class RidePainter extends CustomPainter {
   final RideGame game;
   final AppColors colors;
   final TextStyle scoreStyle;
-  final String detourText;
+  final String extraCarText;
   final String extraLifeText;
   final String trapText;
   final String shieldText;
@@ -70,7 +70,7 @@ class RidePainter extends CustomPainter {
     final Junction? act = game.active;
     final bool inTunnel = game.tunnelAt(game.headX) != null;
     for (final Junction j in game.junctions) {
-      final double sx = j.split - cfg.signLead;
+      final double sx = j.split - j.signLead;
       // in a tunnel the signs ahead stay dark
       if (sx > camX - 60 && sx < camX + size.width + 60 && !(inTunnel && sx > game.headX)) {
         _sign(canvas, j, j == act);
@@ -90,6 +90,7 @@ class RidePainter extends CustomPainter {
     _magnetFx(canvas);
     _train(canvas);
     _shieldBubble(canvas);
+    _extraCarRing(canvas);
     if (act != null && !inTunnel) {
       final (int, double, int)? f = lastFlip != null && lastFlip!.$1 == act.index ? lastFlip : null;
       final double? age = f == null ? null : now - f.$2;
@@ -216,6 +217,8 @@ class RidePainter extends CustomPainter {
           _hourglassIcon(canvas, a);
         case GiftKind.magnet:
           _magnetIcon(canvas, a);
+        case GiftKind.car:
+          _carIcon(canvas, a);
       }
       canvas.restore();
     }
@@ -294,6 +297,45 @@ class RidePainter extends CustomPainter {
       ..drawRect(const Rect.fromLTWH(-7, 7.5, 14, 2.5), PaintKit.fill(colors.hourglass, a))
       ..drawPath(glass, PaintKit.stroke(colors.shieldLight, 1.6, a))
       ..drawPath(sand, PaintKit.fill(colors.shield, a));
+  }
+
+  // Extra car: a little green car with a plus.
+  void _carIcon(Canvas canvas, double a) {
+    canvas
+      ..drawRRect(PaintKit.rr(-9, -5, 18, 10, 3), PaintKit.fill(colors.success, a))
+      ..drawCircle(const Offset(-5, 6), 2.2, PaintKit.fill(colors.coupler, a))
+      ..drawCircle(const Offset(5, 6), 2.2, PaintKit.fill(colors.coupler, a))
+      ..drawLine(
+        const Offset(-3.5, 0),
+        const Offset(3.5, 0),
+        PaintKit.stroke(colors.text, 2, a)..strokeCap = StrokeCap.round,
+      )
+      ..drawLine(
+        const Offset(0, -3.5),
+        const Offset(0, 3.5),
+        PaintKit.stroke(colors.text, 2, a)..strokeCap = StrokeCap.round,
+      );
+  }
+
+  // The extra car rides with a ring in its colour; it blinks while it is about to leave.
+  void _extraCarRing(Canvas canvas) {
+    final ExtraCar? ex = game.extra;
+    if (ex == null) {
+      return;
+    }
+    final List<TrackPoint> pos = game.carPositions();
+    final TrackPoint p = pos[math.min(pos.length - 1, game.cars.length)];
+    final double k = math.min(1, (game.time - ex.from) / 0.5);
+    final bool going = ex.leaving || ex.delivering != null;
+    final double blink = going ? 0.35 + 0.65 * math.cos(now * 8).abs() : 1;
+    final Color col = colors.train(ex.color);
+    canvas
+      ..save()
+      ..translate(p.x, p.y)
+      ..rotate(p.angle)
+      ..drawRRect(PaintKit.rr(-17, -13, 34, 26, 9), PaintKit.glow(col.withValues(alpha: 0.5 * blink), 6))
+      ..drawRRect(PaintKit.rr(-17, -13, 34, 26, 9), PaintKit.stroke(col, 2, blink * (0.5 + 0.5 * (1 - k))))
+      ..restore();
   }
 
   void _magnetIcon(Canvas canvas, double a) {
@@ -663,7 +705,7 @@ class RidePainter extends CustomPainter {
   }
 
   void _sign(Canvas canvas, Junction j, bool isActive) {
-    final double x = j.split - cfg.signLead;
+    final double x = j.split - j.signLead;
     const double bw = 50;
     final double rowH = game.signRowHeight(j.arms);
     final double bh = 10 + rowH * j.arms;
@@ -689,10 +731,6 @@ class RidePainter extends CustomPainter {
       canvas.drawCircle(Offset(x + 9, ry), r, PaintKit.fill(col));
       if (PaintKit.isDark(col)) {
         canvas.drawCircle(Offset(x + 9, ry), r, PaintKit.stroke(colors.outline, 1.6));
-      }
-      // your track is closed: every open track is fine (detour), marked with a green ring
-      if (j.revealed && j.closed == j.need && a != j.closed) {
-        canvas.drawCircle(Offset(x + 9, ry), r + 3, PaintKit.stroke(colors.success, 2.6));
       }
       if (j.revealed && j.closed == a) {
         canvas
@@ -779,14 +817,26 @@ class RidePainter extends CustomPainter {
             Offset(e.x, e.y),
             k,
           );
-        case ScoreEffectKind.detour:
+        case ScoreEffectKind.extraCar:
           paintFloatingText(
             canvas,
             colors,
-            '$detourText +${e.points}',
-            scoreStyle.copyWith(color: colors.success),
+            extraCarText,
+            scoreStyle.copyWith(color: e.color == null ? colors.success : colors.train(e.color!)),
             Offset(e.x, e.y),
             k,
+          );
+        case ScoreEffectKind.carLeft:
+          // the uncoupled extra car stays behind and fades away
+          paintCar(
+            canvas,
+            colors,
+            TrackPoint(e.x, e.y, e.angle),
+            colors.train(e.color!),
+            CarKind.passenger,
+            length: cfg.carLength,
+            width: cfg.carWidth,
+            alpha: math.max(0, 1 - k),
           );
         case ScoreEffectKind.miss:
           paintFloatingText(canvas, colors, '✕', scoreStyle.copyWith(color: colors.danger), Offset(e.x, e.y), k);

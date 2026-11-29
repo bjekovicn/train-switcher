@@ -3,7 +3,16 @@ import 'package:fpdart/fpdart.dart';
 import '/core/error_handling/failure.dart';
 
 abstract interface class SettingsRepository {
-  bool get soundOn;
+  bool get musicOn;
 
-  Future<Either<Failure, Unit>> setSoundOn(bool on);
+  bool get effectsOn;
+
+  /// Language code chosen in the settings; null follows the phone's language.
+  String? get languageCode;
+
+  Future<Either<Failure, Unit>> setMusicOn(bool on);
+
+  Future<Either<Failure, Unit>> setEffectsOn(bool on);
+
+  Future<Either<Failure, Unit>> setLanguageCode(String? code);
 }
