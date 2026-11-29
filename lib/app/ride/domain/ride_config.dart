@@ -88,6 +88,13 @@ class RideConfig {
     this.rocketSpeedMul = 3,
     this.rocketDuration = 4,
     this.giftAt = 0.28,
+    this.maxWaiting = 3,
+    this.tunnelsFrom = 14,
+    this.tunnelChance = 0.14,
+    this.tunnelTime = 2,
+    this.tunnelLight = 120,
+    this.tunnelExitLead = 0.15,
+    this.dayNightJunctions = 40,
     this.stages = defaultStages,
   });
 
@@ -171,6 +178,23 @@ class RideConfig {
 
   /// Gift position along a track (0..1), before the station.
   final double giftAt;
+
+  /// People waiting on each platform (1..[maxWaiting]). They board when the station is served;
+  /// points = [points] × waiting × combo.
+  final int maxWaiting;
+
+  /// Tunnels: a dark stretch of line before a junction (from [tunnelsFrom], chance [tunnelChance],
+  /// [tunnelTime] s long). Inside, the headlight shows only [tunnelLight] units ahead, so the sign is
+  /// seen later. A tunnel ends at least react + [tapLead] + [tunnelExitLead] s before the split, so
+  /// the time guarantee still holds.
+  final int tunnelsFrom;
+  final double tunnelChance;
+  final double tunnelTime;
+  final double tunnelLight;
+  final double tunnelExitLead;
+
+  /// Day and night: one full cycle every [dayNightJunctions] junctions (looks only).
+  final int dayNightJunctions;
   final List<RideStage> stages;
 
   static const List<TrainColor> sixColours = [

@@ -78,6 +78,12 @@ class Junction {
 
   Gift? gift;
 
+  /// People waiting on each platform.
+  List<int> waiting = const [];
+
+  /// A dark stretch of line before the split: world x where it starts and ends.
+  (double, double)? tunnel;
+
   /// Passed during a rocket: every track is right.
   bool rocket = false;
 
@@ -140,12 +146,32 @@ class RideGame {
   int wrongSigns = 0;
   int builtOnScreen = 0;
   int livesLostInRocket = 0;
+  int tunnels = 0;
   int rockets = 0;
   double minSpare = double.infinity;
   final List<RideLifeReason> lifeReasons = [];
 
   double get visibleAhead => cfg.screenWidth - cfg.trainX;
   bool get rocket => rocketUntil != null;
+
+  /// The tunnel at world x, if any.
+  (double, double)? tunnelAt(double x) {
+    for (final Junction j in junctions) {
+      final (double, double)? t = j.tunnel;
+      if (t != null && x >= t.$1 && x < t.$2) {
+        return t;
+      }
+    }
+    return null;
+  }
+
+  /// 0 = midday, 0.5 = midnight (looks only).
+  double get dayPhase {
+    final Junction? last = junction(passed - 1);
+    final double into = last == null ? 0 : ((headX - last.split) / 600).clamp(0.0, 1.0);
+    return ((passed + into) / cfg.dayNightJunctions) % 1;
+  }
+
   double get rocketLeft => rocketUntil == null ? 0 : math.max(0, rocketUntil! - time);
   int get multiplier => math.min(cfg.comboMax, 1 + streak ~/ cfg.comboEvery);
 
@@ -219,24 +245,38 @@ class RideGame {
     final double react = cfg.react.at(i);
     final double gapT = cfg.gapTime.at(i) * (cfg.inRush(i) ? cfg.rushGapMul : 1);
     final double prevJoin = prev?.join ?? 0;
-    final double gap = [
+    final List<int> waiting = [for (int a = 0; a < arms; a++) 1 + _rng.nextInt(cfg.maxWaiting)];
+    double gap = [
       cfg.signLead + cfg.minGap,
       v * gapT,
       v * (needTime(react, arms) + cfg.tapLead) - cfg.armLength,
     ].reduce(math.max);
+    final bool hasTunnel =
+        i >= cfg.tunnelsFrom && i > first + 1 && !cfg.inRush(i) && _rng.nextDouble() < cfg.tunnelChance;
+    final double exitBefore = v * (needTime(react, arms) + cfg.tapLead + cfg.tunnelExitLead);
+    if (hasTunnel) {
+      gap = math.max(gap, 30 + v * cfg.tunnelTime + exitBefore);
+    }
     final double split = i == first ? cfg.firstSplitAt : prevJoin + gap;
-    final Junction j = Junction(
-      index: i,
-      split: split,
-      length: cfg.armLength,
-      offsets: cfg.armOffsets[arms]!,
-      stations: stations,
-      needs: needs,
-      board: board,
-      lever: _rng.nextInt(arms),
-      react: needTime(react, arms),
-      rush: cfg.inRush(i),
-    )..before = before == null ? null : List.of(before);
+    final Junction j =
+        Junction(
+            index: i,
+            split: split,
+            length: cfg.armLength,
+            offsets: cfg.armOffsets[arms]!,
+            stations: stations,
+            needs: needs,
+            board: board,
+            lever: _rng.nextInt(arms),
+            react: needTime(react, arms),
+            rush: cfg.inRush(i),
+          )
+          ..before = before == null ? null : List.of(before)
+          ..waiting = waiting
+          ..tunnel = hasTunnel ? (split - exitBefore - v * cfg.tunnelTime, split - exitBefore) : null;
+    if (hasTunnel) {
+      tunnels++;
+    }
     if (twoRight) {
       j.gift = _makeGift(j, needs[_rng.nextInt(needs.length)], bait: false);
     } else if (giftsOn && arms > 1 && _rng.nextDouble() < cfg.baitChance) {
@@ -246,7 +286,7 @@ class RideGame {
       ];
       j.gift = _makeGift(j, wrongArms[_rng.nextInt(wrongArms.length)], bait: true);
     }
-    if (j.gift == null && stg.roadworks && _rng.nextDouble() < cfg.roadworksChance) {
+    if (j.gift == null && j.tunnel == null && stg.roadworks && _rng.nextDouble() < cfg.roadworksChance) {
       j.roadworks = true;
       j._closedPick = _rng.nextDouble();
       final double rt = math.max(cfg.revealBefore, j.react + cfg.tapLead + cfg.minRevealLead);
@@ -339,7 +379,14 @@ class RideGame {
       // the needed track is closed: any open track is a detour
       return j.lever != j.closed ? j.lever : (j.need + 1) % j.arms;
     }
-    return j.needs.contains(j.lever) ? j.lever : j.need;
+    // among right tracks, the one with more people waiting
+    int best = j.need;
+    for (final int a in j.needs) {
+      if (j.waiting[a] > j.waiting[best] || (j.waiting[a] == j.waiting[best] && a == j.lever)) {
+        best = a;
+      }
+    }
+    return best;
   }
 
   /// Perfect-player autopilot (tests and demo).
@@ -438,7 +485,8 @@ class RideGame {
     }
 
     for (final Junction j in List.of(junctions)) {
-      if (j.signT == null && j.split - cfg.signLead - 30 - headX <= visibleAhead) {
+      final double ahead = j.split - cfg.signLead - 30 - headX;
+      if (j.signT == null && ahead <= (tunnelAt(headX) != null ? cfg.tunnelLight : visibleAhead)) {
         j.signT = time;
       }
       // roadworks appear, often on the track the lever points to right now
@@ -567,11 +615,10 @@ class RideGame {
       streak++;
       delivered++;
       final int m = math.min(cfg.comboMax, 1 + (streak - 1) ~/ cfg.comboEvery);
-      score += cfg.points * m;
+      final int pts = cfg.points * j.waiting[j.cargo!] * m;
+      score += pts;
       events.add(PassengersDelivered(junction: j.index, car: k, multiplier: m));
-      effects.add(
-        ScoreEffect(kind: ScoreEffectKind.points, x: sx, y: y, time: time, points: cfg.points * m, color: out),
-      );
+      effects.add(ScoreEffect(kind: ScoreEffectKind.points, x: sx, y: y, time: time, points: pts, color: out));
     } else if (j.closed == j.need) {
       events.add(const DetourTaken());
       effects.add(ScoreEffect(kind: ScoreEffectKind.detour, x: sx, y: y, time: time));

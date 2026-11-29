@@ -26,6 +26,22 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.ink,
     required this.hillFar,
     required this.hillNear,
+    required this.skyDay,
+    required this.hillFarDay,
+    required this.hillNearDay,
+    required this.skyDusk,
+    required this.hillFarDusk,
+    required this.hillNearDusk,
+    required this.skyDawn,
+    required this.hillFarDawn,
+    required this.hillNearDawn,
+    required this.skin,
+    required this.tunnelWall,
+    required this.tunnelPortal,
+    required this.tunnelPortalRim,
+    required this.darkness,
+    required this.sun,
+    required this.moon,
     required this.tree,
     required this.treeLight,
     required this.trunk,
@@ -73,6 +89,22 @@ class AppColors extends ThemeExtension<AppColors> {
     ink: AppPalette.night,
     hillFar: AppPalette.hillFar,
     hillNear: AppPalette.hillNear,
+    skyDay: AppPalette.dayBlue,
+    hillFarDay: AppPalette.dayHillFar,
+    hillNearDay: AppPalette.dayHillNear,
+    skyDusk: AppPalette.duskViolet,
+    hillFarDusk: AppPalette.duskHillFar,
+    hillNearDusk: AppPalette.duskHillNear,
+    skyDawn: AppPalette.dawnIndigo,
+    hillFarDawn: AppPalette.dawnHillFar,
+    hillNearDawn: AppPalette.dawnHillNear,
+    skin: AppPalette.skinTone,
+    tunnelWall: AppPalette.slate,
+    tunnelPortal: AppPalette.nightButton,
+    tunnelPortalRim: AppPalette.stoneGrey,
+    darkness: AppPalette.blackout,
+    sun: AppPalette.yellow,
+    moon: AppPalette.railWhite,
     tree: AppPalette.pine,
     treeLight: AppPalette.pineLight,
     trunk: AppPalette.bark,
@@ -119,6 +151,28 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color ink;
   final Color hillFar;
   final Color hillNear;
+
+  /// Ride day and night: sky and hills at day, dusk and dawn (night uses background and hills).
+  final Color skyDay;
+  final Color hillFarDay;
+  final Color hillNearDay;
+  final Color skyDusk;
+  final Color hillFarDusk;
+  final Color hillNearDusk;
+  final Color skyDawn;
+  final Color hillFarDawn;
+  final Color hillNearDawn;
+
+  /// People waiting on a platform.
+  final Color skin;
+
+  /// Ride tunnels: walls, portals and the dark inside.
+  final Color tunnelWall;
+  final Color tunnelPortal;
+  final Color tunnelPortalRim;
+  final Color darkness;
+  final Color sun;
+  final Color moon;
   final Color tree;
   final Color treeLight;
   final Color trunk;
