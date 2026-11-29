@@ -158,7 +158,10 @@ class RideGame {
     }
     final TrainColor needCol = _pick(surely);
     final List<TrainColor> others = pal.where((c) => !maybe.contains(c)).toList();
-    final int arms = math.min(_pickArms(stg.arms), others.length + 1);
+    // The first junction of a level that brings more tracks always shows the most it allows.
+    final bool intro = cfg.stages.any((s) => s.at == i && s.arms != null);
+    final int want = intro ? stg.arms.keys.reduce(math.max) : _pickArms(stg.arms);
+    final int arms = math.min(want, others.length + 1);
     final List<TrainColor> wrong = [];
     while (wrong.length < arms - 1) {
       wrong.add(others.removeAt(_rng.nextInt(others.length)));
