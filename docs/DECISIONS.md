@@ -98,6 +98,8 @@ Prvo napravljen kao web prototip, pa prenesen u Flutter.
 - Garancije (testirane): tabla nikad ne laže i nikad se ne mijenja, uvijek postoji tačno jedan tačan krak, igrač uvijek ima bar `react` sekundi plus `tapSpacing` za svaki dodatni krak (više tapova), od trenutka kad poluga pređe na tu raskrsnicu i tabla je na ekranu, ništa se ne generiše na ekranu, a savršen igrač nikad ne gubi život.
 - Sve vrijednosti su u jednom configu (`lib/app/ride/domain/ride_config.dart`).
 - Za kasnije: noćna vožnja (vidi se samo dio pruge pod farom), teretni zadatak.
+- Izgled pruge i boje (Nick, 29.11. 18:04–18:54; testna app v15–v17): svijetlosivi tucanik, tamni pragovi (vezani za svijet, ne klize sa ekranom) i bijele šine sa tamnom ivicom. Danju plavo nebo, zelena brda i sunce; noć tamna. Dan i noć se smjenjuju svakih 20 raskrsnica. Vagoni su veći (32×22, razmak 37). Boje vagona koje se jasno razlikuju: crvena, žuta, bijela, crna, plava, zelena, a za 4 kraka još narandžasta i roze (umjesto ljubičaste).
+- Tap na brzinomjer odmah dodaje 10 km/h (do 100). Zato se svaka raskrsnica gradi i za brzinu koju tapovi mogu dostići.
 
 ## Flutter aplikacija (29.11.)
 - Samo landscape, preko cijelog ekrana. Svijet je 720×400 i skalira se na ekran.

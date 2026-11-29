@@ -47,8 +47,16 @@ abstract final class PaintKit {
   }
 
   /// Sleepers every [step] along a polyline.
-  static void sleepers(Canvas canvas, List<Offset> pts, Paint paint, double half, double width, double step) {
-    double acc = 0;
+  static void sleepers(
+    Canvas canvas,
+    List<Offset> pts,
+    Paint paint,
+    double half,
+    double width,
+    double step, [
+    double start = 0,
+  ]) {
+    double acc = start;
     for (int i = 1; i < pts.length; i++) {
       final Offset a = pts[i - 1];
       final Offset b = pts[i];

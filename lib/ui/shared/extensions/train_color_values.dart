@@ -9,7 +9,7 @@ extension TrainColorValues on AppColors {
     TrainColor.blue => trainBlue,
     TrainColor.yellow => trainYellow,
     TrainColor.green => trainGreen,
-    TrainColor.purple => trainPurple,
+    TrainColor.pink => trainPink,
     TrainColor.orange => trainOrange,
     TrainColor.white => trainWhite,
     TrainColor.black => trainBlack,

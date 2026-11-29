@@ -10,7 +10,7 @@ extension GameTexts on AppLocalizations {
     TrainColor.blue => colorBlue,
     TrainColor.yellow => colorYellow,
     TrainColor.green => colorGreen,
-    TrainColor.purple => colorPurple,
+    TrainColor.pink => colorPink,
     TrainColor.orange => colorOrange,
     TrainColor.white => colorWhite,
     TrainColor.black => colorBlack,

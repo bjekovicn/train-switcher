@@ -382,7 +382,7 @@ class RidePainter extends CustomPainter {
     final List<(Color, Color, Color)> skies = [
       (colors.skyDay, colors.hillFarDay, colors.hillNearDay),
       (colors.skyDusk, colors.hillFarDusk, colors.hillNearDusk),
-      (colors.background, colors.hillFar, colors.hillNear),
+      (colors.skyNight, colors.hillFarNight, colors.hillNearNight),
       (colors.skyDawn, colors.hillFarDawn, colors.hillNearDawn),
     ];
     final double f = ph * 4;
@@ -394,7 +394,7 @@ class RidePainter extends CustomPainter {
     final Color sky = Color.lerp(s0.$1, s1.$1, e)!;
     canvas.drawRect(Offset.zero & size, PaintKit.fill(sky));
     final double night = math.max(0, 1 - (ph - 0.5).abs() / 0.2);
-    final double day = math.max(0, 1 - math.min(ph, 1 - ph) / 0.2);
+    final double day = math.max(0, 1 - math.min(ph, 1 - ph) / 0.3);
     if (night > 0) {
       for (int k = 0; k < 40; k++) {
         final double x = (_hash(k * 3.1) * size.width - camX * 0.03) % size.width;
@@ -410,8 +410,8 @@ class RidePainter extends CustomPainter {
     }
     if (day > 0) {
       canvas
-        ..drawCircle(const Offset(560, 52), 17, PaintKit.glow(colors.sun.withValues(alpha: day), 12))
-        ..drawCircle(const Offset(560, 52), 17, PaintKit.fill(colors.sun, day));
+        ..drawCircle(const Offset(470, 48), 20, PaintKit.glow(colors.sun.withValues(alpha: math.min(1, day * 1.5)), 15))
+        ..drawCircle(const Offset(470, 48), 20, PaintKit.fill(colors.sun, math.min(1, day * 1.5)));
     }
     void layer(double k, double base, double a1, double f1, double a2, double f2, Color c) {
       final Path p = Path()..moveTo(0, size.height);
@@ -479,14 +479,25 @@ class RidePainter extends CustomPainter {
     if (cur < x1) {
       paths.add(([Offset(cur, cfg.trackY), Offset(x1, cfg.trackY)], true));
     }
-    final Paint sleeper = PaintKit.fill(colors.sleeper);
+    // gravel bed, dark sleepers and white rails with a dark edge: the track stands out on any sky
+    final Paint edge = PaintKit.stroke(colors.ballastEdge, 32);
+    final Paint bed = PaintKit.stroke(colors.ballast, 28);
+    for (final Paint p in [edge, bed]) {
+      for (final (List<Offset> pts, bool _) in paths) {
+        canvas.drawPath(PaintKit.offsetPath(pts, 0), p);
+      }
+    }
+    final Paint sleeper = PaintKit.fill(colors.rideSleeper);
     for (final (List<Offset> pts, bool _) in paths) {
-      PaintKit.sleepers(canvas, pts, sleeper, 11, 3.6, 13);
+      // a straight piece starts at the moving screen edge: its first sleeper snaps to the world grid
+      final double start = pts.length == 2 && pts[0].dy == pts[1].dy ? (13 - pts[0].dx % 13) % 13 : 0;
+      PaintKit.sleepers(canvas, pts, sleeper, 11, 4.4, 13, start);
     }
     for (final bool pass in [false, true]) {
       for (final (List<Offset> pts, bool on) in paths) {
         if (on == pass) {
-          PaintKit.rails(canvas, pts, on ? colors.rail : colors.railOff, 6, 2.6);
+          PaintKit.rails(canvas, pts, colors.railEdge, 6, 5);
+          PaintKit.rails(canvas, pts, on ? colors.rail : colors.rideRailOff, 6, 3);
         }
       }
     }

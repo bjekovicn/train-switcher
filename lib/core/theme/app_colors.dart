@@ -35,6 +35,14 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.skyDawn,
     required this.hillFarDawn,
     required this.hillNearDawn,
+    required this.skyNight,
+    required this.hillFarNight,
+    required this.hillNearNight,
+    required this.ballast,
+    required this.ballastEdge,
+    required this.rideSleeper,
+    required this.railEdge,
+    required this.rideRailOff,
     required this.skin,
     required this.tunnelWall,
     required this.tunnelPortal,
@@ -71,7 +79,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.trainBlue,
     required this.trainYellow,
     required this.trainGreen,
-    required this.trainPurple,
+    required this.trainPink,
     required this.trainOrange,
     required this.trainWhite,
     required this.trainBlack,
@@ -108,12 +116,20 @@ class AppColors extends ThemeExtension<AppColors> {
     skyDawn: AppPalette.dawnIndigo,
     hillFarDawn: AppPalette.dawnHillFar,
     hillNearDawn: AppPalette.dawnHillNear,
+    skyNight: AppPalette.nightSky,
+    hillFarNight: AppPalette.nightHillFar,
+    hillNearNight: AppPalette.nightHillNear,
+    ballast: AppPalette.gravel,
+    ballastEdge: AppPalette.gravelEdge,
+    rideSleeper: AppPalette.darkWood,
+    railEdge: AppPalette.railShadow,
+    rideRailOff: AppPalette.railDim,
     skin: AppPalette.skinTone,
     tunnelWall: AppPalette.slate,
     tunnelPortal: AppPalette.nightButton,
     tunnelPortalRim: AppPalette.stoneGrey,
     darkness: AppPalette.blackout,
-    sun: AppPalette.yellow,
+    sun: AppPalette.sunYellow,
     water: AppPalette.riverBlue,
     waterLight: AppPalette.riverLight,
     bridgeDeck: AppPalette.deckWood,
@@ -140,14 +156,14 @@ class AppColors extends ThemeExtension<AppColors> {
     leverBase: AppPalette.mist,
     shade: AppPalette.black,
     light: AppPalette.white,
-    trainRed: AppPalette.red,
-    trainBlue: AppPalette.blue,
-    trainYellow: AppPalette.yellow,
-    trainGreen: AppPalette.green,
-    trainPurple: AppPalette.purple,
-    trainOrange: AppPalette.orange,
-    trainWhite: AppPalette.snow,
-    trainBlack: AppPalette.coal,
+    trainRed: AppPalette.carRed,
+    trainBlue: AppPalette.carBlue,
+    trainYellow: AppPalette.carYellow,
+    trainGreen: AppPalette.carGreen,
+    trainPink: AppPalette.carPink,
+    trainOrange: AppPalette.carOrange,
+    trainWhite: AppPalette.carWhite,
+    trainBlack: AppPalette.carBlack,
     playGradient: [AppPalette.yellow, AppPalette.orange],
   );
 
@@ -182,6 +198,16 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color skyDawn;
   final Color hillFarDawn;
   final Color hillNearDawn;
+
+  /// Ride: night sky, and the track bed (gravel, dark sleepers, rails with a dark edge).
+  final Color skyNight;
+  final Color hillFarNight;
+  final Color hillNearNight;
+  final Color ballast;
+  final Color ballastEdge;
+  final Color rideSleeper;
+  final Color railEdge;
+  final Color rideRailOff;
 
   /// People waiting on a platform.
   final Color skin;
@@ -230,7 +256,7 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color trainBlue;
   final Color trainYellow;
   final Color trainGreen;
-  final Color trainPurple;
+  final Color trainPink;
   final Color trainOrange;
   final Color trainWhite;
   final Color trainBlack;

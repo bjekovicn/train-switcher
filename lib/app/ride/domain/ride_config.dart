@@ -53,9 +53,9 @@ class RideConfig {
     this.trainX = 190,
     this.trackY = 236,
     this.cars = 3,
-    this.carLength = 26,
-    this.carWidth = 18,
-    this.carSpacing = 31,
+    this.carLength = 32,
+    this.carWidth = 22,
+    this.carSpacing = 37,
     this.armLength = 340,
     this.armOffsets = const {
       2: [-64, 64],
@@ -119,7 +119,7 @@ class RideConfig {
     this.drawbridgeChance = 0.45,
     this.riverWidth = 46,
     this.drawbridgeAt = 72,
-    this.dayNightJunctions = 40,
+    this.dayNightJunctions = 20,
     this.stages = defaultStages,
   });
 
@@ -272,20 +272,21 @@ class RideConfig {
   final int dayNightJunctions;
   final List<RideStage> stages;
 
+  /// The six most distinct colours first (Nick, 29.11.): red, yellow, white, black, blue, green.
   static const List<TrainColor> sixColours = [
     TrainColor.red,
     TrainColor.yellow,
+    TrainColor.white,
+    TrainColor.black,
     TrainColor.blue,
     TrainColor.green,
-    TrainColor.purple,
-    TrainColor.orange,
   ];
 
   static const List<TrainColor> eightColours = [
     TrainColor.red,
     TrainColor.white,
     TrainColor.yellow,
-    TrainColor.purple,
+    TrainColor.pink,
     TrainColor.blue,
     TrainColor.orange,
     TrainColor.green,
