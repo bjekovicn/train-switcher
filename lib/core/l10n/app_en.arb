@@ -1,11 +1,6 @@
 {
   "@@locale": "en",
   "appTitle": "Switchman",
-  "menuSubtitle": "Two ways to play",
-  "modeEndless": "Endless",
-  "modeEndlessHint": "Set the switches and send every train to the station of its colour.",
-  "modeRide": "Ride",
-  "modeRideHint": "Drive your train and pick the right track at every junction.",
   "bestScore": "Best {score}",
   "play": "Play",
   "score": "SCORE",
@@ -16,8 +11,6 @@
   "mainMenu": "Main menu",
   "levels": "LEVELS",
   "levelNow": "now",
-  "muteSound": "Mute sound",
-  "unmuteSound": "Turn sound on",
   "lives": "{count} lives left",
   "wrongStationTitle": "Wrong station!",
   "crashTitle": "Crash!",
@@ -38,7 +31,13 @@
   "extraCar": "+1 car",
   "speedTap": "TAP +",
   "topSpeed": "Top speed {kmh} km/h",
-  "@topSpeed": {"placeholders": {"kmh": {"type": "int"}}},
+  "@topSpeed": {
+    "placeholders": {
+      "kmh": {
+        "type": "int"
+      }
+    }
+  },
   "kmh": "km/h",
   "rideHint": "Tap a track (or anywhere to switch to the next one). Take the track whose station colour is on your train.",
   "endlessHint": "Tap a switch to change its way. Every train goes to the station of its colour.",
@@ -125,5 +124,50 @@
         "type": "String"
       }
     }
-  }
+  },
+  "back": "Back",
+  "infoTitle": "How to play",
+  "infoGoalTitle": "Goal",
+  "infoGoal": "Your train drives on its own. Before every junction a sign shows the colour of each track's station. Take the track whose colour has passengers on your train: they get off and you score points. A wrong station costs a life, and you have three.",
+  "infoControlsTitle": "Controls",
+  "infoControls": "Tap a track or a row of the sign to take that track. A tap anywhere else moves the lever to the next track. Tap the speedometer to speed up to 100 km/h; after that the train speeds up on its own, up to 400 km/h.",
+  "infoGiftsTitle": "Gifts on the tracks",
+  "giftLife": "Life: one more life.",
+  "giftRocket": "Rocket: three times faster, and every track is right for a few seconds.",
+  "giftShield": "Shield: no mistake costs a life for a few seconds.",
+  "giftSlow": "Slow motion: half speed for a while.",
+  "giftMagnet": "Magnet: the right station also pulls in everyone waiting at the other platforms.",
+  "giftCar": "Extra car: a car in a new colour joins your train for a while.",
+  "infoBait": "Careful: a gift on a wrong track can be bait.",
+  "infoHazardsTitle": "Watch out",
+  "infoHazards": "Roadworks close a track and a raised bridge blocks the way. In a tunnel you cannot see the sign; it shows up as you come out.",
+  "infoOptionsTitle": "Options",
+  "infoOptions": "In the settings you can turn the music and the sound effects on or off and choose the language. The leaderboard shows the best points of this week and of all time, with the top speed of each game.",
+  "suggestTitle": "Suggestions",
+  "suggestText": "Have an idea for the game or found a bug? Write to us. We read every message.",
+  "suggestHint": "Your suggestion",
+  "suggestSend": "Send",
+  "suggestSending": "Sending…",
+  "suggestSent": "Thank you! Your suggestion was sent.",
+  "settingsTitle": "Settings",
+  "settingsMusic": "Music",
+  "settingsEffects": "Sound effects",
+  "settingsLanguage": "Language",
+  "languageSystem": "Phone language",
+  "leaderboard": "Leaderboard",
+  "periodWeek": "This week",
+  "periodAllTime": "All time",
+  "lbPlayer": "Player",
+  "lbTopSpeed": "Top speed",
+  "lbPoints": "Points",
+  "lbYou": "you",
+  "lbComingSoon": "The leaderboard is coming soon.",
+  "lbSignInHint": "Sign in with your games account to see the leaderboard. Your nickname comes from that account.",
+  "lbSignIn": "Sign in",
+  "lbOffline": "No internet. Your score will be sent when you are back online.",
+  "lbEmpty": "No scores yet. Be the first!",
+  "retry": "Try again",
+  "errorNetwork": "No internet connection. Try again later.",
+  "errorNotSignedIn": "You are not signed in.",
+  "errorNotConfigured": "This is not available yet."
 }

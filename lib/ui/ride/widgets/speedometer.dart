@@ -102,7 +102,7 @@ class _SpeedometerState extends State<Speedometer> with TickerProviderStateMixin
               ),
               if (widget.canBoost)
                 Positioned(
-                  bottom: -9,
+                  bottom: -15,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                     decoration: BoxDecoration(color: context.colors.accent, borderRadius: BorderRadius.circular(6)),

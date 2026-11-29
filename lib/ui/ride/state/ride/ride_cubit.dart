@@ -6,6 +6,7 @@ import 'package:injectable/injectable.dart';
 import '/app/audio/domain/game_sound.dart';
 import '/app/audio/domain/sound_repository.dart';
 import '/app/common/domain/game_mode.dart';
+import '/app/leaderboard/domain/leaderboard_repository.dart';
 import '/app/ride/domain/ride_event.dart';
 import '/app/ride/domain/ride_game.dart';
 import '/app/scores/domain/score_repository.dart';
@@ -14,12 +15,13 @@ import '/ui/ride/state/ride/ride_state.dart';
 /// Runs the ride simulation: the screen calls [tick] every frame and [tap] on a tap.
 @injectable
 class RideCubit extends Cubit<RideState> {
-  RideCubit(this._sounds, this._scores) : super(const RideState()) {
+  RideCubit(this._sounds, this._scores, this._leaderboard) : super(const RideState()) {
     _start();
   }
 
   final SoundRepository _sounds;
   final ScoreRepository _scores;
+  final LeaderboardRepository _leaderboard;
   late RideGame game;
 
   /// Junction, game time and lever position before the last tap (lever swing).
@@ -196,6 +198,8 @@ class RideCubit extends Cubit<RideState> {
 
   Future<void> _finish() async {
     final bool record = (await _scores.submit(GameMode.ride, game.score)).getOrElse((_) => false);
+    // Sent now, or kept and sent when the internet is back; the game never waits for it.
+    _leaderboard.submit(score: game.score, topKmh: game.maxKmh);
     emit(
       state.copyWith(
         over: true,

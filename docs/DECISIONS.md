@@ -81,28 +81,38 @@ Prvo napravljen kao web prototip, pa prenesen u Flutter.
 - Tačno jedan krak vodi do stanice čija je boja u vozu. Tu putnici izađu, uđu novi druge boje (vagon promijeni boju), i dobiješ bodove. Pogrešna stanica = gubiš život. 3 života, kombinacija kao u beskonačnom modu.
 - Biranje kraka (29.11.): tap na krak ili na red table bira baš taj krak; tap bilo gdje drugo pomjera polugu na sljedeći krak, odozgo prema dole, pa ukrug (na računaru i Space, strelice gore/dole). Poluga i bijeli krug sa strelicom stoje kod skretnice, isti kao u beskonačnom modu, sa istim metalnim „klak“ zvukom. Na tabli je žutim okvirom označen krak na koji poluga trenutno pokazuje. Vrijeme za reakciju se i dalje računa kao da igrač tapka ukrug, pa je uvijek dovoljno.
 - Pokloni (Nick, 29.11.), od 6. raskrsnice. Ponekad su dvije pruge ispravne (obje boje su u vozu) i na jednoj čeka poklon. Ponekad poklon stoji na pogrešnoj pruzi kao mamac: ko ga uzme, gubi život, a poklon nestaje („Trap!“). Poklon je život (+1, a pri punim životima +50 poena) ili raketa: voz ide 3x brže najmanje 4 s, svaka pruga je ispravna, ništa ne oduzima život, barijere se razbijaju i poeni teku. Raketa se gasi tek odmah poslije skretnice, pa sljedeća raskrsnica dobija puno vrijeme pri normalnoj brzini. Na raskrsnici sa poklonom nema radova.
-- Još tri poklona (Nick, 29.11.), isto pravilo: na ispravnoj pruzi ili kao mamac na pogrešnoj. Štit: traje 6 s (pred kraj blinka) i dok traje nijedna greška (pogrešna stanica, zatvorena pruga, podignut most) ne oduzima život; oko voza je plavi mjehur; novi štit produžava trajanje. Usporenje: 6 s voz ide upola brže (samo više vremena, nikad manje). Magnet: 5 s; pravu prugu i dalje moraš izabrati, a na pravoj stanici magnet uz animaciju povuče u voz putnike sa svih perona te raskrsnice (poeni za sve). Udio: život 25%, raketa 25%, štit 20%, usporenje 15%, magnet 15%.
+- Još tri poklona (Nick, 29.11.), isto pravilo: na ispravnoj pruzi ili kao mamac na pogrešnoj. Štit: traje 6 s (pred kraj blinka) i dok traje nijedna greška (pogrešna stanica, zatvorena pruga, podignut most) ne oduzima život; oko voza je plavi mjehur; novi štit produžava trajanje. Usporenje: 6 s voz ide upola brže (samo više vremena, nikad manje). Magnet: 5 s; pravu prugu i dalje moraš izabrati, a na pravoj stanici magnet uz animaciju povuče u voz putnike sa svih perona te raskrsnice (poeni za sve).
+- Poklon vagon (Nick, 29.11.): na kraj kompozicije se doda vagon u boji koja fali, pa je više pruga ispravno. Traje 12 s. Odlazi kad njegovi putnici izađu (jednom) ili kad mu istekne vrijeme; tada se otkači čim nijedna stanica pred tobom više nema njegovu boju (tabla se nikad ne mijenja ispod tebe). Udio poklona: život 20%, raketa 20%, štit 17%, vagon 17%, usporenje 13%, magnet 13%.
 - Putnici na peronu (Nick, 29.11.): na svakoj stanici čeka 1 do 3 putnika; ukrcaju se kad stanicu poslužiš, a poeni su 10 × broj putnika × kombo.
-- Tuneli (od 14. raskrsnice, ponekad; Nick, 29.11.): dug mrak, tabla se NIKAD ne vidi prije ulaska ni u tunelu; stoji iza izlaza. Ulaz je dovoljno daleko da je tabla van ekrana kad voz uđe. Poslije izlaza igrač ima 95% uobičajenog vremena (5% manje), nikad manje (Nick, 29.11. 14:05). U tunelu nema radova ni rusha.
+- Tuneli (od 14. raskrsnice, rijetko: 7%; Nick, 29.11.): dug mrak, tabla se NIKAD ne vidi prije ulaska ni u tunelu; stoji iza izlaza. Ulaz je dovoljno daleko da je tabla van ekrana kad voz uđe. Poslije izlaza igrač ima 95% uobičajenog vremena (5% manje), nikad manje (Nick, 29.11. 14:05). U tunelu nema radova ni rusha. Raskrsnica odmah iza tunela ima samo 2 kraka (Nick, 29.11.).
 - Dan i noć: puni krug na svakih 40 raskrsnica (dan, sumrak, noć sa zvijezdama i mjesecom, zora). Samo izgled.
-- Mostovi (Nick: oboje, 29.11.): rijeka ponekad prelazi ispod obične pruge između raskrsnica (samo izgled). Od 20. raskrsnice dio radova je pokretni most: rijeka prelazi preko raskrsnice, a most na jednoj pruzi se podigne dok prolazi čamac. Ista pravila i isto vrijeme kao radovi: ko ode tamo, gubi život („Bridge up!“); ako je to tvoja ispravna pruga, bilo koja druga je zaobilaznica.
-- Ako most ili radovi zatvore tvoju ispravnu prugu, svaka druga pruga je ispravna (zaobilaznica): poeni, kombo raste, nema kazne, a na tabli su označene zelenim prstenom. Most se smije dići i na pogrešnoj pruzi (Nick, 29.11.).
-- Muzika u pozadini (sintetizovana, vrti se dok se igra, tiho) i povremeno truba voza (svakih 18–35 s). Isključuje se zajedno sa zvukom.
+- Mostovi (Nick: oboje, 29.11.): rijeka ponekad prelazi ispod obične pruge između raskrsnica (samo izgled). Od 20. raskrsnice dio radova je pokretni most: rijeka prelazi preko raskrsnice, a most na jednoj pruzi se podigne dok prolazi čamac. Ista pravila i isto vrijeme kao radovi: ko ode tamo, gubi život („Bridge up!“); važe ista pravila kao za radove (ispod).
+- Radovi i dignut most (Nick, 29.11. 14:36) dolaze samo na raskrsnicu sa dvije ispravne pruge: zatvori se jedna od njih (druga ostaje slobodna) ili neka pogrešna, da zbuni. Jedina ispravna pruga se nikad ne zatvara, pa zaobilaznice više nema.
+- Muzika u pozadini (sintetizovana, vrti se dok se igra, tiho) i povremeno truba voza (svakih 18–35 s). Muzika i zvučni efekti se isključuju posebno, u postavkama.
+- Brzinomjer (Nick, 29.11.): gore desno ispod srca, mali (ne smije zaklanjati vagone). Voz kreće sa 10 km/h; svaki tap na brzinomjer dodaje 10 km/h, ručno najviše do 100 km/h (do prvog tapa svijetli i piše „TAP +“). Sam raste 4 km/h po raskrsnici do 400 km/h. Skala: px/s = 50 + 0,875 × km/h (200 km/h = 225 px/s, 400 km/h = 400 px/s). Raketa najviše 750 px/s. Svaka raskrsnica se gradi za trenutnu brzinu + 30 km/h, a voz nikad ne ide brže nego što je raskrsnica ispred građena. Pri velikoj brzini tabla stoji dalje od skretnice. Pamti se najveća brzina partije i prikazuje na kraju igre.
+- Raketa (Nick 15:10): kad se završi, sljedeće dvije raskrsnice imaju polugu već na ispravnoj pruzi, a radovi na njima ne zatvaraju prugu na kojoj je poluga.
 - Nove stvari prvo idu u testnu React aplikaciju; Flutter tek kad Nick odobri (29.11.).
 - Leveli (po broju raskrsnica): 1. Start (2 kraka, 6 boja), 2. Tri pruge (od 8, samo ponekad: otprilike svaka četvrta raskrsnica ima 3 kraka; Nick, 29.11.), 3. Radovi na pruzi (od 16), 4. Rush (od 30), 5. Četiri pruge (od 45, 8 boja, raskrsnice sa 2, 3 i 4 kraka, 4 kraka otprilike svaka peta). Za 4 kraka treba 8 boja: 4 boje koje mogu biti u vozu i po jedna za svaki pogrešan krak. Brzina i gustina raskrsnica rastu sve vrijeme.
-- Radovi: u zadnji čas (ali na vrijeme, vidi garancije) na jedan krak padne barijera, uz zvuk upozorenja, a na tabli se ta boja precrta. Ulazak u zatvoren krak = gubiš život. Ako je zatvoren baš tačan krak, svaki otvoren krak je obilaznica (Detour), bez bodova i bez kazne.
+- Radovi: u zadnji čas (ali na vrijeme, vidi garancije) na jedan krak padne barijera, uz zvuk upozorenja, a na tabli se ta boja precrta. Ulazak u zatvoren krak = gubiš život. Radovi dolaze samo kad postoje dvije ispravne pruge.
 - Rush dionice: 5 raskrsnica zaredom sa skoro bez razmaka, uz natpis „Rush!“.
 - Garancije (testirane): tabla nikad ne laže i nikad se ne mijenja, uvijek postoji tačno jedan tačan krak, igrač uvijek ima bar `react` sekundi plus `tapSpacing` za svaki dodatni krak (više tapova), od trenutka kad poluga pređe na tu raskrsnicu i tabla je na ekranu, ništa se ne generiše na ekranu, a savršen igrač nikad ne gubi život.
 - Sve vrijednosti su u jednom configu (`lib/app/ride/domain/ride_config.dart`).
 - Za kasnije: noćna vožnja (vidi se samo dio pruge pod farom), teretni zadatak.
 
 ## Flutter aplikacija (29.11.)
-- Jedna aplikacija, meni sa dva moda (Endless i Ride), svaki sa svojim rekordom. Zvuk se pali i gasi u meniju.
 - Samo landscape, preko cijelog ekrana. Svijet je 720×400 i skalira se na ekran.
 - Izgled je isti kao u prototipovima: tamna tema, Fredoka font (ugrađen u aplikaciju, jer je igra offline), iste boje vozova.
-- Zvukovi se sintetizuju u Dartu isto kao u prototipu (poluga, ding, greška, brzi voz, baner, upozorenje), bez zvučnih fajlova.
-- Jezici: engleski i srpski (latinica, ekavica, po pravilima iz guidelines).
+- Zvukovi se sintetizuju u Dartu isto kao u prototipu, bez zvučnih fajlova.
 - Tune panel i autopilot iz prototipa nisu u aplikaciji; vrijednosti se mijenjaju u config fajlovima.
+
+## MVP za prodavnice (Nick, 29.11. 15:10)
+- Beskonačni mod je sakriven (ruta zakomentarisana u `main.dart` i `app_routes.dart`); kod i testovi ostaju u repou.
+- Početni ekran (kao u Asocijacijama): app bar sa nazivom i tri ikonice (Kako se igra, Predlozi, Postavke), ispod veliko stilizovano dugme Play sa rekordom, a ispod rang lista sa tabovima „Ove nedelje“ i „Sva vremena“.
+- Kako se igra: cilj, kontrole, pokloni, na šta paziti i opcije.
+- Predlozi: tekst do 1000 znakova ide u Firestore kolekciju `suggestions` (anonimni Firebase korisnik, jezik, platforma, vrijeme). Firebase se pokreće tek pri slanju, pa igra radi i bez njega.
+- Postavke: muzika, zvučni efekti (odvojeno) i jezik (jezik telefona ili izabran).
+- Jezici: en, sr (latinica, ekavica), es, pt, fr, de, it, ru, tr, zh, ja, ko, hi.
+- Rang lista: Game Center + Google Play Games (paket `games_services`). ID-jevi su u `lib/app/leaderboard/data/leaderboard_ids.dart`; dok su prazni, piše „Rang lista stiže uskoro“ i ništa se ne šalje. Najbolji neposlati rezultat se čuva i šalje kad ima interneta.
 
 ## Grane (29.11.)
 

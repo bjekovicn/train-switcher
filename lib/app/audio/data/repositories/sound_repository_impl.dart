@@ -12,16 +12,20 @@ class SoundRepositoryImpl implements SoundRepository {
   final Map<GameSound, List<AudioPlayer>> _players = {};
   final Map<GameSound, int> _turn = {};
   Future<void>? _ready;
-  bool _muted = false;
+  bool _effectsOn = true;
+  bool _musicOn = true;
   AudioPlayer? _music;
   bool _musicWanted = false;
   bool _musicPlaying = false;
 
   @override
-  set muted(bool value) {
-    _muted = value;
+  set musicOn(bool value) {
+    _musicOn = value;
     _applyMusic();
   }
+
+  @override
+  set effectsOn(bool value) => _effectsOn = value;
 
   @override
   void music({required bool on}) {
@@ -34,7 +38,7 @@ class SoundRepositoryImpl implements SoundRepository {
 
   void _applyMusic() {
     final AudioPlayer? m = _music;
-    final bool play = _musicWanted && !_muted;
+    final bool play = _musicWanted && _musicOn;
     if (m == null || play == _musicPlaying) {
       return;
     }
@@ -75,7 +79,7 @@ class SoundRepositoryImpl implements SoundRepository {
 
   @override
   void play(GameSound sound) {
-    if (_muted) {
+    if (!_effectsOn) {
       return;
     }
     final List<AudioPlayer>? list = _players[sound];

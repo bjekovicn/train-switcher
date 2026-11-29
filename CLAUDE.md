@@ -2,7 +2,8 @@
 
 # Switchman (working title, Serbian: Skretničar)
 
-An offline mobile game about trains and switches, played in landscape. One app with two modes.
+An offline mobile game about trains and switches, played in landscape. One app with two modes; for the
+first release only Ride is shown (Endless stays in the code, its route is commented out).
 Every agreed decision is in [`docs/DECISIONS.md`](docs/DECISIONS.md); read it before changing
 game rules, values or looks.
 
@@ -16,9 +17,10 @@ game rules, values or looks.
   row picks that track, a tap anywhere else moves the lever to the next track. The right track is the one whose colour has passengers on board.
   The sign never lies and there is always enough time.
   Gifts on a track: a life, a rocket (3x speed, every track right for a few seconds), a shield (no
-  mistake costs a life for a few seconds), slow motion (half speed) or a magnet (the right station also
-  pulls in everyone waiting at the other platforms); sometimes two tracks are right and one has a gift,
-  sometimes a gift on a wrong track is bait.
+  mistake costs a life for a few seconds), slow motion (half speed), a magnet (the right station also
+  pulls in everyone waiting at the other platforms) or an extra car (a car in a missing colour joins for a while); sometimes two tracks are right and one has a
+  gift, sometimes a gift on a wrong track is bait. Roadworks and a raised bridge come only where two tracks
+  are right. A tap on the speedometer adds speed (up to 100 km/h); the train speeds up on its own to 400.
 
 ## Features in `app/`
 
@@ -28,29 +30,34 @@ game rules, values or looks.
 | `ride` | none | pure Dart simulation, config in `ride_config.dart` |
 | `common` | none | shared domain types (colours, banners, curves) |
 | `scores` | shared_preferences | best score per mode |
-| `settings` | shared_preferences | sound on/off |
+| `settings` | shared_preferences | music on/off, sound effects on/off, language |
+| `leaderboard` | Game Center / Play Games (games_services), shared_preferences | ride points, top speed as score tag; unsent best kept until online |
+| `feedback` | Firebase (Firestore, anonymous auth) | player suggestions |
 | `audio` | none | every sound is synthesized in Dart and played with audioplayers |
 
 The simulations (`EndlessGame`, `RideGame` and their trains and junctions) are mutable engines
 that change every frame; they are not entities. Their config classes are immutable.
 
-Do not add without agreement: anything online (the game is strictly offline: no daily
-challenge, no leaderboards, no backend), ads, coins, new game modes.
+The game is offline. The only exceptions (Nick, 29.11.): the ride leaderboard on Game Center and Google
+Play Games (one list, points only, this week and all time) and sending suggestions to Firestore. Do not add
+without agreement: anything else online (no daily challenge, no own backend), ads, coins, new game modes.
 
 ## Rewarded ads and statistics
 
-No ads yet. A game is recorded (best score) when it ends.
+No ads yet. A game is recorded when it ends: best score on the device, and the leaderboard (points, top speed).
 
 ## UI languages
 
-`app_en.arb` (template) and `app_sr.arb` (Latin script, Ekavian). In-game text is English by
-default; other languages come through translation.
+`app_en.arb` (template), `app_sr.arb` (Latin script, Ekavian), and `es`, `pt`, `fr`, `de`, `it`, `ru`,
+`tr`, `zh`, `ja`, `ko`, `hi`. A new key goes into all 13 files. The list is `core/config/supported_language.dart`
+(and `CFBundleLocalizations` in `ios/Runner/Info.plist`).
 
 ## Tests
 
 No unit tests and nothing that slows down the build. Only tests of the main game functionality
 (`test/endless_game_test.dart`, `test/ride_game_test.dart`): no collisions, perfect play never
-loses a life, the ride sign never lies, the player always has enough time. Run `flutter test`
+loses a life, the ride sign never lies, the player always has enough time (also when tapping the
+speedometer), roadworks only where two tracks are right. Run `flutter test`
 before committing.
 
 ## Code style exception
