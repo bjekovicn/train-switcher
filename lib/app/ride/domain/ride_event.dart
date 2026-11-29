@@ -22,6 +22,23 @@ class PassengersDelivered extends RideEvent {
   final int multiplier;
 }
 
+enum GiftKind { life, rocket }
+
+/// A gift was picked up (a bait gift sets off [TrapSprung] instead).
+class GiftTaken extends RideEvent {
+  const GiftTaken(this.kind);
+
+  final GiftKind kind;
+}
+
+class TrapSprung extends RideEvent {
+  const TrapSprung();
+}
+
+class RocketEnded extends RideEvent {
+  const RocketEnded();
+}
+
 class DetourTaken extends RideEvent {
   const DetourTaken();
 }

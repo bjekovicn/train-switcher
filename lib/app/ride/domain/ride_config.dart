@@ -80,6 +80,14 @@ class RideConfig {
     this.botDelay = 0.3,
     this.firstSplitAt = 720,
     this.stationAt = 0.5,
+    this.giftsFrom = 6,
+    this.doubleChance = 0.1,
+    this.baitChance = 0.08,
+    this.lifeGiftChance = 0.4,
+    this.fullLifePoints = 50,
+    this.rocketSpeedMul = 3,
+    this.rocketDuration = 4,
+    this.giftAt = 0.28,
     this.stages = defaultStages,
   });
 
@@ -143,6 +151,26 @@ class RideConfig {
 
   /// Station position along a track (0..1).
   final double stationAt;
+
+  /// Gifts start at this junction. Sometimes two tracks are right (both colours are on board) and
+  /// one of them carries a gift ([doubleChance]). Sometimes a gift waits on a wrong track as bait
+  /// ([baitChance]): taking it costs a life and the gift is gone.
+  final int giftsFrom;
+  final double doubleChance;
+  final double baitChance;
+
+  /// A gift is a life ([lifeGiftChance]) or a rocket. A life with full lives gives [fullLifePoints].
+  final double lifeGiftChance;
+  final int fullLifePoints;
+
+  /// Rocket: the train runs [rocketSpeedMul] times faster for at least [rocketDuration] s, every
+  /// track is right and nothing costs a life. It ends right after a split, so the next junction
+  /// gets its full time at normal speed.
+  final double rocketSpeedMul;
+  final double rocketDuration;
+
+  /// Gift position along a track (0..1), before the station.
+  final double giftAt;
   final List<RideStage> stages;
 
   static const List<TrainColor> sixColours = [

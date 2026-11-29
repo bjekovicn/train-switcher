@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '/app/common/domain/score_effect.dart';
 import '/app/common/domain/vec.dart';
 import '/app/ride/domain/ride_config.dart';
+import '/app/ride/domain/ride_event.dart';
 import '/app/ride/domain/ride_game.dart';
 import '/core/theme/app_colors.dart';
 import '/ui/shared/extensions/train_color_values.dart';
@@ -21,6 +22,8 @@ class RidePainter extends CustomPainter {
     required this.colors,
     required this.scoreStyle,
     required this.detourText,
+    required this.extraLifeText,
+    required this.trapText,
     required this.now,
     required this.lastFlip,
     required this.carFlash,
@@ -33,6 +36,8 @@ class RidePainter extends CustomPainter {
   final AppColors colors;
   final TextStyle scoreStyle;
   final String detourText;
+  final String extraLifeText;
+  final String trapText;
 
   /// Game time used for every animation here.
   final double now;
@@ -70,6 +75,8 @@ class RidePainter extends CustomPainter {
         _barrier(canvas, Offset(bx, game.armY(j, j.closed!, bx)), math.min(1, (now - j.revealT!) / 0.35));
       }
     }
+    _gifts(canvas);
+    _rocketGlow(canvas);
     _train(canvas);
     if (act != null) {
       final (int, double, int)? f = lastFlip != null && lastFlip!.$1 == act.index ? lastFlip : null;
@@ -81,6 +88,104 @@ class RidePainter extends CustomPainter {
     }
     _effects(canvas);
     canvas.restore();
+    _speedLines(canvas, size);
+  }
+
+  double get _rocketAlpha =>
+      game.rocket ? math.min(1, math.min(game.rocketLeft / 0.6, (game.time - game.rocketFrom) / 0.3)) : 0;
+
+  // A gift on a track: a gold-rimmed box with a heart (life) or a rocket. A bait gift looks the same.
+  void _gifts(Canvas canvas) {
+    for (final Junction j in game.junctions) {
+      final Gift? g = j.gift;
+      if (g == null) {
+        continue;
+      }
+      final double k = g.taken ? (now - g.takenT!) / 0.4 : 0;
+      if (k >= 1) {
+        continue;
+      }
+      final double y = game.armY(j, g.arm, g.x) - 2 + math.sin(now * 4 + j.index) * 2;
+      canvas
+        ..save()
+        ..translate(g.x, y - k * 18)
+        ..scale(1 + k * 0.6);
+      final double a = 1 - k;
+      final RRect box = PaintKit.rr(-13, -13, 26, 26, 7);
+      canvas
+        ..drawRRect(box, PaintKit.glow(colors.accent.withValues(alpha: 0.8 * a), 10))
+        ..drawRRect(box, PaintKit.fill(colors.button, a))
+        ..drawRRect(box, PaintKit.stroke(colors.accent, 2.4, a));
+      if (g.kind == GiftKind.life) {
+        final Path heart = Path()
+          ..moveTo(0, 5.2)
+          ..cubicTo(-9.4, -1, -6.3, -9.4, 0, -4.2)
+          ..cubicTo(6.3, -9.4, 9.4, -1, 0, 5.2);
+        canvas.drawPath(heart, PaintKit.fill(colors.danger, a));
+      } else {
+        _rocketIcon(canvas, a);
+      }
+      canvas.restore();
+    }
+  }
+
+  void _rocketIcon(Canvas canvas, double a) {
+    canvas
+      ..save()
+      ..rotate(math.pi / 4)
+      ..scale(0.85);
+    final Path flame = Path()
+      ..moveTo(-3, 6)
+      ..lineTo(0, 12)
+      ..lineTo(3, 6)
+      ..close();
+    final Path body = Path()
+      ..moveTo(0, -10)
+      ..quadraticBezierTo(5, -4, 4, 6)
+      ..lineTo(-4, 6)
+      ..quadraticBezierTo(-5, -4, 0, -10)
+      ..close();
+    final Path fins = Path()
+      ..moveTo(-4, 2)
+      ..lineTo(-7, 7)
+      ..lineTo(-4, 6)
+      ..close()
+      ..moveTo(4, 2)
+      ..lineTo(7, 7)
+      ..lineTo(4, 6)
+      ..close();
+    canvas
+      ..drawPath(flame, PaintKit.fill(colors.trainOrange, a))
+      ..drawPath(body, PaintKit.fill(colors.text, a))
+      ..drawCircle(const Offset(0, -2), 2, PaintKit.fill(colors.trainBlue, a))
+      ..drawPath(fins, PaintKit.fill(colors.danger, a))
+      ..restore();
+  }
+
+  // Rocket: a golden glow under the train, and speed lines across the screen.
+  void _rocketGlow(Canvas canvas) {
+    final double a = _rocketAlpha;
+    if (a <= 0) {
+      return;
+    }
+    final Paint glow = PaintKit.glow(colors.accent.withValues(alpha: 0.45 * a), 18);
+    for (final TrackPoint p in game.carPositions()) {
+      canvas.drawCircle(Offset(p.x, p.y), 15, glow);
+    }
+  }
+
+  void _speedLines(Canvas canvas, Size size) {
+    final double a = _rocketAlpha;
+    if (a <= 0) {
+      return;
+    }
+    final Paint p = PaintKit.stroke(colors.text, 2, 0.35 * a)..strokeCap = StrokeCap.round;
+    for (int i = 0; i < 14; i++) {
+      final double y = 30.0 + (i * 97) % 340;
+      final double len = 40.0 + (i * 53) % 60;
+      final double x = size.width - (now * 900 + i * 131) % (size.width + len);
+      canvas.drawLine(Offset(x, y), Offset(x + len, y), p);
+    }
   }
 
   void _background(Canvas canvas, Size size, double camX) {
@@ -299,7 +404,7 @@ class RidePainter extends CustomPainter {
             canvas,
             colors,
             '+${e.points}',
-            scoreStyle.copyWith(color: colors.train(e.color!)),
+            scoreStyle.copyWith(color: e.color == null ? colors.accent : colors.train(e.color!)),
             Offset(e.x, e.y),
             k,
           );
@@ -316,6 +421,17 @@ class RidePainter extends CustomPainter {
           paintFloatingText(canvas, colors, '✕', scoreStyle.copyWith(color: colors.danger), Offset(e.x, e.y), k);
         case ScoreEffectKind.poof:
           paintPoof(canvas, Offset(e.x, e.y), colors.accent, k);
+        case ScoreEffectKind.extraLife:
+          paintFloatingText(
+            canvas,
+            colors,
+            extraLifeText,
+            scoreStyle.copyWith(color: colors.danger),
+            Offset(e.x, e.y),
+            k,
+          );
+        case ScoreEffectKind.trap:
+          paintFloatingText(canvas, colors, trapText, scoreStyle.copyWith(color: colors.danger), Offset(e.x, e.y), k);
       }
     }
   }
