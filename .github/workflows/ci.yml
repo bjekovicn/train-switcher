@@ -9,9 +9,12 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      # flutter-guidelines is a private repository: the default token cannot read it, so the
+      # submodule is fetched with a token that has read access to it (repository secret).
       - uses: actions/checkout@v4
         with:
           submodules: true
+          token: ${{ secrets.GUIDELINES_TOKEN }}
       - uses: subosito/flutter-action@v2
         with:
           channel: stable

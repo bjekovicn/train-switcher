@@ -18,6 +18,12 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 
+## CI
+
+`flutter-guidelines` is private, so CI needs a repository secret `GUIDELINES_TOKEN`: a
+fine-grained token with read access (Contents: read) to `bjekovicn/flutter-guidelines` and
+`bjekovicn/train-switchman`.
+
 ## Checks
 
 ```sh
