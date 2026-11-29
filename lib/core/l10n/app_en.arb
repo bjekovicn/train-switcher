@@ -25,6 +25,7 @@
   "lossWrongStation": "The {train} train went to the {station} station.",
   "lossNoPassengers": "No passengers for {station}!",
   "lossTrackClosed": "Track closed!",
+  "lossBridgeUp": "Bridge up!",
   "trainColours": "{first} and {second}",
   "rainbowTrain": "rainbow",
   "statScore": "Score",

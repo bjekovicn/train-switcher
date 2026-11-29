@@ -62,24 +62,31 @@ class RidePainter extends CustomPainter {
     canvas
       ..save()
       ..translate(-camX, 0);
+    _rivers(canvas, camX, size.width);
     _tracks(canvas, camX, size.width);
     _stations(canvas);
     final Junction? act = game.active;
+    final bool inTunnel = game.tunnelAt(game.headX) != null;
     for (final Junction j in game.junctions) {
       final double sx = j.split - cfg.signLead;
-      if (sx > camX - 60 && sx < camX + size.width + 60) {
+      // in a tunnel the signs ahead stay dark
+      if (sx > camX - 60 && sx < camX + size.width + 60 && !(inTunnel && sx > game.headX)) {
         _sign(canvas, j, j == act);
       }
       if (j.revealed && j.closed != null && !j.hit) {
-        final double bx = j.split + cfg.barrierAt;
-        _barrier(canvas, Offset(bx, game.armY(j, j.closed!, bx)), math.min(1, (now - j.revealT!) / 0.35));
+        final double bx = game.barrierX(j);
+        if (j.drawbridge) {
+          _lift(canvas, j, math.min(1, (now - j.revealT!) / 0.6));
+        } else {
+          _barrier(canvas, Offset(bx, game.armY(j, j.closed!, bx)), math.min(1, (now - j.revealT!) / 0.35));
+        }
       }
     }
     _gifts(canvas);
     _tunnels(canvas, camX, size.width);
     _rocketGlow(canvas);
     _train(canvas);
-    if (act != null) {
+    if (act != null && !inTunnel) {
       final (int, double, int)? f = lastFlip != null && lastFlip!.$1 == act.index ? lastFlip : null;
       final double? age = f == null ? null : now - f.$2;
       final double pulse = age == null ? 0 : math.max(0, 1 - age / 0.35);
@@ -337,6 +344,105 @@ class RidePainter extends CustomPainter {
     }
   }
 
+  // Rivers: a band of water across the screen; every track over it gets a little bridge.
+  void _rivers(Canvas canvas, double camX, double width) {
+    for (final Junction j in game.junctions) {
+      final double? rx = j.river;
+      if (rx != null && rx > camX - 80 && rx < camX + width + 80) {
+        _riverBand(canvas, rx);
+        _deck(canvas, Offset(rx, cfg.trackY), 0);
+      }
+      if (j.drawbridge) {
+        final double x = game.barrierX(j);
+        if (x < camX - 80 || x > camX + width + 80) {
+          continue;
+        }
+        _riverBand(canvas, x);
+        for (int a = 0; a < j.arms; a++) {
+          final double ang = math.atan2(game.armY(j, a, x + 0.5) - game.armY(j, a, x - 0.5), 1);
+          _deck(canvas, Offset(x, game.armY(j, a, x)), ang);
+        }
+      }
+    }
+  }
+
+  void _riverBand(Canvas canvas, double x) {
+    final double w = cfg.riverWidth;
+    const double h = 400;
+    final Path p = Path()..moveTo(x - w / 2, 0);
+    for (double y = 0; y <= h; y += 10) {
+      p.lineTo(x - w / 2 + math.sin(y * 0.05 + x * 0.01) * 4, y);
+    }
+    for (double y = h; y >= 0; y -= 10) {
+      p.lineTo(x + w / 2 + math.sin(y * 0.05 + x * 0.01 + 1.3) * 4, y);
+    }
+    p.close();
+    canvas.drawPath(p, PaintKit.fill(colors.water));
+    final Paint ripple = PaintKit.stroke(colors.waterLight, 1.6, 0.5);
+    for (int k = 0; k < 7; k++) {
+      final double y = (k * 61 + now * 26) % (h + 20) - 10;
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - 6, y)
+          ..quadraticBezierTo(x, y - 3, x + 6, y),
+        ripple,
+      );
+    }
+  }
+
+  void _deck(Canvas canvas, Offset at, double ang) {
+    final double w = cfg.riverWidth;
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..rotate(ang)
+      ..drawRect(Rect.fromLTWH(-w / 2 - 8, -15, w + 16, 30), PaintKit.fill(colors.bridgeDeck))
+      ..drawRect(Rect.fromLTWH(-w / 2 - 8, -17, w + 16, 3), PaintKit.fill(colors.bridgeRailing))
+      ..drawRect(Rect.fromLTWH(-w / 2 - 8, 14, w + 16, 3), PaintKit.fill(colors.bridgeRailing))
+      ..restore();
+  }
+
+  // A raised drawbridge: water over the gap, the leaf folded up at the near bank, lamps and a boat.
+  void _lift(Canvas canvas, Junction j, double k) {
+    final double w = cfg.riverWidth;
+    final double x = game.barrierX(j);
+    final double y = game.armY(j, j.closed!, x);
+    final double ang = math.atan2(game.armY(j, j.closed!, x + 0.5) - game.armY(j, j.closed!, x - 0.5), 1);
+    final double len = (w + 8) * (1 - 0.7 * k);
+    canvas
+      ..save()
+      ..clipRect(Rect.fromLTWH(x - w / 2 - 3, 0, w + 6, 400))
+      ..translate(x, y)
+      ..rotate(ang)
+      ..drawRect(Rect.fromLTWH(-w, -18, w * 2, 36), PaintKit.fill(colors.water))
+      ..drawRect(Rect.fromLTWH(-w / 2 - 6, -14, len, 28), PaintKit.fill(colors.bridgeDeck))
+      ..drawRect(Rect.fromLTWH(-w / 2 - 6, -16, len, 3), PaintKit.fill(colors.bridgeRailing))
+      ..drawRect(Rect.fromLTWH(-w / 2 - 6, 13, len, 3), PaintKit.fill(colors.bridgeRailing))
+      ..drawRect(Rect.fromLTWH(-w / 2 - 6 + len - 5, -14, 5, 28), PaintKit.fill(colors.danger))
+      ..restore();
+    final double by = y + math.sin(now * 2) * 1.5;
+    final double bx = x + 6;
+    final Path hull = Path()
+      ..moveTo(bx - 9, by - 2)
+      ..lineTo(bx + 9, by - 2)
+      ..lineTo(bx + 5, by + 5)
+      ..lineTo(bx - 5, by + 5)
+      ..close();
+    final Path sail = Path()
+      ..moveTo(bx, by - 3)
+      ..lineTo(bx, by - 13)
+      ..lineTo(bx + 7, by - 4)
+      ..close();
+    final Paint lamp = PaintKit.glow(colors.trainOrange, 4);
+    canvas
+      ..drawPath(hull, PaintKit.fill(colors.text))
+      ..drawPath(sail, PaintKit.fill(colors.danger))
+      ..drawCircle(Offset(x - w / 2 - 8, y - 20), 3, lamp)
+      ..drawCircle(Offset(x - w / 2 - 8, y - 20), 3, PaintKit.fill(colors.trainOrange))
+      ..drawCircle(Offset(x - w / 2 - 8, y + 20), 3, lamp)
+      ..drawCircle(Offset(x - w / 2 - 8, y + 20), 3, PaintKit.fill(colors.trainOrange));
+  }
+
   void _people(Canvas canvas, Offset at, int n, Color col, double t) {
     for (int k = 0; k < n; k++) {
       final double px = at.dx + k * 7.5;
@@ -427,6 +533,10 @@ class RidePainter extends CustomPainter {
       if (PaintKit.isDark(col)) {
         canvas.drawCircle(Offset(x + 9, ry), r, PaintKit.stroke(colors.outline, 1.6));
       }
+      // your track is closed: every open track is fine (detour), marked with a green ring
+      if (j.revealed && j.closed == j.need && a != j.closed) {
+        canvas.drawCircle(Offset(x + 9, ry), r + 3, PaintKit.stroke(colors.success, 2.6));
+      }
       if (j.revealed && j.closed == a) {
         canvas
           ..save()
@@ -516,8 +626,8 @@ class RidePainter extends CustomPainter {
           paintFloatingText(
             canvas,
             colors,
-            detourText,
-            scoreStyle.copyWith(color: colors.textMuted),
+            '$detourText +${e.points}',
+            scoreStyle.copyWith(color: colors.success),
             Offset(e.x, e.y),
             k,
           );

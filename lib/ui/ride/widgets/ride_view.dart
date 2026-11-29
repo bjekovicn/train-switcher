@@ -61,6 +61,9 @@ class _RideViewState extends State<RideView> {
     if (loss.reason == RideLifeReason.closedTrack) {
       return context.l10n.lossTrackClosed;
     }
+    if (loss.reason == RideLifeReason.bridgeUp) {
+      return context.l10n.lossBridgeUp;
+    }
     return context.l10n.lossNoPassengers(loss.station == null ? '' : context.l10n.colorName(loss.station!));
   }
 

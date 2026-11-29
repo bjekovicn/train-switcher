@@ -22,4 +22,7 @@ enum GameSound {
   gift,
   rocket,
   trap,
+
+  /// The ride train's own horn, now and then: a short and a long two-note blast.
+  horn,
 }

@@ -7,5 +7,8 @@ abstract interface class SoundRepository {
   /// Plays a sound; does nothing while muted or when the sound cannot be played.
   void play(GameSound sound);
 
+  /// Background music (one synthesized loop) on or off. Stays off while muted.
+  void music({required bool on});
+
   set muted(bool value);
 }

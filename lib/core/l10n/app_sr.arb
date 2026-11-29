@@ -25,6 +25,7 @@
   "lossWrongStation": "Voz ({train}) je otišao u stanicu ({station}).",
   "lossNoPassengers": "Nema putnika za stanicu ({station})!",
   "lossTrackClosed": "Pruga je zatvorena!",
+  "lossBridgeUp": "Most je podignut!",
   "trainColours": "{first} i {second}",
   "rainbowTrain": "dugin",
   "statScore": "Poeni",

@@ -91,9 +91,15 @@ class RideConfig {
     this.maxWaiting = 3,
     this.tunnelsFrom = 14,
     this.tunnelChance = 0.14,
-    this.tunnelTime = 2,
     this.tunnelLight = 120,
     this.tunnelExitLead = 0.15,
+    this.tunnelReactMul = 0.8,
+    this.tunnelSignGap = 30,
+    this.riverChance = 0.25,
+    this.drawbridgesFrom = 20,
+    this.drawbridgeChance = 0.45,
+    this.riverWidth = 46,
+    this.drawbridgeAt = 72,
     this.dayNightJunctions = 40,
     this.stages = defaultStages,
   });
@@ -183,15 +189,31 @@ class RideConfig {
   /// points = [points] × waiting × combo.
   final int maxWaiting;
 
-  /// Tunnels: a dark stretch of line before a junction (from [tunnelsFrom], chance [tunnelChance],
-  /// [tunnelTime] s long). Inside, the headlight shows only [tunnelLight] units ahead, so the sign is
-  /// seen later. A tunnel ends at least react + [tapLead] + [tunnelExitLead] s before the split, so
-  /// the time guarantee still holds.
+  /// Tunnels: a long dark stretch of line before a junction (from [tunnelsFrom], chance
+  /// [tunnelChance]). The sign is never seen before or inside a tunnel: it stands after the exit, and
+  /// the entrance is far enough back that the sign is off screen when the train goes in. Inside, the
+  /// headlight lights [tunnelLight] units ahead. The exit is at least
+  /// react × [tunnelReactMul] + [tapLead] + [tunnelExitLead] s before the split.
   final int tunnelsFrom;
   final double tunnelChance;
-  final double tunnelTime;
   final double tunnelLight;
   final double tunnelExitLead;
+
+  /// After a tunnel the player gets this share of the usual time (20% less), never less.
+  final double tunnelReactMul;
+
+  /// The sign stands at least this far after the tunnel exit.
+  final double tunnelSignGap;
+
+  /// Bridges. A river sometimes crosses the plain line before a junction ([riverChance], looks
+  /// only). From [drawbridgesFrom], some roadworks are a drawbridge instead ([drawbridgeChance]): a
+  /// river crosses the junction [drawbridgeAt] after the split and the bridge on one track goes up.
+  /// Same rules and timing as roadworks.
+  final double riverChance;
+  final int drawbridgesFrom;
+  final double drawbridgeChance;
+  final double riverWidth;
+  final double drawbridgeAt;
 
   /// Day and night: one full cycle every [dayNightJunctions] junctions (looks only).
   final int dayNightJunctions;

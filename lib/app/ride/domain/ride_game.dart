@@ -83,6 +83,13 @@ class Junction {
 
   /// A dark stretch of line before the split: world x where it starts and ends.
   (double, double)? tunnel;
+  double? tunnelIn;
+
+  /// The roadworks on this junction are a raised drawbridge.
+  bool drawbridge = false;
+
+  /// World x of a river under the plain line before this junction (looks only).
+  double? river;
 
   /// Passed during a rocket: every track is right.
   bool rocket = false;
@@ -147,12 +154,16 @@ class RideGame {
   int builtOnScreen = 0;
   int livesLostInRocket = 0;
   int tunnels = 0;
+  int signBeforeTunnel = 0;
   int rockets = 0;
   double minSpare = double.infinity;
   final List<RideLifeReason> lifeReasons = [];
 
   double get visibleAhead => cfg.screenWidth - cfg.trainX;
   bool get rocket => rocketUntil != null;
+
+  /// Where the train meets the barrier of a closed track (or the raised drawbridge).
+  double barrierX(Junction j) => j.split + (j.drawbridge ? cfg.drawbridgeAt : cfg.barrierAt);
 
   /// The tunnel at world x, if any.
   (double, double)? tunnelAt(double x) {
@@ -253,9 +264,16 @@ class RideGame {
     ].reduce(math.max);
     final bool hasTunnel =
         i >= cfg.tunnelsFrom && i > first + 1 && !cfg.inRush(i) && _rng.nextDouble() < cfg.tunnelChance;
-    final double exitBefore = v * (needTime(react, arms) + cfg.tapLead + cfg.tunnelExitLead);
+    final double tunnelReact = needTime(react * cfg.tunnelReactMul, arms);
+    // tunnel exit to split: the shorter time, and the sign always stands after the exit
+    final double exitBefore = math.max(
+      cfg.signLead + cfg.tunnelSignGap,
+      v * (tunnelReact + cfg.tapLead + cfg.tunnelExitLead),
+    );
+    // the sign must be off screen (it counts as seen at visibleAhead + 30) when the head goes in
+    final double tunnelLength = visibleAhead + 30 + 40 - (exitBefore - cfg.signLead);
     if (hasTunnel) {
-      gap = math.max(gap, 30 + v * cfg.tunnelTime + exitBefore);
+      gap = math.max(gap, 30 + tunnelLength + exitBefore);
     }
     final double split = i == first ? cfg.firstSplitAt : prevJoin + gap;
     final Junction j =
@@ -268,12 +286,12 @@ class RideGame {
             needs: needs,
             board: board,
             lever: _rng.nextInt(arms),
-            react: needTime(react, arms),
+            react: hasTunnel ? tunnelReact : needTime(react, arms),
             rush: cfg.inRush(i),
           )
           ..before = before == null ? null : List.of(before)
           ..waiting = waiting
-          ..tunnel = hasTunnel ? (split - exitBefore - v * cfg.tunnelTime, split - exitBefore) : null;
+          ..tunnel = hasTunnel ? (split - exitBefore - tunnelLength, split - exitBefore) : null;
     if (hasTunnel) {
       tunnels++;
     }
@@ -291,6 +309,16 @@ class RideGame {
       j._closedPick = _rng.nextDouble();
       final double rt = math.max(cfg.revealBefore, j.react + cfg.tapLead + cfg.minRevealLead);
       j.revealX = split - v * rt;
+      j.drawbridge = i >= cfg.drawbridgesFrom && _rng.nextDouble() < cfg.drawbridgeChance;
+    }
+    // a river under the plain line before the split, clear of the sign post (looks only)
+    final double lo = prevJoin + cfg.riverWidth;
+    final double hi = split - cfg.riverWidth - 50;
+    if (i > first && j.tunnel == null && hi > lo && _rng.nextDouble() < cfg.riverChance) {
+      final double rx = lo + (hi - lo) * _rng.nextDouble();
+      if ((rx - (split - cfg.signLead)).abs() > cfg.riverWidth + 30) {
+        j.river = rx;
+      }
     }
     if (split - cfg.signLead - 40 - headX < visibleAhead) {
       builtOnScreen++;
@@ -455,7 +483,7 @@ class RideGame {
     events.add(RideLifeLost(reason));
     effects.add(
       ScoreEffect(
-        kind: reason == RideLifeReason.closedTrack ? ScoreEffectKind.poof : ScoreEffectKind.miss,
+        kind: reason == RideLifeReason.wrongStation ? ScoreEffectKind.miss : ScoreEffectKind.poof,
         x: x,
         y: y,
         time: time,
@@ -485,9 +513,17 @@ class RideGame {
     }
 
     for (final Junction j in List.of(junctions)) {
+      // in a tunnel no sign is seen; outside, a sign shows once it is on screen
       final double ahead = j.split - cfg.signLead - 30 - headX;
-      if (j.signT == null && ahead <= (tunnelAt(headX) != null ? cfg.tunnelLight : visibleAhead)) {
+      if (j.signT == null && tunnelAt(headX) == null && ahead <= visibleAhead) {
         j.signT = time;
+      }
+      // check: the sign must not have been on screen before the train goes into the tunnel
+      if (j.tunnel != null && j.tunnelIn == null && headX >= j.tunnel!.$1) {
+        j.tunnelIn = time;
+        if (j.signT != null) {
+          signBeforeTunnel++;
+        }
       }
       // roadworks appear, often on the track the lever points to right now
       if (j.roadworks && !j.revealed && headX >= j.revealX!) {
@@ -502,7 +538,7 @@ class RideGame {
         }
         j.revealed = true;
         j.revealT = time;
-        events.add(RoadworksAppeared(j.index));
+        events.add(RoadworksAppeared(j.index, bridge: j.drawbridge));
       }
       if (j.locked == null && headX >= j.split) {
         _passSplit(j);
@@ -511,15 +547,20 @@ class RideGame {
       if (g != null && !g.taken && j.locked == g.arm && headX >= g.x) {
         _takeGift(j, g);
       }
-      if (j.locked != null && j.locked == j.closed && !j.hit && headX >= j.split + cfg.barrierAt) {
+      if (j.locked != null && j.locked == j.closed && !j.hit && headX >= barrierX(j)) {
         j.hit = true;
-        final double bx = j.split + cfg.barrierAt;
+        final double bx = barrierX(j);
         if (j.rocket) {
           // a rocket smashes through
           effects.add(ScoreEffect(kind: ScoreEffectKind.poof, x: bx, y: armY(j, j.locked!, bx), time: time));
         } else {
           j.served = true;
-          _loseLife(RideLifeReason.closedTrack, null, bx, armY(j, j.locked!, bx));
+          _loseLife(
+            j.drawbridge ? RideLifeReason.bridgeUp : RideLifeReason.closedTrack,
+            null,
+            bx,
+            armY(j, j.locked!, bx),
+          );
         }
       }
       final double sx = j.split + j.length * cfg.stationAt;
@@ -620,8 +661,12 @@ class RideGame {
       events.add(PassengersDelivered(junction: j.index, car: k, multiplier: m));
       effects.add(ScoreEffect(kind: ScoreEffectKind.points, x: sx, y: y, time: time, points: pts, color: out));
     } else if (j.closed == j.need) {
-      events.add(const DetourTaken());
-      effects.add(ScoreEffect(kind: ScoreEffectKind.detour, x: sx, y: y, time: time));
+      // your track was closed: any open track is right too (passengers stay on board)
+      streak++;
+      final int m = math.min(cfg.comboMax, 1 + (streak - 1) ~/ cfg.comboEvery);
+      score += cfg.points * m;
+      events.add(DetourTaken(multiplier: m));
+      effects.add(ScoreEffect(kind: ScoreEffectKind.detour, x: sx, y: y, time: time, points: cfg.points * m));
     } else {
       _loseLife(RideLifeReason.wrongStation, col, sx, y);
     }

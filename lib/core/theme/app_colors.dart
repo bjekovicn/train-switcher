@@ -41,6 +41,10 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.tunnelPortalRim,
     required this.darkness,
     required this.sun,
+    required this.water,
+    required this.waterLight,
+    required this.bridgeDeck,
+    required this.bridgeRailing,
     required this.moon,
     required this.tree,
     required this.treeLight,
@@ -104,6 +108,10 @@ class AppColors extends ThemeExtension<AppColors> {
     tunnelPortalRim: AppPalette.stoneGrey,
     darkness: AppPalette.blackout,
     sun: AppPalette.yellow,
+    water: AppPalette.riverBlue,
+    waterLight: AppPalette.riverLight,
+    bridgeDeck: AppPalette.deckWood,
+    bridgeRailing: AppPalette.steel,
     moon: AppPalette.railWhite,
     tree: AppPalette.pine,
     treeLight: AppPalette.pineLight,
@@ -172,6 +180,12 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color tunnelPortalRim;
   final Color darkness;
   final Color sun;
+
+  /// Ride rivers and bridges.
+  final Color water;
+  final Color waterLight;
+  final Color bridgeDeck;
+  final Color bridgeRailing;
   final Color moon;
   final Color tree;
   final Color treeLight;

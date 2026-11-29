@@ -1,7 +1,7 @@
 import '/app/common/domain/game_banner.dart';
 import '/app/common/domain/train_color.dart';
 
-enum RideLifeReason { wrongStation, closedTrack }
+enum RideLifeReason { wrongStation, closedTrack, bridgeUp }
 
 /// Something that happened during one update; the UI plays sounds and shows banners for these.
 sealed class RideEvent {
@@ -39,14 +39,20 @@ class RocketEnded extends RideEvent {
   const RocketEnded();
 }
 
+/// Your right track was closed and you took another one: points, no penalty.
 class DetourTaken extends RideEvent {
-  const DetourTaken();
+  const DetourTaken({required this.multiplier});
+
+  final int multiplier;
 }
 
 class RoadworksAppeared extends RideEvent {
-  const RoadworksAppeared(this.junction);
+  const RoadworksAppeared(this.junction, {this.bridge = false});
 
   final int junction;
+
+  /// A drawbridge goes up instead of a barrier.
+  final bool bridge;
 }
 
 class RideLifeLost extends RideEvent {

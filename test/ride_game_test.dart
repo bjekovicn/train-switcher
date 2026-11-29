@@ -1,7 +1,7 @@
 // Main functionality of the ride mode: the sign never lies, the player always gets enough time,
 // nothing is built on screen, a perfect player never loses a life, and lives are lost only for a
 // wrong station or a closed track. Gifts: nothing costs a life in a rocket, and the junction after a
-// rocket still gets its full time. Tunnels hide the sign, yet the player still gets enough time.
+// rocket still gets its full time. Tunnels: the sign is never seen before the train goes in, yet the player still gets enough time.
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +22,8 @@ class RideResult {
   int traps = 0;
   int livesLostInRocket = 0;
   int tunnels = 0;
+  int signBeforeTunnel = 0;
+  int detours = 0;
   Set<int> armCounts = {};
 }
 
@@ -46,6 +48,8 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
           res.roadworks++;
         } else if (e is GiftTaken) {
           res.gifts++;
+        } else if (e is DetourTaken) {
+          res.detours++;
         } else if (e is TrapSprung) {
           res.traps++;
         }
@@ -63,6 +67,7 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
     res.rockets += g.rockets;
     res.livesLostInRocket += g.livesLostInRocket;
     res.tunnels += g.tunnels;
+    res.signBeforeTunnel += g.signBeforeTunnel;
   }
   return res;
 }
@@ -81,6 +86,8 @@ void main() {
     expect(r.gifts, greaterThan(r.rockets));
     expect(r.traps, 0);
     expect(r.tunnels, greaterThan(0));
+    expect(r.signBeforeTunnel, 0);
+    expect(r.detours, greaterThan(0));
   });
 
   test('random and sloppy players: signs stay right and fair', () {
@@ -90,6 +97,7 @@ void main() {
       expect(r.wrongSigns, 0, reason: p);
       expect(r.builtOnScreen, 0, reason: p);
       expect(r.livesLostInRocket, 0, reason: p);
+      expect(r.signBeforeTunnel, 0, reason: p);
     }
   });
 
@@ -121,7 +129,7 @@ void main() {
       expect(perfect.wrongSigns + perfect.builtOnScreen, 0, reason: 'stage $st');
       final RideResult random = ride(hard, 'random', 8, 300, startStage: st);
       expect(
-        random.unfair + random.wrongSigns + random.builtOnScreen + random.livesLostInRocket,
+        random.unfair + random.wrongSigns + random.builtOnScreen + random.livesLostInRocket + random.signBeforeTunnel,
         0,
         reason: 'stage $st random',
       );

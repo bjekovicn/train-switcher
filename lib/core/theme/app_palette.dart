@@ -42,6 +42,9 @@ abstract final class AppPalette {
   static const Color skinTone = Color(0xFFF1D2B6);
   static const Color stoneGrey = Color(0xFF5C6880);
   static const Color blackout = Color(0xFF06090F);
+  static const Color riverBlue = Color(0xFF2D6A9A);
+  static const Color riverLight = Color(0xFF5B97C4);
+  static const Color deckWood = Color(0xFF3A2E26);
   static const Color black = Color(0xFF000000);
   static const Color white = Color(0xFFFFFFFF);
 
