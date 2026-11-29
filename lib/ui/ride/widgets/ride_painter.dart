@@ -24,6 +24,7 @@ class RidePainter extends CustomPainter {
     required this.detourText,
     required this.extraLifeText,
     required this.trapText,
+    required this.shieldText,
     required this.now,
     required this.lastFlip,
     required this.carFlash,
@@ -38,6 +39,7 @@ class RidePainter extends CustomPainter {
   final String detourText;
   final String extraLifeText;
   final String trapText;
+  final String shieldText;
 
   /// Game time used for every animation here.
   final double now;
@@ -85,7 +87,9 @@ class RidePainter extends CustomPainter {
     _gifts(canvas);
     _tunnels(canvas, camX, size.width);
     _rocketGlow(canvas);
+    _magnetFx(canvas);
     _train(canvas);
+    _shieldBubble(canvas);
     if (act != null && !inTunnel) {
       final (int, double, int)? f = lastFlip != null && lastFlip!.$1 == act.index ? lastFlip : null;
       final double? age = f == null ? null : now - f.$2;
@@ -98,6 +102,78 @@ class RidePainter extends CustomPainter {
     canvas.restore();
     _darkness(canvas, size, camX);
     _speedLines(canvas, size);
+    _slowTint(canvas, size);
+  }
+
+  // 0..1: fades a timed gift in over [fadeIn] s and out over its last 0.6 s.
+  double _fade(bool on, double left, double from, double fadeIn) =>
+      on ? math.min(1, math.min(left / 0.6, (game.time - from) / fadeIn)) : 0;
+
+  // Shield: a soft blue bubble around the whole train; it blinks in its last second, then it is gone.
+  void _shieldBubble(Canvas canvas) {
+    final double fade = _fade(game.shield, game.shieldLeft, game.shieldFrom, 0.3);
+    if (fade <= 0) {
+      return;
+    }
+    final double a = fade * (game.shieldLeft < 1.2 ? 0.4 + 0.6 * math.cos(now * 10).abs() : 1);
+    final List<TrackPoint> pos = game.carPositions();
+    final TrackPoint h = pos.first;
+    final TrackPoint t = pos.last;
+    final double rx = math.sqrt(math.pow(h.x - t.x, 2) + math.pow(h.y - t.y, 2)) / 2 + 26;
+    final double ry = 22 + math.sin(now * 3) * 1.5;
+    canvas
+      ..save()
+      ..translate((h.x + t.x) / 2, (h.y + t.y) / 2)
+      ..rotate(math.atan2(h.y - t.y, h.x - t.x));
+    final Rect oval = Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2);
+    canvas
+      ..drawOval(oval, PaintKit.fill(colors.shield, 0.16 * a))
+      ..drawOval(oval, PaintKit.stroke(colors.shieldLight, 2, 0.85 * a))
+      ..drawArc(oval.deflate(5), math.pi * 1.15, math.pi * 0.25, false, PaintKit.stroke(colors.light, 2.5, 0.6 * a))
+      ..restore();
+  }
+
+  // Magnet: a red glow under the train and field waves ahead of the locomotive.
+  void _magnetFx(Canvas canvas) {
+    final double a = _fade(game.magnet, game.magnetLeft, game.magnetFrom, 0.3);
+    if (a <= 0) {
+      return;
+    }
+    final List<TrackPoint> pos = game.carPositions();
+    final Paint glow = PaintKit.glow(colors.magnet.withValues(alpha: 0.35 * a), 16);
+    for (final TrackPoint p in pos) {
+      canvas.drawCircle(Offset(p.x, p.y), 14, glow);
+    }
+    for (int i = 0; i < 3; i++) {
+      final double k = (now * 1.5 + i / 3) % 1;
+      final double r = 14 + k * 40;
+      canvas.drawArc(
+        Rect.fromCircle(center: Offset(pos.first.x + 10, pos.first.y), radius: r),
+        -0.9,
+        1.8,
+        false,
+        PaintKit.stroke(colors.magnet, 2, a * (1 - k) * 0.8),
+      );
+    }
+  }
+
+  // Slow motion: a cool tint at the screen edges.
+  void _slowTint(Canvas canvas, Size size) {
+    final double a = _fade(game.slow, game.slowLeft, game.slowFrom, 0.4);
+    if (a <= 0) {
+      return;
+    }
+    final Rect r = Offset.zero & size;
+    final Paint p = Paint()
+      ..shader = RadialGradient(
+        radius: 0.65 * size.width / size.shortestSide,
+        colors: [
+          colors.slowMotion.withValues(alpha: 0),
+          colors.slowMotion.withValues(alpha: 0.28 * a),
+        ],
+        stops: const [0.3, 1],
+      ).createShader(r);
+    canvas.drawRect(r, p);
   }
 
   double get _rocketAlpha =>
@@ -125,14 +201,21 @@ class RidePainter extends CustomPainter {
         ..drawRRect(box, PaintKit.glow(colors.accent.withValues(alpha: 0.8 * a), 10))
         ..drawRRect(box, PaintKit.fill(colors.button, a))
         ..drawRRect(box, PaintKit.stroke(colors.accent, 2.4, a));
-      if (g.kind == GiftKind.life) {
-        final Path heart = Path()
-          ..moveTo(0, 5.2)
-          ..cubicTo(-9.4, -1, -6.3, -9.4, 0, -4.2)
-          ..cubicTo(6.3, -9.4, 9.4, -1, 0, 5.2);
-        canvas.drawPath(heart, PaintKit.fill(colors.danger, a));
-      } else {
-        _rocketIcon(canvas, a);
+      switch (g.kind) {
+        case GiftKind.life:
+          final Path heart = Path()
+            ..moveTo(0, 5.2)
+            ..cubicTo(-9.4, -1, -6.3, -9.4, 0, -4.2)
+            ..cubicTo(6.3, -9.4, 9.4, -1, 0, 5.2);
+          canvas.drawPath(heart, PaintKit.fill(colors.danger, a));
+        case GiftKind.rocket:
+          _rocketIcon(canvas, a);
+        case GiftKind.shield:
+          _shieldIcon(canvas, a);
+        case GiftKind.slow:
+          _hourglassIcon(canvas, a);
+        case GiftKind.magnet:
+          _magnetIcon(canvas, a);
       }
       canvas.restore();
     }
@@ -169,6 +252,60 @@ class RidePainter extends CustomPainter {
       ..drawCircle(const Offset(0, -2), 2, PaintKit.fill(colors.trainBlue, a))
       ..drawPath(fins, PaintKit.fill(colors.danger, a))
       ..restore();
+  }
+
+  void _shieldIcon(Canvas canvas, double a) {
+    final Path outer = Path()
+      ..moveTo(0, -9)
+      ..lineTo(8, -6)
+      ..quadraticBezierTo(8, 5, 0, 10)
+      ..quadraticBezierTo(-8, 5, -8, -6)
+      ..close();
+    final Path shine = Path()
+      ..moveTo(0, -6)
+      ..lineTo(5, -4)
+      ..quadraticBezierTo(5, 3, 0, 7)
+      ..close();
+    canvas
+      ..drawPath(outer, PaintKit.fill(colors.shield, a))
+      ..drawPath(shine, PaintKit.fill(colors.shieldLight, a));
+  }
+
+  void _hourglassIcon(Canvas canvas, double a) {
+    final Path glass = Path()
+      ..moveTo(-5, -7.5)
+      ..lineTo(5, -7.5)
+      ..lineTo(0.8, 0)
+      ..lineTo(5, 7.5)
+      ..lineTo(-5, 7.5)
+      ..lineTo(-0.8, 0)
+      ..close();
+    final Path sand = Path()
+      ..moveTo(-3, -5.5)
+      ..lineTo(3, -5.5)
+      ..lineTo(0, -1)
+      ..close()
+      ..moveTo(-4, 7)
+      ..lineTo(4, 7)
+      ..lineTo(0, 3)
+      ..close();
+    canvas
+      ..drawRect(const Rect.fromLTWH(-7, -10, 14, 2.5), PaintKit.fill(colors.hourglass, a))
+      ..drawRect(const Rect.fromLTWH(-7, 7.5, 14, 2.5), PaintKit.fill(colors.hourglass, a))
+      ..drawPath(glass, PaintKit.stroke(colors.shieldLight, 1.6, a))
+      ..drawPath(sand, PaintKit.fill(colors.shield, a));
+  }
+
+  void _magnetIcon(Canvas canvas, double a) {
+    final Path shoe = Path()
+      ..moveTo(-5.5, -9)
+      ..lineTo(-5.5, 1)
+      ..arcTo(Rect.fromCircle(center: const Offset(0, 1), radius: 5.5), math.pi, -math.pi, false)
+      ..lineTo(5.5, -9);
+    canvas
+      ..drawPath(shoe, PaintKit.stroke(colors.magnet, 5.5, a)..strokeCap = StrokeCap.butt)
+      ..drawLine(const Offset(-5.5, -10), const Offset(-5.5, -6), PaintKit.stroke(colors.moon, 5.5, a))
+      ..drawLine(const Offset(5.5, -10), const Offset(5.5, -6), PaintKit.stroke(colors.moon, 5.5, a));
   }
 
   // Rocket: a golden glow under the train, and speed lines across the screen.
@@ -337,7 +474,27 @@ class RidePainter extends CustomPainter {
         );
         // people waiting on the platform; they board when the station is served
         final bool gone = t != null && j.locked == a && j.cargo == a;
-        if (!gone) {
+        final double? pulled = j.pulledAt;
+        if (pulled != null && a != j.cargo) {
+          // magnet: the people fly from their platform into the train
+          final double k = (now - pulled) / 0.75;
+          if (k < 1) {
+            final TrackPoint tp = game.carPositions()[2];
+            final double e = k * k * (3 - 2 * k);
+            final Offset from = Offset(sx + 30, py);
+            final Offset at = Offset(
+              from.dx + (tp.x - from.dx) * e,
+              from.dy + (tp.y - from.dy) * e - math.sin(k * math.pi) * 40,
+            );
+            canvas
+              ..drawLine(from.translate(0, -8), Offset(tp.x, tp.y), PaintKit.stroke(colors.magnet, 2, 0.5 * (1 - k)))
+              ..save()
+              ..translate(at.dx, at.dy)
+              ..scale(1 - k * 0.4);
+            _people(canvas, Offset.zero, j.waiting[a], col, now);
+            canvas.restore();
+          }
+        } else if (!gone) {
           _people(canvas, Offset(sx + 30, py), j.waiting[a], col, now + j.index * 0.7 + a);
         }
       }
@@ -646,6 +803,8 @@ class RidePainter extends CustomPainter {
           );
         case ScoreEffectKind.trap:
           paintFloatingText(canvas, colors, trapText, scoreStyle.copyWith(color: colors.danger), Offset(e.x, e.y), k);
+        case ScoreEffectKind.shieldSaved:
+          paintFloatingText(canvas, colors, shieldText, scoreStyle.copyWith(color: colors.shield), Offset(e.x, e.y), k);
       }
     }
   }

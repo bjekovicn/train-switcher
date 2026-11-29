@@ -15,8 +15,10 @@ game rules, values or looks.
   (2 to 4 tracks, each with one station) a sign shows the station colours; a tap on a track or a sign
   row picks that track, a tap anywhere else moves the lever to the next track. The right track is the one whose colour has passengers on board.
   The sign never lies and there is always enough time.
-  Gifts on a track: a life or a rocket (3x speed, every track right for a few seconds); sometimes two
-  tracks are right and one has a gift, sometimes a gift on a wrong track is bait.
+  Gifts on a track: a life, a rocket (3x speed, every track right for a few seconds), a shield (no
+  mistake costs a life for a few seconds), slow motion (half speed) or a magnet (the right station also
+  pulls in everyone waiting at the other platforms); sometimes two tracks are right and one has a gift,
+  sometimes a gift on a wrong track is bait.
 
 ## Features in `app/`
 

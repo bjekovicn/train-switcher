@@ -1,6 +1,6 @@
 import '/app/common/domain/train_color.dart';
 
-enum ScoreEffectKind { points, detour, miss, poof, extraLife, trap }
+enum ScoreEffectKind { points, detour, miss, poof, extraLife, trap, shieldSaved }
 
 /// A short-lived effect drawn on the track (floating points, a puff after a mistake).
 class ScoreEffect {

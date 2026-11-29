@@ -19,6 +19,7 @@ class RideResult {
   int roadworks = 0;
   int gifts = 0;
   int rockets = 0;
+  int magnetPulls = 0;
   int traps = 0;
   int livesLostInRocket = 0;
   int tunnels = 0;
@@ -65,6 +66,7 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
     res.wrongSigns += g.wrongSigns;
     res.builtOnScreen += g.builtOnScreen;
     res.rockets += g.rockets;
+    res.magnetPulls += g.magnetPulls;
     res.livesLostInRocket += g.livesLostInRocket;
     res.tunnels += g.tunnels;
     res.signBeforeTunnel += g.signBeforeTunnel;
@@ -88,6 +90,7 @@ void main() {
     expect(r.tunnels, greaterThan(0));
     expect(r.signBeforeTunnel, 0);
     expect(r.detours, greaterThan(0));
+    expect(r.magnetPulls, greaterThan(0));
   });
 
   test('random and sloppy players: signs stay right and fair', () {

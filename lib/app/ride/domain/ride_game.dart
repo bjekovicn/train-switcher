@@ -94,6 +94,12 @@ class Junction {
   /// Passed during a rocket: every track is right.
   bool rocket = false;
 
+  /// Passed during a magnet: the right station pulls in everyone waiting at this junction.
+  bool magnet = false;
+
+  /// Game time when a magnet pulled the passengers of the other platforms (looks only).
+  double? pulledAt;
+
   /// The track whose passengers get off at the station (null: none).
   int? cargo;
 
@@ -148,6 +154,14 @@ class RideGame {
   double? rocketUntil;
   double rocketFrom = 0;
 
+  /// Shield, slow motion and magnet: when each ends (null when off) and when it started.
+  double? shieldUntil;
+  double shieldFrom = 0;
+  double? slowUntil;
+  double slowFrom = 0;
+  double? magnetUntil;
+  double magnetFrom = 0;
+
   /// Test counters.
   int unfair = 0;
   int wrongSigns = 0;
@@ -156,11 +170,16 @@ class RideGame {
   int tunnels = 0;
   int signBeforeTunnel = 0;
   int rockets = 0;
+  int shieldSaves = 0;
+  int magnetPulls = 0;
   double minSpare = double.infinity;
   final List<RideLifeReason> lifeReasons = [];
 
   double get visibleAhead => cfg.screenWidth - cfg.trainX;
   bool get rocket => rocketUntil != null;
+  bool get shield => shieldUntil != null;
+  bool get slow => slowUntil != null;
+  bool get magnet => magnetUntil != null;
 
   /// Where the train meets the barrier of a closed track (or the raised drawbridge).
   double barrierX(Junction j) => j.split + (j.drawbridge ? cfg.drawbridgeAt : cfg.barrierAt);
@@ -184,6 +203,9 @@ class RideGame {
   }
 
   double get rocketLeft => rocketUntil == null ? 0 : math.max(0, rocketUntil! - time);
+  double get shieldLeft => shieldUntil == null ? 0 : math.max(0, shieldUntil! - time);
+  double get slowLeft => slowUntil == null ? 0 : math.max(0, slowUntil! - time);
+  double get magnetLeft => magnetUntil == null ? 0 : math.max(0, magnetUntil! - time);
   int get multiplier => math.min(cfg.comboMax, 1 + streak ~/ cfg.comboEvery);
 
   Junction? junction(int i) {
@@ -327,12 +349,19 @@ class RideGame {
     return j;
   }
 
-  Gift _makeGift(Junction j, int arm, {required bool bait}) => Gift(
-    arm: arm,
-    kind: _rng.nextDouble() < cfg.lifeGiftChance ? GiftKind.life : GiftKind.rocket,
-    bait: bait,
-    x: j.split + j.length * cfg.giftAt,
-  );
+  Gift _makeGift(Junction j, int arm, {required bool bait}) =>
+      Gift(arm: arm, kind: _giftKind(), bait: bait, x: j.split + j.length * cfg.giftAt);
+
+  GiftKind _giftKind() {
+    double r = _rng.nextDouble() * cfg.giftKinds.values.fold(0.0, (a, b) => a + b);
+    for (final MapEntry<GiftKind, double> e in cfg.giftKinds.entries) {
+      if (r < e.value) {
+        return e.key;
+      }
+      r -= e.value;
+    }
+    return cfg.giftKinds.keys.last;
+  }
 
   /// The next junction the lever works on.
   Junction? get active {
@@ -476,6 +505,13 @@ class RideGame {
     if (rocket) {
       livesLostInRocket++;
     }
+    if (shield) {
+      // the shield takes the mistake: no life lost, the streak goes on
+      shieldSaves++;
+      events.add(const ShieldSaved());
+      effects.add(ScoreEffect(kind: ScoreEffectKind.shieldSaved, x: x, y: y, time: time));
+      return;
+    }
     lives--;
     streak = 0;
     lastLoss = RideLoss(reason, station);
@@ -502,10 +538,22 @@ class RideGame {
     }
     time += dt;
     final double base = cfg.speed.at(passed);
+    if (shield && time >= shieldUntil!) {
+      shieldUntil = null;
+    }
     if (rocket) {
       speed = math.min(base * cfg.rocketSpeedMul, speed + base * 6 * dt);
     } else {
-      speed = math.min(base, speed + (base - speed) * math.min(1, dt * 1.5) + 0.0001);
+      if (slow && time >= slowUntil!) {
+        slowUntil = null;
+      }
+      final double target = slow ? base * cfg.slowSpeedMul : base;
+      if (speed > target) {
+        // brake softly
+        speed = math.max(target, speed - base * 2 * dt);
+      } else {
+        speed = math.min(target, speed + (target - speed) * math.min(1, dt * 1.5) + 0.0001);
+      }
     }
     headX += speed * dt;
     if (autopilot) {
@@ -590,19 +638,42 @@ class RideGame {
         score += cfg.fullLifePoints;
         effects.add(ScoreEffect(kind: ScoreEffectKind.points, x: g.x, y: y, time: time, points: cfg.fullLifePoints));
       }
-    } else {
+    } else if (g.kind == GiftKind.rocket) {
       rockets++;
       if (!rocket) {
         rocketFrom = time;
       }
       rocketUntil = math.max(rocketUntil ?? 0, time + cfg.rocketDuration);
       events.add(const RideBanner(GameBanner.rocket));
+    } else if (g.kind == GiftKind.shield) {
+      if (!shield) {
+        shieldFrom = time;
+      }
+      shieldUntil = math.max(shieldUntil ?? 0, time + cfg.shieldDuration);
+      events.add(const RideBanner(GameBanner.shield));
+    } else if (g.kind == GiftKind.slow) {
+      if (!slow) {
+        slowFrom = time;
+      }
+      slowUntil = math.max(slowUntil ?? 0, time + cfg.slowDuration);
+      events.add(const RideBanner(GameBanner.slowMotion));
+    } else {
+      if (!magnet) {
+        magnetFrom = time;
+      }
+      magnetUntil = math.max(magnetUntil ?? 0, time + cfg.magnetDuration);
+      events.add(const RideBanner(GameBanner.magnet));
     }
   }
 
   void _passSplit(Junction j) {
     j.locked = j.lever;
     j.rocket = rocket;
+    j.magnet = magnet;
+    // the magnet also ends right after a split, so it covers whole junctions
+    if (magnet && time >= magnetUntil!) {
+      magnetUntil = null;
+    }
     // the rocket ends right after a split, so the next junction gets its full time at normal speed
     if (rocket && time >= rocketUntil!) {
       rocketUntil = null;
@@ -656,7 +727,19 @@ class RideGame {
       streak++;
       delivered++;
       final int m = math.min(cfg.comboMax, 1 + (streak - 1) ~/ cfg.comboEvery);
-      final int pts = cfg.points * j.waiting[j.cargo!] * m;
+      int people = j.waiting[j.cargo!];
+      if (j.magnet && !j.rocket) {
+        // magnet: the passengers of every other platform come too
+        for (int a = 0; a < j.arms; a++) {
+          if (a != j.cargo) {
+            people += j.waiting[a];
+          }
+        }
+        j.pulledAt = time;
+        magnetPulls++;
+        events.add(MagnetPulled(j.index));
+      }
+      final int pts = cfg.points * people * m;
       score += pts;
       events.add(PassengersDelivered(junction: j.index, car: k, multiplier: m));
       effects.add(ScoreEffect(kind: ScoreEffectKind.points, x: sx, y: y, time: time, points: pts, color: out));

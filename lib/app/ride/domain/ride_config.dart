@@ -1,6 +1,7 @@
 import '/app/common/domain/difficulty_curve.dart';
 import '/app/common/domain/game_banner.dart';
 import '/app/common/domain/train_color.dart';
+import '/app/ride/domain/ride_event.dart';
 
 // Every tunable value of the ride mode lives in this file (see docs/DECISIONS.md, "Mode 2: ride").
 
@@ -83,17 +84,27 @@ class RideConfig {
     this.giftsFrom = 6,
     this.doubleChance = 0.1,
     this.baitChance = 0.08,
-    this.lifeGiftChance = 0.4,
+    this.giftKinds = const {
+      GiftKind.life: 0.25,
+      GiftKind.rocket: 0.25,
+      GiftKind.shield: 0.2,
+      GiftKind.slow: 0.15,
+      GiftKind.magnet: 0.15,
+    },
     this.fullLifePoints = 50,
     this.rocketSpeedMul = 3,
     this.rocketDuration = 4,
+    this.shieldDuration = 6,
+    this.slowSpeedMul = 0.5,
+    this.slowDuration = 6,
+    this.magnetDuration = 5,
     this.giftAt = 0.28,
     this.maxWaiting = 3,
     this.tunnelsFrom = 14,
     this.tunnelChance = 0.14,
     this.tunnelLight = 120,
     this.tunnelExitLead = 0.15,
-    this.tunnelReactMul = 0.8,
+    this.tunnelReactMul = 0.95,
     this.tunnelSignGap = 30,
     this.riverChance = 0.25,
     this.drawbridgesFrom = 20,
@@ -172,8 +183,8 @@ class RideConfig {
   final double doubleChance;
   final double baitChance;
 
-  /// A gift is a life ([lifeGiftChance]) or a rocket. A life with full lives gives [fullLifePoints].
-  final double lifeGiftChance;
+  /// How often each gift kind comes. A life with full lives gives [fullLifePoints].
+  final Map<GiftKind, double> giftKinds;
   final int fullLifePoints;
 
   /// Rocket: the train runs [rocketSpeedMul] times faster for at least [rocketDuration] s, every
@@ -181,6 +192,18 @@ class RideConfig {
   /// gets its full time at normal speed.
   final double rocketSpeedMul;
   final double rocketDuration;
+
+  /// Shield: for [shieldDuration] s no mistake (wrong station, closed track, raised bridge) costs a
+  /// life, then it is gone. Another shield makes it last longer.
+  final double shieldDuration;
+
+  /// Slow motion: the train runs at [slowSpeedMul] speed for [slowDuration] s (more time, never less).
+  final double slowSpeedMul;
+  final double slowDuration;
+
+  /// Magnet: for [magnetDuration] s the right station also pulls in the passengers of every other
+  /// platform of that junction (points for all of them). The track must still be right.
+  final double magnetDuration;
 
   /// Gift position along a track (0..1), before the station.
   final double giftAt;
@@ -199,7 +222,7 @@ class RideConfig {
   final double tunnelLight;
   final double tunnelExitLead;
 
-  /// After a tunnel the player gets this share of the usual time (20% less), never less.
+  /// After a tunnel the player gets this share of the usual time (5% less), never less.
   final double tunnelReactMul;
 
   /// The sign stands at least this far after the tunnel exit.

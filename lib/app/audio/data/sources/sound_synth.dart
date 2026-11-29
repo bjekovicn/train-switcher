@@ -62,6 +62,21 @@ class SoundSynth {
         }
       case GameSound.trap:
         _tone(buf, 0, 520, 0.25, _Wave.square, 0.08, slide: 180);
+      case GameSound.shield:
+        for (int i = 0; i < 3; i++) {
+          final double f = const [523.0, 659.0, 784.0][i];
+          _tone(buf, i * 0.07, f, 0.3, _Wave.triangle, 0.09, slide: f * 1.5);
+        }
+      case GameSound.shieldPop:
+        _tone(buf, 0, 1400, 0.3, _Wave.sine, 0.1, slide: 500);
+        _noise(buf, 0, 0.25, _Filter.bandpass, 3000, 0.7, 0.08);
+      case GameSound.slow:
+        _tone(buf, 0, 700, 0.9, _Wave.sine, 0.1, slide: 220);
+        _tone(buf, 0, 705, 0.9, _Wave.triangle, 0.05, slide: 224);
+      case GameSound.magnet:
+        for (int i = 0; i < 3; i++) {
+          _tone(buf, i * 0.12, 300, 0.2, _Wave.square, 0.05, slide: 600);
+        }
     }
     return _wav(buf);
   }
@@ -76,6 +91,8 @@ class SoundSynth {
     GameSound.warn => 0.3,
     GameSound.rocket => 0.75,
     GameSound.horn => 1.15,
+    GameSound.slow => 0.95,
+    GameSound.magnet => 0.5,
     _ => 0.4,
   };
 

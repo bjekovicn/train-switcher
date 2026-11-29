@@ -22,13 +22,25 @@ class PassengersDelivered extends RideEvent {
   final int multiplier;
 }
 
-enum GiftKind { life, rocket }
+enum GiftKind { life, rocket, shield, slow, magnet }
 
 /// A gift was picked up (a bait gift sets off [TrapSprung] instead).
 class GiftTaken extends RideEvent {
   const GiftTaken(this.kind);
 
   final GiftKind kind;
+}
+
+/// The shield took a mistake: no life lost.
+class ShieldSaved extends RideEvent {
+  const ShieldSaved();
+}
+
+/// A magnet pulled the passengers of every platform of a junction into the train.
+class MagnetPulled extends RideEvent {
+  const MagnetPulled(this.junction);
+
+  final int junction;
 }
 
 class TrapSprung extends RideEvent {

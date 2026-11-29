@@ -45,6 +45,10 @@ abstract final class AppPalette {
   static const Color riverBlue = Color(0xFF2D6A9A);
   static const Color riverLight = Color(0xFF5B97C4);
   static const Color deckWood = Color(0xFF3A2E26);
+  static const Color shieldBlue = Color(0xFF5BC0F8);
+  static const Color shieldPale = Color(0xFFD8F1FF);
+  static const Color slowLavender = Color(0xFF9FA8FF);
+  static const Color sand = Color(0xFFC9A26B);
   static const Color black = Color(0xFF000000);
   static const Color white = Color(0xFFFFFFFF);
 

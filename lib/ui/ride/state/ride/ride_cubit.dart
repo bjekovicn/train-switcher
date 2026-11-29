@@ -116,7 +116,17 @@ class RideCubit extends Cubit<RideState> {
         case RocketEnded():
           break;
         case GiftTaken(:final GiftKind kind):
-          _sounds.play(kind == GiftKind.rocket ? GameSound.rocket : GameSound.gift);
+          _sounds.play(switch (kind) {
+            GiftKind.life => GameSound.gift,
+            GiftKind.rocket => GameSound.rocket,
+            GiftKind.shield => GameSound.shield,
+            GiftKind.slow => GameSound.slow,
+            GiftKind.magnet => GameSound.magnet,
+          });
+        case ShieldSaved():
+          _sounds.play(GameSound.shieldPop);
+        case MagnetPulled():
+          _sounds.play(GameSound.magnet);
         case TrapSprung():
           _sounds.play(GameSound.trap);
         case RoadworksAppeared():
@@ -136,7 +146,10 @@ class RideCubit extends Cubit<RideState> {
       score: game.score,
       lives: game.lives,
       multiplier: game.multiplier,
-      rocket: game.rocket ? (game.rocketLeft / game.cfg.rocketDuration * 20).ceil() / 20 : 0,
+      rocket: _left(game.rocketLeft, game.cfg.rocketDuration),
+      shield: _left(game.shieldLeft, game.cfg.shieldDuration),
+      slow: _left(game.slowLeft, game.cfg.slowDuration),
+      magnet: _left(game.magnetLeft, game.cfg.magnetDuration),
       stageIdx: game.stageIdx,
       junctions: game.passed - game.first,
       showHint: game.time < 9 && game.delivered == 0,
@@ -149,6 +162,9 @@ class RideCubit extends Cubit<RideState> {
       _finish();
     }
   }
+
+  // Time left as 0..1 in steps of 1/20, so the HUD rebuilds only now and then.
+  double _left(double left, double total) => left <= 0 ? 0 : (left / total * 20).ceil() / 20;
 
   @override
   Future<void> close() {

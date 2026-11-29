@@ -18,10 +18,16 @@ enum GameSound {
   /// Roadworks appear.
   warn,
 
-  /// Ride gifts: a life, a rocket, a bait gift.
+  /// Ride gifts: a life, a rocket, a bait gift, a shield, slow motion, a magnet.
   gift,
   rocket,
   trap,
+  shield,
+  slow,
+  magnet,
+
+  /// The shield took a mistake.
+  shieldPop,
 
   /// The ride train's own horn, now and then: a short and a long two-note blast.
   horn,
