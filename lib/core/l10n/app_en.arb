@@ -34,7 +34,7 @@
   "statNewBest": "New best!",
   "playAgain": "Play again",
   "detour": "Detour",
-  "rideHint": "Tap anywhere to switch the junction ahead. Take the track whose station colour is on your train.",
+  "rideHint": "Tap a track (or anywhere to switch to the next one). Take the track whose station colour is on your train.",
   "endlessHint": "Tap a switch to change its way. Every train goes to the station of its colour.",
   "bannerExpress": "Express trains!",
   "bannerFreight": "Freight trains!",

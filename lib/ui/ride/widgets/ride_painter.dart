@@ -193,7 +193,7 @@ class RidePainter extends CustomPainter {
   void _sign(Canvas canvas, Junction j, bool isActive) {
     final double x = j.split - cfg.signLead;
     const double bw = 50;
-    final double rowH = j.arms > 2 ? 22 : 26;
+    final double rowH = game.signRowHeight(j.arms);
     final double bh = 10 + rowH * j.arms;
     final double by = cfg.trackY - 24 - bh;
     canvas

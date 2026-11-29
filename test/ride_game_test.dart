@@ -75,6 +75,17 @@ void main() {
     }
   });
 
+  test('a tap on a track or a sign row picks that track', () {
+    final RideGame g = RideGame(seed: 3);
+    final Junction j = g.active!;
+    final double camX = g.headX - g.cfg.trainX;
+    for (int a = 0; a < j.arms; a++) {
+      final double x = j.split + j.length / 2;
+      expect(g.armAt(x - camX, g.armY(j, a, x)), a);
+    }
+    expect(g.armAt(10, 390), isNull);
+  });
+
   test('brutal settings on every level stay fair', () {
     const RideConfig hard = RideConfig(
       speed: DifficultyCurve(base: 230, step: 0, limit: 230),

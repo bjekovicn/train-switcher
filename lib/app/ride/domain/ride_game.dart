@@ -230,6 +230,39 @@ class RideGame {
     events.add(LeverMoved(j.index));
   }
 
+  /// Height of one row on a junction sign (smaller rows when there are more tracks).
+  double signRowHeight(int arms) => arms > 2 ? 22 : 26;
+
+  /// The track of the next junction under a tap at screen position ([sx], [sy]): a row of its sign or
+  /// one of its tracks. Null anywhere else; then a tap moves the lever to the next track.
+  int? armAt(double sx, double sy) {
+    final Junction? j = active;
+    if (j == null) {
+      return null;
+    }
+    final double x = sx + headX - cfg.trainX;
+    final double rowH = signRowHeight(j.arms);
+    final double bh = 10 + rowH * j.arms;
+    final double by = cfg.trackY - 24 - bh;
+    if ((x - (j.split - cfg.signLead)).abs() <= 32 && sy >= by - 6 && sy <= by + bh + 6) {
+      return ((sy - by - 5) / rowH).floor().clamp(0, j.arms - 1);
+    }
+    if (x < j.split + 20 || x > j.join) {
+      return null;
+    }
+    final double px = x.clamp(j.split + cfg.curve, j.join - cfg.curve);
+    int? best;
+    double bd = 30;
+    for (int a = 0; a < j.arms; a++) {
+      final double d = (sy - armY(j, a, px)).abs();
+      if (d < bd) {
+        bd = d;
+        best = a;
+      }
+    }
+    return best;
+  }
+
   /// The best track from what the player can see right now.
   int bestArm(Junction j) {
     if (j.revealed && j.closed == j.need) {

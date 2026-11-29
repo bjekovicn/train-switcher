@@ -74,6 +74,9 @@ class RideCubit extends Cubit<RideState> {
     }
   }
 
+  /// A tap on a track or a sign row picks that track; anywhere else moves the lever to the next one.
+  void tapAt(double x, double y) => tap(game.armAt(x, y));
+
   /// Up/down arrow keys: one track up or down.
   void step(int delta) {
     final Junction? j = game.active;

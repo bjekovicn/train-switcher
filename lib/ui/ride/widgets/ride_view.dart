@@ -82,7 +82,7 @@ class _RideViewState extends State<RideView> {
                 Positioned.fill(
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTapDown: (_) => cubit.tap(),
+                    onTapDown: (d) => cubit.tapAt(d.localPosition.dx, d.localPosition.dy),
                     child: RepaintBoundary(
                       child: CustomPaint(
                         painter: RidePainter(

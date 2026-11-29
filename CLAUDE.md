@@ -12,8 +12,8 @@ game rules, values or looks.
   of its colour. A life is lost only at a wrong station; 3 lives. Trains never collide, whatever
   the player does (the planner reserves every way a train could go).
 - **Ride**: the player's train drives on its own and the camera follows it. Before every junction
-  (2 to 4 tracks, each with one station) a sign shows the station colours; a tap anywhere moves
-  the lever to the next track. The right track is the one whose colour has passengers on board.
+  (2 to 4 tracks, each with one station) a sign shows the station colours; a tap on a track or a sign
+  row picks that track, a tap anywhere else moves the lever to the next track. The right track is the one whose colour has passengers on board.
   The sign never lies and there is always enough time.
 
 ## Features in `app/`
