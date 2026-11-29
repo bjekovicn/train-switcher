@@ -212,7 +212,10 @@ class RideGame {
   double kmhFor(int j, double floor) => math.min(cfg.speed.limit, math.max(cfg.speed.base, floor) + cfg.speed.step * j);
   double _px(double kmh) => cfg.pxBase + cfg.pxPerKmh * kmh;
   double speedFor(int j) => _px(kmhFor(j, boost));
-  double _buildSpeed(int j) => _px(math.min(cfg.speed.limit, kmhFor(j, boost) + cfg.speedHeadroom));
+
+  /// Built for the speed now plus headroom, and never below what taps can reach (a tap adds speed at once).
+  double _buildSpeed(int j) =>
+      _px(math.min(cfg.speed.limit, math.max(kmhFor(j, boost) + cfg.speedHeadroom, kmhFor(j, cfg.tapMax))));
 
   /// What the speedometer shows: the real speed (slow motion lowers it, a rocket tops out at the max).
   int get kmh => ((speed - cfg.pxBase) / cfg.pxPerKmh).clamp(0.0, cfg.speed.limit).round();
@@ -225,6 +228,10 @@ class RideGame {
       return false;
     }
     boost = math.min(cfg.tapMax, math.max(cfg.speed.base, boost) + cfg.tapStep);
+    // +10 km/h at once (Nick, 29.11.); slow motion and a rocket keep their own speed
+    if (!rocket && !slow) {
+      speed = math.max(speed, math.min(speedFor(passed), active?.builtSpeed ?? double.infinity));
+    }
     events.add(const SpeedBoosted());
     return true;
   }

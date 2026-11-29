@@ -283,7 +283,7 @@ class EndlessConfig {
         NodeDef('R', NodeType.station, 546, 81.5, color: TrainColor.red),
         NodeDef('W', NodeType.station, 612, 122.5, color: TrainColor.white),
         NodeDef('Y', NodeType.station, 639, 163.5, color: TrainColor.yellow),
-        NodeDef('P', NodeType.station, 651, 204.5, color: TrainColor.purple),
+        NodeDef('P', NodeType.station, 651, 204.5, color: TrainColor.pink),
         NodeDef('B', NodeType.station, 651, 245.5, color: TrainColor.blue),
         NodeDef('O', NodeType.station, 639, 286.5, color: TrainColor.orange),
         NodeDef('G', NodeType.station, 612, 327.5, color: TrainColor.green),

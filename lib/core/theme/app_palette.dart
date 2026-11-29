@@ -30,15 +30,34 @@ abstract final class AppPalette {
   static const Color headlight = Color(0xFFFFF4C8);
   static const Color windowLight = Color(0xBFFFE9A8);
   static const Color glass = Color(0xE6BEE1FF);
-  static const Color dayBlue = Color(0xFF22405A);
-  static const Color dayHillFar = Color(0xFF284B65);
-  static const Color dayHillNear = Color(0xFF2C546F);
-  static const Color duskViolet = Color(0xFF33284A);
-  static const Color duskHillFar = Color(0xFF3A2D52);
-  static const Color duskHillNear = Color(0xFF40315A);
-  static const Color dawnIndigo = Color(0xFF2B2D4C);
-  static const Color dawnHillFar = Color(0xFF323456);
-  static const Color dawnHillNear = Color(0xFF383A5F);
+  static const Color dayBlue = Color(0xFF3C86C9);
+  static const Color dayHillFar = Color(0xFF3F7D4A);
+  static const Color dayHillNear = Color(0xFF356C3F);
+  static const Color duskViolet = Color(0xFF3A2D52);
+  static const Color duskHillFar = Color(0xFF2E3A3A);
+  static const Color duskHillNear = Color(0xFF2A3334);
+  static const Color nightSky = Color(0xFF121822);
+  static const Color nightHillFar = Color(0xFF151C28);
+  static const Color nightHillNear = Color(0xFF19212F);
+  static const Color dawnIndigo = Color(0xFF2E3156);
+  static const Color dawnHillFar = Color(0xFF2B3A3C);
+  static const Color dawnHillNear = Color(0xFF283436);
+  static const Color gravel = Color(0xFF5E5A57);
+  static const Color gravelEdge = Color(0xFF46433F);
+  static const Color darkWood = Color(0xFF2B211B);
+  static const Color railShadow = Color(0xFF0B0F16);
+  static const Color railDim = Color(0xFF8792A6);
+  static const Color sunYellow = Color(0xFFFFD84A);
+
+  // Train colours: eight that are easy to tell apart, even small on a phone.
+  static const Color carRed = Color(0xFFE02020);
+  static const Color carBlue = Color(0xFF1F6FFF);
+  static const Color carYellow = Color(0xFFFFD21F);
+  static const Color carGreen = Color(0xFF16A34A);
+  static const Color carPink = Color(0xFFFF5CC8);
+  static const Color carOrange = Color(0xFFFF8A00);
+  static const Color carWhite = Color(0xFFFAFAF7);
+  static const Color carBlack = Color(0xFF0E0E10);
   static const Color skinTone = Color(0xFFF1D2B6);
   static const Color stoneGrey = Color(0xFF5C6880);
   static const Color blackout = Color(0xFF06090F);
@@ -57,8 +76,5 @@ abstract final class AppPalette {
   static const Color blue = Color(0xFF3E8BFF);
   static const Color yellow = Color(0xFFF5C542);
   static const Color green = Color(0xFF3DBE74);
-  static const Color purple = Color(0xFFB04DFF);
   static const Color orange = Color(0xFFFF7A1A);
-  static const Color snow = Color(0xFFF4F4F0);
-  static const Color coal = Color(0xFF101216);
 }
