@@ -94,3 +94,7 @@ Prvo napravljen kao web prototip, pa prenesen u Flutter.
 - Zvukovi se sintetizuju u Dartu isto kao u prototipu (poluga, ding, greška, brzi voz, baner, upozorenje), bez zvučnih fajlova.
 - Jezici: engleski i srpski (latinica, ekavica, po pravilima iz guidelines).
 - Tune panel i autopilot iz prototipa nisu u aplikaciji; vrijednosti se mijenjaju u config fajlovima.
+
+## Grane (29.11.)
+
+- Svi PR-ovi se merdžaju u `develop`. U `main` ide samo kad je spremna prva verzija (Nick, 29.11.).
