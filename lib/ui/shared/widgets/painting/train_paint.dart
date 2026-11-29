@@ -65,9 +65,10 @@ void paintCar(
     if (stripe != null) {
       canvas.drawRect(Rect.fromLTWH(-hl + 13 * k, -1, length - 17 * k, 2), PaintKit.fill(stripe, alpha));
     }
+    final double lamp = k > 1.4 ? 1.4 : k;
     canvas
-      ..drawCircle(Offset(hl - 1, 0), 4 * k, PaintKit.glow(colors.headlightGlow.withValues(alpha: 0.8 * alpha), 4))
-      ..drawCircle(Offset(hl - 1, 0), 2 * k, PaintKit.fill(colors.headlight, alpha));
+      ..drawCircle(Offset(hl - 1, 0), 4 * lamp, PaintKit.glow(colors.headlightGlow.withValues(alpha: 0.8 * alpha), 4))
+      ..drawCircle(Offset(hl - 1, 0), 2.4 * lamp, PaintKit.fill(colors.headlight, alpha));
   } else if (kind == CarKind.freight) {
     canvas
       ..drawRRect(PaintKit.rr(-hl, -hw, length, width, 3), PaintKit.fill(PaintKit.shade(colors, base, -0.15), alpha))
@@ -95,11 +96,14 @@ void paintCar(
     final Paint vent = PaintKit.fill(PaintKit.shade(colors, base, -0.25), alpha);
     canvas.drawRect(Rect.fromLTWH(-hl + 3, -0.6, length - 6, 1.2), vent);
     final int n = length > 20 ? 4 : 3;
+    // windows grow with the car, so bigger cars keep the same look
+    final double ww = length > 29 ? length * 0.09 : 2.6;
+    final double wh = length > 29 ? width * 0.13 : 2;
     for (int i = 0; i < n; i++) {
       final double x = -length * 0.25 + length * 0.5 * i / (n - 1);
       canvas
-        ..drawRRect(PaintKit.rr(x - 1.3, -width * 0.26, 2.6, 2, 0.8), vent)
-        ..drawRRect(PaintKit.rr(x - 1.3, width * 0.11, 2.6, 2, 0.8), vent);
+        ..drawRRect(PaintKit.rr(x - ww / 2, -width * 0.26, ww, wh, 0.8), vent)
+        ..drawRRect(PaintKit.rr(x - ww / 2, width * 0.26 - wh, ww, wh, 0.8), vent);
     }
     if (kind == CarKind.fastPassenger) {
       final Paint s = PaintKit.fill(colors.light, 0.85 * alpha);

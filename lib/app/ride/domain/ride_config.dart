@@ -53,9 +53,9 @@ class RideConfig {
     this.trainX = 190,
     this.trackY = 236,
     this.cars = 3,
-    this.carLength = 32,
-    this.carWidth = 22,
-    this.carSpacing = 37,
+    this.carLength = 42,
+    this.carWidth = 28,
+    this.carSpacing = 48,
     this.armLength = 340,
     this.armOffsets = const {
       2: [-64, 64],

@@ -54,6 +54,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.bridgeDeck,
     required this.bridgeRailing,
     required this.moon,
+    required this.moonCrater,
+    required this.star,
     required this.shield,
     required this.shieldLight,
     required this.slowMotion,
@@ -134,7 +136,9 @@ class AppColors extends ThemeExtension<AppColors> {
     waterLight: AppPalette.riverLight,
     bridgeDeck: AppPalette.deckWood,
     bridgeRailing: AppPalette.steel,
-    moon: AppPalette.railWhite,
+    moon: AppPalette.moonWhite,
+    moonCrater: AppPalette.moonGrey,
+    star: AppPalette.starWhite,
     shield: AppPalette.shieldBlue,
     shieldLight: AppPalette.shieldPale,
     slowMotion: AppPalette.slowLavender,
@@ -225,6 +229,8 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color bridgeDeck;
   final Color bridgeRailing;
   final Color moon;
+  final Color moonCrater;
+  final Color star;
 
   // Ride gifts: shield bubble and icon, slow motion tint, magnet, hourglass frame.
   final Color shield;
