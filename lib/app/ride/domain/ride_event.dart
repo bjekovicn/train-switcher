@@ -22,7 +22,7 @@ class PassengersDelivered extends RideEvent {
   final int multiplier;
 }
 
-enum GiftKind { life, rocket, shield, slow, magnet }
+enum GiftKind { life, rocket, shield, slow, magnet, car }
 
 /// A gift was picked up (a bait gift sets off [TrapSprung] instead).
 class GiftTaken extends RideEvent {
@@ -51,11 +51,14 @@ class RocketEnded extends RideEvent {
   const RocketEnded();
 }
 
-/// Your right track was closed and you took another one: points, no penalty.
-class DetourTaken extends RideEvent {
-  const DetourTaken({required this.multiplier});
+/// A tap on the speedometer raised the speed.
+class SpeedBoosted extends RideEvent {
+  const SpeedBoosted();
+}
 
-  final int multiplier;
+/// The extra car uncoupled.
+class ExtraCarLeft extends RideEvent {
+  const ExtraCarLeft();
 }
 
 class RoadworksAppeared extends RideEvent {

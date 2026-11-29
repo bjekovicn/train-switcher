@@ -1,7 +1,8 @@
 // Main functionality of the ride mode: the sign never lies, the player always gets enough time,
 // nothing is built on screen, a perfect player never loses a life, and lives are lost only for a
 // wrong station or a closed track. Gifts: nothing costs a life in a rocket, and the junction after a
-// rocket still gets its full time. Tunnels: the sign is never seen before the train goes in, yet the player still gets enough time.
+// rocket still gets its full time. Roadworks only at a junction with two right tracks; tapping the
+// speedometer never makes the game unfair. Tunnels: the sign is never seen before the train goes in, yet the player still gets enough time.
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -24,18 +25,28 @@ class RideResult {
   int livesLostInRocket = 0;
   int tunnels = 0;
   int signBeforeTunnel = 0;
-  int detours = 0;
+  int extraCars = 0;
+  int worksOnSingle = 0;
+  int maxKmh = 0;
   Set<int> armCounts = {};
 }
 
 RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int startStage = 0}) {
   final RideResult res = RideResult();
   for (int seed = 1; seed <= seeds; seed++) {
-    final RideGame g = RideGame(cfg: cfg, seed: seed, autopilot: player == 'perfect', startStage: startStage);
+    final RideGame g = RideGame(
+      cfg: cfg,
+      seed: seed,
+      autopilot: player == 'perfect' || player == 'booster',
+      startStage: startStage,
+    );
     final math.Random r = math.Random(seed * 13);
     while (g.time < seconds && !g.over) {
       if (player == 'random' && r.nextDouble() < 0.03) {
         g.tap(r.nextBool() ? null : r.nextInt(4));
+      }
+      if (player == 'booster' && g.canBoost && r.nextDouble() < 0.05) {
+        g.boostTap();
       }
       if (player == 'sloppy') {
         g.botStep();
@@ -49,8 +60,6 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
           res.roadworks++;
         } else if (e is GiftTaken) {
           res.gifts++;
-        } else if (e is DetourTaken) {
-          res.detours++;
         } else if (e is TrapSprung) {
           res.traps++;
         }
@@ -58,6 +67,9 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
       g.events.clear();
       for (final Junction j in g.junctions) {
         res.armCounts.add(j.arms);
+        if (j.closed != null && j.needs0.length < 2) {
+          res.worksOnSingle++;
+        }
       }
     }
     res.junctions += g.passed - g.first;
@@ -70,6 +82,8 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
     res.livesLostInRocket += g.livesLostInRocket;
     res.tunnels += g.tunnels;
     res.signBeforeTunnel += g.signBeforeTunnel;
+    res.extraCars += g.extraCars;
+    res.maxKmh = math.max(res.maxKmh, g.maxKmh);
   }
   return res;
 }
@@ -89,8 +103,18 @@ void main() {
     expect(r.traps, 0);
     expect(r.tunnels, greaterThan(0));
     expect(r.signBeforeTunnel, 0);
-    expect(r.detours, greaterThan(0));
+    expect(r.extraCars, greaterThan(0));
+    expect(r.worksOnSingle, 0);
     expect(r.magnetPulls, greaterThan(0));
+  });
+
+  test('a player who taps the speedometer: still fair, no life lost, speed capped at 400', () {
+    final RideResult r = ride(const RideConfig(), 'booster', 12, 900);
+    expect(r.livesLost, 0);
+    expect(r.unfair, 0);
+    expect(r.wrongSigns + r.builtOnScreen + r.signBeforeTunnel + r.worksOnSingle, 0);
+    expect(r.maxKmh, greaterThan(100));
+    expect(r.maxKmh, lessThanOrEqualTo(400));
   });
 
   test('random and sloppy players: signs stay right and fair', () {

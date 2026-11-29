@@ -8,6 +8,7 @@ import '/core/extensions/context_extensions.dart';
 import '/ui/ride/state/ride/ride_cubit.dart';
 import '/ui/ride/state/ride/ride_state.dart';
 import '/ui/ride/widgets/ride_painter.dart';
+import '/ui/ride/widgets/speedometer.dart';
 import '/ui/ride/widgets/timer_bar.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/banner_pop.dart';
@@ -93,7 +94,7 @@ class _RideViewState extends State<RideView> {
                           game: cubit.game,
                           colors: context.colors,
                           scoreStyle: context.textTheme.titleMedium!,
-                          detourText: context.l10n.detour,
+                          extraCarText: context.l10n.extraCar,
                           extraLifeText: context.l10n.extraLife,
                           trapText: context.l10n.trap,
                           shieldText: context.l10n.shieldSaved,
@@ -123,6 +124,16 @@ class _RideViewState extends State<RideView> {
                   ),
                 ),
                 Positioned(
+                  right: 16,
+                  top: 64,
+                  child: Speedometer(
+                    kmh: state.kmh,
+                    max: cubit.game.cfg.speed.limit.round(),
+                    canBoost: state.canBoost,
+                    onTap: cubit.boost,
+                  ),
+                ),
+                Positioned(
                   left: 0,
                   right: 0,
                   top: 72,
@@ -134,6 +145,8 @@ class _RideViewState extends State<RideView> {
                         TimerBar(left: state.shield, label: context.l10n.bannerShield, color: context.colors.shield),
                       if (state.magnet > 0)
                         TimerBar(left: state.magnet, label: context.l10n.bannerMagnet, color: context.colors.magnet),
+                      if (state.car > 0)
+                        TimerBar(left: state.car, label: context.l10n.bannerExtraCar, color: context.colors.success),
                       if (state.slow > 0)
                         TimerBar(
                           left: state.slow,
@@ -176,6 +189,7 @@ class _RideViewState extends State<RideView> {
                       count: state.junctions,
                       best: state.best,
                       isRecord: state.isRecord,
+                      note: context.l10n.topSpeed(state.maxKmh),
                       onAgain: cubit.restart,
                       onMenu: () => Navigator.of(context).pop(),
                     ),

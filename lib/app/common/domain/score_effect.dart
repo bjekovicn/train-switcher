@@ -1,6 +1,6 @@
 import '/app/common/domain/train_color.dart';
 
-enum ScoreEffectKind { points, detour, miss, poof, extraLife, trap, shieldSaved }
+enum ScoreEffectKind { points, miss, poof, extraLife, trap, shieldSaved, extraCar, carLeft }
 
 /// A short-lived effect drawn on the track (floating points, a puff after a mistake).
 class ScoreEffect {
@@ -11,6 +11,7 @@ class ScoreEffect {
     required this.time,
     this.points = 0,
     this.color,
+    this.angle = 0,
   });
 
   final ScoreEffectKind kind;
@@ -19,4 +20,7 @@ class ScoreEffect {
   final double time;
   final int points;
   final TrainColor? color;
+
+  /// Heading of an uncoupled car.
+  final double angle;
 }

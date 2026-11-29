@@ -111,8 +111,11 @@ class RideCubit extends Cubit<RideState> {
           _sounds.play(GameSound.values[GameSound.ding1.index + multiplier.clamp(1, 5) - 1]);
           carFlash[car] = game.time;
           served[junction] = game.time;
-        case DetourTaken(:final int multiplier):
-          _sounds.play(GameSound.values[GameSound.ding1.index + multiplier.clamp(1, 5) - 1]);
+        case SpeedBoosted():
+          _sounds.play(GameSound.boost);
+          next = next.copyWith(boosts: next.boosts + 1);
+        case ExtraCarLeft():
+          _sounds.play(GameSound.carLeft);
         case RocketEnded():
           break;
         case GiftTaken(:final GiftKind kind):
@@ -122,6 +125,7 @@ class RideCubit extends Cubit<RideState> {
             GiftKind.shield => GameSound.shield,
             GiftKind.slow => GameSound.slow,
             GiftKind.magnet => GameSound.magnet,
+            GiftKind.car => GameSound.carJoin,
           });
         case ShieldSaved():
           _sounds.play(GameSound.shieldPop);
@@ -150,6 +154,9 @@ class RideCubit extends Cubit<RideState> {
       shield: _left(game.shieldLeft, game.cfg.shieldDuration),
       slow: _left(game.slowLeft, game.cfg.slowDuration),
       magnet: _left(game.magnetLeft, game.cfg.magnetDuration),
+      car: _carLeft(),
+      kmh: game.kmh,
+      canBoost: game.canBoost,
       stageIdx: game.stageIdx,
       junctions: game.passed - game.first,
       showHint: game.time < 9 && game.delivered == 0,
@@ -160,6 +167,21 @@ class RideCubit extends Cubit<RideState> {
     if (_overAt >= 0 && wallClock - _overAt > 1.1) {
       _overAt = -2;
       _finish();
+    }
+  }
+
+  double _carLeft() {
+    final ExtraCar? ex = game.extra;
+    if (ex == null || ex.leaving || ex.delivering != null) {
+      return 0;
+    }
+    return _left(ex.until - game.time, game.cfg.carDuration);
+  }
+
+  /// A tap on the speedometer.
+  void boost() {
+    if (!state.paused && !state.over) {
+      game.boostTap();
     }
   }
 
@@ -174,6 +196,14 @@ class RideCubit extends Cubit<RideState> {
 
   Future<void> _finish() async {
     final bool record = (await _scores.submit(GameMode.ride, game.score)).getOrElse((_) => false);
-    emit(state.copyWith(over: true, loss: game.lastLoss, isRecord: record, best: _scores.best(GameMode.ride)));
+    emit(
+      state.copyWith(
+        over: true,
+        loss: game.lastLoss,
+        isRecord: record,
+        best: _scores.best(GameMode.ride),
+        maxKmh: game.maxKmh,
+      ),
+    );
   }
 }

@@ -66,7 +66,12 @@ class RideConfig {
     this.signLead = 150,
     this.minGap = 60,
     this.barrierAt = 120,
-    this.speed = const DifficultyCurve(base: 110, step: 1.5, limit: 230),
+    this.speed = const DifficultyCurve(base: 10, step: 4, limit: 400),
+    this.tapStep = 10,
+    this.tapMax = 100,
+    this.speedHeadroom = 30,
+    this.pxBase = 50,
+    this.pxPerKmh = 0.875,
     this.gapTime = const DifficultyCurve(base: 1.6, step: -0.02, limit: 0.3),
     this.react = const DifficultyCurve(base: 1.7, step: -0.012, limit: 1.0),
     this.tapLead = 0.15,
@@ -85,23 +90,26 @@ class RideConfig {
     this.doubleChance = 0.1,
     this.baitChance = 0.08,
     this.giftKinds = const {
-      GiftKind.life: 0.25,
-      GiftKind.rocket: 0.25,
-      GiftKind.shield: 0.2,
-      GiftKind.slow: 0.15,
-      GiftKind.magnet: 0.15,
+      GiftKind.life: 0.2,
+      GiftKind.rocket: 0.2,
+      GiftKind.shield: 0.17,
+      GiftKind.slow: 0.13,
+      GiftKind.magnet: 0.13,
+      GiftKind.car: 0.17,
     },
     this.fullLifePoints = 50,
     this.rocketSpeedMul = 3,
     this.rocketDuration = 4,
+    this.rocketMaxSpeed = 750,
     this.shieldDuration = 6,
     this.slowSpeedMul = 0.5,
     this.slowDuration = 6,
     this.magnetDuration = 5,
+    this.carDuration = 12,
     this.giftAt = 0.28,
     this.maxWaiting = 3,
     this.tunnelsFrom = 14,
-    this.tunnelChance = 0.14,
+    this.tunnelChance = 0.07,
     this.tunnelLight = 120,
     this.tunnelExitLead = 0.15,
     this.tunnelReactMul = 0.95,
@@ -147,8 +155,22 @@ class RideConfig {
   /// Distance after the split where a roadworks barrier stands.
   final double barrierAt;
 
-  /// Difficulty grows with the junction number.
+  /// Speed in km/h on the speedometer: it starts at 10 and climbs per junction up to 400 (Nick, 29.11.).
   final DifficultyCurve speed;
+
+  /// Every tap on the speedometer adds [tapStep] km/h, up to [tapMax].
+  final double tapStep;
+  final double tapMax;
+
+  /// Each junction is built for the speed at that moment plus [speedHeadroom] km/h, and the train never
+  /// goes faster than the junction ahead was built for, so a tap never takes time away.
+  final double speedHeadroom;
+
+  /// On the track: px/s = [pxBase] + [pxPerKmh] × km/h (200 km/h is fast, 400 km/h very fast).
+  final double pxBase;
+  final double pxPerKmh;
+
+  /// Difficulty grows with the junction number.
   final DifficultyCurve gapTime;
   final DifficultyCurve react;
 
@@ -159,7 +181,8 @@ class RideConfig {
   final double tapSpacing;
   final double minRevealLead;
 
-  /// Roadworks: a barrier appears late on one track.
+  /// Roadworks: only at a junction where two tracks are right. A barrier appears late on one track:
+  /// one of the right ones (the other stays open) or a wrong one. The only right track is never closed.
   final double roadworksChance;
   final double revealBefore;
   final double closeSetArmChance;
@@ -193,6 +216,9 @@ class RideConfig {
   final double rocketSpeedMul;
   final double rocketDuration;
 
+  /// The rocket never goes faster than this (px/s).
+  final double rocketMaxSpeed;
+
   /// Shield: for [shieldDuration] s no mistake (wrong station, closed track, raised bridge) costs a
   /// life, then it is gone. Another shield makes it last longer.
   final double shieldDuration;
@@ -204,6 +230,10 @@ class RideConfig {
   /// Magnet: for [magnetDuration] s the right station also pulls in the passengers of every other
   /// platform of that junction (points for all of them). The track must still be right.
   final double magnetDuration;
+
+  /// Extra car: a car in a colour the train lacks joins at the back for [carDuration] s, so more tracks
+  /// ahead are right. It leaves when its passengers get off (once) or when its time is up.
+  final double carDuration;
 
   /// Gift position along a track (0..1), before the station.
   final double giftAt;

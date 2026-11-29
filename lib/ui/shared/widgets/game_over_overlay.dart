@@ -15,6 +15,7 @@ class GameOverOverlay extends StatelessWidget {
     required this.isRecord,
     required this.onAgain,
     required this.onMenu,
+    this.note,
     super.key,
   });
 
@@ -27,6 +28,9 @@ class GameOverOverlay extends StatelessWidget {
   final bool isRecord;
   final VoidCallback onAgain;
   final VoidCallback onMenu;
+
+  /// An extra line under the stats (the ride shows its top speed).
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +68,11 @@ class GameOverOverlay extends StatelessWidget {
                 ),
               ],
             ),
+            if (note != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(note!, style: context.textTheme.titleSmall?.copyWith(color: context.colors.accent)),
+              ),
             const Spacer(),
             BigButton(label: context.l10n.playAgain, primary: true, onPressed: onAgain),
             const SizedBox(height: 12),
