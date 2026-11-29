@@ -1,7 +1,7 @@
 // Main functionality of the ride mode: the sign never lies, the player always gets enough time,
 // nothing is built on screen, a perfect player never loses a life, and lives are lost only for a
 // wrong station or a closed track. Gifts: nothing costs a life in a rocket, and the junction after a
-// rocket still gets its full time.
+// rocket still gets its full time. Tunnels hide the sign, yet the player still gets enough time.
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +21,7 @@ class RideResult {
   int rockets = 0;
   int traps = 0;
   int livesLostInRocket = 0;
+  int tunnels = 0;
   Set<int> armCounts = {};
 }
 
@@ -61,6 +62,7 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
     res.builtOnScreen += g.builtOnScreen;
     res.rockets += g.rockets;
     res.livesLostInRocket += g.livesLostInRocket;
+    res.tunnels += g.tunnels;
   }
   return res;
 }
@@ -78,6 +80,7 @@ void main() {
     expect(r.rockets, greaterThan(0));
     expect(r.gifts, greaterThan(r.rockets));
     expect(r.traps, 0);
+    expect(r.tunnels, greaterThan(0));
   });
 
   test('random and sloppy players: signs stay right and fair', () {

@@ -76,6 +76,7 @@ class RidePainter extends CustomPainter {
       }
     }
     _gifts(canvas);
+    _tunnels(canvas, camX, size.width);
     _rocketGlow(canvas);
     _train(canvas);
     if (act != null) {
@@ -88,6 +89,7 @@ class RidePainter extends CustomPainter {
     }
     _effects(canvas);
     canvas.restore();
+    _darkness(canvas, size, camX);
     _speedLines(canvas, size);
   }
 
@@ -189,7 +191,42 @@ class RidePainter extends CustomPainter {
   }
 
   void _background(Canvas canvas, Size size, double camX) {
-    canvas.drawRect(Offset.zero & size, PaintKit.fill(colors.background));
+    // day and night: midday, dusk, midnight, dawn
+    final double ph = game.dayPhase;
+    final List<(Color, Color, Color)> skies = [
+      (colors.skyDay, colors.hillFarDay, colors.hillNearDay),
+      (colors.skyDusk, colors.hillFarDusk, colors.hillNearDusk),
+      (colors.background, colors.hillFar, colors.hillNear),
+      (colors.skyDawn, colors.hillFarDawn, colors.hillNearDawn),
+    ];
+    final double f = ph * 4;
+    final int i = f.floor() % 4;
+    final double t = f - f.floorToDouble();
+    final double e = t * t * (3 - 2 * t);
+    final (Color, Color, Color) s0 = skies[i];
+    final (Color, Color, Color) s1 = skies[(i + 1) % 4];
+    final Color sky = Color.lerp(s0.$1, s1.$1, e)!;
+    canvas.drawRect(Offset.zero & size, PaintKit.fill(sky));
+    final double night = math.max(0, 1 - (ph - 0.5).abs() / 0.2);
+    final double day = math.max(0, 1 - math.min(ph, 1 - ph) / 0.2);
+    if (night > 0) {
+      for (int k = 0; k < 40; k++) {
+        final double x = (_hash(k * 3.1) * size.width - camX * 0.03) % size.width;
+        final double y = 8 + _hash(k * 7.7) * 110;
+        canvas.drawRect(
+          Rect.fromLTWH(x, y, 1.6, 1.6),
+          PaintKit.fill(colors.moon, night * (0.35 + 0.5 * _hash(k * 1.3))),
+        );
+      }
+      canvas
+        ..drawCircle(const Offset(560, 46), 13, PaintKit.fill(colors.moon, night))
+        ..drawCircle(const Offset(566, 41), 11, PaintKit.fill(sky));
+    }
+    if (day > 0) {
+      canvas
+        ..drawCircle(const Offset(560, 52), 17, PaintKit.glow(colors.sun.withValues(alpha: day), 12))
+        ..drawCircle(const Offset(560, 52), 17, PaintKit.fill(colors.sun, day));
+    }
     void layer(double k, double base, double a1, double f1, double a2, double f2, Color c) {
       final Path p = Path()..moveTo(0, size.height);
       for (double x = 0; x <= size.width + 8; x += 8) {
@@ -202,8 +239,8 @@ class RidePainter extends CustomPainter {
       canvas.drawPath(p, PaintKit.fill(c));
     }
 
-    layer(0.15, 112, 16, 0.009, 9, 0.023, colors.hillFar);
-    layer(0.4, 146, 12, 0.013, 7, 0.031, colors.hillNear);
+    layer(0.15, 112, 16, 0.009, 9, 0.023, Color.lerp(s0.$2, s1.$2, e)!);
+    layer(0.4, 146, 12, 0.013, 7, 0.031, Color.lerp(s0.$3, s1.$3, e)!);
     // trees at track speed, outside the track area and away from stations
     const double cell = 46;
     final int k0 = ((camX - 40) / cell).floor();
@@ -291,8 +328,75 @@ class RidePainter extends CustomPainter {
           scale,
           flash: flash,
         );
+        // people waiting on the platform; they board when the station is served
+        final bool gone = t != null && j.locked == a && j.cargo == a;
+        if (!gone) {
+          _people(canvas, Offset(sx + 30, py), j.waiting[a], col, now + j.index * 0.7 + a);
+        }
       }
     }
+  }
+
+  void _people(Canvas canvas, Offset at, int n, Color col, double t) {
+    for (int k = 0; k < n; k++) {
+      final double px = at.dx + k * 7.5;
+      final double bob = math.max(0, math.sin(t * 3 + k * 1.9)) * 1.2;
+      final RRect body = PaintKit.rr(px - 2.6, at.dy - 9 - bob, 5.2, 8, 2.4);
+      canvas.drawRRect(body, PaintKit.fill(col));
+      if (PaintKit.isDark(col)) {
+        canvas.drawRRect(body, PaintKit.stroke(colors.outline, 1));
+      }
+      canvas.drawCircle(Offset(px, at.dy - 11.5 - bob), 2.4, PaintKit.fill(colors.skin));
+    }
+  }
+
+  // Tunnel: a dark stone tube over the line with a portal at each end.
+  void _tunnels(Canvas canvas, double camX, double width) {
+    for (final Junction j in game.junctions) {
+      final (double, double)? t = j.tunnel;
+      if (t == null || t.$2 < camX - 40 || t.$1 > camX + width + 40) {
+        continue;
+      }
+      final double y0 = cfg.trackY;
+      final double w = t.$2 - t.$1;
+      canvas
+        ..drawRect(Rect.fromLTWH(t.$1, y0 - 24, w, 48), PaintKit.fill(colors.tunnel, 0.82))
+        ..drawRect(Rect.fromLTWH(t.$1, y0 - 28, w, 5), PaintKit.fill(colors.tunnelWall))
+        ..drawRect(Rect.fromLTWH(t.$1, y0 + 23, w, 5), PaintKit.fill(colors.tunnelWall));
+      for (final double x in [t.$1, t.$2]) {
+        final RRect portal = PaintKit.rr(x - 8, y0 - 36, 16, 72, 6);
+        canvas
+          ..drawRRect(portal, PaintKit.fill(colors.tunnelPortal))
+          ..drawRRect(portal, PaintKit.stroke(colors.tunnelPortalRim, 2));
+      }
+    }
+  }
+
+  // Inside a tunnel it is dark: only the headlight shows the line ahead.
+  void _darkness(Canvas canvas, Size size, double camX) {
+    (double, double)? t;
+    for (final Junction j in game.junctions) {
+      final (double, double)? u = j.tunnel;
+      if (u != null && game.headX > u.$1 - 10 && game.headX < u.$2 + 40) {
+        t = u;
+      }
+    }
+    if (t == null) {
+      return;
+    }
+    final double a = [1.0, (game.headX - t.$1 + 10) / 50, (t.$2 + 40 - game.headX) / 50].reduce(math.min).clamp(0, 1);
+    final Offset c = Offset(game.headX - camX + 40, cfg.trackY);
+    final double r = cfg.tunnelLight + 30;
+    final Paint p = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          colors.darkness.withValues(alpha: 0),
+          colors.darkness.withValues(alpha: 0.5 * a),
+          colors.darkness.withValues(alpha: 0.93 * a),
+        ],
+        stops: [18 / r, 0.7, 1],
+      ).createShader(Rect.fromCircle(center: c, radius: r));
+    canvas.drawRect(Offset.zero & size, p);
   }
 
   void _sign(Canvas canvas, Junction j, bool isActive) {

@@ -30,6 +30,18 @@ abstract final class AppPalette {
   static const Color headlight = Color(0xFFFFF4C8);
   static const Color windowLight = Color(0xBFFFE9A8);
   static const Color glass = Color(0xE6BEE1FF);
+  static const Color dayBlue = Color(0xFF22405A);
+  static const Color dayHillFar = Color(0xFF284B65);
+  static const Color dayHillNear = Color(0xFF2C546F);
+  static const Color duskViolet = Color(0xFF33284A);
+  static const Color duskHillFar = Color(0xFF3A2D52);
+  static const Color duskHillNear = Color(0xFF40315A);
+  static const Color dawnIndigo = Color(0xFF2B2D4C);
+  static const Color dawnHillFar = Color(0xFF323456);
+  static const Color dawnHillNear = Color(0xFF383A5F);
+  static const Color skinTone = Color(0xFFF1D2B6);
+  static const Color stoneGrey = Color(0xFF5C6880);
+  static const Color blackout = Color(0xFF06090F);
   static const Color black = Color(0xFF000000);
   static const Color white = Color(0xFFFFFFFF);
 
