@@ -20,11 +20,11 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   await configureDependencies();
-  runApp(const SwitchmanApp());
+  runApp(const TrainSwitcherApp());
 }
 
-class SwitchmanApp extends StatelessWidget {
-  const SwitchmanApp({super.key});
+class TrainSwitcherApp extends StatelessWidget {
+  const TrainSwitcherApp({super.key});
 
   @override
   Widget build(BuildContext context) {

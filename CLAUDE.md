@@ -1,6 +1,6 @@
 @guidelines/ARCHITECTURE.md
 
-# Switchman (working title, Serbian: Skretničar)
+# Train Switcher: Rail Rush (formerly Switchman, Serbian: Skretničar)
 
 An offline mobile game about trains and switches, played in landscape. One app with two modes; for the
 first release only Ride is shown (Endless stays in the code, its route is commented out).

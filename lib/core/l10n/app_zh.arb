@@ -1,6 +1,6 @@
 {
   "@@locale": "zh",
-  "appTitle": "Switchman",
+  "appTitle": "Train Switcher",
   "bestScore": "最高 {score}",
   "play": "开始",
   "score": "得分",

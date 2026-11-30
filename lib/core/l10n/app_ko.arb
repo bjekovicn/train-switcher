@@ -1,6 +1,6 @@
 {
   "@@locale": "ko",
-  "appTitle": "Switchman",
+  "appTitle": "Train Switcher",
   "bestScore": "최고 {score}",
   "play": "플레이",
   "score": "점수",
