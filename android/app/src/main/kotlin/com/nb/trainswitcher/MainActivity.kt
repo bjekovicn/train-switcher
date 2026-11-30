@@ -1,4 +1,4 @@
-package io.github.bjekovicn.switchman
+package com.nb.trainswitcher
 
 import io.flutter.embedding.android.FlutterActivity
 

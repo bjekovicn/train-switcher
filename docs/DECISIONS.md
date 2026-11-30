@@ -1,4 +1,4 @@
-# Odluke – Switchman (radni naziv Skretničar)
+# Odluke – Train Switcher: Rail Rush (ranije Switchman / Skretničar)
 
 Ovo je jedini važeći spisak dogovorenih odluka (prenesen iz web prototipa). Kad se razlikuje od starog koncepta, važi ovaj fajl.
 
@@ -120,3 +120,8 @@ Prvo napravljen kao web prototip, pa prenesen u Flutter.
 ## Grane (29.11.)
 
 - Svi PR-ovi se merdžaju u `develop`. U `main` ide samo kad je spremna prva verzija (Nick, 29.11.).
+
+## Ime (30.11.)
+
+- Konačno ime (Nick, 30.11.): **Train Switcher: Rail Rush** (naslov na storeu). Na ekranu telefona i u igri piše kraće „Train Switcher“, na svim jezicima.
+- Package ID / bundle ID: `com.nb.trainswitcher` (ne mijenja se poslije objave). Dart paket ostaje `switchman` (interno, ne vidi se).

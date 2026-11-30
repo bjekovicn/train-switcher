@@ -1,4 +1,4 @@
-# Switchman
+# Train Switcher: Rail Rush
 
 Offline mobile game about trains and switches (Flutter, landscape), with two modes:
 
