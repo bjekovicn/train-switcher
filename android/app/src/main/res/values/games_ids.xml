@@ -2,5 +2,5 @@
 <resources>
     <!-- Play Games project ID (Play Console → Play Games Services → Configuration, a number).
          Until it is set, the app never signs in to Play Games (LeaderboardIds.android is empty). -->
-    <string name="game_services_project_id" translatable="false">000000000000</string>
+    <string name="game_services_project_id" translatable="false">69616041892</string>
 </resources>
