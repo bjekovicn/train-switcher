@@ -112,10 +112,17 @@ Prvo napravljen kao web prototip, pa prenesen u Flutter.
 - Beskonačni mod je sakriven (ruta zakomentarisana u `main.dart` i `app_routes.dart`); kod i testovi ostaju u repou.
 - Početni ekran (kao u Asocijacijama): app bar sa nazivom i tri ikonice (Kako se igra, Predlozi, Postavke), ispod veliko stilizovano dugme Play sa rekordom, a ispod rang lista sa tabovima „Ove nedelje“ i „Sva vremena“.
 - Kako se igra: cilj, kontrole, pokloni, na šta paziti i opcije.
-- Predlozi: tekst do 1000 znakova ide u Firestore kolekciju `suggestions` (anonimni Firebase korisnik, jezik, platforma, vrijeme). Firebase se pokreće tek pri slanju, pa igra radi i bez njega.
+- Predlozi: tekst do 1000 znakova ide u Firestore kolekciju `suggestions` (anonimni Firebase korisnik, jezik, platforma, vrijeme). Firebase se pokreće pri startu aplikacije (vidi Firebase ispod); ako ne uspije, igra radi i bez njega, a slanje pokuša ponovo.
 - Postavke: muzika, zvučni efekti (odvojeno) i jezik (jezik telefona ili izabran).
 - Jezici: en, sr (latinica, ekavica), es, pt, fr, de, it, ru, tr, zh, ja, ko, hi.
 - Rang lista: Game Center + Google Play Games (paket `games_services`). ID-jevi su u `lib/app/leaderboard/data/leaderboard_ids.dart`; dok su prazni, piše „Rang lista stiže uskoro“ i ništa se ne šalje. Najbolji neposlati rezultat se čuva i šalje kad ima interneta.
+
+## Firebase (Nick, 3.12.)
+
+- Samo Android. Projekat `train-switcher-9a86f`, `android/app/google-services.json` je u repou (Firebase API ključ nije tajna).
+- Firebase Core se pokreće u `main` prije `runApp`; greška pri pokretanju ne zaustavlja igru.
+- Analytics: samo automatski događaji i prikazi ekrana (rute), bez vlastitih događaja.
+- Crashlytics: sve Flutter greške (i asinhrone) idu u Crashlytics; u debug buildu prikupljanje je isključeno.
 
 ## Grane (29.11.)
 

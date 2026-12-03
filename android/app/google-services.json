@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "344877001902",
+    "project_id": "train-switcher-9a86f",
+    "storage_bucket": "train-switcher-9a86f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:344877001902:android:5ef957d5ab43e62263513f",
+        "android_client_info": {
+          "package_name": "com.nb.trainswitcher"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAQWOBcdrFDy1udI6xOWlhkSqEksA1_mjQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
