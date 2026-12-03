@@ -124,6 +124,7 @@ Prvo napravljen kao web prototip, pa prenesen u Flutter.
 - Analytics: samo automatski događaji i prikazi ekrana (rute), bez vlastitih događaja.
 - Analytics ne čita Advertising ID (AD_ID dozvola uklonjena u manifestu, bez signala za personalizaciju reklama), jer igra nema reklama; u Play Consoleu je Advertising ID = Ne (3.12.).
 - Crashlytics: sve Flutter greške (i asinhrone) idu u Crashlytics; u debug buildu prikupljanje je isključeno.
+- Politika privatnosti i stranica podrške su u `hosting/` i idu na Firebase Hosting (`train-switcher-9a86f.web.app/privacy`), Nick, 3.12.
 
 ## Grane (29.11.)
 
