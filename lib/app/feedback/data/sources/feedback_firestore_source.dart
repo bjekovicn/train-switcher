@@ -5,9 +5,8 @@ import 'package:injectable/injectable.dart';
 
 /// Writes suggestions to Firestore (`suggestions` collection) as an anonymous user.
 ///
-/// Firebase starts here, on the first suggestion, not at app start: the game never waits for it
-/// and keeps working without it. Until the Firebase config files are added
-/// (`google-services.json`, `GoogleService-Info.plist`), sending simply fails.
+/// Firebase normally starts in `main` (`configureFirebase`); if that failed, it is tried again
+/// here on the next suggestion. Without the Firebase config file, sending simply fails.
 @lazySingleton
 class FeedbackFirestoreSource {
   Future<FirebaseApp>? _app;
