@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '/app/leaderboard/domain/leaderboard_entry.dart';
 import '/core/extensions/context_extensions.dart';
 
-/// One player: rank (a medal for the first three), nickname, top speed and points.
+/// One player: rank (a medal for the first three), nickname, top speed and points. The signed-in player's
+/// row is outlined in the accent colour.
 class LeaderboardRow extends StatelessWidget {
   const LeaderboardRow({required this.entry, super.key});
 
@@ -20,17 +21,25 @@ class LeaderboardRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: entry.isMe ? context.colors.accent.withValues(alpha: 0.12) : context.colors.button,
         borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: entry.isMe ? context.colors.accent : context.colors.button, width: 1.5),
       ),
       child: Row(
         children: [
           SizedBox(
-            width: 36,
+            width: 44,
             child: entry.rank >= 1 && entry.rank <= 3
                 ? Align(
                     alignment: Alignment.centerLeft,
                     child: Icon(Icons.emoji_events_rounded, size: 18, color: medals[entry.rank - 1]),
                   )
-                : Text('${entry.rank}', style: t.labelLarge?.copyWith(color: context.colors.textMuted)),
+                : FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      entry.rank > 0 ? '${entry.rank}' : '–',
+                      style: t.labelLarge?.copyWith(color: entry.isMe ? main : context.colors.textMuted),
+                    ),
+                  ),
           ),
           Expanded(
             child: Text(

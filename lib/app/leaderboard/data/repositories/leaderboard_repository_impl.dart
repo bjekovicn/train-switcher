@@ -8,8 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '/app/leaderboard/data/leaderboard_ids.dart';
 import '/app/leaderboard/domain/leaderboard_entry.dart';
-import '/app/leaderboard/domain/leaderboard_period.dart';
 import '/app/leaderboard/domain/leaderboard_repository.dart';
+import '/app/leaderboard/domain/leaderboard_top.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
 
@@ -59,7 +59,7 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
   }
 
   @override
-  Future<Either<Failure, List<LeaderboardEntry>>> top(LeaderboardPeriod period, {int count = 25}) async {
+  Future<Either<Failure, LeaderboardTop>> top({int count = 20}) async {
     if (!isConfigured) {
       return left(const Failure(FailureType.notConfigured));
     }
@@ -67,31 +67,48 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
       if (!await GamesServices.isSignedIn) {
         return left(const Failure(FailureType.notSignedIn));
       }
-      final bool week = period == LeaderboardPeriod.week;
       final List<LeaderboardScoreData>? rows = await GamesServices.loadLeaderboardScores(
-        iOSLeaderboardID: week && LeaderboardIds.iosWeekly.isNotEmpty
-            ? LeaderboardIds.iosWeekly
-            : LeaderboardIds.iosAllTime,
+        iOSLeaderboardID: LeaderboardIds.iosAllTime,
         androidLeaderboardID: LeaderboardIds.android,
         scope: PlayerScope.global,
-        timeScope: week ? TimeScope.week : TimeScope.allTime,
+        timeScope: TimeScope.allTime,
         forceRefresh: true,
         maxResults: count,
       );
-      return right([
+      final List<LeaderboardEntry> entries = [
         for (final LeaderboardScoreData r in rows ?? const <LeaderboardScoreData>[])
-          LeaderboardEntry(
-            rank: r.rank,
-            name: r.scoreHolder.displayName,
-            score: r.rawScore,
-            topKmh: _kmhFromTag(r.token),
-            isMe: _playerId != null && r.scoreHolder.playerID == _playerId,
-          ),
-      ]);
+          _entry(r, isMe: _playerId != null && r.scoreHolder.playerID == _playerId),
+      ];
+      final LeaderboardEntry? inList = entries.where((e) => e.isMe).firstOrNull;
+      return right(LeaderboardTop(entries: entries, me: inList ?? await _me()));
     } catch (e) {
       return left(FailureMapper.fromException(e, fallback: FailureType.network));
     }
   }
+
+  /// The signed-in player's own all-time best and rank; null when they have no score yet (Play Games then
+  /// answers with an error) or it cannot be loaded, so the top list still shows.
+  Future<LeaderboardEntry?> _me() async {
+    try {
+      final LeaderboardScoreData? r = await Leaderboards.getPlayerScoreObject(
+        iOSLeaderboardID: LeaderboardIds.iosAllTime,
+        androidLeaderboardID: LeaderboardIds.android,
+        scope: PlayerScope.global,
+        timeScope: TimeScope.allTime,
+      );
+      return r == null || r.rawScore <= 0 ? null : _entry(r, isMe: true);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  LeaderboardEntry _entry(LeaderboardScoreData r, {required bool isMe}) => LeaderboardEntry(
+    rank: r.rank,
+    name: r.scoreHolder.displayName,
+    score: r.rawScore,
+    topKmh: _kmhFromTag(r.token),
+    isMe: isMe,
+  );
 
   @override
   Future<Either<Failure, Unit>> submit({required int score, required int topKmh}) async {
@@ -129,7 +146,6 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
       return;
     }
     final String tag = '${_prefs.getInt(_pendingKmhKey) ?? 0}';
-    // Game Center has two leaderboards (all time and weekly); Play Games keeps both views of one.
     // A failed send throws, so the score stays pending.
     await GamesServices.submitScore(
       score: Score(
@@ -139,11 +155,6 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
         token: tag,
       ),
     );
-    if (_isIos && LeaderboardIds.iosWeekly.isNotEmpty) {
-      await GamesServices.submitScore(
-        score: Score(iOSLeaderboardID: LeaderboardIds.iosWeekly, value: score, token: tag),
-      );
-    }
     await _prefs.remove(_pendingScoreKey);
     await _prefs.remove(_pendingKmhKey);
   }

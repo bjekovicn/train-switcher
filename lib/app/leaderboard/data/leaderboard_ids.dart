@@ -6,9 +6,6 @@ abstract final class LeaderboardIds {
   /// Game Center, Classic leaderboard (all time).
   static const String iosAllTime = '';
 
-  /// Game Center, Recurring leaderboard (1 week).
-  static const String iosWeekly = '';
-
-  /// Play Games: one leaderboard; Google keeps the weekly and the all-time view itself.
+  /// Play Games: one leaderboard; the game shows only its all-time view.
   static const String android = 'CgkIpP_Bq4MCEAIQAQ';
 }
