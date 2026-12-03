@@ -36,6 +36,9 @@ enum GameSound {
   /// A tap on the speedometer.
   boost,
 
+  /// A timed gift's last two seconds: one soft tick per second.
+  tick,
+
   /// The ride train's own horn, now and then: a short and a long two-note blast.
   horn,
 }

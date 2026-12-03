@@ -1,0 +1,134 @@
+import 'dart:math' as math;
+import 'dart:ui';
+
+import '/app/ride/domain/ride_event.dart';
+import '/core/theme/app_colors.dart';
+import '/ui/shared/widgets/painting/paint_kit.dart';
+
+/// The icon of a gift, centred on the origin and about 20 px across: on the gift box on the track and
+/// on the effect timer chip in the HUD.
+void paintGiftIcon(Canvas canvas, AppColors colors, GiftKind kind, [double a = 1]) {
+  switch (kind) {
+    case GiftKind.life:
+      final Path heart = Path()
+        ..moveTo(0, 5.2)
+        ..cubicTo(-9.4, -1, -6.3, -9.4, 0, -4.2)
+        ..cubicTo(6.3, -9.4, 9.4, -1, 0, 5.2);
+      canvas.drawPath(heart, PaintKit.fill(colors.danger, a));
+    case GiftKind.rocket:
+      _rocketIcon(canvas, colors, a);
+    case GiftKind.shield:
+      _shieldIcon(canvas, colors, a);
+    case GiftKind.slow:
+      _hourglassIcon(canvas, colors, a);
+    case GiftKind.magnet:
+      _magnetIcon(canvas, colors, a);
+    case GiftKind.car:
+      _carIcon(canvas, colors, a);
+  }
+}
+
+void _rocketIcon(Canvas canvas, AppColors colors, double a) {
+  canvas
+    ..save()
+    ..rotate(math.pi / 4)
+    ..scale(0.85);
+  final Path flame = Path()
+    ..moveTo(-3, 6)
+    ..lineTo(0, 12)
+    ..lineTo(3, 6)
+    ..close();
+  final Path body = Path()
+    ..moveTo(0, -10)
+    ..quadraticBezierTo(5, -4, 4, 6)
+    ..lineTo(-4, 6)
+    ..quadraticBezierTo(-5, -4, 0, -10)
+    ..close();
+  final Path fins = Path()
+    ..moveTo(-4, 2)
+    ..lineTo(-7, 7)
+    ..lineTo(-4, 6)
+    ..close()
+    ..moveTo(4, 2)
+    ..lineTo(7, 7)
+    ..lineTo(4, 6)
+    ..close();
+  canvas
+    ..drawPath(flame, PaintKit.fill(colors.trainOrange, a))
+    ..drawPath(body, PaintKit.fill(colors.text, a))
+    ..drawCircle(const Offset(0, -2), 2, PaintKit.fill(colors.trainBlue, a))
+    ..drawPath(fins, PaintKit.fill(colors.danger, a))
+    ..restore();
+}
+
+void _shieldIcon(Canvas canvas, AppColors colors, double a) {
+  final Path outer = Path()
+    ..moveTo(0, -9)
+    ..lineTo(8, -6)
+    ..quadraticBezierTo(8, 5, 0, 10)
+    ..quadraticBezierTo(-8, 5, -8, -6)
+    ..close();
+  final Path shine = Path()
+    ..moveTo(0, -6)
+    ..lineTo(5, -4)
+    ..quadraticBezierTo(5, 3, 0, 7)
+    ..close();
+  canvas
+    ..drawPath(outer, PaintKit.fill(colors.shield, a))
+    ..drawPath(shine, PaintKit.fill(colors.shieldLight, a));
+}
+
+void _hourglassIcon(Canvas canvas, AppColors colors, double a) {
+  final Path glass = Path()
+    ..moveTo(-5, -7.5)
+    ..lineTo(5, -7.5)
+    ..lineTo(0.8, 0)
+    ..lineTo(5, 7.5)
+    ..lineTo(-5, 7.5)
+    ..lineTo(-0.8, 0)
+    ..close();
+  final Path sand = Path()
+    ..moveTo(-3, -5.5)
+    ..lineTo(3, -5.5)
+    ..lineTo(0, -1)
+    ..close()
+    ..moveTo(-4, 7)
+    ..lineTo(4, 7)
+    ..lineTo(0, 3)
+    ..close();
+  canvas
+    ..drawRect(const Rect.fromLTWH(-7, -10, 14, 2.5), PaintKit.fill(colors.hourglass, a))
+    ..drawRect(const Rect.fromLTWH(-7, 7.5, 14, 2.5), PaintKit.fill(colors.hourglass, a))
+    ..drawPath(glass, PaintKit.stroke(colors.shieldLight, 1.6, a))
+    ..drawPath(sand, PaintKit.fill(colors.shield, a));
+}
+
+// Extra car: a little green car with a plus.
+void _carIcon(Canvas canvas, AppColors colors, double a) {
+  canvas
+    ..drawRRect(PaintKit.rr(-9, -5, 18, 10, 3), PaintKit.fill(colors.success, a))
+    ..drawCircle(const Offset(-5, 6), 2.2, PaintKit.fill(colors.coupler, a))
+    ..drawCircle(const Offset(5, 6), 2.2, PaintKit.fill(colors.coupler, a))
+    ..drawLine(
+      const Offset(-3.5, 0),
+      const Offset(3.5, 0),
+      PaintKit.stroke(colors.text, 2, a)..strokeCap = StrokeCap.round,
+    )
+    ..drawLine(
+      const Offset(0, -3.5),
+      const Offset(0, 3.5),
+      PaintKit.stroke(colors.text, 2, a)..strokeCap = StrokeCap.round,
+    );
+}
+
+void _magnetIcon(Canvas canvas, AppColors colors, double a) {
+  final Path shoe = Path()
+    ..moveTo(-5.5, -9)
+    ..lineTo(-5.5, 1)
+    ..arcTo(Rect.fromCircle(center: const Offset(0, 1), radius: 5.5), math.pi, -math.pi, false)
+    ..lineTo(5.5, -9);
+  canvas
+    ..drawPath(shoe, PaintKit.stroke(colors.magnet, 5.5, a)..strokeCap = StrokeCap.butt)
+    ..drawLine(const Offset(-5.5, -10), const Offset(-5.5, -6), PaintKit.stroke(colors.moon, 5.5, a))
+    ..drawLine(const Offset(5.5, -10), const Offset(5.5, -6), PaintKit.stroke(colors.moon, 5.5, a));
+}
