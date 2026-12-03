@@ -132,3 +132,9 @@ Prvo napravljen kao web prototip, pa prenesen u Flutter.
 
 - Konačno ime (Nick, 30.11.): **Train Switcher: Rail Rush** (naslov na storeu). Na ekranu telefona i u igri piše kraće „Train Switcher“, na svim jezicima.
 - Package ID / bundle ID: `com.nb.trainswitcher` (ne mijenja se poslije objave). Dart paket ostaje `switchman` (interno, ne vidi se).
+
+## Ikonica i grafika za store (3.12.)
+
+- Nick je izabrao prijedlog A: dnevni pejzaž, žuti voz ide ka skretnici (bijeli krug sa strelicom) koja ga šalje na žutu stanicu, gore crvena stanica.
+- Android adaptivna ikonica (`mipmap-anydpi-v26/ic_launcher.xml`: background = nebo i brda, foreground = pruge, voz, stanice; monochrome za teme na Androidu 13+), stara `ic_launcher.png` u svim mipmap veličinama.
+- Za Play Console: `store/icon-512.png` i `store/feature-graphic.png` (1024x500, naslov fontom Fredoka).
