@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import '/app/common/domain/vec.dart';
@@ -34,41 +35,82 @@ void paintCar(
   canvas
     ..save()
     ..translate(p.x, p.y)
-    ..rotate(p.angle)
-    ..drawRRect(PaintKit.rr(-hl + 1, -hw + 2, length, width, r), PaintKit.fill(colors.shade, 0.28 * alpha));
+    ..rotate(p.angle);
+  // a car that changes colour swells a little and glows in its own colour (never white)
+  if (flash > 0) {
+    final double pop = 1 + 0.09 * math.sin(flash * math.pi);
+    canvas.scale(pop, pop);
+  }
+  canvas.drawRRect(PaintKit.rr(-hl + 1, -hw + 2, length, width, r), PaintKit.fill(colors.shade, 0.28 * alpha));
   final bool loco = kind == CarKind.loco || kind == CarKind.fastLoco;
   if (loco) {
     final bool sharp = kind == CarKind.fastLoco;
-    final double nose = hl + (sharp ? 3 : 1);
-    final double back = hl - (sharp ? 8 : 5) * length / 18;
+    final double nose = hl + (sharp ? 4 : 2);
+    final double bend = nose - (sharp ? 20 : 15) * length / 42;
     final Path body = Path()
       ..moveTo(-hl + 3, -hw)
-      ..lineTo(back, -hw)
-      ..quadraticBezierTo(nose, -hw, nose, 0)
-      ..quadraticBezierTo(nose, hw, back, hw)
+      ..lineTo(bend, -hw)
+      ..cubicTo(nose - 5, -hw, nose, -hw * 0.5, nose, 0)
+      ..cubicTo(nose, hw * 0.5, nose - 5, hw, bend, hw)
       ..lineTo(-hl + 3, hw)
       ..quadraticBezierTo(-hl, hw, -hl, hw - 3)
       ..lineTo(-hl, -hw + 3)
       ..quadraticBezierTo(-hl, -hw, -hl + 3, -hw)
       ..close();
-    final double k = length / 18;
+    final Color dark = PaintKit.shade(colors, base, -0.35);
+    final Color roof = PaintKit.shade(colors, base, 0.05);
+    // buffers at the back, then the body with a thin dark edge
+    final Paint buffer = PaintKit.fill(dark, alpha);
     canvas
-      ..drawPath(body, PaintKit.fill(PaintKit.shade(colors, base, -0.08), alpha))
-      ..drawRRect(
-        PaintKit.rr(-hl + 2 * k, -hw + 2.5, 8 * k, width - 5, 2.5),
-        PaintKit.fill(PaintKit.shade(colors, base, -0.35), alpha),
-      )
-      ..drawRRect(PaintKit.rr(-hl + 10 * k, -hw + 3, 2.6 * k, width - 6, 1.2), PaintKit.fill(colors.glass, alpha));
-    if (sharp) {
-      canvas.drawRect(Rect.fromLTWH(-hl + 2, -1, length - 2, 2), PaintKit.fill(colors.light, 0.9 * alpha));
-    }
+      ..drawRRect(PaintKit.rr(-hl - 2.2, -hw * 0.62 - 2, 3.4, 4, 1.2), buffer)
+      ..drawRRect(PaintKit.rr(-hl - 2.2, hw * 0.62 - 2, 3.4, 4, 1.2), buffer)
+      ..drawPath(body, PaintKit.fill(PaintKit.shade(colors, base, -0.2), alpha))
+      ..drawPath(body, PaintKit.stroke(PaintKit.shade(colors, base, -0.55), 1, 0.7 * alpha));
+    // lighter roof and the two side stripes (the engine hood)
+    final double roofEnd = length * 0.34;
+    canvas.drawRRect(
+      PaintKit.rr(-hl + 2.5, -hw + 3, roofEnd + hl - 2.5, width - 6, width * 0.2),
+      PaintKit.fill(roof, alpha),
+    );
     if (stripe != null) {
-      canvas.drawRect(Rect.fromLTWH(-hl + 13 * k, -1, length - 17 * k, 2), PaintKit.fill(stripe, alpha));
+      final Paint s = PaintKit.fill(stripe, alpha);
+      canvas
+        ..drawRect(Rect.fromLTWH(-hl + 3, -hw + 1.2, bend + hl - 3, 1.6), s)
+        ..drawRect(Rect.fromLTWH(-hl + 3, hw - 2.8, bend + hl - 3, 1.6), s);
     }
-    final double lamp = k > 1.4 ? 1.4 : k;
+    // two cooling fans on the hood
+    for (final double fx in [-length * 0.29, -length * 0.06]) {
+      final double fr = width * 0.15;
+      canvas
+        ..drawCircle(Offset(fx, 0), fr, PaintKit.fill(dark, alpha))
+        ..drawCircle(Offset(fx, 0), fr * 0.72, PaintKit.fill(PaintKit.shade(colors, base, -0.12), alpha))
+        ..drawLine(Offset(fx - fr * 0.6, 0), Offset(fx + fr * 0.6, 0), PaintKit.stroke(dark, 1, alpha))
+        ..drawLine(Offset(fx, -fr * 0.6), Offset(fx, fr * 0.6), PaintKit.stroke(dark, 1, alpha));
+    }
+    // the cab: dark side windows and a wide windscreen towards the nose
+    final double cabFront = length * 0.34;
     canvas
-      ..drawCircle(Offset(hl - 1, 0), 4 * lamp, PaintKit.glow(colors.headlightGlow.withValues(alpha: 0.8 * alpha), 4))
-      ..drawCircle(Offset(hl - 1, 0), 2.4 * lamp, PaintKit.fill(colors.headlight, alpha));
+      ..drawRRect(
+        PaintKit.rr(length * 0.1, -hw + 2.2, cabFront - length * 0.1, width - 4.4, 3),
+        PaintKit.fill(PaintKit.shade(colors, base, 0.05), alpha),
+      )
+      ..drawRRect(PaintKit.rr(length * 0.14, -hw + 3.4, length * 0.1, 3.4, 1.2), PaintKit.fill(dark, alpha))
+      ..drawRRect(PaintKit.rr(length * 0.14, hw - 6.8, length * 0.1, 3.4, 1.2), PaintKit.fill(dark, alpha))
+      ..drawRRect(
+        PaintKit.rr(cabFront - length * 0.09, -hw + 3.6, length * 0.1, width - 7.2, 2.4),
+        PaintKit.fill(colors.glass, alpha),
+      );
+    // two headlights on the nose
+    final double lamp = (length / 18) > 1.4 ? 1.4 : length / 18;
+    for (final double ly in [-hw * 0.4, hw * 0.4]) {
+      canvas
+        ..drawCircle(
+          Offset(nose - 2.5, ly),
+          3.2 * lamp,
+          PaintKit.glow(colors.headlightGlow.withValues(alpha: 0.75 * alpha), 3.5),
+        )
+        ..drawCircle(Offset(nose - 2.5, ly), 1.7 * lamp, PaintKit.fill(colors.headlight, alpha));
+    }
   } else if (kind == CarKind.freight) {
     canvas
       ..drawRRect(PaintKit.rr(-hl, -hw, length, width, 3), PaintKit.fill(PaintKit.shade(colors, base, -0.15), alpha))
@@ -84,7 +126,7 @@ void paintCar(
     if (flash > 0) {
       canvas.drawRRect(
         PaintKit.rr(-hl - 3, -hw - 3, length + 6, width + 6, r + 3),
-        PaintKit.glow(colors.light.withValues(alpha: flash), 6),
+        PaintKit.glow(base.withValues(alpha: 0.75 * flash), 7),
       );
     }
     canvas
@@ -112,7 +154,10 @@ void paintCar(
         ..drawRect(Rect.fromLTWH(-hl + 1, hw - 2.4, length - 2, 1.4), s);
     }
     if (flash > 0) {
-      canvas.drawRRect(PaintKit.rr(-hl, -hw, length, width, r), PaintKit.fill(colors.light, flash * 0.6));
+      canvas.drawRRect(
+        PaintKit.rr(-hl, -hw, length, width, r),
+        PaintKit.fill(PaintKit.shade(colors, base, 0.3), flash * 0.3),
+      );
     }
   }
   if (PaintKit.isDark(base)) {

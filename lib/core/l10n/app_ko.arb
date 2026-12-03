@@ -110,6 +110,7 @@
   "lbEmpty": "아직 점수가 없어요. 첫 번째가 되어 보세요!",
   "retry": "다시 시도",
   "errorNetwork": "인터넷에 연결되지 않았어요. 나중에 다시 시도하세요.",
+  "errorServiceUnavailable": "리더보드를 지금은 사용할 수 없어요. 나중에 다시 시도하세요.",
   "errorNotSignedIn": "로그인하지 않았어요.",
   "errorNotConfigured": "아직 사용할 수 없어요."
 }

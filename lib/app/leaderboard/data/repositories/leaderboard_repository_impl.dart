@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -23,6 +24,22 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
   String? _playerId;
 
   bool get _isIos => !kIsWeb && (Platform.isIOS || Platform.isMacOS);
+
+  /// Only a real connection problem is reported as "no internet". Any other error (the games service
+  /// refusing the app, for example a signing key that is not registered) is "service unavailable", and
+  /// its details are logged, so a wrong setup never looks like a missing connection.
+  Failure _failureOf(Object e) {
+    debugPrint('Leaderboard error: $e');
+    final String text = e.toString().toLowerCase();
+    final bool offline =
+        e is SocketException ||
+        e is TimeoutException ||
+        text.contains('network') ||
+        text.contains('internet') ||
+        text.contains('unable to resolve host') ||
+        text.contains('timed out');
+    return FailureMapper.fromException(e, fallback: offline ? FailureType.network : FailureType.serviceUnavailable);
+  }
 
   @override
   bool get isConfigured {
@@ -54,7 +71,7 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
       await _sendPending();
       return right(unit);
     } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.network));
+      return left(_failureOf(e));
     }
   }
 
@@ -89,7 +106,7 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
           ),
       ]);
     } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.network));
+      return left(_failureOf(e));
     }
   }
 
@@ -109,7 +126,7 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
       await _sendPending();
       return right(unit);
     } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.network));
+      return left(_failureOf(e));
     }
   }
 

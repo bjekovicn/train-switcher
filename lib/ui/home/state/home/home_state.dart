@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import '/app/leaderboard/domain/leaderboard_entry.dart';
 import '/app/leaderboard/domain/leaderboard_period.dart';
 
-enum LeaderboardStatus { loading, ready, notConfigured, notSignedIn, offline }
+enum LeaderboardStatus { loading, ready, notConfigured, notSignedIn, offline, unavailable }
 
 class HomeState extends Equatable {
   const HomeState({

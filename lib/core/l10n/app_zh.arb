@@ -110,6 +110,7 @@
   "lbEmpty": "还没有分数。来做第一名吧！",
   "retry": "重试",
   "errorNetwork": "没有网络连接，请稍后再试。",
+  "errorServiceUnavailable": "排行榜暂时不可用，请稍后再试。",
   "errorNotSignedIn": "你尚未登录。",
   "errorNotConfigured": "此功能暂不可用。"
 }

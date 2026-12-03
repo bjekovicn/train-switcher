@@ -110,6 +110,7 @@
   "lbEmpty": "Ancora nessun punteggio. Sii il primo!",
   "retry": "Riprova",
   "errorNetwork": "Nessuna connessione internet. Riprova più tardi.",
+  "errorServiceUnavailable": "La classifica non è disponibile al momento. Riprova più tardi.",
   "errorNotSignedIn": "Non hai effettuato l'accesso.",
   "errorNotConfigured": "Non è ancora disponibile."
 }

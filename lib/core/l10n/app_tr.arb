@@ -110,6 +110,7 @@
   "lbEmpty": "Henüz puan yok. İlk sen ol!",
   "retry": "Tekrar dene",
   "errorNetwork": "İnternet bağlantısı yok. Daha sonra tekrar dene.",
+  "errorServiceUnavailable": "Skor tablosu şu anda kullanılamıyor. Daha sonra tekrar dene.",
   "errorNotSignedIn": "Giriş yapmadın.",
   "errorNotConfigured": "Bu henüz kullanılamıyor."
 }

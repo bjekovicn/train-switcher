@@ -8,6 +8,7 @@ extension FailureMessage on Failure {
     FailureType.network => l10n.errorNetwork,
     FailureType.notSignedIn => l10n.errorNotSignedIn,
     FailureType.notConfigured => l10n.errorNotConfigured,
+    FailureType.serviceUnavailable => l10n.errorServiceUnavailable,
     FailureType.unexpected => l10n.errorUnexpected,
   };
 }

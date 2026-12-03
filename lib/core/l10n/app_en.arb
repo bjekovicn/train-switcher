@@ -168,6 +168,7 @@
   "lbEmpty": "No scores yet. Be the first!",
   "retry": "Try again",
   "errorNetwork": "No internet connection. Try again later.",
+  "errorServiceUnavailable": "The leaderboard is not available right now. Try again later.",
   "errorNotSignedIn": "You are not signed in.",
   "errorNotConfigured": "This is not available yet."
 }

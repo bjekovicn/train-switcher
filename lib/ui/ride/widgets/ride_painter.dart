@@ -52,6 +52,10 @@ class RidePainter extends CustomPainter {
 
   RideConfig get cfg => game.cfg;
 
+  /// The scene is drawn this far past each edge of the stage, so it fills the whole screen when the screen is wider
+  /// (or taller) than the stage, and nothing (a new car, a rail) is cut off at the stage edge.
+  static const double _overscan = 200;
+
   static double _hash(double n) {
     final double x = math.sin(n * 127.1 + 311.7) * 43758.5453;
     return x - x.floorToDouble();
@@ -64,15 +68,15 @@ class RidePainter extends CustomPainter {
     canvas
       ..save()
       ..translate(-camX, 0);
-    _rivers(canvas, camX, size.width);
-    _tracks(canvas, camX, size.width);
+    _rivers(canvas, camX - _overscan, size.width + 2 * _overscan);
+    _tracks(canvas, camX - _overscan, size.width + 2 * _overscan);
     _stations(canvas);
     final Junction? act = game.active;
     final bool inTunnel = game.tunnelAt(game.headX) != null;
     for (final Junction j in game.junctions) {
       final double sx = j.split - j.signLead;
       // in a tunnel the signs ahead stay dark
-      if (sx > camX - 60 && sx < camX + size.width + 60 && !(inTunnel && sx > game.headX)) {
+      if (sx > camX - _overscan && sx < camX + size.width + _overscan && !(inTunnel && sx > game.headX)) {
         _sign(canvas, j, j == act);
       }
       if (j.revealed && j.closed != null && !j.hit) {
@@ -85,7 +89,7 @@ class RidePainter extends CustomPainter {
       }
     }
     _gifts(canvas);
-    _tunnels(canvas, camX, size.width);
+    _tunnels(canvas, camX - _overscan, size.width + 2 * _overscan);
     _rocketGlow(canvas);
     _magnetFx(canvas);
     _train(canvas);
@@ -392,13 +396,17 @@ class RidePainter extends CustomPainter {
     final (Color, Color, Color) s0 = skies[i];
     final (Color, Color, Color) s1 = skies[(i + 1) % 4];
     final Color sky = Color.lerp(s0.$1, s1.$1, e)!;
-    canvas.drawRect(Offset.zero & size, PaintKit.fill(sky));
+    canvas.drawRect(
+      Offset.zero.translate(-_overscan, -_overscan) & (size + const Offset(2 * _overscan, 2 * _overscan)),
+      PaintKit.fill(sky),
+    );
     final double night = math.max(0, 1 - (ph - 0.5).abs() / 0.2);
     final double day = math.max(0, 1 - math.min(ph, 1 - ph) / 0.3);
     if (night > 0) {
       // stars: many small ones that twinkle, and a few bright ones with a cross
       for (int k = 0; k < 80; k++) {
-        final double x = (_hash(k * 3.1) * size.width - camX * 0.03) % size.width;
+        final double sw = size.width + 2 * _overscan;
+        final double x = ((_hash(k * 3.1) * sw - camX * 0.03) % sw) - _overscan;
         final double y = 6 + _hash(k * 7.7) * 150;
         final bool big = _hash(k * 5.3) > 0.88;
         final double r = big ? 1.9 : 0.8 + _hash(k * 2.9) * 0.9;
@@ -411,11 +419,18 @@ class RidePainter extends CustomPainter {
             ..drawRect(Rect.fromLTWH(x - 0.5, y - 5, 1, 10), p);
         }
       }
-      // full moon with a soft glow and a few craters
+      // a moon that is partly covered (not a full disc): a soft glow, a few craters, a shaded upper right
       const Offset m = Offset(470, 50);
+      final Path lit = Path.combine(
+        PathOperation.difference,
+        Path()..addOval(Rect.fromCircle(center: m, radius: 21)),
+        Path()..addOval(Rect.fromCircle(center: m + const Offset(11, -7), radius: 19)),
+      );
       canvas
-        ..drawCircle(m, 24, PaintKit.glow(colors.moon.withValues(alpha: 0.6 * night), 14))
-        ..drawCircle(m, 21, PaintKit.fill(colors.moon, night));
+        ..drawPath(lit, PaintKit.glow(colors.moon.withValues(alpha: 0.5 * night), 12))
+        ..drawPath(lit, PaintKit.fill(colors.moon, night))
+        ..save()
+        ..clipPath(lit);
       for (final (double dx, double dy, double r) in const [
         (-7.0, -5.0, 4.5),
         (6.0, 4.0, 3.5),
@@ -424,6 +439,7 @@ class RidePainter extends CustomPainter {
       ]) {
         canvas.drawCircle(m + Offset(dx, dy), r, PaintKit.fill(colors.moonCrater, night));
       }
+      canvas.restore();
     }
     if (day > 0) {
       canvas
@@ -431,46 +447,153 @@ class RidePainter extends CustomPainter {
         ..drawCircle(const Offset(470, 48), 20, PaintKit.fill(colors.sun, math.min(1, day * 1.5)));
     }
     void layer(double k, double base, double a1, double f1, double a2, double f2, Color c) {
-      final Path p = Path()..moveTo(0, size.height);
-      for (double x = 0; x <= size.width + 8; x += 8) {
+      final Path p = Path()..moveTo(-_overscan, size.height + _overscan);
+      for (double x = -_overscan; x <= size.width + _overscan + 8; x += 8) {
         final double wx = x + camX * k;
         p.lineTo(x, base + a1 * math.sin(wx * f1) + a2 * math.sin(wx * f2 + 1.7));
       }
       p
-        ..lineTo(size.width, size.height)
+        ..lineTo(size.width + _overscan, size.height + _overscan)
         ..close();
       canvas.drawPath(p, PaintKit.fill(c));
     }
 
-    layer(0.15, 112, 16, 0.009, 9, 0.023, Color.lerp(s0.$2, s1.$2, e)!);
-    layer(0.4, 146, 12, 0.013, 7, 0.031, Color.lerp(s0.$3, s1.$3, e)!);
-    // trees at track speed, outside the track area and away from stations
-    const double cell = 46;
-    final int k0 = ((camX - 40) / cell).floor();
-    final int k1 = ((camX + size.width + 40) / cell).ceil();
-    for (int k = k0; k <= k1; k++) {
-      if (_hash(k.toDouble()) > 0.6) {
+    final Color farHill = Color.lerp(s0.$2, s1.$2, e)!;
+    final Color nearHill = Color.lerp(s0.$3, s1.$3, e)!;
+    // far mountains with snow caps, clouds and a few birds, all standing still (no flicker)
+    _mountains(canvas, size, Color.lerp(sky, farHill, 0.55)!, day);
+    _clouds(canvas, size, night);
+    _birds(canvas, day);
+    layer(0.15, 112, 16, 0.009, 9, 0.023, farHill);
+    // trees and bushes stand on the ridge of their hill and move with it, never in the air
+    _ridgeTrees(canvas, size, camX, 0.15, 112, 16, 0.009, 9, 0.023, farHill, night, scale: 0.6, cell: 34);
+    layer(0.4, 146, 12, 0.013, 7, 0.031, nearHill);
+    _ridgeTrees(canvas, size, camX, 0.4, 146, 12, 0.013, 7, 0.031, nearHill, night, scale: 1, cell: 50);
+  }
+
+  /// A mountain range behind everything: a jagged silhouette that stands still (so it never flickers).
+  void _mountains(Canvas canvas, Size size, Color c, double day) {
+    final Path p = Path()..moveTo(-_overscan, 150);
+    final List<Offset> peaks = [];
+    for (double x = -_overscan; x <= size.width + _overscan + 40; x += 20) {
+      final double wx = x + 140;
+      final double h = 54 + 26 * math.sin(wx * 0.011) + 14 * math.sin(wx * 0.027 + 2.1) + 8 * math.sin(wx * 0.061);
+      p.lineTo(x, 150 - h * 0.62);
+      if (h > 88) {
+        peaks.add(Offset(x, 150 - h * 0.62));
+      }
+    }
+    p
+      ..lineTo(size.width + _overscan + 40, 150)
+      ..close();
+    canvas.drawPath(p, PaintKit.fill(c));
+    final Paint snow = PaintKit.fill(colors.light, 0.55 * (0.35 + 0.65 * day));
+    for (final Offset o in peaks) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(o.dx - 9, o.dy + 8)
+          ..lineTo(o.dx - 3, o.dy + 4)
+          ..lineTo(o.dx, o.dy + 9)
+          ..lineTo(o.dx + 4, o.dy + 4)
+          ..lineTo(o.dx + 10, o.dy + 9)
+          ..lineTo(o.dx, o.dy - 1)
+          ..close(),
+        snow,
+      );
+    }
+  }
+
+  /// Soft clouds that stand still; they fade into the dark at night.
+  void _clouds(Canvas canvas, Size size, double night) {
+    final double a = 0.9 * (1 - 0.82 * night);
+    for (int k = 0; k < 6; k++) {
+      final double w = size.width + 2 * _overscan;
+      final double x = _hash(k * 4.1) * w - _overscan;
+      final double y = 90 + _hash(k * 9.3) * 30;
+      final double s = 0.8 + _hash(k * 6.1) * 0.7;
+      final Paint p = PaintKit.fill(colors.light, 0.4 * a);
+      canvas
+        ..drawOval(Rect.fromCenter(center: Offset(x, y), width: 54 * s, height: 16 * s), p)
+        ..drawOval(Rect.fromCenter(center: Offset(x - 12 * s, y - 6 * s), width: 30 * s, height: 16 * s), p)
+        ..drawOval(Rect.fromCenter(center: Offset(x + 10 * s, y - 8 * s), width: 34 * s, height: 18 * s), p);
+    }
+  }
+
+  /// Three small birds in the sky in the daytime. They stay where they are, so they never flicker.
+  void _birds(Canvas canvas, double day) {
+    if (day < 0.3) {
+      return;
+    }
+    final Paint p = PaintKit.stroke(colors.shade, 1.4, 0.45 * day);
+    for (int k = 0; k < 3; k++) {
+      final double x = 300 + k * 118.0 + _hash(k * 3.3) * 40;
+      final double y = 56 + k * 15.0 + _hash(k * 5.1) * 8;
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - 6, y + 1)
+          ..quadraticBezierTo(x - 2.5, y - 4, x, y)
+          ..quadraticBezierTo(x + 2.5, y - 4, x + 6, y + 1),
+        p,
+      );
+    }
+  }
+
+  /// Trees and bushes placed along one hill ridge. They use the same wave and the same scroll speed as the
+  /// hill, so they stay planted on it.
+  void _ridgeTrees(
+    Canvas canvas,
+    Size size,
+    double camX,
+    double k,
+    double base,
+    double a1,
+    double f1,
+    double a2,
+    double f2,
+    Color hill,
+    double night, {
+    required double scale,
+    required double cell,
+  }) {
+    double ridge(double wx) => base + a1 * math.sin(wx * f1) + a2 * math.sin(wx * f2 + 1.7);
+    final double dark = 0.45 * night;
+    final Color leaf = Color.lerp(Color.lerp(colors.tree, hill, scale < 1 ? 0.35 : 0), colors.shade, dark)!;
+    final Color leafLight = Color.lerp(colors.treeLight, colors.shade, dark)!;
+    final Color trunk = Color.lerp(colors.trunk, colors.shade, dark)!;
+    final double off = camX * k;
+    final int k0 = ((off - _overscan - 30) / cell).floor();
+    final int k1 = ((off + size.width + _overscan + 30) / cell).ceil();
+    for (int n = k0; n <= k1; n++) {
+      final double seed = n + base;
+      final double h = _hash(seed);
+      if (h > 0.62) {
         continue;
       }
-      final double wx = k * cell + _hash(k + 0.5) * 30;
-      final bool top = _hash(k + 0.25) < 0.5;
-      final bool nearJunction = game.junctions.any((j) => wx > j.split - 40 && wx < j.join + 40);
-      if (nearJunction) {
+      final double wx = n * cell + _hash(seed + 0.5) * cell * 0.7;
+      final double x = wx - off;
+      final double ground = ridge(wx) + 2;
+      if (h > 0.5) {
+        // a bush
+        final double r = (4 + _hash(seed + 0.3) * 3) * scale;
+        canvas
+          ..drawCircle(Offset(x - r * 0.6, ground - r * 0.5), r * 0.8, PaintKit.fill(leaf))
+          ..drawCircle(Offset(x + r * 0.6, ground - r * 0.5), r * 0.8, PaintKit.fill(leaf))
+          ..drawCircle(Offset(x, ground - r * 0.9), r * 0.9, PaintKit.fill(leaf))
+          ..drawCircle(Offset(x - r * 0.2, ground - r * 1.1), r * 0.35, PaintKit.fill(leafLight));
         continue;
       }
-      final double y = top ? cfg.trackY - 98 - _hash(k + 0.75) * 22 : cfg.trackY + 142 + _hash(k + 0.75) * 14;
-      final double r = 7 + _hash(k + 0.9) * 5;
-      final double x = wx - camX;
+      final double r = (7 + _hash(seed + 0.9) * 5) * scale;
+      final double y = ground - r * 0.9;
       canvas
         ..drawOval(
-          Rect.fromCenter(center: Offset(x + 3, y + r * 0.9), width: r * 2.2, height: r * 0.8),
-          PaintKit.fill(colors.shade, 0.25),
+          Rect.fromCenter(center: Offset(x + 3 * scale, ground), width: r * 2.2, height: r * 0.7),
+          PaintKit.fill(colors.shade, 0.22),
         )
-        ..drawRect(Rect.fromLTWH(x - 1.5, y, 3, r * 0.9), PaintKit.fill(colors.trunk))
-        ..drawCircle(Offset(x - r * 0.45, y - r * 0.1), r * 0.7, PaintKit.fill(colors.tree))
-        ..drawCircle(Offset(x + r * 0.45, y - r * 0.1), r * 0.7, PaintKit.fill(colors.tree))
-        ..drawCircle(Offset(x, y - r * 0.55), r * 0.8, PaintKit.fill(colors.tree))
-        ..drawCircle(Offset(x - r * 0.25, y - r * 0.8), r * 0.35, PaintKit.fill(colors.treeLight));
+        ..drawRect(Rect.fromLTWH(x - 1.5 * scale, y, 3 * scale, r * 0.9), PaintKit.fill(trunk))
+        ..drawCircle(Offset(x - r * 0.45, y - r * 0.1), r * 0.7, PaintKit.fill(leaf))
+        ..drawCircle(Offset(x + r * 0.45, y - r * 0.1), r * 0.7, PaintKit.fill(leaf))
+        ..drawCircle(Offset(x, y - r * 0.55), r * 0.8, PaintKit.fill(leaf))
+        ..drawCircle(Offset(x - r * 0.25, y - r * 0.8), r * 0.35, PaintKit.fill(leafLight));
     }
   }
 
@@ -729,7 +852,10 @@ class RidePainter extends CustomPainter {
         ],
         stops: [18 / r, 0.7, 1],
       ).createShader(Rect.fromCircle(center: c, radius: r));
-    canvas.drawRect(Offset.zero & size, p);
+    canvas.drawRect(
+      Offset.zero.translate(-_overscan, -_overscan) & (size + const Offset(2 * _overscan, 2 * _overscan)),
+      p,
+    );
   }
 
   void _sign(Canvas canvas, Junction j, bool isActive) {

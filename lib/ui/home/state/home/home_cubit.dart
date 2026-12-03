@@ -70,6 +70,7 @@ class HomeCubit extends Cubit<HomeState> {
   LeaderboardStatus _statusOf(Failure f) => switch (f.type) {
     FailureType.notConfigured => LeaderboardStatus.notConfigured,
     FailureType.notSignedIn => LeaderboardStatus.notSignedIn,
+    FailureType.serviceUnavailable => LeaderboardStatus.unavailable,
     _ => LeaderboardStatus.offline,
   };
 }

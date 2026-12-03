@@ -19,6 +19,8 @@ class GameStage extends StatelessWidget {
       child: SafeArea(
         child: Center(
           child: FittedBox(
+            // No clip: the ride scene paints itself past the stage edges (overscan), so on a wider screen it fills
+            // the side bars and nothing at the edge is cut off.
             child: SizedBox(width: width, height: height, child: child),
           ),
         ),

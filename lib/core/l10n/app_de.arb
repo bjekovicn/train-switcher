@@ -110,6 +110,7 @@
   "lbEmpty": "Noch keine Ergebnisse. Sei der Erste!",
   "retry": "Erneut versuchen",
   "errorNetwork": "Keine Internetverbindung. Versuch es später.",
+  "errorServiceUnavailable": "Die Bestenliste ist gerade nicht verfügbar. Versuch es später noch einmal.",
   "errorNotSignedIn": "Du bist nicht angemeldet.",
   "errorNotConfigured": "Das ist noch nicht verfügbar."
 }

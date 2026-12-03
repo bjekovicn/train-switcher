@@ -110,6 +110,7 @@
   "lbEmpty": "Aún no hay puntuaciones. ¡Sé el primero!",
   "retry": "Reintentar",
   "errorNetwork": "Sin conexión a internet. Inténtalo más tarde.",
+  "errorServiceUnavailable": "La clasificación no está disponible ahora. Inténtalo más tarde.",
   "errorNotSignedIn": "No has iniciado sesión.",
   "errorNotConfigured": "Esto aún no está disponible."
 }

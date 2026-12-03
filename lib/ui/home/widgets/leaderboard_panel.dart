@@ -71,6 +71,12 @@ class LeaderboardPanel extends StatelessWidget {
                   action: context.l10n.retry,
                   onAction: cubit.signIn,
                 ),
+                LeaderboardStatus.unavailable => LeaderboardMessage(
+                  icon: Icons.error_outline_rounded,
+                  text: context.l10n.errorServiceUnavailable,
+                  action: context.l10n.retry,
+                  onAction: cubit.signIn,
+                ),
                 LeaderboardStatus.ready =>
                   s.shown.isEmpty
                       ? LeaderboardMessage(icon: Icons.flag_rounded, text: context.l10n.lbEmpty)

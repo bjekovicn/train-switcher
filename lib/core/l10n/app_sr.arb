@@ -110,6 +110,7 @@
   "lbEmpty": "Još nema rezultata. Budi prvi!",
   "retry": "Pokušaj ponovo",
   "errorNetwork": "Nema internet veze. Pokušaj kasnije.",
+  "errorServiceUnavailable": "Rang lista trenutno nije dostupna. Pokušaj ponovo kasnije.",
   "errorNotSignedIn": "Nisi prijavljen.",
   "errorNotConfigured": "Ovo još nije dostupno."
 }

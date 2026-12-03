@@ -50,6 +50,15 @@ class SoundRepositoryImpl implements SoundRepository {
   Future<void> init() => _ready ??= _load();
 
   Future<void> _load() async {
+    // Sounds mix with each other and never ask Android for audio focus. With the default focus every effect takes
+    // it, and the system then stops the music after the first sound effect.
+    try {
+      await AudioPlayer.global.setAudioContext(
+        AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build(),
+      );
+    } catch (_) {
+      // The default context only means the old behaviour.
+    }
     final SoundSynth synth = SoundSynth();
     for (final GameSound s in GameSound.values) {
       try {

@@ -110,6 +110,7 @@
   "lbEmpty": "まだスコアがありません。一番乗りしよう！",
   "retry": "再試行",
   "errorNetwork": "インターネットに接続できません。後でもう一度お試しください。",
+  "errorServiceUnavailable": "ランキングは現在利用できません。後でもう一度お試しください。",
   "errorNotSignedIn": "サインインしていません。",
   "errorNotConfigured": "まだ利用できません。"
 }
