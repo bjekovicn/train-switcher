@@ -10,5 +10,5 @@ abstract final class LeaderboardIds {
   static const String iosWeekly = '';
 
   /// Play Games: one leaderboard; Google keeps the weekly and the all-time view itself.
-  static const String android = '';
+  static const String android = 'CgkIpP_Bq4MCEAIQAQ';
 }
