@@ -6,9 +6,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Firebase (player suggestions) is switched on by adding google-services.json next to this file.
+// Firebase (Analytics, Crashlytics, player suggestions) is switched on by google-services.json next to this file.
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
 }
 
 // Release signing: android/key.properties (never committed) points to the upload keystore.

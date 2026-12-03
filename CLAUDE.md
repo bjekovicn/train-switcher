@@ -33,13 +33,15 @@ game rules, values or looks.
 | `settings` | shared_preferences | music on/off, sound effects on/off, language |
 | `leaderboard` | Game Center / Play Games (games_services), shared_preferences | ride points, top speed as score tag; unsent best kept until online |
 | `feedback` | Firebase (Firestore, anonymous auth) | player suggestions |
+
+Firebase Analytics and Crashlytics (Android only) start in `core/config/firebase_config.dart`.
 | `audio` | none | every sound is synthesized in Dart and played with audioplayers |
 
 The simulations (`EndlessGame`, `RideGame` and their trains and junctions) are mutable engines
 that change every frame; they are not entities. Their config classes are immutable.
 
 The game is offline. The only exceptions (Nick, 29.11.): the ride leaderboard on Game Center and Google
-Play Games (one list, points only, this week and all time) and sending suggestions to Firestore. Do not add
+Play Games (one list, points only, this week and all time) sending suggestions to Firestore, and Firebase Analytics and Crashlytics (Nick, 3.12.). Do not add
 without agreement: anything else online (no daily challenge, no own backend), ads, coins, new game modes.
 
 ## Rewarded ads and statistics

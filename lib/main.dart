@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '/core/config/app_routes.dart';
 import '/core/config/dependencies_config.dart';
+import '/core/config/firebase_config.dart';
 import '/core/gen/l10n/app_localizations.dart';
 import '/core/theme/app_theme.dart';
 import '/ui/home/screens/home_screen.dart';
@@ -19,6 +20,7 @@ Future<void> main() async {
   // The game is played in landscape only, full screen.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  await configureFirebase();
   await configureDependencies();
   runApp(const TrainSwitcherApp());
 }
@@ -39,6 +41,7 @@ class TrainSwitcherApp extends StatelessWidget {
           locale: code == null ? null : Locale(code),
           localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
           supportedLocales: AppLocalizations.supportedLocales,
+          navigatorObservers: firebaseNavigatorObservers,
           initialRoute: AppRoutes.home,
           routes: {
             AppRoutes.home: (_) => const HomeScreen(),
