@@ -1,25 +1,46 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/leaderboard/domain/leaderboard_entry.dart';
+import '/app/leaderboard/domain/leaderboard_top.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/home/widgets/leaderboard_row.dart';
 
-/// Column titles and the scrolling rows.
-class LeaderboardList extends StatelessWidget {
-  const LeaderboardList({required this.entries, super.key});
+/// Column titles, the scrolling top 20 and, under it, the player's own place: their row when they are
+/// outside the top 20, or a hint when they have no score yet. When the player is in the top 20, the list
+/// opens scrolled to their row.
+class LeaderboardList extends StatefulWidget {
+  const LeaderboardList({required this.top, super.key});
 
-  final List<LeaderboardEntry> entries;
+  final LeaderboardTop top;
+
+  @override
+  State<LeaderboardList> createState() => _LeaderboardListState();
+}
+
+class _LeaderboardListState extends State<LeaderboardList> {
+  final GlobalKey _meKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? me = _meKey.currentContext;
+      if (me != null && me.mounted) {
+        Scrollable.ensureVisible(me, alignment: 0.5);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final LeaderboardTop top = widget.top;
     final TextStyle? head = context.textTheme.labelSmall?.copyWith(color: context.colors.textMuted);
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 11.5),
           child: Row(
             children: [
-              SizedBox(width: 36, child: Text('#', style: head)),
+              SizedBox(width: 44, child: Text('#', style: head)),
               Expanded(child: Text(context.l10n.lbPlayer, style: head)),
               SizedBox(
                 width: 110,
@@ -34,12 +55,28 @@ class LeaderboardList extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Expanded(
-          child: ListView.builder(
-            padding: EdgeInsets.zero,
-            itemCount: entries.length,
-            itemBuilder: (context, i) => LeaderboardRow(entry: entries[i]),
+          // All 20 rows are built so the list can scroll to the player's row.
+          child: SingleChildScrollView(
+            child: Column(
+              children: [for (final e in top.entries) LeaderboardRow(key: e.isMe ? _meKey : null, entry: e)],
+            ),
           ),
         ),
+        if (top.meBelow) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(Icons.more_horiz_rounded, size: 18, color: context.colors.textMuted),
+          ),
+          LeaderboardRow(entry: top.me!),
+        ] else if (top.me == null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              context.l10n.lbNoScoreYet,
+              textAlign: TextAlign.center,
+              style: context.textTheme.bodySmall?.copyWith(color: context.colors.accent),
+            ),
+          ),
       ],
     );
   }

@@ -1,0 +1,15 @@
+import '/app/leaderboard/domain/leaderboard_entry.dart';
+
+/// The all-time leaderboard as the home screen shows it: the best players and the signed-in player.
+class LeaderboardTop {
+  const LeaderboardTop({required this.entries, required this.me});
+
+  /// The best players, best first (at most 20).
+  final List<LeaderboardEntry> entries;
+
+  /// The signed-in player's own best, wherever it ranks; null when they have no score yet.
+  final LeaderboardEntry? me;
+
+  /// True when [me] is not among [entries], so it is shown under the list.
+  bool get meBelow => me != null && !entries.any((e) => e.isMe);
+}

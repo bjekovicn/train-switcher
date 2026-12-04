@@ -1,7 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 
-import '/app/leaderboard/domain/leaderboard_entry.dart';
-import '/app/leaderboard/domain/leaderboard_period.dart';
+import '/app/leaderboard/domain/leaderboard_top.dart';
 import '/core/error_handling/failure.dart';
 
 /// The ride leaderboard on Game Center (iOS) and Google Play Games (Android). This is the one online
@@ -14,7 +13,8 @@ abstract interface class LeaderboardRepository {
   /// score that is still waiting for the internet.
   Future<Either<Failure, Unit>> signIn();
 
-  Future<Either<Failure, List<LeaderboardEntry>>> top(LeaderboardPeriod period, {int count = 25});
+  /// The all-time top [count] and the signed-in player's own rank and best, also when outside the top.
+  Future<Either<Failure, LeaderboardTop>> top({int count = 20});
 
   /// Sends a finished game. When it cannot be sent now (offline, not signed in), the best unsent score is
   /// kept and sent on the next [signIn].

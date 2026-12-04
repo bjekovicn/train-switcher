@@ -1,8 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '/app/daily/domain/daily_mission.dart';
-import '/app/leaderboard/domain/leaderboard_entry.dart';
-import '/app/leaderboard/domain/leaderboard_period.dart';
+import '/app/leaderboard/domain/leaderboard_top.dart';
 import '/app/ride/domain/ride_event.dart';
 
 enum LeaderboardStatus { loading, ready, notConfigured, notSignedIn, offline, unavailable }
@@ -10,9 +9,8 @@ enum LeaderboardStatus { loading, ready, notConfigured, notSignedIn, offline, un
 class HomeState extends Equatable {
   const HomeState({
     this.best = 0,
-    this.period = LeaderboardPeriod.week,
     this.status = LeaderboardStatus.loading,
-    this.entries = const {},
+    this.top,
     this.rewardDue,
     this.rewardDay = 0,
     this.bonus = const [],
@@ -24,9 +22,10 @@ class HomeState extends Equatable {
 
   /// Best points on this device.
   final int best;
-  final LeaderboardPeriod period;
   final LeaderboardStatus status;
-  final Map<LeaderboardPeriod, List<LeaderboardEntry>> entries;
+
+  /// The all-time top 20 and the player's own place; null until loaded.
+  final LeaderboardTop? top;
 
   /// Daily reward: the day waiting to be taken (shown once the tutorial game is behind), or null; the
   /// day taken today; the bonus waiting for the next game.
@@ -44,13 +43,10 @@ class HomeState extends Equatable {
   /// "Start with a shield" ads left today; 0 hides the link (no ads, the tutorial ahead, or a bonus waiting).
   final int shieldAds;
 
-  List<LeaderboardEntry> get shown => entries[period] ?? const [];
-
   HomeState copyWith({
     int? best,
-    LeaderboardPeriod? period,
     LeaderboardStatus? status,
-    Map<LeaderboardPeriod, List<LeaderboardEntry>>? entries,
+    LeaderboardTop? top,
     int? Function()? rewardDue,
     int? rewardDay,
     List<RideBonus>? bonus,
@@ -60,9 +56,8 @@ class HomeState extends Equatable {
     int? shieldAds,
   }) => HomeState(
     best: best ?? this.best,
-    period: period ?? this.period,
     status: status ?? this.status,
-    entries: entries ?? this.entries,
+    top: top ?? this.top,
     rewardDue: rewardDue == null ? this.rewardDue : rewardDue(),
     rewardDay: rewardDay ?? this.rewardDay,
     bonus: bonus ?? this.bonus,
@@ -73,17 +68,5 @@ class HomeState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [
-    best,
-    period,
-    status,
-    entries,
-    rewardDue,
-    rewardDay,
-    bonus,
-    missions,
-    stars,
-    adsOn,
-    shieldAds,
-  ];
+  List<Object?> get props => [best, status, top, rewardDue, rewardDay, bonus, missions, stars, adsOn, shieldAds];
 }

@@ -14,7 +14,6 @@ import '/app/daily/domain/daily_mission.dart';
 import '/app/daily/domain/daily_repository.dart';
 import '/app/haptics/domain/haptics_repository.dart';
 import '/app/leaderboard/domain/leaderboard_entry.dart';
-import '/app/leaderboard/domain/leaderboard_period.dart';
 import '/app/leaderboard/domain/leaderboard_repository.dart';
 import '/app/ride/domain/ride_event.dart';
 import '/app/ride/domain/ride_game.dart';
@@ -464,10 +463,19 @@ class RideCubit extends Cubit<RideState> {
   /// Where [score] stands on the all-time list once it is sent (at most a few seconds of waiting).
   Future<RideRank> _rankAfter(Future<void> sent, int score) async {
     await sent.timeout(const Duration(seconds: 3), onTimeout: () {});
-    final rows = await _leaderboard
-        .top(LeaderboardPeriod.allTime)
-        .timeout(const Duration(seconds: 4), onTimeout: () => left(const Failure(FailureType.network)));
-    return rows.fold((_) => const RideRank(status: RankStatus.offline), (list) => rankIn(list, score));
+    final rows = await _leaderboard.top().timeout(
+      const Duration(seconds: 4),
+      onTimeout: () => left(const Failure(FailureType.network)),
+    );
+    return rows.fold((_) => const RideRank(status: RankStatus.offline), (top) {
+      final RideRank rank = rankIn(top.entries, score);
+      final LeaderboardEntry? me = top.me;
+      // outside the top 20: Play Games knows the exact place of this score once it is the player's best
+      if (rank.status == RankStatus.belowList && top.meBelow && me != null && me.score == score && me.rank > 0) {
+        return RideRank(status: RankStatus.ranked, rank: me.rank);
+      }
+      return rank;
+    });
   }
 
   /// Rank of [score] in [list] (best first), and the points to the place above.

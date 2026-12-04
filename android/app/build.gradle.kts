@@ -29,7 +29,8 @@ val admobAppId =
 
 android {
     namespace = "com.nb.trainswitcher"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications and androidx.core 1.19 need API 37 to compile against (targetSdk stays Flutter's)
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -85,4 +86,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Play Games leaderboard read in MainActivity (same version as the games_services plugin uses)
+    implementation("com.google.android.gms:play-services-games-v2:21.0.0")
 }

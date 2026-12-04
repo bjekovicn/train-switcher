@@ -115,7 +115,7 @@ Prvo napravljen kao web prototip, pa prenesen u Flutter.
 
 ## MVP za prodavnice (Nick, 29.11. 15:10)
 - Beskonačni mod je sakriven (ruta zakomentarisana u `main.dart` i `app_routes.dart`); kod i testovi ostaju u repou.
-- Početni ekran (kao u Asocijacijama): app bar sa nazivom i tri ikonice (Kako se igra, Predlozi, Postavke), ispod veliko stilizovano dugme Play sa rekordom, a ispod rang lista sa tabovima „Ove nedelje“ i „Sva vremena“.
+- Početni ekran (kao u Asocijacijama): app bar sa nazivom i tri ikonice (Kako se igra, Predlozi, Postavke), ispod veliko stilizovano dugme Play sa rekordom, a ispod rang lista svih vremena (Nick, 3.12.: bez sedmične; top 20, igrač istaknut, a ako je izvan top 20 njegov red sa mjestom ispod liste). Na Androidu se lista čita direktno iz Play Games (MainActivity.kt, bez avatara, vremensko ograničenje 15 s); greška pokazuje kod koji vrati Play Games.
 - Kako se igra: cilj, kontrole, pokloni, na šta paziti i opcije.
 - Predlozi: tekst do 1000 znakova ide u Firestore kolekciju `suggestions` (anonimni Firebase korisnik, jezik, platforma, vrijeme). Firebase se pokreće pri startu aplikacije (vidi Firebase ispod); ako ne uspije, igra radi i bez njega, a slanje pokuša ponovo.
 - Postavke: muzika, zvučni efekti (odvojeno) i jezik (jezik telefona ili izabran).

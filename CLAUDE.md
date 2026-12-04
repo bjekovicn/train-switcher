@@ -48,7 +48,7 @@ The simulations (`EndlessGame`, `RideGame` and their trains and junctions) are m
 that change every frame; they are not entities. Their config classes are immutable.
 
 The game is offline. The only exceptions (Nick, 29.11.): the ride leaderboard on Game Center and Google
-Play Games (one list, points only, this week and all time) sending suggestions to Firestore, Firebase Analytics and Crashlytics (Nick, 3.12.),
+Play Games (one list, points only, all time only: top 20 and the player's own place, Nick 3.12.) sending suggestions to Firestore, Firebase Analytics and Crashlytics (Nick, 3.12.),
 Play Games achievements and AdMob ads (Nick, 3.12., from 1.1). Do not add without agreement: anything else online (no daily
 challenge, no own backend), other ad formats (no banners), coins, new game modes.
 
