@@ -6,6 +6,7 @@ import '/app/common/domain/train_color.dart';
 import '/app/common/domain/vec.dart';
 import '/app/ride/domain/ride_config.dart';
 import '/app/ride/domain/ride_event.dart';
+import '/app/ride/domain/ride_summary.dart';
 
 /// A gift on one track of a junction. A bait gift stands on a wrong track and looks the same.
 class Gift {
@@ -139,7 +140,9 @@ class RideGame {
     this.autopilot = false,
     int startStage = 0,
     bool tutorial = false,
-  }) : _rng = math.Random(seed ?? DateTime.now().microsecondsSinceEpoch) {
+    List<RideBonus> bonus = const [],
+  }) : _bonus = List.of(bonus),
+       _rng = math.Random(seed ?? DateTime.now().microsecondsSinceEpoch) {
     this.tutorial = tutorial && !autopilot;
     first = cfg.stages[startStage.clamp(0, cfg.stages.length - 1)].at;
     passed = first;
@@ -188,6 +191,14 @@ class RideGame {
   int baitsAvoided = 0;
   int tunnelsPassed = 0;
   int passengers = 0;
+
+  /// Gifts taken this game by kind, and the most passengers a magnet pulled in at once.
+  final Map<GiftKind, int> giftKinds = {};
+  int maxMagnet = 0;
+
+  /// Bonus effects still to start (1.5 s into the game), and whether the one continue was used.
+  final List<RideBonus> _bonus;
+  bool revived = false;
 
   /// Distance on the speedometer this game (km/h × time).
   double km = 0;
@@ -605,6 +616,73 @@ class RideGame {
       }(),
   ];
 
+  /// This game so far, for the statistics, the achievements and the daily missions.
+  RideSummary get summary => RideSummary(
+    score: score,
+    stations: delivered,
+    passengers: passengers,
+    bestStreak: bestStreak,
+    maxKmh: maxKmh,
+    junction: passed,
+    junctionsPassed: passed - first,
+    tunnels: tunnelsPassed,
+    gifts: giftsTaken,
+    giftKinds: Map.unmodifiable(giftKinds),
+    baitsAvoided: baitsAvoided,
+    km: km,
+    seconds: time,
+    shieldSaves: shieldSaves,
+    maxMagnet: maxMagnet,
+  );
+
+  /// After the last life: go on with 1 life, a fresh streak and a short shield. Only once per game.
+  bool revive() {
+    if (!over || revived) {
+      return false;
+    }
+    revived = true;
+    over = false;
+    lives = 1;
+    streak = 0;
+    shieldFrom = time;
+    shieldUntil = time + 3;
+    events.add(const RideRevived());
+    return true;
+  }
+
+  // A start bonus: the same effect the gift gives, [RideBonus.times] as long.
+  void _applyBonus(RideBonus b) {
+    final double t = b.times.toDouble();
+    switch (b.kind) {
+      case GiftKind.rocket:
+        rocketFrom = time;
+        rocketUntil = time + cfg.rocketDuration * t;
+        events.add(const RideBanner(GameBanner.rocket));
+      case GiftKind.shield:
+        shieldFrom = time;
+        shieldUntil = time + cfg.shieldDuration * t;
+        events.add(const RideBanner(GameBanner.shield));
+      case GiftKind.slow:
+        slowFrom = time;
+        slowUntil = time + cfg.slowDuration * t;
+        events.add(const RideBanner(GameBanner.slowMotion));
+      case GiftKind.magnet:
+        magnetFrom = time;
+        magnetUntil = time + cfg.magnetDuration * t;
+        events.add(const RideBanner(GameBanner.magnet));
+      case GiftKind.car:
+        final Gift g = Gift(arm: 0, kind: GiftKind.car, bait: false, x: headX + 40);
+        _addExtraCar(g, cfg.trackY - 60);
+        final ExtraCar? ex = extra;
+        if (ex != null && t > 1) {
+          extra = ExtraCar(color: ex.color, from: ex.from, until: time + cfg.carDuration * t);
+        }
+      case GiftKind.life:
+        return;
+    }
+    events.add(GiftTaken(b.kind));
+  }
+
   void _loseLife(RideLifeReason reason, TrainColor? station, double x, double y) {
     if (_tutorialSafe) {
       // tutorial: the mistake is shown, but costs nothing
@@ -666,6 +744,10 @@ class RideGame {
       }
     }
     time += dt;
+    if (_bonus.isNotEmpty && time >= 1.5) {
+      _bonus.forEach(_applyBonus);
+      _bonus.clear();
+    }
     // never faster than the junction ahead was built for
     final double base = math.min(speedFor(passed), active?.builtSpeed ?? double.infinity);
     maxKmh = math.max(maxKmh, math.min(kmh, kmhFor(passed, boost).round()));
@@ -785,6 +867,7 @@ class RideGame {
     }
     events.add(GiftTaken(g.kind));
     giftsTaken++;
+    giftKinds[g.kind] = (giftKinds[g.kind] ?? 0) + 1;
     if (g.kind == GiftKind.life) {
       if (lives < cfg.lives) {
         lives++;
@@ -1007,6 +1090,7 @@ class RideGame {
         }
         j.pulledAt = time;
         magnetPulls++;
+        maxMagnet = math.max(maxMagnet, people);
         events.add(MagnetPulled(j.index));
       }
       passengers += people;

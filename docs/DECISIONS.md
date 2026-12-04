@@ -160,3 +160,13 @@ Prvo napravljen kao web prototip, pa prenesen u Flutter.
 ## Reklame (Nick, 3.12.)
 
 - Od verzije 1.1, prvo izdanje je bez reklama. Plan: nagradne (nastavak sa 1 životom jednom po partiji, dupla dnevna nagrada, start sa štitom do 3 puta dnevno) i preko cijelog ekrana najviše svaka 3. partija, najmanje 3 minuta razmaka, nikad u prvih 5 partija, bez banera.
+
+## Faza B, verzija 1.1: statistika, dostignuća, dnevna nagrada, zadaci, podsjetnik (Nick, 4.12.)
+
+- Početni ekran: gore ikonice Dostignuća (Googleov ekran; dok ID-jevi nisu uneseni piše „Dostignuća stižu uskoro“) i Statistika. Ispod „Igraj“ dugme „Današnji zadaci“ sa 3 zvezdice i red „Sledeća partija počinje sa: …“.
+- Statistika: 12 pločica 4 u redu (partije, putnici, tačne stanice, pređeni put, vreme vožnje, rekord, najduži niz, najveća brzina, najdalja raskrsnica, pokloni po vrsti, izbegnuti mamci, tuneli). Samo na telefonu.
+- Dostignuća: 17 (1.000 bodova, „National Line“ 200). Šalju se na kraju partije; postepena dobijaju ukupan broj iz statistike (setSteps). Ono što nije poslato (npr. bez interneta) šalje se posle sledeće partije. ID-jevi u `AchievementIds`; prazan ID se ne šalje. Uvoz u Play Console: `play-store/dostignuca/` u projektnim fajlovima.
+- Dnevna nagrada: prvi ulazak u danu, posle tutorijala; 7 dana zaredom (1 štit, 2 usporenje, 3 vagon, 4 štit, 5 raketa, 6 magnet, 7 štit + raketa + zlatni izgled za garažu), propušten dan vraća na dan 1. Bonus ide u sledeću partiju (1,5 s posle starta, kao poklon); neiskorišćen bonus ostaje, ista vrsta zadržava duži.
+- Dnevni zadaci: 3 dnevno iz 11 vrsta, izbor po datumu; svaki daje zvezdicu (garaža 1.2). Urađeni zadaci se pokažu na kraju partije.
+- Podsetnik: jedna lokalna notifikacija u 18 h samo u danima bez partije; dozvola (Android 13+) se traži jednom, posle prve partije; isključuje se u podešavanjima.
+- Motor: `RideGame(bonus: …)` i `revive()` (nastavak sa 1 životom, jednom po partiji, kombo od nule, 3 s štita) za nagradne reklame u sledećem PR-u.

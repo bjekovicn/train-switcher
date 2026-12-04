@@ -1,11 +1,15 @@
-/// Totals over every ride game on this phone (Faza A counts them; a later version shows them and
-/// uses them for achievements and the garage). Stored on the phone only.
+import '/app/ride/domain/ride_event.dart';
+import '/app/ride/domain/ride_summary.dart';
+
+/// Totals over every ride game on this phone, for the statistics screen, the achievements and the
+/// garage. Stored on the phone only (Android restores it from the backup on a new phone).
 class PlayerStats {
   const PlayerStats({
     this.games = 0,
     this.stations = 0,
     this.passengers = 0,
     this.gifts = 0,
+    this.giftKinds = const {},
     this.baitsAvoided = 0,
     this.tunnels = 0,
     this.km = 0,
@@ -15,12 +19,31 @@ class PlayerStats {
     this.farthestJunction = 0,
   });
 
+  /// One game as totals.
+  factory PlayerStats.ofGame(RideSummary g) => PlayerStats(
+    games: 1,
+    stations: g.stations,
+    passengers: g.passengers,
+    gifts: g.gifts,
+    giftKinds: g.giftKinds,
+    baitsAvoided: g.baitsAvoided,
+    tunnels: g.tunnels,
+    km: g.km,
+    seconds: g.seconds,
+    bestStreak: g.bestStreak,
+    topKmh: g.maxKmh,
+    farthestJunction: g.junctionsPassed,
+  );
+
   final int games;
 
-  /// Right stations served, and the people who boarded there.
+  /// Right stations served, and the people who got off there.
   final int stations;
   final int passengers;
   final int gifts;
+
+  /// Gifts taken by kind (counted from version 1.1 on).
+  final Map<GiftKind, int> giftKinds;
   final int baitsAvoided;
   final int tunnels;
 
@@ -37,6 +60,10 @@ class PlayerStats {
     stations: stations + game.stations,
     passengers: passengers + game.passengers,
     gifts: gifts + game.gifts,
+    giftKinds: {
+      for (final GiftKind k in GiftKind.values)
+        if ((giftKinds[k] ?? 0) + (game.giftKinds[k] ?? 0) > 0) k: (giftKinds[k] ?? 0) + (game.giftKinds[k] ?? 0),
+    },
     baitsAvoided: baitsAvoided + game.baitsAvoided,
     tunnels: tunnels + game.tunnels,
     km: km + game.km,

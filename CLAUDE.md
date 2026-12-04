@@ -37,7 +37,10 @@ game rules, values or looks.
 Firebase Analytics and Crashlytics (Android only) start in `core/config/firebase_config.dart`.
 | `audio` | none | every sound is synthesized in Dart and played with audioplayers |
 | `haptics` | none | vibration (package vibration), switch in settings |
-| `stats` | shared_preferences | lifetime ride statistics (screen comes in 1.1) |
+| `stats` | shared_preferences | lifetime ride statistics (statistics screen) |
+| `achievements` | Play Games (games_services), shared_preferences | 17 achievements sent at the end of a game; IDs in `achievement_ids.dart` |
+| `daily` | shared_preferences | 7-day daily reward (bonus for the next game) and 3 daily missions with stars |
+| `reminder` | flutter_local_notifications | one local notification at 6 PM on days without a game |
 | `sharing` | shared_preferences | share a record (share_plus), ask for a review at most once in 30 days (in_app_review) |
 
 The simulations (`EndlessGame`, `RideGame` and their trains and junctions) are mutable engines

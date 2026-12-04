@@ -115,6 +115,19 @@ class RideGameOver extends RideEvent {
   const RideGameOver();
 }
 
+/// The game goes on with 1 life after the last one was lost (once per game).
+class RideRevived extends RideEvent {
+  const RideRevived();
+}
+
+/// A gift effect the game starts with (daily reward or a rewarded ad); [times] makes it last longer.
+class RideBonus {
+  const RideBonus(this.kind, {this.times = 1});
+
+  final GiftKind kind;
+  final int times;
+}
+
 /// Why the last life was lost, for the game over screen.
 class RideLoss {
   const RideLoss(this.reason, this.station);

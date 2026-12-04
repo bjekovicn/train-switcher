@@ -5,15 +5,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
+import '/app/achievements/domain/achievements_repository.dart';
 import '/app/audio/domain/game_sound.dart';
 import '/app/audio/domain/sound_repository.dart';
 import '/app/common/domain/game_mode.dart';
+import '/app/daily/domain/daily_mission.dart';
+import '/app/daily/domain/daily_repository.dart';
 import '/app/haptics/domain/haptics_repository.dart';
 import '/app/leaderboard/domain/leaderboard_entry.dart';
 import '/app/leaderboard/domain/leaderboard_period.dart';
 import '/app/leaderboard/domain/leaderboard_repository.dart';
 import '/app/ride/domain/ride_event.dart';
 import '/app/ride/domain/ride_game.dart';
+import '/app/ride/domain/ride_summary.dart';
 import '/app/scores/domain/score_repository.dart';
 import '/app/settings/domain/settings_repository.dart';
 import '/app/sharing/domain/sharing_repository.dart';
@@ -27,8 +31,17 @@ import '/ui/ride/state/ride/ride_tip.dart';
 /// Runs the ride simulation: the screen calls [tick] every frame and [tap] on a tap.
 @injectable
 class RideCubit extends Cubit<RideState> {
-  RideCubit(this._sounds, this._scores, this._leaderboard, this._settings, this._haptics, this._stats, this._sharing)
-    : super(const RideState()) {
+  RideCubit(
+    this._sounds,
+    this._scores,
+    this._leaderboard,
+    this._settings,
+    this._haptics,
+    this._stats,
+    this._sharing,
+    this._daily,
+    this._achievements,
+  ) : super(const RideState()) {
     _start();
   }
 
@@ -39,6 +52,8 @@ class RideCubit extends Cubit<RideState> {
   final HapticsRepository _haptics;
   final StatsRepository _stats;
   final SharingRepository _sharing;
+  final DailyRepository _daily;
+  final AchievementsRepository _achievements;
 
   /// The rating window comes after a record, from this many games on.
   static const int _reviewFromGames = 5;
@@ -69,7 +84,13 @@ class RideCubit extends Cubit<RideState> {
   final math.Random _rnd = math.Random();
 
   void _start() {
-    game = RideGame(tutorial: !_settings.tutorialDone);
+    final bool tutorial = !_settings.tutorialDone;
+    // the daily reward's bonus goes into the next normal game (never into the tutorial)
+    final List<RideBonus> bonus = tutorial ? const [] : _daily.pendingBonus;
+    if (bonus.isNotEmpty) {
+      _daily.takeBonus();
+    }
+    game = RideGame(tutorial: tutorial, bonus: bonus);
     _tutorialDoneAt = null;
     lastFlip = null;
     carFlash.clear();
@@ -266,6 +287,9 @@ class RideCubit extends Cubit<RideState> {
         case RideGameOver():
           _haptics.play(Haptic.gameOver);
           _overAt = wallClock;
+        case RideRevived():
+          _overAt = -1;
+          _sounds.play(GameSound.gift);
       }
     }
     game.events.clear();
@@ -345,21 +369,11 @@ class RideCubit extends Cubit<RideState> {
   Future<void> _finish() async {
     final int prevBest = _scores.best(GameMode.ride);
     final bool record = (await _scores.submit(GameMode.ride, game.score)).getOrElse((_) => false);
-    await _stats.record(
-      PlayerStats(
-        games: 1,
-        stations: game.delivered,
-        passengers: game.passengers,
-        gifts: game.giftsTaken,
-        baitsAvoided: game.baitsAvoided,
-        tunnels: game.tunnelsPassed,
-        km: game.km,
-        seconds: game.time,
-        bestStreak: game.bestStreak,
-        topKmh: game.maxKmh,
-        farthestJunction: game.passed - game.first,
-      ),
-    );
+    final RideSummary summary = game.summary;
+    await _stats.record(PlayerStats.ofGame(summary));
+    final List<DailyMission> missions = await _daily.recordGame(summary);
+    // achievements go out at the end of a game, never during a ride; Google shows its own popup
+    _achievements.report(summary, _stats.stats);
     // Sent now, or kept and sent when the internet is back; the game never waits for it.
     final Future<void> sent = _leaderboard.submit(score: game.score, topKmh: game.maxKmh);
     emit(
@@ -371,6 +385,7 @@ class RideCubit extends Cubit<RideState> {
         prevBest: prevBest,
         bestStreak: game.bestStreak,
         maxKmh: game.maxKmh,
+        missionsDone: missions,
         rank: RideRank(status: record && _leaderboard.isConfigured ? RankStatus.waiting : RankStatus.none),
       ),
     );

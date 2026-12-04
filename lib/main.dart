@@ -13,6 +13,7 @@ import '/ui/ride/screens/ride_screen.dart';
 import '/ui/settings/screens/settings_screen.dart';
 import '/ui/shared/state/settings/settings_cubit.dart';
 import '/ui/shared/state/settings/settings_state.dart';
+import '/ui/stats/screens/stats_screen.dart';
 import '/ui/suggestions/screens/suggestions_screen.dart';
 
 Future<void> main() async {
@@ -49,6 +50,7 @@ class TrainSwitcherApp extends StatelessWidget {
             AppRoutes.info: (_) => const InfoScreen(),
             AppRoutes.suggestions: (_) => const SuggestionsScreen(),
             AppRoutes.settings: (_) => const SettingsScreen(),
+            AppRoutes.stats: (_) => const StatsScreen(),
             // The endless mode is hidden for the first release; its code stays in the repo.
             // AppRoutes.endless: (_) => const EndlessScreen(),
           },

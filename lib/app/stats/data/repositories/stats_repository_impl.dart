@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '/app/ride/domain/ride_event.dart';
 import '/app/stats/domain/player_stats.dart';
 import '/app/stats/domain/stats_repository.dart';
 import '/core/error_handling/failure.dart';
@@ -23,6 +24,10 @@ class StatsRepositoryImpl implements StatsRepository {
     stations: _i('stations'),
     passengers: _i('passengers'),
     gifts: _i('gifts'),
+    giftKinds: {
+      for (final GiftKind k in GiftKind.values)
+        if (_i('gift.${k.name}') > 0) k: _i('gift.${k.name}'),
+    },
     baitsAvoided: _i('baitsAvoided'),
     tunnels: _i('tunnels'),
     km: _d('km'),
@@ -41,6 +46,8 @@ class StatsRepositoryImpl implements StatsRepository {
         _prefs.setInt('${_prefix}stations', s.stations),
         _prefs.setInt('${_prefix}passengers', s.passengers),
         _prefs.setInt('${_prefix}gifts', s.gifts),
+        for (final MapEntry<GiftKind, int> e in s.giftKinds.entries)
+          _prefs.setInt('${_prefix}gift.${e.key.name}', e.value),
         _prefs.setInt('${_prefix}baitsAvoided', s.baitsAvoided),
         _prefs.setInt('${_prefix}tunnels', s.tunnels),
         _prefs.setDouble('${_prefix}km', s.km),

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '/app/common/domain/game_banner.dart';
+import '/app/daily/domain/daily_mission.dart';
 import '/app/ride/domain/ride_event.dart';
 import '/ui/ride/state/ride/ride_rank.dart';
 import '/ui/ride/state/ride/ride_tip.dart';
@@ -37,6 +38,7 @@ class RideState extends Equatable {
     this.prevBest = 0,
     this.bestStreak = 0,
     this.rank = const RideRank(),
+    this.missionsDone = const [],
   });
 
   final int score;
@@ -84,6 +86,9 @@ class RideState extends Equatable {
   final int bestStreak;
   final RideRank rank;
 
+  /// Daily missions this game completed (shown on the end screen).
+  final List<DailyMission> missionsDone;
+
   RideState copyWith({
     int? score,
     int? lives,
@@ -113,6 +118,7 @@ class RideState extends Equatable {
     int? prevBest,
     int? bestStreak,
     RideRank? rank,
+    List<DailyMission>? missionsDone,
   }) => RideState(
     score: score ?? this.score,
     lives: lives ?? this.lives,
@@ -143,6 +149,7 @@ class RideState extends Equatable {
     prevBest: prevBest ?? this.prevBest,
     bestStreak: bestStreak ?? this.bestStreak,
     rank: rank ?? this.rank,
+    missionsDone: missionsDone ?? this.missionsDone,
   );
 
   @override
@@ -176,6 +183,7 @@ class RideState extends Equatable {
     prevBest,
     bestStreak,
     rank,
+    missionsDone,
   ];
 }
 
