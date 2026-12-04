@@ -196,5 +196,13 @@
   "settingsReminder": "Saat 18:00'de günlük hatırlatma",
   "reminderTitle": "Günlük ödülün seni bekliyor",
   "reminderBody": "Yeni görevler hazır. Kısa bir yolculuk?",
-  "reminderChannel": "Günlük hatırlatma"
+  "reminderChannel": "Günlük hatırlatma",
+  "continueWithLife": "1 canla devam et",
+  "continueNote": "Kısa bir reklam izle. Kombo sıfırdan başlar. Oyun başına bir kez.",
+  "noThanks": "Hayır, teşekkürler",
+  "dailyDouble": "İkiye katla",
+  "shieldStart": "Kalkanla başla",
+  "shieldAdsLeft": "bugün 3 hakkın {count} tanesi kaldı",
+  "adUnavailable": "Şu an reklam yok. Birazdan tekrar dene.",
+  "settingsAdPrivacy": "Reklam gizliliği"
 }

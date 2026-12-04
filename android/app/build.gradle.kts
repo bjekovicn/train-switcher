@@ -21,6 +21,12 @@ if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
 
+// AdMob app ID: ADMOB_APP_ID in config/env.json (never committed), else Google's test app ID.
+val envFile = rootProject.file("../config/env.json")
+val admobAppId =
+    (if (envFile.exists()) (groovy.json.JsonSlurper().parse(envFile) as Map<*, *>)["ADMOB_APP_ID"] as String? else null)
+        ?.takeIf { it.isNotBlank() } ?: "ca-app-pub-3940256099942544~3347511713"
+
 android {
     namespace = "com.nb.trainswitcher"
     compileSdk = flutter.compileSdkVersion
@@ -45,6 +51,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["admobAppId"] = admobAppId
     }
 
     signingConfigs {

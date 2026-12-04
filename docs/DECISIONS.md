@@ -169,4 +169,15 @@ Prvo napravljen kao web prototip, pa prenesen u Flutter.
 - Dnevna nagrada: prvi ulazak u danu, posle tutorijala; 7 dana zaredom (1 štit, 2 usporenje, 3 vagon, 4 štit, 5 raketa, 6 magnet, 7 štit + raketa + zlatni izgled za garažu), propušten dan vraća na dan 1. Bonus ide u sledeću partiju (1,5 s posle starta, kao poklon); neiskorišćen bonus ostaje, ista vrsta zadržava duži.
 - Dnevni zadaci: 3 dnevno iz 11 vrsta, izbor po datumu; svaki daje zvezdicu (garaža 1.2). Urađeni zadaci se pokažu na kraju partije.
 - Podsetnik: jedna lokalna notifikacija u 18 h samo u danima bez partije; dozvola (Android 13+) se traži jednom, posle prve partije; isključuje se u podešavanjima.
-- Motor: `RideGame(bonus: …)` i `revive()` (nastavak sa 1 životom, jednom po partiji, kombo od nule, 3 s štita) za nagradne reklame u sledećem PR-u.
+- Motor: `RideGame(bonus: …)` i `revive()` (nastavak sa 1 životom, jednom po partiji, kombo od nule, 3 s štita).
+
+## Reklame u Flutteru, verzija 1.1 (Nick, 3.12. i 4.12.)
+
+- Sve ide kroz `AdsRepository` (`app/ads`). Pri svakom pokretanju prvo UMP pristanak, pa AdMob SDK samo kad `canRequestAds()` dozvoli. Kad UMP traži, u podešavanjima je „Privatnost reklama“.
+- Nagradne (samo kad igrač izabere, zeleno dugme sa ▶):
+  - nastavak: kad padne zadnji život, posle 1,1 s 5 s ponuda „Nastavi sa 1 životom“, jednom po partiji, nikad u tutorijalu i samo kad je reklama spremna; kombo od nule, 3 s štita, ista partija ide dalje;
+  - dnevna nagrada „Udvostruči“: dvostruko trajanje; ako reklama ne može, prozor ostaje i „Uzmi“ radi;
+  - „Kreni sa štitom“ ispod „Igraj“ kad ne čeka bonus, posle tutorijala, najviše 3 dnevno; štit samo za partiju koja odmah kreće.
+- Preko cijelog ekrana: samo kad se napušta kraj partije („Igraj ponovo“ / „Meni“), najviše svaka 3. partija, najmanje 3 min razmaka, nikad u prvih 5 partija ni minut posle nagradne. Vrijednosti u `AppBehaviorConfig`. Bez banera.
+- ID-jevi iz `config/env.json` (`ADMOB_APP_ID`, `ADMOB_REWARDED_ID`, `ADMOB_INTERSTITIAL_ID`, primjer `config/env.example.json`); bez fajla Googleovi test ID-jevi. App ID ide u manifest iz istog fajla (build.gradle.kts). U workflow-u secret `ADMOB_ENV_JSON`; production build bez njega pada.
+- Advertising ID se vraća (AD_ID dozvola), analitika ga i dalje ne koristi.

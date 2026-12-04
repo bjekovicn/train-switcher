@@ -41,18 +41,25 @@ Firebase Analytics and Crashlytics (Android only) start in `core/config/firebase
 | `achievements` | Play Games (games_services), shared_preferences | 17 achievements sent at the end of a game; IDs in `achievement_ids.dart` |
 | `daily` | shared_preferences | 7-day daily reward (bonus for the next game) and 3 daily missions with stars |
 | `reminder` | flutter_local_notifications | one local notification at 6 PM on days without a game |
+| `ads` | google_mobile_ads (AdMob + UMP), shared_preferences | rewarded and full-screen ads from 1.1; IDs from `config/env.json` |
 | `sharing` | shared_preferences | share a record (share_plus), ask for a review at most once in 30 days (in_app_review) |
 
 The simulations (`EndlessGame`, `RideGame` and their trains and junctions) are mutable engines
 that change every frame; they are not entities. Their config classes are immutable.
 
 The game is offline. The only exceptions (Nick, 29.11.): the ride leaderboard on Game Center and Google
-Play Games (one list, points only, this week and all time) sending suggestions to Firestore, and Firebase Analytics and Crashlytics (Nick, 3.12.). Do not add
-without agreement: anything else online (no daily challenge, no own backend), ads, coins, new game modes.
+Play Games (one list, points only, this week and all time) sending suggestions to Firestore, Firebase Analytics and Crashlytics (Nick, 3.12.),
+Play Games achievements and AdMob ads (Nick, 3.12., from 1.1). Do not add without agreement: anything else online (no daily
+challenge, no own backend), other ad formats (no banners), coins, new game modes.
 
 ## Rewarded ads and statistics
 
-No ads yet. A game is recorded when it ends: best score on the device, and the leaderboard (points, top speed).
+Rewarded ads, only when the player picks one: continue with 1 life (once per game, a 5 s offer, never in the tutorial),
+double the daily reward, start with a shield (at most 3 a day). A full-screen ad only when leaving the end screen: at most every
+3rd game, 3 minutes apart, never in the first 5 games or within a minute of a rewarded ad (`AppBehaviorConfig`). Never during a ride.
+
+A game is recorded when it ends: best score on the device, statistics, daily missions, achievements, and the leaderboard
+(points, top speed).
 
 ## UI languages
 

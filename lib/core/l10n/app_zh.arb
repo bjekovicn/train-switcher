@@ -196,5 +196,13 @@
   "settingsReminder": "每天 18:00 提醒",
   "reminderTitle": "你的每日奖励在等你",
   "reminderBody": "新任务已就绪。来一趟快速旅程？",
-  "reminderChannel": "每日提醒"
+  "reminderChannel": "每日提醒",
+  "continueWithLife": "用 1 条生命继续",
+  "continueNote": "观看一段简短广告。连击从零开始。每局一次。",
+  "noThanks": "不用了",
+  "dailyDouble": "翻倍",
+  "shieldStart": "带护盾开局",
+  "shieldAdsLeft": "今天还剩 {count}/3 次",
+  "adUnavailable": "暂时没有广告，请稍后再试。",
+  "settingsAdPrivacy": "广告隐私"
 }

@@ -196,5 +196,13 @@
   "settingsReminder": "Dnevni podsetnik u 18 h",
   "reminderTitle": "Tvoja dnevna nagrada te čeka",
   "reminderBody": "Novi zadaci su spremni. Jedna kratka vožnja?",
-  "reminderChannel": "Dnevni podsetnik"
+  "reminderChannel": "Dnevni podsetnik",
+  "continueWithLife": "Nastavi sa 1 životom",
+  "continueNote": "Pogledaj kratku reklamu. Kombo kreće iz početka. Jednom po partiji.",
+  "noThanks": "Ne, hvala",
+  "dailyDouble": "Udvostruči",
+  "shieldStart": "Kreni sa štitom",
+  "shieldAdsLeft": "još {count} od 3 danas",
+  "adUnavailable": "Trenutno nema reklame. Pokušaj malo kasnije.",
+  "settingsAdPrivacy": "Privatnost reklama"
 }

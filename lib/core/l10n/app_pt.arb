@@ -196,5 +196,13 @@
   "settingsReminder": "Lembrete diário às 18h",
   "reminderTitle": "Sua recompensa diária está esperando",
   "reminderBody": "Missões novas prontas. Uma viagem rápida?",
-  "reminderChannel": "Lembrete diário"
+  "reminderChannel": "Lembrete diário",
+  "continueWithLife": "Continuar com 1 vida",
+  "continueNote": "Assista a um anúncio curto. O combo recomeça. Uma vez por partida.",
+  "noThanks": "Não, obrigado",
+  "dailyDouble": "Dobrar",
+  "shieldStart": "Começar com escudo",
+  "shieldAdsLeft": "restam {count} de 3 hoje",
+  "adUnavailable": "Nenhum anúncio agora. Tente daqui a pouco.",
+  "settingsAdPrivacy": "Privacidade de anúncios"
 }

@@ -7,6 +7,7 @@ class SettingsState extends Equatable {
     this.vibrationOn = true,
     this.reminderOn = true,
     this.languageCode,
+    this.adPrivacy = false,
   });
 
   final bool musicOn;
@@ -19,20 +20,25 @@ class SettingsState extends Equatable {
   /// Null follows the phone's language.
   final String? languageCode;
 
+  /// "Ad privacy" is shown (consent rules require it, EEA/UK).
+  final bool adPrivacy;
+
   SettingsState copyWith({
     bool? musicOn,
     bool? effectsOn,
     bool? vibrationOn,
     bool? reminderOn,
     String? Function()? languageCode,
+    bool? adPrivacy,
   }) => SettingsState(
     musicOn: musicOn ?? this.musicOn,
     effectsOn: effectsOn ?? this.effectsOn,
     vibrationOn: vibrationOn ?? this.vibrationOn,
     reminderOn: reminderOn ?? this.reminderOn,
     languageCode: languageCode == null ? this.languageCode : languageCode(),
+    adPrivacy: adPrivacy ?? this.adPrivacy,
   );
 
   @override
-  List<Object?> get props => [musicOn, effectsOn, vibrationOn, reminderOn, languageCode];
+  List<Object?> get props => [musicOn, effectsOn, vibrationOn, reminderOn, languageCode, adPrivacy];
 }

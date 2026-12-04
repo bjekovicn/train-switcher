@@ -11,7 +11,8 @@ import '/ui/shared/state/settings/settings_state.dart';
 import '/ui/shared/widgets/page_frame.dart';
 import '/ui/shared/widgets/panel_card.dart';
 
-/// Music, sound effects, vibration, the daily reminder, language, and replaying the tutorial.
+/// Music, sound effects, vibration, the daily reminder, language, replaying the tutorial, and ad privacy
+/// when consent rules require it.
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
 
@@ -71,6 +72,14 @@ class SettingsView extends StatelessWidget {
                         .showSnackBar(SnackBar(content: Text(context.l10n.settingsReplayTutorialDone)));
                   },
                 ),
+                if (s.adPrivacy) ...[
+                  Divider(color: context.colors.line, height: 1),
+                  SettingsActionRow(
+                    icon: Icons.privacy_tip_rounded,
+                    label: context.l10n.settingsAdPrivacy,
+                    onTap: cubit.showAdPrivacy,
+                  ),
+                ],
               ],
             ),
           ),

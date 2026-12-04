@@ -196,5 +196,13 @@
   "settingsReminder": "Promemoria giornaliero alle 18",
   "reminderTitle": "Il tuo premio giornaliero ti aspetta",
   "reminderBody": "Nuove missioni pronte. Un viaggio veloce?",
-  "reminderChannel": "Promemoria giornaliero"
+  "reminderChannel": "Promemoria giornaliero",
+  "continueWithLife": "Continua con 1 vita",
+  "continueNote": "Guarda una breve pubblicità. La combo riparte da zero. Una volta per partita.",
+  "noThanks": "No, grazie",
+  "dailyDouble": "Raddoppia",
+  "shieldStart": "Parti con lo scudo",
+  "shieldAdsLeft": "ancora {count} su 3 oggi",
+  "adUnavailable": "Nessuna pubblicità ora. Riprova tra poco.",
+  "settingsAdPrivacy": "Privacy degli annunci"
 }

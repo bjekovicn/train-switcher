@@ -196,5 +196,13 @@
   "settingsReminder": "Tägliche Erinnerung um 18 Uhr",
   "reminderTitle": "Deine Tagesbelohnung wartet",
   "reminderBody": "Neue Aufgaben sind da. Eine kurze Fahrt?",
-  "reminderChannel": "Tägliche Erinnerung"
+  "reminderChannel": "Tägliche Erinnerung",
+  "continueWithLife": "Mit 1 Leben weiter",
+  "continueNote": "Sieh dir eine kurze Werbung an. Die Kombo beginnt neu. Einmal pro Spiel.",
+  "noThanks": "Nein danke",
+  "dailyDouble": "Verdoppeln",
+  "shieldStart": "Mit Schild starten",
+  "shieldAdsLeft": "heute noch {count} von 3",
+  "adUnavailable": "Gerade keine Werbung verfügbar. Versuch es gleich noch mal.",
+  "settingsAdPrivacy": "Werbung und Datenschutz"
 }
