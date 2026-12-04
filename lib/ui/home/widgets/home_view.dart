@@ -5,12 +5,15 @@ import '/core/config/app_routes.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/home/state/home/home_cubit.dart';
 import '/ui/home/state/home/home_state.dart';
+import '/ui/home/widgets/daily_reward_dialog.dart';
+import '/ui/home/widgets/daily_row.dart';
 import '/ui/home/widgets/home_app_bar.dart';
 import '/ui/home/widgets/leaderboard_panel.dart';
 import '/ui/home/widgets/play_button.dart';
 import '/ui/shared/widgets/game_stage.dart';
 
-/// Home: app bar (how to play, suggestions, settings), the Play button and the leaderboard under it.
+/// Home: app bar, the Play button, today's missions and the leaderboard under it. The daily reward
+/// pops up once a day.
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
 
@@ -22,24 +25,43 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GameStage(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
-        child: Column(
-          children: [
-            const HomeAppBar(),
-            const SizedBox(height: 10),
-            BlocSelector<HomeCubit, HomeState, int>(
-              selector: (s) => s.best,
-              builder: (context, best) => PlayButton(
-                label: context.l10n.play,
-                subtitle: best > 0 ? context.l10n.bestScore(best) : null,
-                onPressed: () => _play(context),
+    return BlocListener<HomeCubit, HomeState>(
+      listenWhen: (a, b) => b.rewardDue != null && a.rewardDue != b.rewardDue,
+      listener: (context, s) {
+        final HomeCubit cubit = context.read<HomeCubit>();
+        showDialog<void>(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialog) => DailyRewardDialog(
+            day: s.rewardDue!,
+            onTake: () {
+              Navigator.of(dialog).pop();
+              cubit.claimReward();
+            },
+          ),
+        );
+      },
+      child: GameStage(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+          child: Column(
+            children: [
+              const HomeAppBar(),
+              const SizedBox(height: 10),
+              BlocSelector<HomeCubit, HomeState, int>(
+                selector: (s) => s.best,
+                builder: (context, best) => PlayButton(
+                  label: context.l10n.play,
+                  subtitle: best > 0 ? context.l10n.bestScore(best) : null,
+                  onPressed: () => _play(context),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            const Expanded(child: LeaderboardPanel()),
-          ],
+              const SizedBox(height: 10),
+              const DailyRow(),
+              const SizedBox(height: 10),
+              const Expanded(child: LeaderboardPanel()),
+            ],
+          ),
         ),
       ),
     );

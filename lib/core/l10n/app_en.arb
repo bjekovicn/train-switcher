@@ -277,5 +277,185 @@
   "settingsReplayTutorial": "Replay tutorial",
   "settingsReplayTutorialDone": "The tutorial starts in your next game.",
   "infoComboTitle": "Combo",
-  "infoCombo": "Every 5 right stations in a row raise the multiplier, up to x5. A mistake ends the streak; a shield keeps it."
+  "infoCombo": "Every 5 right stations in a row raise the multiplier, up to x5. A mistake ends the streak; a shield keeps it.",
+  "achievementsTitle": "Achievements",
+  "achievementsSoon": "Achievements are coming soon.",
+  "statsTitle": "Statistics",
+  "statsNote": "Only on this phone.",
+  "statGames": "Games",
+  "statPassengers": "Passengers",
+  "statStations": "Right stations",
+  "statDistance": "Distance",
+  "statRideTime": "Ride time",
+  "statBestScore": "Best score",
+  "statBestStreak": "Best streak",
+  "statTopSpeed": "Top speed",
+  "statFarthest": "Farthest junction",
+  "statGifts": "Gifts",
+  "statBaits": "Baits avoided",
+  "statTunnels": "Tunnels",
+  "kmValue": "{km} km",
+  "@kmValue": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesShort": "{minutes} min",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutes": "{hours} h {minutes} min",
+  "@hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "missionsTitle": "Today's missions",
+  "missionsNote": "New missions every day. Stars will unlock locomotives in the garage.",
+  "missionDone": "Done",
+  "missionDoneLine": "Mission done: {mission}",
+  "@missionDoneLine": {
+    "placeholders": {
+      "mission": {
+        "type": "String"
+      }
+    }
+  },
+  "missionPassengers": "Bring {goal} passengers home",
+  "@missionPassengers": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionShields": "Take {goal} shields",
+  "@missionShields": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionSpeed": "Reach {goal} km/h",
+  "@missionSpeed": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionCombo": "Reach combo x3",
+  "missionTunnels": "Ride through {goal} tunnels",
+  "@missionTunnels": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionGifts": "Take {goal} gifts",
+  "@missionGifts": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionBaits": "Ride past {goal} bait gifts",
+  "@missionBaits": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionScore": "Score {goal} in one game",
+  "@missionScore": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionJunction": "Reach junction {goal}",
+  "@missionJunction": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionGames": "Play {goal} games",
+  "@missionGames": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionDistance": "Ride {goal} km",
+  "@missionDistance": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyTitle": "Daily reward · day {day}",
+  "@dailyTitle": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyDay": "Day {day}",
+  "@dailyDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyText": "For your next game. Come back tomorrow for day {next}; a missed day starts again at day 1.",
+  "@dailyText": {
+    "placeholders": {
+      "next": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyTake": "Take it",
+  "dailyLivery": "+ gold livery",
+  "nextGameBonus": "Next game starts with:",
+  "bonusTwice": "{name} ×2",
+  "@bonusTwice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "giftNameLife": "Life",
+  "giftNameRocket": "Rocket",
+  "giftNameShield": "Shield",
+  "giftNameSlow": "Slow motion",
+  "giftNameMagnet": "Magnet",
+  "giftNameCar": "Extra car",
+  "settingsReminder": "Daily reminder at 6 PM",
+  "reminderTitle": "Your daily reward is waiting",
+  "reminderBody": "New missions are ready. One quick ride?",
+  "reminderChannel": "Daily reminder"
 }

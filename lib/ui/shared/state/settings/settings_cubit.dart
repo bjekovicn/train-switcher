@@ -3,18 +3,20 @@ import 'package:injectable/injectable.dart';
 
 import '/app/audio/domain/sound_repository.dart';
 import '/app/haptics/domain/haptics_repository.dart';
+import '/app/reminder/domain/reminder_repository.dart';
 import '/app/settings/domain/settings_repository.dart';
 import '/ui/shared/state/settings/settings_state.dart';
 
-/// App-wide settings: music, sound effects, vibration and language. Created once in main.dart.
+/// App-wide settings: music, sound effects, vibration, the daily reminder and language. Created once in main.dart.
 @injectable
 class SettingsCubit extends Cubit<SettingsState> {
-  SettingsCubit(this._settings, this._sounds, this._haptics)
+  SettingsCubit(this._settings, this._sounds, this._haptics, this._reminder)
     : super(
         SettingsState(
           musicOn: _settings.musicOn,
           effectsOn: _settings.effectsOn,
           vibrationOn: _settings.vibrationOn,
+          reminderOn: _reminder.on,
           languageCode: _settings.languageCode,
         ),
       ) {
@@ -28,6 +30,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   final SettingsRepository _settings;
   final SoundRepository _sounds;
   final HapticsRepository _haptics;
+  final ReminderRepository _reminder;
 
   Future<void> setMusic(bool on) async {
     _sounds.musicOn = on;
@@ -48,6 +51,12 @@ class SettingsCubit extends Cubit<SettingsState> {
       _haptics.play(Haptic.gift);
     }
     await _settings.setVibrationOn(on);
+  }
+
+  /// The daily reminder at 6 PM ([text] in the player's language).
+  Future<void> setReminder(bool on, ReminderText text) async {
+    emit(state.copyWith(reminderOn: on));
+    await _reminder.setOn(on, text);
   }
 
   /// The next game starts with the guided junctions again.

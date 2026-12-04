@@ -202,4 +202,46 @@ void main() {
       expect(odd, 0, reason: player);
     }
   });
+  test('start bonus and continue: perfect play still loses nothing, a continue gives 1 life once', () {
+    int lost = 0, bad = 0, revives = 0;
+    for (int seed = 1; seed <= 30; seed++) {
+      final GiftKind kind = [GiftKind.shield, GiftKind.slow, GiftKind.car, GiftKind.rocket, GiftKind.magnet][seed % 5];
+      final RideGame p = RideGame(
+        seed: seed,
+        autopilot: true,
+        bonus: [
+          RideBonus(kind, times: 1 + seed % 2),
+          const RideBonus(GiftKind.shield),
+        ],
+      );
+      while (p.time < 120 && !p.over) {
+        p.update(1 / 60);
+        p.events.clear();
+      }
+      lost += p.lifeReasons.length;
+      bad += p.unfair + p.wrongSigns;
+      final RideGame g = RideGame(seed: seed);
+      final math.Random r = math.Random(seed * 3);
+      while (g.time < 900 && !(g.over && g.revived)) {
+        if (g.over) {
+          if (g.revive() && g.lives == 1) {
+            revives++;
+          } else {
+            bad++;
+          }
+        }
+        if (r.nextDouble() < 0.04) {
+          g.tap();
+        }
+        g.update(1 / 60);
+        g.events.clear();
+      }
+      if (g.revive()) {
+        bad++;
+      }
+    }
+    expect(lost, 0);
+    expect(bad, 0);
+    expect(revives, greaterThan(0));
+  });
 }

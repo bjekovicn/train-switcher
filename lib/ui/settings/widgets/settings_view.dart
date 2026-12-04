@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '/app/reminder/domain/reminder_repository.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/settings/widgets/language_row.dart';
 import '/ui/settings/widgets/settings_action_row.dart';
@@ -10,7 +11,7 @@ import '/ui/shared/state/settings/settings_state.dart';
 import '/ui/shared/widgets/page_frame.dart';
 import '/ui/shared/widgets/panel_card.dart';
 
-/// Music, sound effects, vibration, language, and replaying the tutorial.
+/// Music, sound effects, vibration, the daily reminder, language, and replaying the tutorial.
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
 
@@ -43,6 +44,20 @@ class SettingsView extends StatelessWidget {
                   label: context.l10n.settingsVibration,
                   value: s.vibrationOn,
                   onChanged: cubit.setVibration,
+                ),
+                Divider(color: context.colors.line, height: 1),
+                SettingsToggleRow(
+                  icon: Icons.notifications_rounded,
+                  label: context.l10n.settingsReminder,
+                  value: s.reminderOn,
+                  onChanged: (on) => cubit.setReminder(
+                    on,
+                    ReminderText(
+                      title: context.l10n.reminderTitle,
+                      body: context.l10n.reminderBody,
+                      channel: context.l10n.reminderChannel,
+                    ),
+                  ),
                 ),
                 Divider(color: context.colors.line, height: 1),
                 LanguageRow(code: s.languageCode, onChanged: cubit.setLanguage),

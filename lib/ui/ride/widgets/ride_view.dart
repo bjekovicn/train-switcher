@@ -9,6 +9,7 @@ import '/ui/ride/state/ride/ride_cubit.dart';
 import '/ui/ride/state/ride/ride_state.dart';
 import '/ui/ride/state/ride/ride_tip.dart';
 import '/ui/ride/widgets/effect_chips.dart';
+import '/ui/ride/widgets/missions_done.dart';
 import '/ui/ride/widgets/record_overlay.dart';
 import '/ui/ride/widgets/ride_painter.dart';
 import '/ui/ride/widgets/speedometer.dart';
@@ -231,6 +232,15 @@ class _RideViewState extends State<RideView> {
                       note: _overNote(context, state),
                       onAgain: cubit.restart,
                       onMenu: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                if (state.over && state.missionsDone.isNotEmpty)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 8,
+                    child: IgnorePointer(
+                      child: Center(child: MissionsDone(missions: state.missionsDone)),
                     ),
                   ),
               ],

@@ -7,7 +7,7 @@ import '/app/common/domain/vec.dart';
 import '/app/ride/domain/ride_config.dart';
 import '/app/ride/domain/ride_game.dart';
 import '/core/theme/app_colors.dart';
-import '/ui/ride/widgets/gift_icon_paint.dart';
+import '/ui/shared/widgets/painting/gift_icon_paint.dart';
 import '/ui/shared/extensions/train_color_values.dart';
 import '/ui/shared/widgets/painting/effect_paint.dart';
 import '/ui/shared/widgets/painting/lever_paint.dart';

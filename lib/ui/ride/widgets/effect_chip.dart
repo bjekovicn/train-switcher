@@ -4,8 +4,8 @@ import '/app/ride/domain/ride_event.dart';
 import '/core/extensions/context_extensions.dart';
 import '/core/theme/app_colors.dart';
 import '/ui/ride/state/ride/ride_state.dart';
-import '/ui/ride/widgets/gift_icon_paint.dart';
 import '/ui/shared/extensions/game_texts.dart';
+import '/ui/shared/widgets/gift_icon.dart';
 
 /// One timed gift: its icon and a bar in its colour that runs out. It blinks in its last seconds.
 class EffectChip extends StatefulWidget {
@@ -50,7 +50,7 @@ class _EffectChipState extends State<EffectChip> with SingleTickerProviderStateM
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CustomPaint(size: const Size.square(24), painter: _IconPainter(kind, colors)),
+          GiftIcon(kind),
           const SizedBox(width: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(3),
@@ -84,24 +84,4 @@ class _EffectChipState extends State<EffectChip> with SingleTickerProviderStateM
     GiftKind.magnet => c.magnet,
     GiftKind.car || GiftKind.life => c.success,
   };
-}
-
-class _IconPainter extends CustomPainter {
-  const _IconPainter(this.kind, this.colors);
-
-  final GiftKind kind;
-  final AppColors colors;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas
-      ..save()
-      ..translate(size.width / 2, size.height / 2)
-      ..scale(0.95);
-    paintGiftIcon(canvas, colors, kind);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_IconPainter old) => old.kind != kind || old.colors != colors;
 }
