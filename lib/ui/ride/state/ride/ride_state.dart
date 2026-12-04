@@ -22,11 +22,7 @@ class RideState extends Equatable {
     this.best = 0,
     this.isRecord = false,
     this.showHint = true,
-    this.rocket = 0,
-    this.shield = 0,
-    this.slow = 0,
-    this.magnet = 0,
-    this.car = 0,
+    this.effects = const [],
     this.kmh = 0,
     this.canBoost = false,
     this.boosts = 0,
@@ -58,16 +54,8 @@ class RideState extends Equatable {
   final bool isRecord;
   final bool showHint;
 
-  /// Rocket time left, 0..1 (0 = no rocket).
-  final double rocket;
-
-  /// Shield, slow motion and magnet time left, 0..1 (0 = off).
-  final double shield;
-  final double slow;
-  final double magnet;
-
-  /// Extra car time left, 0..1 (0 = none or leaving).
-  final double car;
+  /// Timed gifts running now, in a fixed order (rocket, shield, slow motion, magnet, extra car).
+  final List<EffectTimer> effects;
 
   /// Speedometer: km/h now, whether a tap still adds speed, taps so far, top speed of the game.
   final int kmh;
@@ -110,11 +98,7 @@ class RideState extends Equatable {
     int? best,
     bool? isRecord,
     bool? showHint,
-    double? rocket,
-    double? shield,
-    double? slow,
-    double? magnet,
-    double? car,
+    List<EffectTimer>? effects,
     int? kmh,
     bool? canBoost,
     int? boosts,
@@ -144,11 +128,7 @@ class RideState extends Equatable {
     best: best ?? this.best,
     isRecord: isRecord ?? this.isRecord,
     showHint: showHint ?? this.showHint,
-    rocket: rocket ?? this.rocket,
-    shield: shield ?? this.shield,
-    slow: slow ?? this.slow,
-    magnet: magnet ?? this.magnet,
-    car: car ?? this.car,
+    effects: effects ?? this.effects,
     kmh: kmh ?? this.kmh,
     canBoost: canBoost ?? this.canBoost,
     boosts: boosts ?? this.boosts,
@@ -175,11 +155,7 @@ class RideState extends Equatable {
     junctions,
     banner,
     bannerId,
-    rocket,
-    shield,
-    slow,
-    magnet,
-    car,
+    effects,
     kmh,
     canBoost,
     boosts,
@@ -201,4 +177,20 @@ class RideState extends Equatable {
     bestStreak,
     rank,
   ];
+}
+
+/// One timed gift on the HUD: how much of its time is left, and whether it is about to end.
+class EffectTimer extends Equatable {
+  const EffectTimer(this.kind, this.left, {this.ending = false});
+
+  final GiftKind kind;
+
+  /// 0..1, in steps of 1/20 so the HUD rebuilds only now and then. A rocket stays at 0 until the next split.
+  final double left;
+
+  /// The last [RideCubit.endingSeconds] s: the chip blinks.
+  final bool ending;
+
+  @override
+  List<Object?> get props => [kind, left, ending];
 }

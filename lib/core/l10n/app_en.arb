@@ -140,7 +140,7 @@
   "giftCar": "Extra car: a car in a new colour joins your train for a while.",
   "infoBait": "Careful: a gift on a wrong track can be bait.",
   "infoHazardsTitle": "Watch out",
-  "infoHazards": "Roadworks close a track and a raised bridge blocks the way. In a tunnel you cannot see the sign; it shows up as you come out.",
+  "infoHazards": "Roadworks close a track, and a raised bridge closes the way over a river. A tunnel is not an obstacle: inside it you just cannot see the sign, which shows up as you come out.",
   "infoOptionsTitle": "Options",
   "infoOptions": "In the settings you can turn the music and the sound effects on or off and choose the language. The leaderboard shows the best points of this week and of all time, with the top speed of each game.",
   "suggestTitle": "Suggestions",

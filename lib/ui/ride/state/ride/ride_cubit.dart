@@ -58,6 +58,12 @@ class RideCubit extends Cubit<RideState> {
   double? hurtAt;
   double _overAt = -1;
 
+  /// Seconds left of each timed gift in the last frame, for the ticks of its last seconds.
+  final Map<GiftKind, double> _fxLeft = {};
+
+  /// A timed gift blinks and ticks once a second in its last this many seconds.
+  static const double endingSeconds = 2;
+
   /// Game time of the next horn (every 18–35 s of play).
   double _hornAt = 0;
   final math.Random _rnd = math.Random();
@@ -69,6 +75,7 @@ class RideCubit extends Cubit<RideState> {
     carFlash.clear();
     served.clear();
     hurtAt = null;
+    _fxLeft.clear();
     _overAt = -1;
     _hornAt = 8 + _rnd.nextDouble() * 10;
     emit(
@@ -276,11 +283,7 @@ class RideCubit extends Cubit<RideState> {
       multiplier: game.multiplier,
       comboSeg: game.multiplier >= game.cfg.comboMax ? game.cfg.comboEvery : game.streak % game.cfg.comboEvery,
       tutorialStep: _tutorialStep(),
-      rocket: _left(game.rocketLeft, game.cfg.rocketDuration),
-      shield: _left(game.shieldLeft, game.cfg.shieldDuration),
-      slow: _left(game.slowLeft, game.cfg.slowDuration),
-      magnet: _left(game.magnetLeft, game.cfg.magnetDuration),
-      car: _carLeft(),
+      effects: _effects(),
       kmh: game.kmh,
       canBoost: game.canBoost,
       stageIdx: game.stageIdx,
@@ -296,12 +299,31 @@ class RideCubit extends Cubit<RideState> {
     }
   }
 
-  double _carLeft() {
+  // Every timed gift that runs now, in a fixed order. One soft tick when the time left passes 2 s and 1 s.
+  List<EffectTimer> _effects() {
     final ExtraCar? ex = game.extra;
-    if (ex == null || ex.leaving || ex.delivering != null) {
-      return 0;
+    final bool carOn = ex != null && !ex.leaving && ex.delivering == null;
+    final List<(GiftKind, double?, double)> all = [
+      (GiftKind.rocket, game.rocket ? game.rocketLeft : null, game.cfg.rocketDuration),
+      (GiftKind.shield, game.shield ? game.shieldLeft : null, game.cfg.shieldDuration),
+      (GiftKind.slow, game.slow ? game.slowLeft : null, game.cfg.slowDuration),
+      (GiftKind.magnet, game.magnet ? game.magnetLeft : null, game.cfg.magnetDuration),
+      (GiftKind.car, carOn ? math.max(0.0, ex.until - game.time) : null, game.cfg.carDuration),
+    ];
+    final List<EffectTimer> out = [];
+    for (final (GiftKind kind, double? left, double total) in all) {
+      final double? prev = _fxLeft[kind];
+      if (left != null && prev != null && left > 0 && left.ceil() < prev.ceil() && left.ceil() <= endingSeconds) {
+        _sounds.play(GameSound.tick);
+      }
+      if (left == null) {
+        _fxLeft.remove(kind);
+        continue;
+      }
+      _fxLeft[kind] = left;
+      out.add(EffectTimer(kind, _left(left, total), ending: left <= endingSeconds));
     }
-    return _left(ex.until - game.time, game.cfg.carDuration);
+    return out;
   }
 
   /// A tap on the speedometer.

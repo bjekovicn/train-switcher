@@ -83,6 +83,8 @@ class SoundSynth {
       case GameSound.boost:
         _tone(buf, 0, 260, 0.35, _Wave.sawtooth, 0.07, slide: 620);
         _tone(buf, 0, 520, 0.2, _Wave.triangle, 0.05, slide: 900);
+      case GameSound.tick:
+        _tone(buf, 0, 1900, 0.04, _Wave.square, 0.025);
       case GameSound.magnet:
         for (int i = 0; i < 3; i++) {
           _tone(buf, i * 0.12, 300, 0.2, _Wave.square, 0.05, slide: 600);
@@ -128,6 +130,7 @@ class SoundSynth {
     GameSound.carJoin => 0.5,
     GameSound.comboLost => 0.45,
     GameSound.fanfare => 1.25,
+    GameSound.tick => 0.1,
     _ => 0.4,
   };
 

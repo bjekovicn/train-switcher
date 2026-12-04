@@ -82,7 +82,7 @@
   "giftCar": "Wagon en plus : un wagon d'une nouvelle couleur rejoint ton train pendant un moment.",
   "infoBait": "Attention : un cadeau sur une mauvaise voie peut être un appât.",
   "infoHazardsTitle": "Attention",
-  "infoHazards": "Les travaux ferment une voie et un pont levé bloque le passage. Dans un tunnel, tu ne vois pas le panneau ; il apparaît à la sortie.",
+  "infoHazards": "Les travaux ferment une voie et un pont levé bloque le passage au-dessus de la rivière. Un tunnel n'est pas un obstacle : dedans, tu ne vois simplement pas le panneau ; il apparaît à la sortie.",
   "infoOptionsTitle": "Options",
   "infoOptions": "Dans les réglages, tu peux activer ou couper la musique et les effets sonores et choisir la langue. Le classement montre les meilleurs points de la semaine et de tous les temps, avec la vitesse max de chaque partie.",
   "suggestTitle": "Suggestions",
