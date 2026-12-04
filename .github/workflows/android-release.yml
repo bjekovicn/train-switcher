@@ -105,7 +105,20 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          cache: gradle
+
+      # Gradle dependencies, wrapper and build cache between runs (also kept after a failed run).
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      # The runner image has no NDK 28.2 and no CMake 3.22.1; Gradle downloads about 1 GB every run without this.
+      - name: Restore Android NDK and CMake
+        id: ndk_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk/28.2.13676358
+            /usr/local/lib/android/sdk/cmake/3.22.1
+          key: android-ndk-28.2.13676358-cmake-3.22.1
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -182,6 +195,24 @@ jobs:
           --dart-define-from-file=config/env.json
           --build-name=${{ steps.build_meta.outputs.version }}
           --build-number=${{ steps.build_meta.outputs.build_number }}
+
+      - name: Check that NDK and CMake are fully installed
+        id: ndk_ready
+        if: always() && steps.ndk_cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          if [ -f /usr/local/lib/android/sdk/ndk/28.2.13676358/source.properties ] && [ -x /usr/local/lib/android/sdk/cmake/3.22.1/bin/cmake ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save Android NDK and CMake
+        if: always() && steps.ndk_ready.outputs.ready == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk/28.2.13676358
+            /usr/local/lib/android/sdk/cmake/3.22.1
+          key: android-ndk-28.2.13676358-cmake-3.22.1
 
       - name: Upload app bundle artifact
         uses: actions/upload-artifact@v6
