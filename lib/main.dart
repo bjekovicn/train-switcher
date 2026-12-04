@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '/app/ads/domain/ads_repository.dart';
 import '/core/config/app_routes.dart';
 import '/core/config/dependencies_config.dart';
 import '/core/config/firebase_config.dart';
@@ -24,6 +25,8 @@ Future<void> main() async {
   await configureFirebase();
   await configureDependencies();
   runApp(const TrainSwitcherApp());
+  // consent first (UMP), over the home screen; ads load only when it allows them
+  getIt<AdsRepository>().initialize();
 }
 
 class TrainSwitcherApp extends StatelessWidget {

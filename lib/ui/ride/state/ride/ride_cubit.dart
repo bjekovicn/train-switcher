@@ -6,6 +6,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '/app/achievements/domain/achievements_repository.dart';
+import '/app/ads/domain/ads_repository.dart';
 import '/app/audio/domain/game_sound.dart';
 import '/app/audio/domain/sound_repository.dart';
 import '/app/common/domain/game_mode.dart';
@@ -41,7 +42,10 @@ class RideCubit extends Cubit<RideState> {
     this._sharing,
     this._daily,
     this._achievements,
-  ) : super(const RideState()) {
+    this._ads,
+    @factoryParam List<RideBonus>? extra,
+  ) : _extra = extra ?? const [],
+      super(const RideState()) {
     _start();
   }
 
@@ -54,6 +58,13 @@ class RideCubit extends Cubit<RideState> {
   final SharingRepository _sharing;
   final DailyRepository _daily;
   final AchievementsRepository _achievements;
+  final AdsRepository _ads;
+
+  /// A bonus for the first game only (a shield from a rewarded ad on home).
+  List<RideBonus> _extra;
+
+  /// Leaving the end screen (a full-screen ad may come first).
+  bool _leaving = false;
 
   /// The rating window comes after a record, from this many games on.
   static const int _reviewFromGames = 5;
@@ -86,10 +97,13 @@ class RideCubit extends Cubit<RideState> {
   void _start() {
     final bool tutorial = !_settings.tutorialDone;
     // the daily reward's bonus goes into the next normal game (never into the tutorial)
-    final List<RideBonus> bonus = tutorial ? const [] : _daily.pendingBonus;
-    if (bonus.isNotEmpty) {
+    final List<RideBonus> daily = tutorial ? const [] : _daily.pendingBonus;
+    if (daily.isNotEmpty) {
       _daily.takeBonus();
     }
+    final List<RideBonus> bonus = [...daily, if (!tutorial) ..._extra];
+    _extra = const [];
+    _leaving = false;
     game = RideGame(tutorial: tutorial, bonus: bonus);
     _tutorialDoneAt = null;
     lastFlip = null;
@@ -174,7 +188,7 @@ class RideCubit extends Cubit<RideState> {
   void restart() => _start();
 
   void pause() {
-    if (!state.over) {
+    if (!state.over && !state.offer) {
       emit(state.copyWith(paused: true));
     }
   }
@@ -319,7 +333,12 @@ class RideCubit extends Cubit<RideState> {
     }
     if (_overAt >= 0 && wallClock - _overAt > 1.1) {
       _overAt = -2;
-      _finish();
+      // once per game, never in the tutorial, and only with an ad ready to play
+      if (!game.tutorial && !game.revived && _ads.rewardedReady) {
+        emit(state.copyWith(offer: true));
+      } else {
+        _finish();
+      }
     }
   }
 
@@ -350,6 +369,42 @@ class RideCubit extends Cubit<RideState> {
     return out;
   }
 
+  /// "Continue with 1 life": a rewarded ad, then the same game goes on (combo from zero, a short shield).
+  Future<void> acceptContinue() async {
+    if (!state.offer) {
+      return;
+    }
+    emit(state.copyWith(offer: false));
+    final bool earned = await _ads.showRewarded();
+    if (isClosed) {
+      return;
+    }
+    if (earned && game.revive()) {
+      emit(state.copyWith(paused: false));
+    } else {
+      _finish();
+    }
+  }
+
+  void declineContinue() {
+    if (state.offer) {
+      emit(state.copyWith(offer: false));
+      _finish();
+    }
+  }
+
+  /// Leaves the end screen ([next]: play again or the menu); a full-screen ad comes first when one is due.
+  Future<void> leave(void Function() next) async {
+    if (_leaving) {
+      return;
+    }
+    _leaving = true;
+    await _ads.showInterstitialIfDue(games: _stats.stats.games);
+    if (!isClosed) {
+      next();
+    }
+  }
+
   /// A tap on the speedometer.
   void boost() {
     if (!state.paused && !state.over) {
@@ -371,6 +426,7 @@ class RideCubit extends Cubit<RideState> {
     final bool record = (await _scores.submit(GameMode.ride, game.score)).getOrElse((_) => false);
     final RideSummary summary = game.summary;
     await _stats.record(PlayerStats.ofGame(summary));
+    await _ads.gameEnded();
     final List<DailyMission> missions = await _daily.recordGame(summary);
     // achievements go out at the end of a game, never during a ride; Google shows its own popup
     _achievements.report(summary, _stats.stats);
@@ -379,6 +435,7 @@ class RideCubit extends Cubit<RideState> {
     emit(
       state.copyWith(
         over: true,
+        paused: false,
         loss: game.lastLoss,
         isRecord: record,
         best: _scores.best(GameMode.ride),

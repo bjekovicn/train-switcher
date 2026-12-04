@@ -196,5 +196,13 @@
   "settingsReminder": "Rappel quotidien à 18 h",
   "reminderTitle": "Ta récompense du jour t'attend",
   "reminderBody": "Nouvelles missions prêtes. Un petit trajet ?",
-  "reminderChannel": "Rappel quotidien"
+  "reminderChannel": "Rappel quotidien",
+  "continueWithLife": "Continuer avec 1 vie",
+  "continueNote": "Regarde une courte pub. Le combo repart de zéro. Une fois par partie.",
+  "noThanks": "Non merci",
+  "dailyDouble": "Doubler",
+  "shieldStart": "Partir avec un bouclier",
+  "shieldAdsLeft": "encore {count} sur 3 aujourd'hui",
+  "adUnavailable": "Pas de pub pour le moment. Réessaie dans un instant.",
+  "settingsAdPrivacy": "Confidentialité des pubs"
 }

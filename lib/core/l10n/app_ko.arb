@@ -196,5 +196,13 @@
   "settingsReminder": "매일 오후 6시 알림",
   "reminderTitle": "일일 보상이 기다리고 있어요",
   "reminderBody": "새 미션이 준비됐어요. 짧게 한 판?",
-  "reminderChannel": "매일 알림"
+  "reminderChannel": "매일 알림",
+  "continueWithLife": "생명 1개로 계속",
+  "continueNote": "짧은 광고를 보세요. 콤보는 처음부터 시작해요. 게임당 한 번.",
+  "noThanks": "괜찮아요",
+  "dailyDouble": "두 배로",
+  "shieldStart": "방패로 시작",
+  "shieldAdsLeft": "오늘 {count}/3회 남음",
+  "adUnavailable": "지금은 광고가 없어요. 잠시 후 다시 해 보세요.",
+  "settingsAdPrivacy": "광고 개인정보"
 }

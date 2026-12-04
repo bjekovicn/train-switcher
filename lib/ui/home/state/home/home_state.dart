@@ -18,6 +18,8 @@ class HomeState extends Equatable {
     this.bonus = const [],
     this.missions = const [],
     this.stars = 0,
+    this.adsOn = false,
+    this.shieldAds = 0,
   });
 
   /// Best points on this device.
@@ -36,6 +38,12 @@ class HomeState extends Equatable {
   final List<MissionProgress> missions;
   final int stars;
 
+  /// Ads can play (consent given, SDK running): "Double it" on the daily reward.
+  final bool adsOn;
+
+  /// "Start with a shield" ads left today; 0 hides the link (no ads, the tutorial ahead, or a bonus waiting).
+  final int shieldAds;
+
   List<LeaderboardEntry> get shown => entries[period] ?? const [];
 
   HomeState copyWith({
@@ -48,6 +56,8 @@ class HomeState extends Equatable {
     List<RideBonus>? bonus,
     List<MissionProgress>? missions,
     int? stars,
+    bool? adsOn,
+    int? shieldAds,
   }) => HomeState(
     best: best ?? this.best,
     period: period ?? this.period,
@@ -58,8 +68,22 @@ class HomeState extends Equatable {
     bonus: bonus ?? this.bonus,
     missions: missions ?? this.missions,
     stars: stars ?? this.stars,
+    adsOn: adsOn ?? this.adsOn,
+    shieldAds: shieldAds ?? this.shieldAds,
   );
 
   @override
-  List<Object?> get props => [best, period, status, entries, rewardDue, rewardDay, bonus, missions, stars];
+  List<Object?> get props => [
+    best,
+    period,
+    status,
+    entries,
+    rewardDue,
+    rewardDay,
+    bonus,
+    missions,
+    stars,
+    adsOn,
+    shieldAds,
+  ];
 }

@@ -457,5 +457,20 @@
   "settingsReminder": "Daily reminder at 6 PM",
   "reminderTitle": "Your daily reward is waiting",
   "reminderBody": "New missions are ready. One quick ride?",
-  "reminderChannel": "Daily reminder"
+  "reminderChannel": "Daily reminder",
+  "continueWithLife": "Continue with 1 life",
+  "continueNote": "Watch a short ad. Your combo starts over. Once per game.",
+  "noThanks": "No thanks",
+  "dailyDouble": "Double it",
+  "shieldStart": "Start with a shield",
+  "shieldAdsLeft": "{count} of 3 left today",
+  "@shieldAdsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adUnavailable": "No ad right now. Try again in a moment.",
+  "settingsAdPrivacy": "Ad privacy"
 }

@@ -23,6 +23,19 @@ class HomeView extends StatelessWidget {
     await cubit.refresh();
   }
 
+  // "Double it": the dialog stays open when no ad could play, so "Take it" still works
+  Future<void> _double(BuildContext context, BuildContext dialog) async {
+    final HomeCubit cubit = context.read<HomeCubit>();
+    final NavigatorState nav = Navigator.of(dialog);
+    if (!cubit.adReady) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.adUnavailable)));
+      return;
+    }
+    if (await cubit.doubleReward()) {
+      nav.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<HomeCubit, HomeState>(
@@ -38,6 +51,7 @@ class HomeView extends StatelessWidget {
               Navigator.of(dialog).pop();
               cubit.claimReward();
             },
+            onDouble: s.adsOn ? () => _double(context, dialog) : null,
           ),
         );
       },

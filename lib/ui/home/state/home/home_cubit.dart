@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '/app/achievements/domain/achievements_repository.dart';
+import '/app/ads/domain/ads_repository.dart';
 import '/app/common/domain/game_mode.dart';
 import '/app/daily/domain/daily_repository.dart';
 import '/app/leaderboard/domain/leaderboard_entry.dart';
 import '/app/leaderboard/domain/leaderboard_period.dart';
 import '/app/leaderboard/domain/leaderboard_repository.dart';
 import '/app/reminder/domain/reminder_repository.dart';
+import '/app/ride/domain/ride_event.dart';
 import '/app/scores/domain/score_repository.dart';
 import '/app/settings/domain/settings_repository.dart';
 import '/app/stats/domain/stats_repository.dart';
@@ -27,8 +31,10 @@ class HomeCubit extends Cubit<HomeState> {
     this._achievements,
     this._settings,
     this._stats,
+    this._ads,
     @factoryParam this._reminderText,
   ) : super(const HomeState()) {
+    _adsChanged = _ads.changes.listen((_) => isClosed ? null : _loadAds());
     emit(state.copyWith(best: _scores.best(GameMode.ride)));
     // a moment later, so the screen already listens when the daily reward comes up
     Future<void>.delayed(Duration.zero, () => isClosed ? null : _loadDaily());
@@ -42,7 +48,9 @@ class HomeCubit extends Cubit<HomeState> {
   final AchievementsRepository _achievements;
   final SettingsRepository _settings;
   final StatsRepository _stats;
+  final AdsRepository _ads;
   final ReminderText? _reminderText;
+  late final StreamSubscription<void> _adsChanged;
 
   // the reward waits until the tutorial game is behind, so the first game stays a plain one
   void _loadDaily() {
@@ -55,11 +63,45 @@ class HomeCubit extends Cubit<HomeState> {
         stars: _daily.stars,
       ),
     );
+    _loadAds();
     final ReminderText? text = _reminderText;
     if (text != null) {
       // the notification permission is asked once, after the player's first game
       _reminder.plan(text, playedToday: _daily.playedToday, askPermission: _stats.stats.games > 0);
     }
+  }
+
+  void _loadAds() {
+    final bool shield = _ads.enabled && _settings.tutorialDone && _daily.pendingBonus.isEmpty;
+    emit(state.copyWith(adsOn: _ads.enabled, shieldAds: shield ? _ads.shieldsLeftToday : 0));
+  }
+
+  /// A rewarded ad is loaded (else the screen says to try again in a moment).
+  bool get adReady => _ads.rewardedReady;
+
+  /// "Double it": a rewarded ad, then today's reward twice as long. False when no ad played to the end.
+  Future<bool> doubleReward() async {
+    if (!await _ads.showRewarded()) {
+      return false;
+    }
+    await _daily.claimReward(times: 2);
+    _loadDaily();
+    return true;
+  }
+
+  /// "Start with a shield": a rewarded ad; the bonus for the game that starts right after, or null.
+  Future<List<RideBonus>?> watchForShield() async {
+    if (_ads.shieldsLeftToday <= 0 || !await _ads.showRewarded()) {
+      return null;
+    }
+    await _ads.shieldUsed();
+    return const [RideBonus(GiftKind.shield)];
+  }
+
+  @override
+  Future<void> close() async {
+    await _adsChanged.cancel();
+    return super.close();
   }
 
   /// Takes today's reward; its bonus goes into the next game.

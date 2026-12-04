@@ -8,6 +8,7 @@ import '/core/extensions/context_extensions.dart';
 import '/ui/ride/state/ride/ride_cubit.dart';
 import '/ui/ride/state/ride/ride_state.dart';
 import '/ui/ride/state/ride/ride_tip.dart';
+import '/ui/ride/widgets/continue_offer.dart';
 import '/ui/ride/widgets/effect_chips.dart';
 import '/ui/ride/widgets/missions_done.dart';
 import '/ui/ride/widgets/record_overlay.dart';
@@ -206,6 +207,10 @@ class _RideViewState extends State<RideView> {
                       onMenu: () => Navigator.of(context).pop(),
                     ),
                   ),
+                if (state.offer)
+                  Positioned.fill(
+                    child: ContinueOffer(onYes: cubit.acceptContinue, onNo: cubit.declineContinue),
+                  ),
                 if (state.over && state.isRecord)
                   Positioned.fill(
                     child: RecordOverlay(
@@ -214,9 +219,9 @@ class _RideViewState extends State<RideView> {
                       topKmh: state.maxKmh,
                       bestStreak: state.bestStreak,
                       rank: state.rank,
-                      onAgain: cubit.restart,
+                      onAgain: () => cubit.leave(cubit.restart),
                       onShare: () => cubit.share(context.l10n.shareText(state.score, state.maxKmh)),
-                      onMenu: () => Navigator.of(context).pop(),
+                      onMenu: () => cubit.leave(Navigator.of(context).pop),
                     ),
                   ),
                 if (state.over && !state.isRecord)
@@ -230,8 +235,8 @@ class _RideViewState extends State<RideView> {
                       best: state.best,
                       isRecord: state.isRecord,
                       note: _overNote(context, state),
-                      onAgain: cubit.restart,
-                      onMenu: () => Navigator.of(context).pop(),
+                      onAgain: () => cubit.leave(cubit.restart),
+                      onMenu: () => cubit.leave(Navigator.of(context).pop),
                     ),
                   ),
                 if (state.over && state.missionsDone.isNotEmpty)

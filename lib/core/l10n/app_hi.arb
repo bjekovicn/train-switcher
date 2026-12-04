@@ -196,5 +196,13 @@
   "settingsReminder": "शाम 6 बजे रोज़ याद दिलाना",
   "reminderTitle": "तुम्हारा रोज़ का इनाम इंतज़ार कर रहा है",
   "reminderBody": "नए मिशन तैयार हैं। एक छोटी सवारी?",
-  "reminderChannel": "रोज़ की याद"
+  "reminderChannel": "रोज़ की याद",
+  "continueWithLife": "1 जान के साथ जारी रखो",
+  "continueNote": "एक छोटा विज्ञापन देखो। कॉम्बो फिर से शुरू होगा। हर खेल में एक बार।",
+  "noThanks": "नहीं, धन्यवाद",
+  "dailyDouble": "दोगुना करो",
+  "shieldStart": "ढाल के साथ शुरू करो",
+  "shieldAdsLeft": "आज 3 में से {count} बाकी",
+  "adUnavailable": "अभी कोई विज्ञापन नहीं है। थोड़ी देर में फिर कोशिश करो।",
+  "settingsAdPrivacy": "विज्ञापन गोपनीयता"
 }

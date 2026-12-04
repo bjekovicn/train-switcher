@@ -196,5 +196,13 @@
   "settingsReminder": "毎日18時にお知らせ",
   "reminderTitle": "デイリーボーナスが待っています",
   "reminderBody": "新しいミッションが届きました。少しだけ走りませんか？",
-  "reminderChannel": "毎日のお知らせ"
+  "reminderChannel": "毎日のお知らせ",
+  "continueWithLife": "ライフ1で続ける",
+  "continueNote": "短い広告を見よう。コンボは最初から。1ゲームに1回。",
+  "noThanks": "やめておく",
+  "dailyDouble": "2倍にする",
+  "shieldStart": "シールドでスタート",
+  "shieldAdsLeft": "今日は残り{count}/3回",
+  "adUnavailable": "今は広告がありません。少し後でお試しください。",
+  "settingsAdPrivacy": "広告のプライバシー"
 }

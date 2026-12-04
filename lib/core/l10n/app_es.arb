@@ -196,5 +196,13 @@
   "settingsReminder": "Recordatorio diario a las 18:00",
   "reminderTitle": "Tu recompensa diaria te espera",
   "reminderBody": "Hay misiones nuevas. ¿Un viaje rápido?",
-  "reminderChannel": "Recordatorio diario"
+  "reminderChannel": "Recordatorio diario",
+  "continueWithLife": "Seguir con 1 vida",
+  "continueNote": "Mira un anuncio corto. El combo empieza de cero. Una vez por partida.",
+  "noThanks": "No, gracias",
+  "dailyDouble": "Duplicar",
+  "shieldStart": "Empezar con escudo",
+  "shieldAdsLeft": "quedan {count} de 3 hoy",
+  "adUnavailable": "Ahora no hay anuncio. Inténtalo en un momento.",
+  "settingsAdPrivacy": "Privacidad de anuncios"
 }
