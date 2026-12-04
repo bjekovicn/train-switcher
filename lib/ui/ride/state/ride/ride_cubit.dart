@@ -27,15 +27,8 @@ import '/ui/ride/state/ride/ride_tip.dart';
 /// Runs the ride simulation: the screen calls [tick] every frame and [tap] on a tap.
 @injectable
 class RideCubit extends Cubit<RideState> {
-  RideCubit(
-    this._sounds,
-    this._scores,
-    this._leaderboard,
-    this._settings,
-    this._haptics,
-    this._stats,
-    this._sharing,
-  ) : super(const RideState()) {
+  RideCubit(this._sounds, this._scores, this._leaderboard, this._settings, this._haptics, this._stats, this._sharing)
+    : super(const RideState()) {
     _start();
   }
 

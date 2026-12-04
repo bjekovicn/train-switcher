@@ -127,7 +127,12 @@ class _ComboBadgeState extends State<ComboBadge> with TickerProviderStateMixin {
                         color: context.colors.panel.withValues(alpha: 0.82),
                         border: Border.all(color: c, width: 2),
                         boxShadow: widget.multiplier >= widget.max
-                            ? [BoxShadow(color: c.withValues(alpha: 0.5 + 0.4 * _glow.value), blurRadius: 8 + 10 * _glow.value)]
+                            ? [
+                                BoxShadow(
+                                  color: c.withValues(alpha: 0.5 + 0.4 * _glow.value),
+                                  blurRadius: 8 + 10 * _glow.value,
+                                ),
+                              ]
                             : null,
                       ),
                       child: Text('x${widget.multiplier}', style: context.textTheme.labelLarge?.copyWith(color: c)),

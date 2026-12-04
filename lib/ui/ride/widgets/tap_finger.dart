@@ -37,7 +37,9 @@ class _TapFingerState extends State<TapFinger> with SingleTickerProviderStateMix
           Icons.touch_app_rounded,
           size: 44,
           color: context.colors.text,
-          shadows: [Shadow(color: context.colors.shade.withValues(alpha: 0.6), blurRadius: 4, offset: const Offset(0, 3))],
+          shadows: [
+            Shadow(color: context.colors.shade.withValues(alpha: 0.6), blurRadius: 4, offset: const Offset(0, 3)),
+          ],
         ),
       ),
     );

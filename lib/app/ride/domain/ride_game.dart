@@ -345,10 +345,10 @@ class RideGame {
     final bool giftsOn = i >= cfg.giftsFrom;
     final int tut = tutorial && i < first + tutorialJunctions ? i - first + 1 : 0;
     final bool hasTunnel =
-        tut == 0 &&
-        i >= cfg.tunnelsFrom && i > first + 1 && !cfg.inRush(i) && _rng.nextDouble() < cfg.tunnelChance;
+        tut == 0 && i >= cfg.tunnelsFrom && i > first + 1 && !cfg.inRush(i) && _rng.nextDouble() < cfg.tunnelChance;
     // roadworks (and drawbridges) only where two tracks are right: one of them, or a wrong one, closes
-    final bool works = tut == 0 && !hasTunnel && stg.roadworks && surely.length >= 2 && _rng.nextDouble() < cfg.roadworksChance;
+    final bool works =
+        tut == 0 && !hasTunnel && stg.roadworks && surely.length >= 2 && _rng.nextDouble() < cfg.roadworksChance;
     final bool twoRight = tut == 0 && !works && giftsOn && surely.length >= 2 && _rng.nextDouble() < cfg.doubleChance;
     final List<TrainColor> needCols = [];
     while (needCols.length < (twoRight || works ? 2 : 1)) {

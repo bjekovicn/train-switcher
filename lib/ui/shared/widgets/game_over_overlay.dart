@@ -92,11 +92,7 @@ class _GameOverOverlayState extends State<GameOverOverlay> {
                 child: Text(widget.note!, style: context.textTheme.titleSmall?.copyWith(color: context.colors.accent)),
               ),
             const Spacer(),
-            BigButton(
-              label: context.l10n.playAgain,
-              primary: true,
-              onPressed: () => _ready ? widget.onAgain() : null,
-            ),
+            BigButton(label: context.l10n.playAgain, primary: true, onPressed: () => _ready ? widget.onAgain() : null),
             const SizedBox(height: 12),
             BigButton(label: context.l10n.mainMenu, onPressed: () => _ready ? widget.onMenu() : null),
           ],

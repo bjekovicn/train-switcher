@@ -52,9 +52,8 @@ class SettingsView extends StatelessWidget {
                   label: context.l10n.settingsReplayTutorial,
                   onTap: () {
                     cubit.replayTutorial();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(context.l10n.settingsReplayTutorialDone)),
-                    );
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(context.l10n.settingsReplayTutorialDone)));
                   },
                 ),
               ],
