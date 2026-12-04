@@ -82,6 +82,35 @@ class RideBanner extends RideEvent {
   final GameBanner banner;
 }
 
+/// The combo multiplier went up to [multiplier].
+class ComboUp extends RideEvent {
+  const ComboUp(this.multiplier);
+
+  final int multiplier;
+}
+
+/// A mistake ended a combo of [multiplier] (x2 or more).
+class ComboLost extends RideEvent {
+  const ComboLost(this.multiplier);
+
+  final int multiplier;
+}
+
+/// A mistake during the tutorial: shown, but no life lost.
+class TutorialMiss extends RideEvent {
+  const TutorialMiss();
+}
+
+/// Things a player meets for the first time get a one-line tip.
+enum RideSight { gift, bait, threeTracks, fourTracks, tunnel }
+
+/// A sign came on screen (or the train went into a tunnel) showing these things.
+class SignSeen extends RideEvent {
+  const SignSeen(this.sights);
+
+  final Set<RideSight> sights;
+}
+
 class RideGameOver extends RideEvent {
   const RideGameOver();
 }

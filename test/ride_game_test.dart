@@ -162,4 +162,44 @@ void main() {
       );
     }
   });
+
+  test('tutorial: two plain tracks, no life lost, it holds until the lever is right and never gets stuck', () {
+    for (final String player in ['perfect', 'random']) {
+      int lost = 0, stuck = 0, odd = 0;
+      for (int seed = 1; seed <= 40; seed++) {
+        final RideGame g = RideGame(seed: seed, tutorial: true);
+        final math.Random r = math.Random(seed * 7);
+        int frames = 0;
+        while (g.passed <= g.first + RideGame.tutorialJunctions && !g.over && frames < 60 * 120) {
+          frames++;
+          final Junction? h = g.holding;
+          if (h != null) {
+            if (player == 'perfect') {
+              g.tap(h.need);
+            } else if (r.nextDouble() < 0.02) {
+              g.tap();
+            }
+          } else if (player == 'perfect') {
+            g.botStep();
+          } else if (r.nextDouble() < 0.03) {
+            g.tap();
+          }
+          g.update(1 / 60);
+          g.events.clear();
+          for (final Junction j in g.junctions) {
+            if (j.tut > 0 && (j.arms != 2 || j.gift != null || j.roadworks || j.tunnel != null)) {
+              odd++;
+            }
+          }
+        }
+        if (g.passed <= g.first + RideGame.tutorialJunctions) {
+          stuck++;
+        }
+        lost += g.lifeReasons.length;
+      }
+      expect(lost, 0, reason: player);
+      expect(stuck, 0, reason: player);
+      expect(odd, 0, reason: player);
+    }
+  });
 }

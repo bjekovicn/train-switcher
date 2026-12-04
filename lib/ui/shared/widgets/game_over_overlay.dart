@@ -4,7 +4,8 @@ import '/core/extensions/context_extensions.dart';
 import '/ui/shared/widgets/big_button.dart';
 import '/ui/shared/widgets/stat_tile.dart';
 
-class GameOverOverlay extends StatelessWidget {
+/// Game over: the reason, score, count and best. The buttons wait 0.8 s so a late tap does not skip it.
+class GameOverOverlay extends StatefulWidget {
   const GameOverOverlay({
     required this.title,
     required this.text,
@@ -33,6 +34,23 @@ class GameOverOverlay extends StatelessWidget {
   final String? note;
 
   @override
+  State<GameOverOverlay> createState() => _GameOverOverlayState();
+}
+
+class _GameOverOverlayState extends State<GameOverOverlay> {
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(const Duration(milliseconds: 800), () {
+      if (mounted) {
+        setState(() => _ready = true);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ColoredBox(
       color: context.colors.background,
@@ -41,10 +59,10 @@ class GameOverOverlay extends StatelessWidget {
         child: Column(
           children: [
             const Spacer(),
-            Text(title, textAlign: TextAlign.center, style: context.textTheme.displaySmall),
+            Text(widget.title, textAlign: TextAlign.center, style: context.textTheme.displaySmall),
             const SizedBox(height: 6),
             Text(
-              text,
+              widget.text,
               textAlign: TextAlign.center,
               style: context.textTheme.bodyLarge?.copyWith(color: context.colors.textMuted),
             ),
@@ -52,31 +70,35 @@ class GameOverOverlay extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: StatTile(label: context.l10n.statScore, value: score),
+                  child: StatTile(label: context.l10n.statScore, value: widget.score),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: StatTile(label: countLabel, value: count),
+                  child: StatTile(label: widget.countLabel, value: widget.count),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: StatTile(
-                    label: isRecord ? context.l10n.statNewBest : context.l10n.statBest,
-                    value: best,
+                    label: widget.isRecord ? context.l10n.statNewBest : context.l10n.statBest,
+                    value: widget.best,
                     highlight: true,
                   ),
                 ),
               ],
             ),
-            if (note != null)
+            if (widget.note != null)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Text(note!, style: context.textTheme.titleSmall?.copyWith(color: context.colors.accent)),
+                child: Text(widget.note!, style: context.textTheme.titleSmall?.copyWith(color: context.colors.accent)),
               ),
             const Spacer(),
-            BigButton(label: context.l10n.playAgain, primary: true, onPressed: onAgain),
+            BigButton(
+              label: context.l10n.playAgain,
+              primary: true,
+              onPressed: () => _ready ? widget.onAgain() : null,
+            ),
             const SizedBox(height: 12),
-            BigButton(label: context.l10n.mainMenu, onPressed: onMenu),
+            BigButton(label: context.l10n.mainMenu, onPressed: () => _ready ? widget.onMenu() : null),
           ],
         ),
       ),

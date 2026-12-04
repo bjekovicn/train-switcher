@@ -86,6 +86,20 @@ class SoundSynth {
       case GameSound.magnet:
         for (int i = 0; i < 3; i++) {
           _tone(buf, i * 0.12, 300, 0.2, _Wave.square, 0.05, slide: 600);
+        }      case GameSound.combo2 || GameSound.combo3 || GameSound.combo4 || GameSound.combo5:
+        final int m = s.index - GameSound.combo2.index;
+        for (int i = 0; i < 4; i++) {
+          final int semi = const [0, 4, 7, 12][i] + 2 * m;
+          _tone(buf, i * 0.055, 523 * math.pow(2, semi / 12).toDouble(), 0.14, _Wave.triangle, 0.09);
+        }
+      case GameSound.comboLost:
+        _tone(buf, 0, 620, 0.4, _Wave.triangle, 0.08, slide: 260);
+      case GameSound.fanfare:
+        const List<(double, double)> notes = [(523, 0), (659, 0.12), (784, 0.24), (1047, 0.38), (784, 0.56), (1047, 0.68)];
+        for (int i = 0; i < notes.length; i++) {
+          final double d = i > 3 ? 0.5 : 0.18;
+          _tone(buf, notes[i].$2, notes[i].$1, d, _Wave.triangle, 0.12);
+          _tone(buf, notes[i].$2, notes[i].$1 / 2, d, _Wave.sine, 0.06);
         }
     }
     return _wav(buf);
@@ -104,6 +118,8 @@ class SoundSynth {
     GameSound.slow => 0.95,
     GameSound.magnet => 0.5,
     GameSound.carJoin => 0.5,
+    GameSound.comboLost => 0.45,
+    GameSound.fanfare => 1.25,
     _ => 0.4,
   };
 

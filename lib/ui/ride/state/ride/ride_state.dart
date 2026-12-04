@@ -2,6 +2,8 @@ import 'package:equatable/equatable.dart';
 
 import '/app/common/domain/game_banner.dart';
 import '/app/ride/domain/ride_event.dart';
+import '/ui/ride/state/ride/ride_rank.dart';
+import '/ui/ride/state/ride/ride_tip.dart';
 
 /// What the HUD and the overlays show. The track itself is drawn straight from the simulation.
 class RideState extends Equatable {
@@ -29,6 +31,16 @@ class RideState extends Equatable {
     this.canBoost = false,
     this.boosts = 0,
     this.maxKmh = 0,
+    this.comboSeg = 0,
+    this.comboUpId = 0,
+    this.comboLostId = 0,
+    this.bannerCombo = 0,
+    this.tip,
+    this.tipId = 0,
+    this.tutorialStep = 0,
+    this.prevBest = 0,
+    this.bestStreak = 0,
+    this.rank = const RideRank(),
   });
 
   final int score;
@@ -63,6 +75,27 @@ class RideState extends Equatable {
   final int boosts;
   final int maxKmh;
 
+  /// Dashes filled on the combo badge toward the next multiplier (all of them at the top).
+  final int comboSeg;
+
+  /// Bumped when the combo goes up / is lost (the badge animates).
+  final int comboUpId;
+  final int comboLostId;
+
+  /// The banner shows "Combo xN!" when > 0, else [banner].
+  final int bannerCombo;
+
+  final RideTip? tip;
+  final int tipId;
+
+  /// 0 = no tutorial; 1 = tap the sign row, 2 = tap anywhere, 3 = on your own, 4 = the speedometer.
+  final int tutorialStep;
+
+  /// Game over: the best before this game, and the longest streak of this game.
+  final int prevBest;
+  final int bestStreak;
+  final RideRank rank;
+
   RideState copyWith({
     int? score,
     int? lives,
@@ -86,6 +119,16 @@ class RideState extends Equatable {
     bool? canBoost,
     int? boosts,
     int? maxKmh,
+    int? comboSeg,
+    int? comboUpId,
+    int? comboLostId,
+    int? bannerCombo,
+    RideTip? tip,
+    int? tipId,
+    int? tutorialStep,
+    int? prevBest,
+    int? bestStreak,
+    RideRank? rank,
   }) => RideState(
     score: score ?? this.score,
     lives: lives ?? this.lives,
@@ -110,6 +153,16 @@ class RideState extends Equatable {
     canBoost: canBoost ?? this.canBoost,
     boosts: boosts ?? this.boosts,
     maxKmh: maxKmh ?? this.maxKmh,
+    comboSeg: comboSeg ?? this.comboSeg,
+    comboUpId: comboUpId ?? this.comboUpId,
+    comboLostId: comboLostId ?? this.comboLostId,
+    bannerCombo: bannerCombo ?? this.bannerCombo,
+    tip: tip ?? this.tip,
+    tipId: tipId ?? this.tipId,
+    tutorialStep: tutorialStep ?? this.tutorialStep,
+    prevBest: prevBest ?? this.prevBest,
+    bestStreak: bestStreak ?? this.bestStreak,
+    rank: rank ?? this.rank,
   );
 
   @override
@@ -137,5 +190,15 @@ class RideState extends Equatable {
     best,
     isRecord,
     showHint,
+    comboSeg,
+    comboUpId,
+    comboLostId,
+    bannerCombo,
+    tip,
+    tipId,
+    tutorialStep,
+    prevBest,
+    bestStreak,
+    rank,
   ];
 }

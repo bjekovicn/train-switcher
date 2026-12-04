@@ -24,6 +24,10 @@ class InfoView extends StatelessWidget {
           child: Text(context.l10n.infoControls, style: body),
         ),
         PanelCard(
+          title: context.l10n.infoComboTitle,
+          child: Text(context.l10n.infoCombo, style: body),
+        ),
+        PanelCard(
           title: context.l10n.infoGiftsTitle,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
