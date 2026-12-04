@@ -51,6 +51,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.sun,
     required this.water,
     required this.waterLight,
+    required this.rock,
     required this.bridgeDeck,
     required this.bridgeRailing,
     required this.moon,
@@ -66,6 +67,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.trunk,
     required this.loco,
     required this.coupler,
+    required this.couplerSteel,
+    required this.couplerPin,
     required this.outline,
     required this.darkHall,
     required this.darkRoof,
@@ -134,6 +137,7 @@ class AppColors extends ThemeExtension<AppColors> {
     sun: AppPalette.sunYellow,
     water: AppPalette.riverBlue,
     waterLight: AppPalette.riverLight,
+    rock: AppPalette.pebble,
     bridgeDeck: AppPalette.deckWood,
     bridgeRailing: AppPalette.steel,
     moon: AppPalette.moonWhite,
@@ -149,6 +153,8 @@ class AppColors extends ThemeExtension<AppColors> {
     trunk: AppPalette.bark,
     loco: AppPalette.steel,
     coupler: AppPalette.coupler,
+    couplerSteel: AppPalette.outlineGrey,
+    couplerPin: AppPalette.moonGrey,
     outline: AppPalette.outlineGrey,
     darkHall: AppPalette.darkCab,
     darkRoof: AppPalette.darkRoof,
@@ -226,6 +232,9 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Ride rivers and bridges.
   final Color water;
   final Color waterLight;
+
+  /// Rocks at a river's spring.
+  final Color rock;
   final Color bridgeDeck;
   final Color bridgeRailing;
   final Color moon;
@@ -243,6 +252,10 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color trunk;
   final Color loco;
   final Color coupler;
+
+  /// Ride drawbar and buffers between cars: steel and the bright hook pin.
+  final Color couplerSteel;
+  final Color couplerPin;
   final Color outline;
   final Color darkHall;
   final Color darkRoof;

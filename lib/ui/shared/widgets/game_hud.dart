@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
+import '/ui/shared/widgets/combo_badge.dart';
 import '/ui/shared/widgets/round_icon_button.dart';
 
-/// Top bar of a game: pause, score with the combo multiplier, lives, and "Level N of M".
+/// Top bar of a game: pause, the combo badge, score, lives, and "Level N of M".
 class GameHud extends StatelessWidget {
   const GameHud({
     required this.score,
@@ -13,6 +14,11 @@ class GameHud extends StatelessWidget {
     required this.level,
     required this.levels,
     required this.onPause,
+    this.comboSeg = 0,
+    this.comboEvery = 5,
+    this.comboMax = 5,
+    this.comboUpId = 0,
+    this.comboLostId = 0,
     super.key,
   });
 
@@ -23,6 +29,13 @@ class GameHud extends StatelessWidget {
   final int level;
   final int levels;
   final VoidCallback onPause;
+
+  /// Combo badge: dashes filled toward the next multiplier, and ids that play its animations.
+  final int comboSeg;
+  final int comboEvery;
+  final int comboMax;
+  final int comboUpId;
+  final int comboLostId;
 
   @override
   Widget build(BuildContext context) {
@@ -35,25 +48,24 @@ class GameHud extends StatelessWidget {
           Row(
             children: [
               RoundIconButton(icon: Icons.pause_rounded, label: context.l10n.pause, onPressed: onPause),
+              const SizedBox(width: 8),
+              ComboBadge(
+                multiplier: multiplier,
+                seg: comboSeg,
+                every: comboEvery,
+                max: comboMax,
+                upId: comboUpId,
+                lostId: comboLostId,
+              ),
               Expanded(
                 child: Column(
                   children: [
                     Text(context.l10n.score, style: t.labelSmall?.copyWith(color: context.colors.textMuted)),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('$score', style: t.headlineSmall?.copyWith(color: context.colors.text)),
-                        if (multiplier > 1)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 6, top: 4),
-                            child: Text('x$multiplier', style: t.titleSmall?.copyWith(color: context.colors.accent)),
-                          ),
-                      ],
-                    ),
+                    Text('$score', style: t.headlineSmall?.copyWith(color: context.colors.text)),
                   ],
                 ),
               ),
+              const SizedBox(width: 52),
               Semantics(
                 label: context.l10n.lives(lives),
                 child: SizedBox(

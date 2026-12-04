@@ -7,9 +7,15 @@ import '/app/ride/domain/ride_event.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/ride/state/ride/ride_cubit.dart';
 import '/ui/ride/state/ride/ride_state.dart';
+import '/ui/ride/state/ride/ride_tip.dart';
+import '/ui/ride/widgets/continue_offer.dart';
+import '/ui/ride/widgets/effect_chips.dart';
+import '/ui/ride/widgets/missions_done.dart';
+import '/ui/ride/widgets/record_overlay.dart';
 import '/ui/ride/widgets/ride_painter.dart';
 import '/ui/ride/widgets/speedometer.dart';
-import '/ui/ride/widgets/timer_bar.dart';
+import '/ui/ride/widgets/tip_line.dart';
+import '/ui/ride/widgets/tutorial_layer.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/banner_pop.dart';
 import '/ui/shared/widgets/game_hud.dart';
@@ -68,6 +74,24 @@ class _RideViewState extends State<RideView> {
     return context.l10n.lossNoPassengers(loss.station == null ? '' : context.l10n.colorName(loss.station!));
   }
 
+  String _tipText(BuildContext context, RideTip tip) => switch (tip) {
+    RideTip.gift => context.l10n.tipGift,
+    RideTip.bait => context.l10n.tipBait,
+    RideTip.threeTracks => context.l10n.tipThreeTracks,
+    RideTip.fourTracks => context.l10n.tipFourTracks,
+    RideTip.roadworks => context.l10n.tipRoadworks,
+    RideTip.bridge => context.l10n.tipBridge,
+    RideTip.tunnel => context.l10n.tipTunnel,
+    RideTip.combo => context.l10n.tipCombo,
+    RideTip.tutorialMiss => context.l10n.tipTutorialMiss,
+  };
+
+  /// Below the best: how far it was; always the top speed.
+  String _overNote(BuildContext context, RideState state) {
+    final String speed = context.l10n.topSpeed(state.maxKmh);
+    return state.best > state.score ? '$speed · ${context.l10n.shortOfBest(state.best - state.score)}' : speed;
+  }
+
   @override
   Widget build(BuildContext context) {
     final RideCubit cubit = context.read<RideCubit>();
@@ -116,6 +140,11 @@ class _RideViewState extends State<RideView> {
                   child: GameHud(
                     score: state.score,
                     multiplier: state.multiplier,
+                    comboSeg: state.comboSeg,
+                    comboEvery: cubit.game.cfg.comboEvery,
+                    comboMax: cubit.game.cfg.comboMax,
+                    comboUpId: state.comboUpId,
+                    comboLostId: state.comboLostId,
                     lives: state.lives,
                     maxLives: state.maxLives,
                     level: state.stageIdx + 1,
@@ -133,41 +162,40 @@ class _RideViewState extends State<RideView> {
                     onTap: cubit.boost,
                   ),
                 ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 72,
-                  child: Column(
-                    children: [
-                      if (state.rocket > 0)
-                        TimerBar(left: state.rocket, label: context.l10n.bannerRocket, color: context.colors.accent),
-                      if (state.shield > 0)
-                        TimerBar(left: state.shield, label: context.l10n.bannerShield, color: context.colors.shield),
-                      if (state.magnet > 0)
-                        TimerBar(left: state.magnet, label: context.l10n.bannerMagnet, color: context.colors.magnet),
-                      if (state.car > 0)
-                        TimerBar(left: state.car, label: context.l10n.bannerExtraCar, color: context.colors.success),
-                      if (state.slow > 0)
-                        TimerBar(
-                          left: state.slow,
-                          label: context.l10n.bannerSlowMotion,
-                          color: context.colors.slowMotion,
-                        ),
-                    ],
-                  ),
-                ),
+                Positioned(left: 0, right: 0, top: 74, child: EffectChips(effects: state.effects)),
                 Positioned(
                   left: 0,
                   right: 0,
                   bottom: 12,
                   child: HintLine(text: context.l10n.rideHint, visible: state.showHint),
                 ),
-                if (state.banner != null)
+                if (state.banner != null || state.bannerCombo > 0)
                   Positioned(
                     left: 0,
                     right: 0,
                     top: 168,
-                    child: BannerPop(key: ValueKey(state.bannerId), text: context.l10n.bannerText(state.banner!)),
+                    child: BannerPop(
+                      key: ValueKey(state.bannerId),
+                      text: state.bannerCombo > 0
+                          ? context.l10n.comboBanner(state.bannerCombo)
+                          : context.l10n.bannerText(state.banner!),
+                    ),
+                  ),
+                if (state.tip != null)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 128,
+                    child: TipLine(key: ValueKey(state.tipId), text: _tipText(context, state.tip!)),
+                  ),
+                if (state.tutorialStep > 0 && !state.paused && !state.over)
+                  Positioned.fill(
+                    child: TutorialLayer(
+                      step: state.tutorialStep,
+                      ring: cubit.tutorialRing(),
+                      finger: cubit.tutorialFinger(),
+                      onSkip: cubit.skipTutorial,
+                    ),
                   ),
                 if (state.paused)
                   Positioned.fill(
@@ -179,7 +207,24 @@ class _RideViewState extends State<RideView> {
                       onMenu: () => Navigator.of(context).pop(),
                     ),
                   ),
-                if (state.over)
+                if (state.offer)
+                  Positioned.fill(
+                    child: ContinueOffer(onYes: cubit.acceptContinue, onNo: cubit.declineContinue),
+                  ),
+                if (state.over && state.isRecord)
+                  Positioned.fill(
+                    child: RecordOverlay(
+                      score: state.score,
+                      prevBest: state.prevBest,
+                      topKmh: state.maxKmh,
+                      bestStreak: state.bestStreak,
+                      rank: state.rank,
+                      onAgain: () => cubit.leave(cubit.restart),
+                      onShare: () => cubit.share(context.l10n.shareText(state.score, state.maxKmh)),
+                      onMenu: () => cubit.leave(Navigator.of(context).pop),
+                    ),
+                  ),
+                if (state.over && !state.isRecord)
                   Positioned.fill(
                     child: GameOverOverlay(
                       title: context.l10n.outOfLivesTitle,
@@ -189,9 +234,18 @@ class _RideViewState extends State<RideView> {
                       count: state.junctions,
                       best: state.best,
                       isRecord: state.isRecord,
-                      note: context.l10n.topSpeed(state.maxKmh),
-                      onAgain: cubit.restart,
-                      onMenu: () => Navigator.of(context).pop(),
+                      note: _overNote(context, state),
+                      onAgain: () => cubit.leave(cubit.restart),
+                      onMenu: () => cubit.leave(Navigator.of(context).pop),
+                    ),
+                  ),
+                if (state.over && state.missionsDone.isNotEmpty)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 8,
+                    child: IgnorePointer(
+                      child: Center(child: MissionsDone(missions: state.missionsDone)),
                     ),
                   ),
               ],

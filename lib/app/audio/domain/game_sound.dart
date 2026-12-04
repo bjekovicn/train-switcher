@@ -36,6 +36,21 @@ enum GameSound {
   /// A tap on the speedometer.
   boost,
 
+  /// A timed gift's last two seconds: one soft tick per second.
+  tick,
+
   /// The ride train's own horn, now and then: a short and a long two-note blast.
   horn,
+
+  /// Combo up to x2..x5: a short rising chord, one step higher per level.
+  combo2,
+  combo3,
+  combo4,
+  combo5,
+
+  /// A mistake ended a combo: a falling slide.
+  comboLost,
+
+  /// New record on the game over screen.
+  fanfare,
 }

@@ -66,11 +66,11 @@ class RideConfig {
     this.signLead = 150,
     this.minGap = 60,
     this.barrierAt = 120,
-    this.speed = const DifficultyCurve(base: 10, step: 4, limit: 400),
+    this.speed = const DifficultyCurve(base: 50, step: 4, limit: 400),
     this.tapStep = 10,
     this.tapMax = 100,
     this.speedHeadroom = 30,
-    this.pxBase = 50,
+    this.pxBase = 78,
     this.pxPerKmh = 0.875,
     this.gapTime = const DifficultyCurve(base: 1.6, step: -0.02, limit: 0.3),
     this.react = const DifficultyCurve(base: 1.7, step: -0.012, limit: 1.0),
@@ -86,9 +86,9 @@ class RideConfig {
     this.botDelay = 0.3,
     this.firstSplitAt = 720,
     this.stationAt = 0.5,
-    this.giftsFrom = 6,
-    this.doubleChance = 0.1,
-    this.baitChance = 0.08,
+    this.giftsFrom = 3,
+    this.doubleChance = 0.3,
+    this.baitChance = 0.12,
     this.giftKinds = const {
       GiftKind.life: 0.2,
       GiftKind.rocket: 0.2,
@@ -119,7 +119,7 @@ class RideConfig {
     this.drawbridgeChance = 0.45,
     this.riverWidth = 46,
     this.drawbridgeAt = 72,
-    this.dayNightJunctions = 20,
+    this.dayNightJunctions = 50,
     this.stages = defaultStages,
   });
 
@@ -155,7 +155,7 @@ class RideConfig {
   /// Distance after the split where a roadworks barrier stands.
   final double barrierAt;
 
-  /// Speed in km/h on the speedometer: it starts at 10 and climbs per junction up to 400 (Nick, 29.11.).
+  /// Speed in km/h on the speedometer: it starts at 50 and climbs per junction up to 400 (Nick, 29.11.).
   final DifficultyCurve speed;
 
   /// Every tap on the speedometer adds [tapStep] km/h, up to [tapMax].
@@ -166,7 +166,7 @@ class RideConfig {
   /// goes faster than the junction ahead was built for, so a tap never takes time away.
   final double speedHeadroom;
 
-  /// On the track: px/s = [pxBase] + [pxPerKmh] × km/h (200 km/h is fast, 400 km/h very fast).
+  /// On the track: px/s = [pxBase] + [pxPerKmh] × km/h (50 km/h = 122 px/s, 200 km/h is fast, 400 km/h very fast).
   final double pxBase;
   final double pxPerKmh;
 

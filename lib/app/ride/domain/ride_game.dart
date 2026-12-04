@@ -6,6 +6,7 @@ import '/app/common/domain/train_color.dart';
 import '/app/common/domain/vec.dart';
 import '/app/ride/domain/ride_config.dart';
 import '/app/ride/domain/ride_event.dart';
+import '/app/ride/domain/ride_summary.dart';
 
 /// A gift on one track of a junction. A bait gift stands on a wrong track and looks the same.
 class Gift {
@@ -121,6 +122,9 @@ class Junction {
   /// The track whose passengers get off at the station (null: none).
   int? cargo;
 
+  /// Tutorial step of this junction (1..3, 0 = none): two plain tracks, nothing else.
+  int tut = 0;
+
   double get join => split + length;
   int get arms => stations.length;
   int get current => locked ?? lever;
@@ -130,8 +134,16 @@ class Junction {
 /// Pure logic, no drawing. Guarantees (tested): the sign never lies and never changes, the right
 /// tracks are exactly those whose colour is on board, nothing costs a life in a rocket, the player always has enough time, and a perfect player never loses a life.
 class RideGame {
-  RideGame({this.cfg = const RideConfig(), int? seed, this.autopilot = false, int startStage = 0})
-    : _rng = math.Random(seed ?? DateTime.now().microsecondsSinceEpoch) {
+  RideGame({
+    this.cfg = const RideConfig(),
+    int? seed,
+    this.autopilot = false,
+    int startStage = 0,
+    bool tutorial = false,
+    List<RideBonus> bonus = const [],
+  }) : _bonus = List.of(bonus),
+       _rng = math.Random(seed ?? DateTime.now().microsecondsSinceEpoch) {
+    this.tutorial = tutorial && !autopilot;
     first = cfg.stages[startStage.clamp(0, cfg.stages.length - 1)].at;
     passed = first;
     stageIdx = cfg.stageIndex(first);
@@ -165,6 +177,31 @@ class RideGame {
   final List<TrainColor> cars = [];
   final List<Junction> junctions = [];
   final List<RideEvent> events = [];
+
+  /// First game ever: the first [tutorialJunctions] junctions are guided (2 plain tracks, no life lost).
+  /// At the first two everything holds while the sign is on screen and the lever points to a wrong
+  /// track ([holding]). The UI turns it off when the player skips it.
+  late bool tutorial;
+  static const int tutorialJunctions = 3;
+  Junction? holding;
+
+  /// Per game, for the end screen and the statistics.
+  int bestStreak = 0;
+  int giftsTaken = 0;
+  int baitsAvoided = 0;
+  int tunnelsPassed = 0;
+  int passengers = 0;
+
+  /// Gifts taken this game by kind, and the most passengers a magnet pulled in at once.
+  final Map<GiftKind, int> giftKinds = {};
+  int maxMagnet = 0;
+
+  /// Bonus effects still to start (1.5 s into the game), and whether the one continue was used.
+  final List<RideBonus> _bonus;
+  bool revived = false;
+
+  /// Distance on the speedometer this game (km/h × time).
+  double km = 0;
   final List<ScoreEffect> effects = [];
   final Map<int, double> _windowStart = {};
 
@@ -261,7 +298,13 @@ class RideGame {
   double get shieldLeft => shieldUntil == null ? 0 : math.max(0, shieldUntil! - time);
   double get slowLeft => slowUntil == null ? 0 : math.max(0, slowUntil! - time);
   double get magnetLeft => magnetUntil == null ? 0 : math.max(0, magnetUntil! - time);
-  int get multiplier => math.min(cfg.comboMax, 1 + streak ~/ cfg.comboEvery);
+  int get multiplier => multiplierFor(streak);
+
+  /// Combo multiplier the next station pays after [streak] right stations in a row.
+  int multiplierFor(int streak) => math.min(cfg.comboMax, 1 + streak ~/ cfg.comboEvery);
+
+  /// The tutorial still guards this game (mistakes cost nothing).
+  bool get _tutorialSafe => tutorial && passed <= first + tutorialJunctions;
 
   Junction? junction(int i) {
     for (final Junction j in junctions) {
@@ -311,11 +354,13 @@ class RideGame {
       maybe.add(ex.color);
     }
     final bool giftsOn = i >= cfg.giftsFrom;
+    final int tut = tutorial && i < first + tutorialJunctions ? i - first + 1 : 0;
     final bool hasTunnel =
-        i >= cfg.tunnelsFrom && i > first + 1 && !cfg.inRush(i) && _rng.nextDouble() < cfg.tunnelChance;
+        tut == 0 && i >= cfg.tunnelsFrom && i > first + 1 && !cfg.inRush(i) && _rng.nextDouble() < cfg.tunnelChance;
     // roadworks (and drawbridges) only where two tracks are right: one of them, or a wrong one, closes
-    final bool works = !hasTunnel && stg.roadworks && surely.length >= 2 && _rng.nextDouble() < cfg.roadworksChance;
-    final bool twoRight = !works && giftsOn && surely.length >= 2 && _rng.nextDouble() < cfg.doubleChance;
+    final bool works =
+        tut == 0 && !hasTunnel && stg.roadworks && surely.length >= 2 && _rng.nextDouble() < cfg.roadworksChance;
+    final bool twoRight = tut == 0 && !works && giftsOn && surely.length >= 2 && _rng.nextDouble() < cfg.doubleChance;
     final List<TrainColor> needCols = [];
     while (needCols.length < (twoRight || works ? 2 : 1)) {
       needCols.add(surely.removeAt(_rng.nextInt(surely.length)));
@@ -324,7 +369,7 @@ class RideGame {
     // The first junction of a level that brings more tracks always shows the most it allows.
     final bool intro = cfg.stages.any((s) => s.at == i && s.arms != null);
     // right after a tunnel: only 2 tracks
-    final int want = hasTunnel ? 2 : (intro ? stg.arms.keys.reduce(math.max) : _pickArms(stg.arms));
+    final int want = hasTunnel || tut > 0 ? 2 : (intro ? stg.arms.keys.reduce(math.max) : _pickArms(stg.arms));
     final int arms = math.max(needCols.length, math.min(want, others.length + needCols.length));
     final List<TrainColor> stations = [];
     while (stations.length < arms - needCols.length) {
@@ -373,12 +418,14 @@ class RideGame {
             stations: stations,
             needs: needs,
             board: board,
-            lever: _rng.nextInt(arms),
+            // tutorial: the lever starts on the wrong track, so the player has to move it
+            lever: tut > 0 ? (needs.first == 0 ? 1 : 0) : _rng.nextInt(arms),
             react: hasTunnel ? tunnelReact : needTime(react, arms),
             rush: cfg.inRush(i),
             builtSpeed: v,
             signLead: signLead,
           )
+          ..tut = tut
           ..before = before == null ? null : List.of(before)
           ..waiting = waiting
           ..tunnel = hasTunnel ? (split - exitBefore - tunnelLength, split - exitBefore) : null;
@@ -387,7 +434,7 @@ class RideGame {
     }
     if (twoRight) {
       j.gift = _makeGift(j, needs[_rng.nextInt(needs.length)], bait: false);
-    } else if (!works && giftsOn && arms > 1 && _rng.nextDouble() < cfg.baitChance) {
+    } else if (tut == 0 && !works && giftsOn && arms > 1 && _rng.nextDouble() < cfg.baitChance) {
       final List<int> wrongArms = [
         for (int a = 0; a < arms; a++)
           if (a != j.need) a,
@@ -569,7 +616,80 @@ class RideGame {
       }(),
   ];
 
+  /// This game so far, for the statistics, the achievements and the daily missions.
+  RideSummary get summary => RideSummary(
+    score: score,
+    stations: delivered,
+    passengers: passengers,
+    bestStreak: bestStreak,
+    maxKmh: maxKmh,
+    junction: passed,
+    junctionsPassed: passed - first,
+    tunnels: tunnelsPassed,
+    gifts: giftsTaken,
+    giftKinds: Map.unmodifiable(giftKinds),
+    baitsAvoided: baitsAvoided,
+    km: km,
+    seconds: time,
+    shieldSaves: shieldSaves,
+    maxMagnet: maxMagnet,
+  );
+
+  /// After the last life: go on with 1 life, a fresh streak and a short shield. Only once per game.
+  bool revive() {
+    if (!over || revived) {
+      return false;
+    }
+    revived = true;
+    over = false;
+    lives = 1;
+    streak = 0;
+    shieldFrom = time;
+    shieldUntil = time + 3;
+    events.add(const RideRevived());
+    return true;
+  }
+
+  // A start bonus: the same effect the gift gives, [RideBonus.times] as long.
+  void _applyBonus(RideBonus b) {
+    final double t = b.times.toDouble();
+    switch (b.kind) {
+      case GiftKind.rocket:
+        rocketFrom = time;
+        rocketUntil = time + cfg.rocketDuration * t;
+        events.add(const RideBanner(GameBanner.rocket));
+      case GiftKind.shield:
+        shieldFrom = time;
+        shieldUntil = time + cfg.shieldDuration * t;
+        events.add(const RideBanner(GameBanner.shield));
+      case GiftKind.slow:
+        slowFrom = time;
+        slowUntil = time + cfg.slowDuration * t;
+        events.add(const RideBanner(GameBanner.slowMotion));
+      case GiftKind.magnet:
+        magnetFrom = time;
+        magnetUntil = time + cfg.magnetDuration * t;
+        events.add(const RideBanner(GameBanner.magnet));
+      case GiftKind.car:
+        final Gift g = Gift(arm: 0, kind: GiftKind.car, bait: false, x: headX + 40);
+        _addExtraCar(g, cfg.trackY - 60);
+        final ExtraCar? ex = extra;
+        if (ex != null && t > 1) {
+          extra = ExtraCar(color: ex.color, from: ex.from, until: time + cfg.carDuration * t);
+        }
+      case GiftKind.life:
+        return;
+    }
+    events.add(GiftTaken(b.kind));
+  }
+
   void _loseLife(RideLifeReason reason, TrainColor? station, double x, double y) {
+    if (_tutorialSafe) {
+      // tutorial: the mistake is shown, but costs nothing
+      events.add(const TutorialMiss());
+      effects.add(ScoreEffect(kind: ScoreEffectKind.miss, x: x, y: y, time: time, color: station));
+      return;
+    }
     if (rocket) {
       livesLostInRocket++;
     }
@@ -579,6 +699,9 @@ class RideGame {
       events.add(const ShieldSaved());
       effects.add(ScoreEffect(kind: ScoreEffectKind.shieldSaved, x: x, y: y, time: time));
       return;
+    }
+    if (multiplier > 1) {
+      events.add(ComboLost(multiplier));
     }
     lives--;
     streak = 0;
@@ -604,7 +727,27 @@ class RideGame {
     if (over) {
       return;
     }
+    if (tutorial) {
+      // tutorial steps 1 and 2: everything waits while the sign is well on screen and the lever is wrong
+      final Junction? a = active;
+      holding =
+          a != null &&
+              a.tut > 0 &&
+              a.tut <= 2 &&
+              a.signT != null &&
+              headX >= a.split - a.signLead - visibleAhead + 170 &&
+              a.lever != a.need
+          ? a
+          : null;
+      if (holding != null) {
+        return;
+      }
+    }
     time += dt;
+    if (_bonus.isNotEmpty && time >= 1.5) {
+      _bonus.forEach(_applyBonus);
+      _bonus.clear();
+    }
     // never faster than the junction ahead was built for
     final double base = math.min(speedFor(passed), active?.builtSpeed ?? double.infinity);
     maxKmh = math.max(maxKmh, math.min(kmh, kmhFor(passed, boost).round()));
@@ -636,6 +779,7 @@ class RideGame {
       }
     }
     headX += speed * dt;
+    km += kmh * dt / 3600;
     if (autopilot) {
       botStep();
     }
@@ -645,10 +789,22 @@ class RideGame {
       final double ahead = j.split - j.signLead - 30 - headX;
       if (j.signT == null && tunnelAt(headX) == null && ahead <= visibleAhead) {
         j.signT = time;
+        // what this sign shows, for one-time tips (the UI decides what is new to the player)
+        final Gift? g = j.gift;
+        final Set<RideSight> seen = {
+          if (g != null) g.bait ? RideSight.bait : RideSight.gift,
+          if (j.arms == 3) RideSight.threeTracks,
+          if (j.arms >= 4) RideSight.fourTracks,
+        };
+        if (seen.isNotEmpty) {
+          events.add(SignSeen(seen));
+        }
       }
       // check: the sign must not have been on screen before the train goes into the tunnel
       if (j.tunnel != null && j.tunnelIn == null && headX >= j.tunnel!.$1) {
         j.tunnelIn = time;
+        tunnelsPassed++;
+        events.add(const SignSeen({RideSight.tunnel}));
         if (j.signT != null) {
           signBeforeTunnel++;
         }
@@ -710,6 +866,8 @@ class RideGame {
       return;
     }
     events.add(GiftTaken(g.kind));
+    giftsTaken++;
+    giftKinds[g.kind] = (giftKinds[g.kind] ?? 0) + 1;
     if (g.kind == GiftKind.life) {
       if (lives < cfg.lives) {
         lives++;
@@ -895,6 +1053,10 @@ class RideGame {
 
   void _serve(Junction j, double sx) {
     j.served = true;
+    final Gift? left = j.gift;
+    if (left != null && left.bait && !left.taken) {
+      baitsAvoided++;
+    }
     final TrainColor col = j.stations[j.locked!];
     final double y = armY(j, j.locked!, sx) + (j.offsets[j.locked!] <= 0 ? -66 : -24);
     // sanity: the needed colour is on board, the other ones are not
@@ -912,6 +1074,11 @@ class RideGame {
       }
       streak++;
       delivered++;
+      bestStreak = math.max(bestStreak, streak);
+      // the multiplier just went up (every comboEvery stations, up to comboMax)
+      if (multiplierFor(streak) > multiplierFor(streak - 1)) {
+        events.add(ComboUp(multiplierFor(streak)));
+      }
       final int m = math.min(cfg.comboMax, 1 + (streak - 1) ~/ cfg.comboEvery);
       int people = j.waiting[j.cargo!];
       if (j.magnet && !j.rocket) {
@@ -923,8 +1090,10 @@ class RideGame {
         }
         j.pulledAt = time;
         magnetPulls++;
+        maxMagnet = math.max(maxMagnet, people);
         events.add(MagnetPulled(j.index));
       }
+      passengers += people;
       final int pts = cfg.points * people * m;
       score += pts;
       events.add(PassengersDelivered(junction: j.index, car: k, multiplier: m));

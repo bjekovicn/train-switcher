@@ -1,7 +1,9 @@
 import '/app/common/domain/game_banner.dart';
 import '/app/common/domain/train_color.dart';
+import '/app/daily/domain/daily_mission.dart';
 import '/app/endless/domain/endless_config.dart';
 import '/app/ride/domain/ride_config.dart';
+import '/app/ride/domain/ride_event.dart';
 import '/core/gen/l10n/app_localizations.dart';
 
 extension GameTexts on AppLocalizations {
@@ -30,6 +32,16 @@ extension GameTexts on AppLocalizations {
     GameBanner.magnet => bannerMagnet,
   };
 
+  /// Name of a timed gift, for screen readers on its HUD timer.
+  String giftName(GiftKind g) => switch (g) {
+    GiftKind.life => extraLife,
+    GiftKind.rocket => bannerRocket,
+    GiftKind.shield => bannerShield,
+    GiftKind.slow => bannerSlowMotion,
+    GiftKind.magnet => bannerMagnet,
+    GiftKind.car => bannerExtraCar,
+  };
+
   String endlessLevel(EndlessLevel l) => switch (l) {
     EndlessLevel.start => levelStart,
     EndlessLevel.expressTrains => levelExpress,
@@ -43,5 +55,29 @@ extension GameTexts on AppLocalizations {
     RideLevel.threeTracks => levelThreeTracks,
     RideLevel.rush => levelRush,
     RideLevel.fourTracks => levelFourTracks,
+  };
+
+  /// Plain name of a gift, for the daily reward, the next-game bonus and the statistics.
+  String bonusName(GiftKind g) => switch (g) {
+    GiftKind.life => giftNameLife,
+    GiftKind.rocket => giftNameRocket,
+    GiftKind.shield => giftNameShield,
+    GiftKind.slow => giftNameSlow,
+    GiftKind.magnet => giftNameMagnet,
+    GiftKind.car => giftNameCar,
+  };
+
+  String missionText(DailyMission m) => switch (m) {
+    DailyMission.passengers => missionPassengers(m.goal),
+    DailyMission.shields => missionShields(m.goal),
+    DailyMission.speed => missionSpeed(m.goal),
+    DailyMission.combo => missionCombo,
+    DailyMission.tunnels => missionTunnels(m.goal),
+    DailyMission.gifts => missionGifts(m.goal),
+    DailyMission.baits => missionBaits(m.goal),
+    DailyMission.score => missionScore(m.goal),
+    DailyMission.junction => missionJunction(m.goal),
+    DailyMission.games => missionGames(m.goal),
+    DailyMission.distance => missionDistance(m.goal),
   };
 }

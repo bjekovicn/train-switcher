@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:games_services/games_services.dart';
 import 'package:injectable/injectable.dart';
@@ -22,7 +24,37 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
   final SharedPreferences _prefs;
   String? _playerId;
 
+  /// Android: leaderboard reads straight from Play Games, without the avatars the games_services plugin
+  /// loads one by one before it answers (see `MainActivity.kt`). Sign-in and sending stay in the plugin.
+  static const MethodChannel _android = MethodChannel('trainswitcher/leaderboard');
+
+  /// No Play Games call may keep the screen waiting forever.
+  static const Duration _timeout = Duration(seconds: 15);
+
+  bool get _isAndroid => !kIsWeb && Platform.isAndroid;
+
   bool get _isIos => !kIsWeb && (Platform.isIOS || Platform.isMacOS);
+
+  /// Only a real connection problem is reported as "no internet". Any other error (the games service
+  /// refusing the app, for example a signing key that is not registered) is "service unavailable", and
+  /// its details are logged, so a wrong setup never looks like a missing connection.
+  Failure _failureOf(Object e) {
+    debugPrint('Leaderboard error: $e');
+    final String text = e.toString().toLowerCase();
+    final bool offline =
+        e is SocketException ||
+        e is TimeoutException ||
+        text.contains('network') ||
+        text.contains('internet') ||
+        text.contains('unable to resolve host') ||
+        text.contains('timed out');
+    final FailureType type = offline ? FailureType.network : FailureType.serviceUnavailable;
+    // a short code the player can read out (for example "26502: ..."), the rest is in the log
+    if (e is PlatformException) {
+      return Failure(type, '${e.code}: ${e.message ?? ''}'.trim());
+    }
+    return FailureMapper.fromException(e, fallback: type);
+  }
 
   @override
   bool get isConfigured {
@@ -44,19 +76,36 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
       return left(const Failure(FailureType.notConfigured));
     }
     try {
-      if (!await GamesServices.isSignedIn) {
-        await GamesServices.signIn();
+      if (!await _signedIn()) {
+        await GamesServices.signIn().timeout(const Duration(seconds: 30));
       }
-      if (!await GamesServices.isSignedIn) {
+      if (!await _signedIn()) {
         return left(const Failure(FailureType.notSignedIn));
       }
-      _playerId = await GamesServices.getPlayerID();
-      await _sendPending();
-      return right(unit);
     } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.network));
+      return left(_failureOf(e));
     }
+    // Neither of these may keep the leaderboard from loading: without the ID the player's row is still
+    // found by [_me], and an unsent score stays pending for the next try.
+    try {
+      _playerId = await _currentPlayerId().timeout(_timeout);
+    } catch (e) {
+      debugPrint('Leaderboard player ID: $e');
+    }
+    try {
+      await _sendPending().timeout(_timeout);
+    } catch (e) {
+      debugPrint('Leaderboard pending score: $e');
+    }
+    return right(unit);
   }
+
+  Future<bool> _signedIn() async => _isAndroid
+      ? await _android.invokeMethod<bool>('isSignedIn').timeout(_timeout) ?? false
+      : await GamesServices.isSignedIn.timeout(_timeout);
+
+  Future<String?> _currentPlayerId() =>
+      _isAndroid ? _android.invokeMethod<String>('playerId') : GamesServices.getPlayerID();
 
   @override
   Future<Either<Failure, LeaderboardTop>> top({int count = 20}) async {
@@ -64,43 +113,75 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
       return left(const Failure(FailureType.notConfigured));
     }
     try {
-      if (!await GamesServices.isSignedIn) {
+      if (!await _signedIn()) {
         return left(const Failure(FailureType.notSignedIn));
       }
-      final List<LeaderboardScoreData>? rows = await GamesServices.loadLeaderboardScores(
-        iOSLeaderboardID: LeaderboardIds.iosAllTime,
-        androidLeaderboardID: LeaderboardIds.android,
-        scope: PlayerScope.global,
-        timeScope: TimeScope.allTime,
-        forceRefresh: true,
-        maxResults: count,
-      );
-      final List<LeaderboardEntry> entries = [
-        for (final LeaderboardScoreData r in rows ?? const <LeaderboardScoreData>[])
-          _entry(r, isMe: _playerId != null && r.scoreHolder.playerID == _playerId),
-      ];
+      final List<LeaderboardEntry> entries = await _topRows(count).timeout(_timeout);
       final LeaderboardEntry? inList = entries.where((e) => e.isMe).firstOrNull;
-      return right(LeaderboardTop(entries: entries, me: inList ?? await _me()));
+      if (inList != null) {
+        return right(LeaderboardTop(entries: entries, me: inList));
+      }
+      final LeaderboardEntry? me = await _me();
+      // without the player ID the own row is found by its rank and points
+      final List<LeaderboardEntry> marked = [
+        for (final LeaderboardEntry e in entries) me != null && e.rank == me.rank && e.score == me.score ? me : e,
+      ];
+      return right(LeaderboardTop(entries: marked, me: me));
     } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.network));
+      return left(_failureOf(e));
     }
   }
 
-  /// The signed-in player's own all-time best and rank; null when they have no score yet (Play Games then
-  /// answers with an error) or it cannot be loaded, so the top list still shows.
+  Future<List<LeaderboardEntry>> _topRows(int count) async {
+    if (_isAndroid) {
+      final List<Object?> rows =
+          await _android.invokeListMethod<Object?>('top', {'id': LeaderboardIds.android, 'count': count}) ?? [];
+      return [for (final Object? r in rows) _fromMap(r! as Map<Object?, Object?>)];
+    }
+    final List<LeaderboardScoreData>? rows = await GamesServices.loadLeaderboardScores(
+      iOSLeaderboardID: LeaderboardIds.iosAllTime,
+      scope: PlayerScope.global,
+      timeScope: TimeScope.allTime,
+      forceRefresh: true,
+      maxResults: count,
+    );
+    return [
+      for (final LeaderboardScoreData r in rows ?? const <LeaderboardScoreData>[])
+        _entry(r, isMe: _playerId != null && r.scoreHolder.playerID == _playerId),
+    ];
+  }
+
+  /// The signed-in player's own all-time best and rank; null when they have no score yet or it cannot be
+  /// loaded, so the top list still shows.
   Future<LeaderboardEntry?> _me() async {
     try {
+      if (_isAndroid) {
+        final Map<Object?, Object?>? r = await _android
+            .invokeMapMethod<Object?, Object?>('me', {'id': LeaderboardIds.android})
+            .timeout(_timeout);
+        final LeaderboardEntry? me = r == null ? null : _fromMap(r, me: true);
+        return me == null || me.score <= 0 ? null : me;
+      }
       final LeaderboardScoreData? r = await Leaderboards.getPlayerScoreObject(
         iOSLeaderboardID: LeaderboardIds.iosAllTime,
-        androidLeaderboardID: LeaderboardIds.android,
         scope: PlayerScope.global,
         timeScope: TimeScope.allTime,
-      );
+      ).timeout(_timeout);
       return r == null || r.rawScore <= 0 ? null : _entry(r, isMe: true);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Leaderboard own score: $e');
       return null;
     }
   }
+
+  /// A row from `MainActivity.kt`: rank, name, playerId, score, tag.
+  LeaderboardEntry _fromMap(Map<Object?, Object?> m, {bool me = false}) => LeaderboardEntry(
+    rank: (m['rank'] as num?)?.toInt() ?? 0,
+    name: m['name'] as String? ?? '',
+    score: (m['score'] as num?)?.toInt() ?? 0,
+    topKmh: _kmhFromTag(m['tag'] as String?),
+    isMe: me || (_playerId != null && m['playerId'] == _playerId),
+  );
 
   LeaderboardEntry _entry(LeaderboardScoreData r, {required bool isMe}) => LeaderboardEntry(
     rank: r.rank,
@@ -120,13 +201,13 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
     }
     _keepPending(score, topKmh);
     try {
-      if (!await GamesServices.isSignedIn) {
+      if (!await _signedIn()) {
         return left(const Failure(FailureType.notSignedIn));
       }
-      await _sendPending();
+      await _sendPending().timeout(_timeout);
       return right(unit);
     } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.network));
+      return left(_failureOf(e));
     }
   }
 

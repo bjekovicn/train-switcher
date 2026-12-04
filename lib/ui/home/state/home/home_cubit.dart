@@ -1,24 +1,116 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
+import '/app/achievements/domain/achievements_repository.dart';
+import '/app/ads/domain/ads_repository.dart';
 import '/app/common/domain/game_mode.dart';
+import '/app/daily/domain/daily_repository.dart';
 import '/app/leaderboard/domain/leaderboard_repository.dart';
 import '/app/leaderboard/domain/leaderboard_top.dart';
+import '/app/reminder/domain/reminder_repository.dart';
+import '/app/ride/domain/ride_event.dart';
 import '/app/scores/domain/score_repository.dart';
+import '/app/settings/domain/settings_repository.dart';
+import '/app/stats/domain/stats_repository.dart';
 import '/core/error_handling/failure.dart';
 import '/ui/home/state/home/home_state.dart';
 
-/// Home screen: the best score on this device and the all-time leaderboard (top 20 and the player's own place).
+/// Home screen: the best score on this device, the all-time leaderboard (top 20 and the player's own place), the daily
+/// reward and today's missions. It also plans the daily reminder ([reminderText] in the player's language).
 @injectable
 class HomeCubit extends Cubit<HomeState> {
-  HomeCubit(this._scores, this._leaderboard) : super(const HomeState()) {
+  HomeCubit(
+    this._scores,
+    this._leaderboard,
+    this._daily,
+    this._reminder,
+    this._achievements,
+    this._settings,
+    this._stats,
+    this._ads,
+    @factoryParam this._reminderText,
+  ) : super(const HomeState()) {
+    _adsChanged = _ads.changes.listen((_) => isClosed ? null : _loadAds());
     emit(state.copyWith(best: _scores.best(GameMode.ride)));
+    // a moment later, so the screen already listens when the daily reward comes up
+    Future<void>.delayed(Duration.zero, () => isClosed ? null : _loadDaily());
     signIn();
   }
 
   final ScoreRepository _scores;
   final LeaderboardRepository _leaderboard;
+  final DailyRepository _daily;
+  final ReminderRepository _reminder;
+  final AchievementsRepository _achievements;
+  final SettingsRepository _settings;
+  final StatsRepository _stats;
+  final AdsRepository _ads;
+  final ReminderText? _reminderText;
+  late final StreamSubscription<void> _adsChanged;
+
+  // the reward waits until the tutorial game is behind, so the first game stays a plain one
+  void _loadDaily() {
+    emit(
+      state.copyWith(
+        rewardDue: () => _settings.tutorialDone ? _daily.rewardDue : null,
+        rewardDay: _daily.rewardDay,
+        bonus: _daily.pendingBonus,
+        missions: _daily.missions,
+        stars: _daily.stars,
+      ),
+    );
+    _loadAds();
+    final ReminderText? text = _reminderText;
+    if (text != null) {
+      // the notification permission is asked once, after the player's first game
+      _reminder.plan(text, playedToday: _daily.playedToday, askPermission: _stats.stats.games > 0);
+    }
+  }
+
+  void _loadAds() {
+    final bool shield = _ads.enabled && _settings.tutorialDone && _daily.pendingBonus.isEmpty;
+    emit(state.copyWith(adsOn: _ads.enabled, shieldAds: shield ? _ads.shieldsLeftToday : 0));
+  }
+
+  /// A rewarded ad is loaded (else the screen says to try again in a moment).
+  bool get adReady => _ads.rewardedReady;
+
+  /// "Double it": a rewarded ad, then today's reward twice as long. False when no ad played to the end.
+  Future<bool> doubleReward() async {
+    if (!await _ads.showRewarded()) {
+      return false;
+    }
+    await _daily.claimReward(times: 2);
+    _loadDaily();
+    return true;
+  }
+
+  /// "Start with a shield": a rewarded ad; the bonus for the game that starts right after, or null.
+  Future<List<RideBonus>?> watchForShield() async {
+    if (_ads.shieldsLeftToday <= 0 || !await _ads.showRewarded()) {
+      return null;
+    }
+    await _ads.shieldUsed();
+    return const [RideBonus(GiftKind.shield)];
+  }
+
+  @override
+  Future<void> close() async {
+    await _adsChanged.cancel();
+    return super.close();
+  }
+
+  /// Takes today's reward; its bonus goes into the next game.
+  Future<void> claimReward() async {
+    await _daily.claimReward();
+    _loadDaily();
+  }
+
+  /// Google's achievements screen; false when the achievements are not set up yet.
+  Future<bool> showAchievements() async => (await _achievements.show()).isRight();
 
   /// Signs in (automatic at start, or from the button) and loads the leaderboard.
   Future<void> signIn() async {
@@ -26,17 +118,18 @@ class HomeCubit extends Cubit<HomeState> {
       emit(state.copyWith(status: LeaderboardStatus.notConfigured));
       return;
     }
-    emit(state.copyWith(status: LeaderboardStatus.loading));
+    emit(state.copyWith(status: LeaderboardStatus.loading, errorDetail: () => null));
     final Either<Failure, Unit> r = await _leaderboard.signIn();
     if (isClosed) {
       return;
     }
-    await r.match((f) async => emit(state.copyWith(status: _statusOf(f))), (_) => _load());
+    await r.match((f) async => _fail(f), (_) => _load());
   }
 
   /// After a game: the new best and fresh lists.
   Future<void> refresh() async {
     emit(state.copyWith(best: _scores.best(GameMode.ride)));
+    _loadDaily();
     if (state.status == LeaderboardStatus.ready) {
       await _load();
     } else if (state.status != LeaderboardStatus.notConfigured) {
@@ -45,20 +138,20 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<void> _load() async {
-    emit(state.copyWith(status: LeaderboardStatus.loading));
+    emit(state.copyWith(status: LeaderboardStatus.loading, errorDetail: () => null));
     final Either<Failure, LeaderboardTop> r = await _leaderboard.top();
     if (isClosed) {
       return;
     }
-    r.match(
-      (f) => emit(state.copyWith(status: _statusOf(f))),
-      (top) => emit(state.copyWith(status: LeaderboardStatus.ready, top: top)),
-    );
+    r.match(_fail, (top) => emit(state.copyWith(status: LeaderboardStatus.ready, top: top)));
   }
+
+  void _fail(Failure f) => emit(state.copyWith(status: _statusOf(f), errorDetail: () => f.details));
 
   LeaderboardStatus _statusOf(Failure f) => switch (f.type) {
     FailureType.notConfigured => LeaderboardStatus.notConfigured,
     FailureType.notSignedIn => LeaderboardStatus.notSignedIn,
+    FailureType.serviceUnavailable => LeaderboardStatus.unavailable,
     _ => LeaderboardStatus.offline,
   };
 }

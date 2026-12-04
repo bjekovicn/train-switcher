@@ -1,7 +1,10 @@
 import 'package:equatable/equatable.dart';
 
 import '/app/common/domain/game_banner.dart';
+import '/app/daily/domain/daily_mission.dart';
 import '/app/ride/domain/ride_event.dart';
+import '/ui/ride/state/ride/ride_rank.dart';
+import '/ui/ride/state/ride/ride_tip.dart';
 
 /// What the HUD and the overlays show. The track itself is drawn straight from the simulation.
 class RideState extends Equatable {
@@ -20,15 +23,23 @@ class RideState extends Equatable {
     this.best = 0,
     this.isRecord = false,
     this.showHint = true,
-    this.rocket = 0,
-    this.shield = 0,
-    this.slow = 0,
-    this.magnet = 0,
-    this.car = 0,
+    this.effects = const [],
     this.kmh = 0,
     this.canBoost = false,
     this.boosts = 0,
     this.maxKmh = 0,
+    this.comboSeg = 0,
+    this.comboUpId = 0,
+    this.comboLostId = 0,
+    this.bannerCombo = 0,
+    this.tip,
+    this.tipId = 0,
+    this.tutorialStep = 0,
+    this.prevBest = 0,
+    this.bestStreak = 0,
+    this.rank = const RideRank(),
+    this.missionsDone = const [],
+    this.offer = false,
   });
 
   final int score;
@@ -46,22 +57,41 @@ class RideState extends Equatable {
   final bool isRecord;
   final bool showHint;
 
-  /// Rocket time left, 0..1 (0 = no rocket).
-  final double rocket;
-
-  /// Shield, slow motion and magnet time left, 0..1 (0 = off).
-  final double shield;
-  final double slow;
-  final double magnet;
-
-  /// Extra car time left, 0..1 (0 = none or leaving).
-  final double car;
+  /// Timed gifts running now, in a fixed order (rocket, shield, slow motion, magnet, extra car).
+  final List<EffectTimer> effects;
 
   /// Speedometer: km/h now, whether a tap still adds speed, taps so far, top speed of the game.
   final int kmh;
   final bool canBoost;
   final int boosts;
   final int maxKmh;
+
+  /// Dashes filled on the combo badge toward the next multiplier (all of them at the top).
+  final int comboSeg;
+
+  /// Bumped when the combo goes up / is lost (the badge animates).
+  final int comboUpId;
+  final int comboLostId;
+
+  /// The banner shows "Combo xN!" when > 0, else [banner].
+  final int bannerCombo;
+
+  final RideTip? tip;
+  final int tipId;
+
+  /// 0 = no tutorial; 1 = tap the sign row, 2 = tap anywhere, 3 = on your own, 4 = the speedometer.
+  final int tutorialStep;
+
+  /// Game over: the best before this game, and the longest streak of this game.
+  final int prevBest;
+  final int bestStreak;
+  final RideRank rank;
+
+  /// Daily missions this game completed (shown on the end screen).
+  final List<DailyMission> missionsDone;
+
+  /// Out of lives: "Continue with 1 life" (a rewarded ad) is offered for a few seconds.
+  final bool offer;
 
   RideState copyWith({
     int? score,
@@ -77,15 +107,23 @@ class RideState extends Equatable {
     int? best,
     bool? isRecord,
     bool? showHint,
-    double? rocket,
-    double? shield,
-    double? slow,
-    double? magnet,
-    double? car,
+    List<EffectTimer>? effects,
     int? kmh,
     bool? canBoost,
     int? boosts,
     int? maxKmh,
+    int? comboSeg,
+    int? comboUpId,
+    int? comboLostId,
+    int? bannerCombo,
+    RideTip? tip,
+    int? tipId,
+    int? tutorialStep,
+    int? prevBest,
+    int? bestStreak,
+    RideRank? rank,
+    List<DailyMission>? missionsDone,
+    bool? offer,
   }) => RideState(
     score: score ?? this.score,
     lives: lives ?? this.lives,
@@ -101,15 +139,23 @@ class RideState extends Equatable {
     best: best ?? this.best,
     isRecord: isRecord ?? this.isRecord,
     showHint: showHint ?? this.showHint,
-    rocket: rocket ?? this.rocket,
-    shield: shield ?? this.shield,
-    slow: slow ?? this.slow,
-    magnet: magnet ?? this.magnet,
-    car: car ?? this.car,
+    effects: effects ?? this.effects,
     kmh: kmh ?? this.kmh,
     canBoost: canBoost ?? this.canBoost,
     boosts: boosts ?? this.boosts,
     maxKmh: maxKmh ?? this.maxKmh,
+    comboSeg: comboSeg ?? this.comboSeg,
+    comboUpId: comboUpId ?? this.comboUpId,
+    comboLostId: comboLostId ?? this.comboLostId,
+    bannerCombo: bannerCombo ?? this.bannerCombo,
+    tip: tip ?? this.tip,
+    tipId: tipId ?? this.tipId,
+    tutorialStep: tutorialStep ?? this.tutorialStep,
+    prevBest: prevBest ?? this.prevBest,
+    bestStreak: bestStreak ?? this.bestStreak,
+    rank: rank ?? this.rank,
+    missionsDone: missionsDone ?? this.missionsDone,
+    offer: offer ?? this.offer,
   );
 
   @override
@@ -122,11 +168,7 @@ class RideState extends Equatable {
     junctions,
     banner,
     bannerId,
-    rocket,
-    shield,
-    slow,
-    magnet,
-    car,
+    effects,
     kmh,
     canBoost,
     boosts,
@@ -137,5 +179,33 @@ class RideState extends Equatable {
     best,
     isRecord,
     showHint,
+    comboSeg,
+    comboUpId,
+    comboLostId,
+    bannerCombo,
+    tip,
+    tipId,
+    tutorialStep,
+    prevBest,
+    bestStreak,
+    rank,
+    missionsDone,
+    offer,
   ];
+}
+
+/// One timed gift on the HUD: how much of its time is left, and whether it is about to end.
+class EffectTimer extends Equatable {
+  const EffectTimer(this.kind, this.left, {this.ending = false});
+
+  final GiftKind kind;
+
+  /// 0..1, in steps of 1/20 so the HUD rebuilds only now and then. A rocket stays at 0 until the next split.
+  final double left;
+
+  /// The last [RideCubit.endingSeconds] s: the chip blinks.
+  final bool ending;
+
+  @override
+  List<Object?> get props => [kind, left, ending];
 }

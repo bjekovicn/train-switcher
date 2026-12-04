@@ -1,0 +1,245 @@
+name: Android Release Build
+
+# Manual release: Actions → Android Release Build → Run workflow, pick the Play track.
+# Secrets: ANDROID_KEYSTORE_B64, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, ANDROID_STORE_PASSWORD,
+# GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64 (only for a deploy), GUIDELINES_TOKEN (already used by ci) and
+# ADMOB_ENV_JSON (the content of config/env.json with the real AdMob IDs; without it the build has Google's test ads).
+# google-services.json is committed, so it is not a secret here.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "App version (e.g. 1.0.1). Leave empty to use pubspec.yaml"
+        required: false
+        type: string
+      run_checks:
+        description: "Run analyze and tests before release build"
+        required: true
+        default: true
+        type: boolean
+      deploy_to_play:
+        description: "Deploy to Google Play"
+        required: true
+        default: "skip"
+        type: choice
+        options:
+          - skip
+          - internal
+          - closed-testing
+          - open-testing
+          - production
+      release_status:
+        description: "Play release status (draft until the app's first release is published in Play Console)"
+        required: true
+        default: "completed"
+        type: choice
+        options:
+          - completed
+          - draft
+
+permissions:
+  contents: read
+
+jobs:
+  quality-checks:
+    if: ${{ github.event.inputs.run_checks == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      # flutter-guidelines is private: the submodule needs GUIDELINES_TOKEN (same as ci.yml).
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          submodules: true
+          token: ${{ secrets.GUIDELINES_TOKEN }}
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Run code generation
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Check architecture rules
+        run: ./guidelines/tool/check_rules.sh
+
+      - name: Analyze project
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+  build-android-release:
+    runs-on: ubuntu-latest
+    outputs:
+      build_number: ${{ steps.build_meta.outputs.build_number }}
+      version: ${{ steps.build_meta.outputs.version }}
+    env:
+      # versionCode = run number + offset. Default 1, so the first CI build (2) is above a manually
+      # uploaded 1.0.0+1. Raise the repository variable ANDROID_BUILD_NUMBER_OFFSET if Play reports
+      # that the version code is already used.
+      BUILD_NUMBER_OFFSET: ${{ vars.ANDROID_BUILD_NUMBER_OFFSET || '1' }}
+      ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+      ADMOB_ENV_JSON: ${{ secrets.ADMOB_ENV_JSON }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          submodules: true
+          token: ${{ secrets.GUIDELINES_TOKEN }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Resolve version and build number
+        id: build_meta
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          BUILD_NUMBER=$((GITHUB_RUN_NUMBER + BUILD_NUMBER_OFFSET))
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "Using build number: $BUILD_NUMBER"
+
+          if [ -n "$INPUT_VERSION" ]; then
+            VERSION="$INPUT_VERSION"
+          else
+            VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//;s/+.*//')
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Using version: $VERSION"
+
+      - name: Validate required secrets
+        shell: bash
+        run: |
+          for var in ANDROID_KEYSTORE_B64 ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD ANDROID_STORE_PASSWORD; do
+            if [ -z "${!var}" ]; then
+              echo "Missing required secret: $var" && exit 1
+            fi
+          done
+
+      # android/app/build.gradle.kts reads android/key.properties; storeFile is relative to android/app.
+      - name: Restore signing files
+        shell: bash
+        run: |
+          echo "$ANDROID_KEYSTORE_B64" | base64 --decode > android/app/upload-keystore.jks
+          cat > android/key.properties <<PROPS
+          storePassword=$ANDROID_STORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=upload-keystore.jks
+          PROPS
+
+      # AdMob IDs (config/env.json is never committed). A production build must have the real ones.
+      - name: Restore AdMob IDs
+        shell: bash
+        env:
+          DEPLOY_TO_PLAY: ${{ github.event.inputs.deploy_to_play }}
+        run: |
+          if [ -n "$ADMOB_ENV_JSON" ]; then
+            mkdir -p config && printf '%s' "$ADMOB_ENV_JSON" > config/env.json
+          elif [ "$DEPLOY_TO_PLAY" = "production" ]; then
+            echo "Missing secret ADMOB_ENV_JSON: a production build would show Google's test ads" && exit 1
+          else
+            echo '{}' > config/env.json && echo "No ADMOB_ENV_JSON: this build shows Google's test ads"
+          fi
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Run code generation
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Build release app bundle
+        run: >
+          flutter build appbundle --release
+          --dart-define-from-file=config/env.json
+          --build-name=${{ steps.build_meta.outputs.version }}
+          --build-number=${{ steps.build_meta.outputs.build_number }}
+
+      - name: Upload app bundle artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: app-release-${{ steps.build_meta.outputs.build_number }}
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+
+  deploy-to-play:
+    needs: [quality-checks, build-android-release]
+    if: |
+      always() &&
+      github.event.inputs.deploy_to_play != 'skip' &&
+      needs.build-android-release.result == 'success' &&
+      (needs.quality-checks.result == 'success' || needs.quality-checks.result == 'skipped')
+    runs-on: ubuntu-latest
+    env:
+      GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64 }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: whatsnew
+
+      - name: Resolve Play track
+        id: play_track
+        shell: bash
+        run: |
+          case "${{ github.event.inputs.deploy_to_play }}" in
+            closed-testing) PLAY_TRACK="alpha" ;;
+            open-testing)   PLAY_TRACK="beta" ;;
+            *)              PLAY_TRACK="${{ github.event.inputs.deploy_to_play }}" ;;
+          esac
+          echo "track=$PLAY_TRACK" >> "$GITHUB_OUTPUT"
+          echo "Using Play track: $PLAY_TRACK"
+
+      - name: Download app bundle artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: app-release-${{ needs.build-android-release.outputs.build_number }}
+          path: build/
+
+      - name: Restore Google Play credentials
+        shell: bash
+        run: |
+          if [ -z "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64" ]; then
+            echo "Missing required secret: GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64"
+            exit 1
+          fi
+          echo "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64" | base64 --decode > play-service-account.json
+
+      - name: Upload to Google Play
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJson: play-service-account.json
+          packageName: com.nb.trainswitcher
+          releaseFiles: build/app-release.aab
+          releaseName: "${{ needs.build-android-release.outputs.version }} (${{ needs.build-android-release.outputs.build_number }})"
+          track: ${{ steps.play_track.outputs.track }}
+          status: ${{ github.event.inputs.release_status }}
+          whatsNewDirectory: whatsnew

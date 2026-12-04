@@ -1,0 +1,83 @@
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:games_services/games_services.dart';
+import 'package:injectable/injectable.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '/app/achievements/data/achievement_ids.dart';
+import '/app/achievements/domain/achievements_repository.dart';
+import '/app/achievements/domain/ride_achievement.dart';
+import '/app/ride/domain/ride_summary.dart';
+import '/app/stats/domain/player_stats.dart';
+import '/core/error_handling/failure.dart';
+import '/core/error_handling/failure_mapper.dart';
+
+@LazySingleton(as: AchievementsRepository)
+class AchievementsRepositoryImpl implements AchievementsRepository {
+  AchievementsRepositoryImpl(this._prefs);
+
+  static const String _prefix = 'achievements.';
+  final SharedPreferences _prefs;
+
+  bool get _android => !kIsWeb && Platform.isAndroid;
+
+  String _id(RideAchievement a) => _android ? AchievementIds.android[a] ?? '' : '';
+
+  @override
+  bool get isConfigured => _android && AchievementIds.android.values.any((id) => id.isNotEmpty);
+
+  @override
+  Future<List<RideAchievement>> report(RideSummary game, PlayerStats totals) async {
+    final List<RideAchievement> unlocked = [];
+    for (final RideAchievement a in RideAchievement.values) {
+      final int before = _prefs.getInt('$_prefix${a.name}') ?? 0;
+      final int now = math.max(before, a.progress(game, totals).clamp(0, a.goal));
+      final bool unlock = before < a.goal && now >= a.goal;
+      if (now > before) {
+        await _prefs.setInt('$_prefix${a.name}', now);
+      }
+      if (unlock) {
+        unlocked.add(a);
+      }
+      // what Play Games has not got yet (a failed send, for example offline, is sent after the next game)
+      final String id = _id(a);
+      final int sent = _prefs.getInt('$_prefix${a.name}.sent') ?? 0;
+      final bool due = a.incremental ? now > sent : now >= a.goal && sent < a.goal;
+      if (id.isEmpty || !due) {
+        continue;
+      }
+      try {
+        if (a.incremental) {
+          await GamesServices.setSteps(
+            achievement: Achievement(androidID: id, steps: now),
+          );
+        } else {
+          await GamesServices.unlock(achievement: Achievement(androidID: id));
+        }
+        await _prefs.setInt('$_prefix${a.name}.sent', now);
+      } catch (e) {
+        debugPrint('Achievement ${a.name} not sent: $e');
+      }
+    }
+    return unlocked;
+  }
+
+  @override
+  Future<Either<Failure, Unit>> show() async {
+    if (!isConfigured) {
+      return left(const Failure(FailureType.notConfigured));
+    }
+    try {
+      if (!await GamesServices.isSignedIn) {
+        await GamesServices.signIn();
+      }
+      await GamesServices.showAchievements();
+      return right(unit);
+    } catch (e) {
+      return left(FailureMapper.fromException(e, fallback: FailureType.serviceUnavailable));
+    }
+  }
+}

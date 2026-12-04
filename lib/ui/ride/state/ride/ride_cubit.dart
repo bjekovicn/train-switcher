@@ -1,27 +1,75 @@
 import 'dart:math' as math;
+import 'dart:ui' show Offset, Rect;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
+import '/app/achievements/domain/achievements_repository.dart';
+import '/app/ads/domain/ads_repository.dart';
 import '/app/audio/domain/game_sound.dart';
 import '/app/audio/domain/sound_repository.dart';
 import '/app/common/domain/game_mode.dart';
+import '/app/daily/domain/daily_mission.dart';
+import '/app/daily/domain/daily_repository.dart';
+import '/app/haptics/domain/haptics_repository.dart';
+import '/app/leaderboard/domain/leaderboard_entry.dart';
 import '/app/leaderboard/domain/leaderboard_repository.dart';
 import '/app/ride/domain/ride_event.dart';
 import '/app/ride/domain/ride_game.dart';
+import '/app/ride/domain/ride_summary.dart';
 import '/app/scores/domain/score_repository.dart';
+import '/app/settings/domain/settings_repository.dart';
+import '/app/sharing/domain/sharing_repository.dart';
+import '/app/stats/domain/player_stats.dart';
+import '/app/stats/domain/stats_repository.dart';
+import '/core/error_handling/failure.dart';
+import '/ui/ride/state/ride/ride_rank.dart';
 import '/ui/ride/state/ride/ride_state.dart';
+import '/ui/ride/state/ride/ride_tip.dart';
 
 /// Runs the ride simulation: the screen calls [tick] every frame and [tap] on a tap.
 @injectable
 class RideCubit extends Cubit<RideState> {
-  RideCubit(this._sounds, this._scores, this._leaderboard) : super(const RideState()) {
+  RideCubit(
+    this._sounds,
+    this._scores,
+    this._leaderboard,
+    this._settings,
+    this._haptics,
+    this._stats,
+    this._sharing,
+    this._daily,
+    this._achievements,
+    this._ads,
+    @factoryParam List<RideBonus>? extra,
+  ) : _extra = extra ?? const [],
+      super(const RideState()) {
     _start();
   }
 
   final SoundRepository _sounds;
   final ScoreRepository _scores;
   final LeaderboardRepository _leaderboard;
+  final SettingsRepository _settings;
+  final HapticsRepository _haptics;
+  final StatsRepository _stats;
+  final SharingRepository _sharing;
+  final DailyRepository _daily;
+  final AchievementsRepository _achievements;
+  final AdsRepository _ads;
+
+  /// A bonus for the first game only (a shield from a rewarded ad on home).
+  List<RideBonus> _extra;
+
+  /// Leaving the end screen (a full-screen ad may come first).
+  bool _leaving = false;
+
+  /// The rating window comes after a record, from this many games on.
+  static const int _reviewFromGames = 5;
+
+  /// Game time the third tutorial junction was passed (the speedometer hint stays a few seconds).
+  double? _tutorialDoneAt;
   late RideGame game;
 
   /// Junction, game time and lever position before the last tap (lever swing).
@@ -35,16 +83,33 @@ class RideCubit extends Cubit<RideState> {
   double? hurtAt;
   double _overAt = -1;
 
+  /// Seconds left of each timed gift in the last frame, for the ticks of its last seconds.
+  final Map<GiftKind, double> _fxLeft = {};
+
+  /// A timed gift blinks and ticks once a second in its last this many seconds.
+  static const double endingSeconds = 2;
+
   /// Game time of the next horn (every 18–35 s of play).
   double _hornAt = 0;
   final math.Random _rnd = math.Random();
 
   void _start() {
-    game = RideGame();
+    final bool tutorial = !_settings.tutorialDone;
+    // the daily reward's bonus goes into the next normal game (never into the tutorial)
+    final List<RideBonus> daily = tutorial ? const [] : _daily.pendingBonus;
+    if (daily.isNotEmpty) {
+      _daily.takeBonus();
+    }
+    final List<RideBonus> bonus = [...daily, if (!tutorial) ..._extra];
+    _extra = const [];
+    _leaving = false;
+    game = RideGame(tutorial: tutorial, bonus: bonus);
+    _tutorialDoneAt = null;
     lastFlip = null;
     carFlash.clear();
     served.clear();
     hurtAt = null;
+    _fxLeft.clear();
     _overAt = -1;
     _hornAt = 8 + _rnd.nextDouble() * 10;
     emit(
@@ -53,14 +118,76 @@ class RideCubit extends Cubit<RideState> {
         maxLives: game.cfg.lives,
         best: _scores.best(GameMode.ride),
         bannerId: state.bannerId,
+        tipId: state.tipId,
+        comboUpId: state.comboUpId,
+        comboLostId: state.comboLostId,
       ),
     );
+  }
+
+  /// Skip the guided junctions; they never come back unless "Replay tutorial" is chosen.
+  void skipTutorial() {
+    game.tutorial = false;
+    game.holding = null;
+    _settings.setTutorialDone(true);
+    emit(state.copyWith(tutorialStep: 0));
+  }
+
+  void share(String text) => _sharing.share(text);
+
+  /// Tutorial step 1: the sign row to tap (stage coordinates).
+  Rect? tutorialRing() {
+    final Junction? j = game.holding;
+    if (j == null || j.tut != 1) {
+      return null;
+    }
+    final double rowH = game.signRowHeight(j.arms);
+    final double by = game.cfg.trackY - 24 - (10 + rowH * j.arms);
+    final double sx = j.split - j.signLead - (game.headX - game.cfg.trainX);
+    return Rect.fromLTWH(sx - 30, by + 3 + rowH * j.need, 60, rowH + 4);
+  }
+
+  /// Where the tutorial finger taps (stage coordinates): the sign row, an empty spot, or the speedometer.
+  Offset? tutorialFinger() => switch (state.tutorialStep) {
+    1 => tutorialRing()?.centerRight.translate(-6, 0),
+    2 => const Offset(80, 300),
+    4 => const Offset(650, 100),
+    _ => null,
+  };
+
+  /// A tip the first time ever ([always]: every time).
+  RideState _tip(RideState s, RideTip tip, {bool always = false}) {
+    if (!always) {
+      if (_settings.tipSeen(tip.name)) {
+        return s;
+      }
+      _settings.markTipSeen(tip.name);
+    }
+    return s.copyWith(tip: tip, tipId: s.tipId + 1);
+  }
+
+  int _tutorialStep() {
+    if (!game.tutorial) {
+      return 0;
+    }
+    final Junction? h = game.holding;
+    if (h != null) {
+      return h.tut;
+    }
+    final Junction? a = game.active;
+    if (a != null && a.tut == 3 && a.signT != null) {
+      return 3;
+    }
+    if (game.passed >= game.first + RideGame.tutorialJunctions) {
+      return 4;
+    }
+    return 0;
   }
 
   void restart() => _start();
 
   void pause() {
-    if (!state.over) {
+    if (!state.over && !state.offer) {
       emit(state.copyWith(paused: true));
     }
   }
@@ -129,55 +256,152 @@ class RideCubit extends Cubit<RideState> {
             GiftKind.magnet => GameSound.magnet,
             GiftKind.car => GameSound.carJoin,
           });
+          _haptics.play(Haptic.gift);
         case ShieldSaved():
           _sounds.play(GameSound.shieldPop);
+          _haptics.play(Haptic.shieldSaved);
         case MagnetPulled():
           _sounds.play(GameSound.magnet);
         case TrapSprung():
           _sounds.play(GameSound.trap);
-        case RoadworksAppeared():
+        case RoadworksAppeared(:final bool bridge):
           _sounds.play(GameSound.warn);
+          next = _tip(next, bridge ? RideTip.bridge : RideTip.roadworks);
         case RideLifeLost(:final RideLifeReason reason):
           _sounds.play(reason == RideLifeReason.wrongStation ? GameSound.wrong : GameSound.crash);
+          _haptics.play(Haptic.lifeLost);
           hurtAt = game.time;
+        case ComboUp(:final int multiplier):
+          _sounds.play(GameSound.values[GameSound.combo2.index + multiplier.clamp(2, 5) - 2]);
+          _haptics.play(Haptic.combo);
+          next = next.copyWith(comboUpId: next.comboUpId + 1, bannerCombo: multiplier, bannerId: next.bannerId + 1);
+          if (multiplier == 2) {
+            next = _tip(next, RideTip.combo);
+          }
+        case ComboLost():
+          _sounds.play(GameSound.comboLost);
+          next = next.copyWith(comboLostId: next.comboLostId + 1);
+        case TutorialMiss():
+          _sounds.play(GameSound.wrong);
+          next = _tip(next, RideTip.tutorialMiss, always: true);
+        case SignSeen(:final Set<RideSight> sights):
+          for (final RideSight sight in sights) {
+            next = _tip(next, switch (sight) {
+              RideSight.gift => RideTip.gift,
+              RideSight.bait => RideTip.bait,
+              RideSight.threeTracks => RideTip.threeTracks,
+              RideSight.fourTracks => RideTip.fourTracks,
+              RideSight.tunnel => RideTip.tunnel,
+            });
+          }
         case RideBanner(:final banner):
           _sounds.play(GameSound.banner);
-          next = next.copyWith(banner: banner, bannerId: next.bannerId + 1);
+          next = next.copyWith(banner: banner, bannerCombo: 0, bannerId: next.bannerId + 1);
         case RideGameOver():
+          _haptics.play(Haptic.gameOver);
           _overAt = wallClock;
+        case RideRevived():
+          _overAt = -1;
+          _sounds.play(GameSound.gift);
       }
     }
     game.events.clear();
+    // tutorial: done once the third guided junction is behind; the speedometer hint stays 5 s more
+    if (game.tutorial && _tutorialDoneAt == null && game.passed >= game.first + RideGame.tutorialJunctions) {
+      _tutorialDoneAt = game.time;
+      _settings.setTutorialDone(true);
+    }
+    if (_tutorialDoneAt != null && game.tutorial && game.time - _tutorialDoneAt! > 5) {
+      game.tutorial = false;
+    }
     next = next.copyWith(
       score: game.score,
       lives: game.lives,
       multiplier: game.multiplier,
-      rocket: _left(game.rocketLeft, game.cfg.rocketDuration),
-      shield: _left(game.shieldLeft, game.cfg.shieldDuration),
-      slow: _left(game.slowLeft, game.cfg.slowDuration),
-      magnet: _left(game.magnetLeft, game.cfg.magnetDuration),
-      car: _carLeft(),
+      comboSeg: game.multiplier >= game.cfg.comboMax ? game.cfg.comboEvery : game.streak % game.cfg.comboEvery,
+      tutorialStep: _tutorialStep(),
+      effects: _effects(),
       kmh: game.kmh,
       canBoost: game.canBoost,
       stageIdx: game.stageIdx,
       junctions: game.passed - game.first,
-      showHint: game.time < 9 && game.delivered == 0,
+      showHint: !game.tutorial && game.time < 9 && game.delivered == 0,
     );
     if (next != state) {
       emit(next);
     }
     if (_overAt >= 0 && wallClock - _overAt > 1.1) {
       _overAt = -2;
+      // once per game, never in the tutorial, and only with an ad ready to play
+      if (!game.tutorial && !game.revived && _ads.rewardedReady) {
+        emit(state.copyWith(offer: true));
+      } else {
+        _finish();
+      }
+    }
+  }
+
+  // Every timed gift that runs now, in a fixed order. One soft tick when the time left passes 2 s and 1 s.
+  List<EffectTimer> _effects() {
+    final ExtraCar? ex = game.extra;
+    final bool carOn = ex != null && !ex.leaving && ex.delivering == null;
+    final List<(GiftKind, double?, double)> all = [
+      (GiftKind.rocket, game.rocket ? game.rocketLeft : null, game.cfg.rocketDuration),
+      (GiftKind.shield, game.shield ? game.shieldLeft : null, game.cfg.shieldDuration),
+      (GiftKind.slow, game.slow ? game.slowLeft : null, game.cfg.slowDuration),
+      (GiftKind.magnet, game.magnet ? game.magnetLeft : null, game.cfg.magnetDuration),
+      (GiftKind.car, carOn ? math.max(0.0, ex.until - game.time) : null, game.cfg.carDuration),
+    ];
+    final List<EffectTimer> out = [];
+    for (final (GiftKind kind, double? left, double total) in all) {
+      final double? prev = _fxLeft[kind];
+      if (left != null && prev != null && left > 0 && left.ceil() < prev.ceil() && left.ceil() <= endingSeconds) {
+        _sounds.play(GameSound.tick);
+      }
+      if (left == null) {
+        _fxLeft.remove(kind);
+        continue;
+      }
+      _fxLeft[kind] = left;
+      out.add(EffectTimer(kind, _left(left, total), ending: left <= endingSeconds));
+    }
+    return out;
+  }
+
+  /// "Continue with 1 life": a rewarded ad, then the same game goes on (combo from zero, a short shield).
+  Future<void> acceptContinue() async {
+    if (!state.offer) {
+      return;
+    }
+    emit(state.copyWith(offer: false));
+    final bool earned = await _ads.showRewarded();
+    if (isClosed) {
+      return;
+    }
+    if (earned && game.revive()) {
+      emit(state.copyWith(paused: false));
+    } else {
       _finish();
     }
   }
 
-  double _carLeft() {
-    final ExtraCar? ex = game.extra;
-    if (ex == null || ex.leaving || ex.delivering != null) {
-      return 0;
+  void declineContinue() {
+    if (state.offer) {
+      emit(state.copyWith(offer: false));
+      _finish();
     }
-    return _left(ex.until - game.time, game.cfg.carDuration);
+  }
+
+  /// Leaves the end screen ([next]: play again or the menu); a full-screen ad comes first when one is due.
+  Future<void> leave(void Function() next) async {
+    if (_leaving) {
+      return;
+    }
+    _leaving = true;
+    await _ads.showInterstitialIfDue(games: _stats.stats.games);
+    if (!isClosed) {
+      next();
+    }
   }
 
   /// A tap on the speedometer.
@@ -197,17 +421,77 @@ class RideCubit extends Cubit<RideState> {
   }
 
   Future<void> _finish() async {
+    final int prevBest = _scores.best(GameMode.ride);
     final bool record = (await _scores.submit(GameMode.ride, game.score)).getOrElse((_) => false);
+    final RideSummary summary = game.summary;
+    await _stats.record(PlayerStats.ofGame(summary));
+    await _ads.gameEnded();
+    final List<DailyMission> missions = await _daily.recordGame(summary);
+    // achievements go out at the end of a game, never during a ride; Google shows its own popup
+    _achievements.report(summary, _stats.stats);
     // Sent now, or kept and sent when the internet is back; the game never waits for it.
-    _leaderboard.submit(score: game.score, topKmh: game.maxKmh);
+    final Future<void> sent = _leaderboard.submit(score: game.score, topKmh: game.maxKmh);
     emit(
       state.copyWith(
         over: true,
+        paused: false,
         loss: game.lastLoss,
         isRecord: record,
         best: _scores.best(GameMode.ride),
+        prevBest: prevBest,
+        bestStreak: game.bestStreak,
         maxKmh: game.maxKmh,
+        missionsDone: missions,
+        rank: RideRank(status: record && _leaderboard.isConfigured ? RankStatus.waiting : RankStatus.none),
       ),
     );
+    if (!record) {
+      return;
+    }
+    _haptics.play(Haptic.record);
+    if (_stats.stats.games >= _reviewFromGames) {
+      Future<void>.delayed(const Duration(milliseconds: 2600), _sharing.askForReview);
+    }
+    if (_leaderboard.isConfigured) {
+      final RideRank rank = await _rankAfter(sent, game.score);
+      if (!isClosed && state.over) {
+        emit(state.copyWith(rank: rank));
+      }
+    }
+  }
+
+  /// Where [score] stands on the all-time list once it is sent (at most a few seconds of waiting).
+  Future<RideRank> _rankAfter(Future<void> sent, int score) async {
+    await sent.timeout(const Duration(seconds: 3), onTimeout: () {});
+    final rows = await _leaderboard.top().timeout(
+      const Duration(seconds: 4),
+      onTimeout: () => left(const Failure(FailureType.network)),
+    );
+    return rows.fold((_) => const RideRank(status: RankStatus.offline), (top) {
+      final RideRank rank = rankIn(top.entries, score);
+      final LeaderboardEntry? me = top.me;
+      // outside the top 20: Play Games knows the exact place of this score once it is the player's best
+      if (rank.status == RankStatus.belowList && top.meBelow && me != null && me.score == score && me.rank > 0) {
+        return RideRank(status: RankStatus.ranked, rank: me.rank);
+      }
+      return rank;
+    });
+  }
+
+  /// Rank of [score] in [list] (best first), and the points to the place above.
+  static RideRank rankIn(List<LeaderboardEntry> list, int score) {
+    if (list.isEmpty) {
+      return const RideRank(status: RankStatus.offline);
+    }
+    int i = list.indexWhere((e) => e.isMe);
+    if (i < 0) {
+      // not loaded yet: place it by points (a tie keeps the earlier score ahead)
+      i = list.where((e) => e.score >= score).length;
+      if (i >= list.length) {
+        return RideRank(status: RankStatus.belowList, rank: list.last.rank, behind: list.last.score - score);
+      }
+    }
+    final int rank = i < list.length && list[i].isMe ? list[i].rank : (i == 0 ? 1 : list[i - 1].rank + 1);
+    return RideRank(status: RankStatus.ranked, rank: rank, behind: i == 0 ? null : list[i - 1].score - score);
   }
 }

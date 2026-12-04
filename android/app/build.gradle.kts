@@ -2,6 +2,7 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -20,12 +21,20 @@ if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
 
+// AdMob app ID: ADMOB_APP_ID in config/env.json (never committed), else Google's test app ID.
+val envFile = rootProject.file("../config/env.json")
+val admobAppId =
+    (if (envFile.exists()) (groovy.json.JsonSlurper().parse(envFile) as Map<*, *>)["ADMOB_APP_ID"] as String? else null)
+        ?.takeIf { it.isNotBlank() } ?: "ca-app-pub-3940256099942544~3347511713"
+
 android {
     namespace = "com.nb.trainswitcher"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // flutter_local_notifications (daily reminder) needs library desugaring
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -42,6 +51,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["admobAppId"] = admobAppId
     }
 
     signingConfigs {
@@ -71,4 +81,10 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Play Games leaderboard read in MainActivity (same version as the games_services plugin uses)
+    implementation("com.google.android.gms:play-services-games-v2:21.0.0")
 }

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '/app/ads/domain/ads_repository.dart';
 import '/core/config/app_routes.dart';
 import '/core/config/dependencies_config.dart';
 import '/core/config/firebase_config.dart';
@@ -13,6 +14,7 @@ import '/ui/ride/screens/ride_screen.dart';
 import '/ui/settings/screens/settings_screen.dart';
 import '/ui/shared/state/settings/settings_cubit.dart';
 import '/ui/shared/state/settings/settings_state.dart';
+import '/ui/stats/screens/stats_screen.dart';
 import '/ui/suggestions/screens/suggestions_screen.dart';
 
 Future<void> main() async {
@@ -23,6 +25,8 @@ Future<void> main() async {
   await configureFirebase();
   await configureDependencies();
   runApp(const TrainSwitcherApp());
+  // consent first (UMP), over the home screen; ads load only when it allows them
+  getIt<AdsRepository>().initialize();
 }
 
 class TrainSwitcherApp extends StatelessWidget {
@@ -49,6 +53,7 @@ class TrainSwitcherApp extends StatelessWidget {
             AppRoutes.info: (_) => const InfoScreen(),
             AppRoutes.suggestions: (_) => const SuggestionsScreen(),
             AppRoutes.settings: (_) => const SettingsScreen(),
+            AppRoutes.stats: (_) => const StatsScreen(),
             // The endless mode is hidden for the first release; its code stays in the repo.
             // AppRoutes.endless: (_) => const EndlessScreen(),
           },
