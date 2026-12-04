@@ -2,6 +2,7 @@ import '/app/common/domain/game_banner.dart';
 import '/app/common/domain/train_color.dart';
 import '/app/endless/domain/endless_config.dart';
 import '/app/ride/domain/ride_config.dart';
+import '/app/ride/domain/ride_event.dart';
 import '/core/gen/l10n/app_localizations.dart';
 
 extension GameTexts on AppLocalizations {
@@ -28,6 +29,16 @@ extension GameTexts on AppLocalizations {
     GameBanner.shield => bannerShield,
     GameBanner.slowMotion => bannerSlowMotion,
     GameBanner.magnet => bannerMagnet,
+  };
+
+  /// Name of a timed gift, for screen readers on its HUD timer.
+  String giftName(GiftKind g) => switch (g) {
+    GiftKind.life => extraLife,
+    GiftKind.rocket => bannerRocket,
+    GiftKind.shield => bannerShield,
+    GiftKind.slow => bannerSlowMotion,
+    GiftKind.magnet => bannerMagnet,
+    GiftKind.car => bannerExtraCar,
   };
 
   String endlessLevel(EndlessLevel l) => switch (l) {

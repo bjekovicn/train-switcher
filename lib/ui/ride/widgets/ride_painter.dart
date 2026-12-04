@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '/app/common/domain/score_effect.dart';
 import '/app/common/domain/vec.dart';
 import '/app/ride/domain/ride_config.dart';
-import '/app/ride/domain/ride_event.dart';
 import '/app/ride/domain/ride_game.dart';
 import '/core/theme/app_colors.dart';
+import '/ui/ride/widgets/gift_icon_paint.dart';
 import '/ui/shared/extensions/train_color_values.dart';
 import '/ui/shared/widgets/painting/effect_paint.dart';
 import '/ui/shared/widgets/painting/lever_paint.dart';
@@ -52,6 +52,9 @@ class RidePainter extends CustomPainter {
 
   RideConfig get cfg => game.cfg;
 
+  /// Colour of the near hills and the plain this frame (set by the background, used by the rivers).
+  late Color _nearHill;
+
   /// The scene is drawn this far past each edge of the stage, so it fills the whole screen when the screen is wider
   /// (or taller) than the stage, and nothing (a new car, a rail) is cut off at the stage edge.
   static const double _overscan = 200;
@@ -92,8 +95,8 @@ class RidePainter extends CustomPainter {
     _tunnels(canvas, camX - _overscan, size.width + 2 * _overscan);
     _rocketGlow(canvas);
     _magnetFx(canvas);
+    _shieldBubble(canvas); // under the train, so the cars stay sharp inside the field
     _train(canvas);
-    _shieldBubble(canvas);
     _extraCarRing(canvas);
     if (act != null && !inTunnel) {
       final (int, double, int)? f = lastFlip != null && lastFlip!.$1 == act.index ? lastFlip : null;
@@ -114,27 +117,80 @@ class RidePainter extends CustomPainter {
   double _fade(bool on, double left, double from, double fadeIn) =>
       on ? math.min(1, math.min(left / 0.6, (game.time - from) / fadeIn)) : 0;
 
-  // Shield: a soft blue bubble around the whole train; it blinks in its last second, then it is gone.
+  // Shield: an energy capsule that hugs the train along the curve, with a bright rim, a faint
+  // honeycomb, a light sweep from the back to the front and a brighter bow at the locomotive. It
+  // swells a little when taken and flickers in its last second, then it is gone.
   void _shieldBubble(Canvas canvas) {
     final double fade = _fade(game.shield, game.shieldLeft, game.shieldFrom, 0.3);
     if (fade <= 0) {
       return;
     }
     final double a = fade * (game.shieldLeft < 1.2 ? 0.4 + 0.6 * math.cos(now * 10).abs() : 1);
+    final double grow = math.min(1, (game.time - game.shieldFrom) / 0.35);
+    final double r = 24 * (1 + 0.25 * (1 - grow) * (1 - grow));
     final List<TrackPoint> pos = game.carPositions();
+    final double hl = cfg.carLength / 2 + 9;
     final TrackPoint h = pos.first;
     final TrackPoint t = pos.last;
-    final double rx = math.sqrt(math.pow(h.x - t.x, 2) + math.pow(h.y - t.y, 2)) / 2 + 26;
-    final double ry = 22 + math.sin(now * 3) * 1.5;
+    final List<Offset> pts = [
+      Offset(h.x + math.cos(h.angle) * hl, h.y + math.sin(h.angle) * hl),
+      for (final TrackPoint p in pos) Offset(p.x, p.y),
+      Offset(t.x - math.cos(t.angle) * hl, t.y - math.sin(t.angle) * hl),
+    ];
+    final Path line = Path()..addPolygon(pts, false);
+    final Rect box = line.getBounds().inflate(r + 6);
+    Paint band(Color c, double width, [double alpha = 1]) => PaintKit.stroke(c, width, alpha);
     canvas
-      ..save()
-      ..translate((h.x + t.x) / 2, (h.y + t.y) / 2)
-      ..rotate(math.atan2(h.y - t.y, h.x - t.x));
-    final Rect oval = Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2);
+      ..drawPath(
+        line,
+        PaintKit.glow(colors.shield.withValues(alpha: 0.7 * a), 7)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2 * r + 3
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      )
+      ..saveLayer(box, Paint()..color = colors.light.withValues(alpha: a))
+      // the rim, then the inside over it
+      ..drawPath(line, band(colors.shieldLight, 2 * r + 3, 0.95))
+      ..drawPath(line, band(colors.shield, 2 * r - 1, 0.32)..blendMode = BlendMode.src);
+    // honeycomb and the light sweep stay inside the capsule
+    const double hs = 7;
+    final double hw = hs * math.sqrt(3);
+    final double off = (game.time * 18) % hw;
+    final Path hex = Path();
+    int row = 0;
+    for (double y = box.top - hs; y < box.bottom + hs; y += hs * 1.5, row++) {
+      for (double x = box.left - hw - off + (row.isOdd ? hw / 2 : 0); x < box.right + hw; x += hw) {
+        hex.addPolygon([
+          for (int k = 0; k < 6; k++)
+            Offset(x + hs * math.cos(math.pi / 6 + k * math.pi / 3), y + hs * math.sin(math.pi / 6 + k * math.pi / 3)),
+        ], true);
+      }
+    }
+    canvas.drawPath(hex, PaintKit.stroke(colors.shieldLight, 1.2, 0.5)..blendMode = BlendMode.srcATop);
+    final double sx = box.left + ((game.time * 1.1) % 1.6) * box.width - 0.3 * box.width;
     canvas
-      ..drawOval(oval, PaintKit.fill(colors.shield, 0.16 * a))
-      ..drawOval(oval, PaintKit.stroke(colors.shieldLight, 2, 0.85 * a))
-      ..drawArc(oval.deflate(5), math.pi * 1.15, math.pi * 0.25, false, PaintKit.stroke(colors.light, 2.5, 0.6 * a))
+      ..drawRect(
+        box,
+        Paint()
+          ..blendMode = BlendMode.srcATop
+          ..shader = LinearGradient(
+            colors: [
+              colors.light.withValues(alpha: 0),
+              colors.light.withValues(alpha: 0.45),
+              colors.light.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromLTRB(sx - 40, box.top, sx + 40, box.bottom)),
+      )
+      ..drawCircle(
+        pts.first,
+        r + 6,
+        Paint()
+          ..blendMode = BlendMode.srcATop
+          ..shader = RadialGradient(
+            colors: [colors.shieldLight.withValues(alpha: 0.55), colors.shieldLight.withValues(alpha: 0)],
+          ).createShader(Rect.fromCircle(center: pts.first, radius: r + 6)),
+      )
       ..restore();
   }
 
@@ -206,119 +262,9 @@ class RidePainter extends CustomPainter {
         ..drawRRect(box, PaintKit.glow(colors.accent.withValues(alpha: 0.8 * a), 10))
         ..drawRRect(box, PaintKit.fill(colors.button, a))
         ..drawRRect(box, PaintKit.stroke(colors.accent, 2.4, a));
-      switch (g.kind) {
-        case GiftKind.life:
-          final Path heart = Path()
-            ..moveTo(0, 5.2)
-            ..cubicTo(-9.4, -1, -6.3, -9.4, 0, -4.2)
-            ..cubicTo(6.3, -9.4, 9.4, -1, 0, 5.2);
-          canvas.drawPath(heart, PaintKit.fill(colors.danger, a));
-        case GiftKind.rocket:
-          _rocketIcon(canvas, a);
-        case GiftKind.shield:
-          _shieldIcon(canvas, a);
-        case GiftKind.slow:
-          _hourglassIcon(canvas, a);
-        case GiftKind.magnet:
-          _magnetIcon(canvas, a);
-        case GiftKind.car:
-          _carIcon(canvas, a);
-      }
+      paintGiftIcon(canvas, colors, g.kind, a);
       canvas.restore();
     }
-  }
-
-  void _rocketIcon(Canvas canvas, double a) {
-    canvas
-      ..save()
-      ..rotate(math.pi / 4)
-      ..scale(0.85);
-    final Path flame = Path()
-      ..moveTo(-3, 6)
-      ..lineTo(0, 12)
-      ..lineTo(3, 6)
-      ..close();
-    final Path body = Path()
-      ..moveTo(0, -10)
-      ..quadraticBezierTo(5, -4, 4, 6)
-      ..lineTo(-4, 6)
-      ..quadraticBezierTo(-5, -4, 0, -10)
-      ..close();
-    final Path fins = Path()
-      ..moveTo(-4, 2)
-      ..lineTo(-7, 7)
-      ..lineTo(-4, 6)
-      ..close()
-      ..moveTo(4, 2)
-      ..lineTo(7, 7)
-      ..lineTo(4, 6)
-      ..close();
-    canvas
-      ..drawPath(flame, PaintKit.fill(colors.trainOrange, a))
-      ..drawPath(body, PaintKit.fill(colors.text, a))
-      ..drawCircle(const Offset(0, -2), 2, PaintKit.fill(colors.trainBlue, a))
-      ..drawPath(fins, PaintKit.fill(colors.danger, a))
-      ..restore();
-  }
-
-  void _shieldIcon(Canvas canvas, double a) {
-    final Path outer = Path()
-      ..moveTo(0, -9)
-      ..lineTo(8, -6)
-      ..quadraticBezierTo(8, 5, 0, 10)
-      ..quadraticBezierTo(-8, 5, -8, -6)
-      ..close();
-    final Path shine = Path()
-      ..moveTo(0, -6)
-      ..lineTo(5, -4)
-      ..quadraticBezierTo(5, 3, 0, 7)
-      ..close();
-    canvas
-      ..drawPath(outer, PaintKit.fill(colors.shield, a))
-      ..drawPath(shine, PaintKit.fill(colors.shieldLight, a));
-  }
-
-  void _hourglassIcon(Canvas canvas, double a) {
-    final Path glass = Path()
-      ..moveTo(-5, -7.5)
-      ..lineTo(5, -7.5)
-      ..lineTo(0.8, 0)
-      ..lineTo(5, 7.5)
-      ..lineTo(-5, 7.5)
-      ..lineTo(-0.8, 0)
-      ..close();
-    final Path sand = Path()
-      ..moveTo(-3, -5.5)
-      ..lineTo(3, -5.5)
-      ..lineTo(0, -1)
-      ..close()
-      ..moveTo(-4, 7)
-      ..lineTo(4, 7)
-      ..lineTo(0, 3)
-      ..close();
-    canvas
-      ..drawRect(const Rect.fromLTWH(-7, -10, 14, 2.5), PaintKit.fill(colors.hourglass, a))
-      ..drawRect(const Rect.fromLTWH(-7, 7.5, 14, 2.5), PaintKit.fill(colors.hourglass, a))
-      ..drawPath(glass, PaintKit.stroke(colors.shieldLight, 1.6, a))
-      ..drawPath(sand, PaintKit.fill(colors.shield, a));
-  }
-
-  // Extra car: a little green car with a plus.
-  void _carIcon(Canvas canvas, double a) {
-    canvas
-      ..drawRRect(PaintKit.rr(-9, -5, 18, 10, 3), PaintKit.fill(colors.success, a))
-      ..drawCircle(const Offset(-5, 6), 2.2, PaintKit.fill(colors.coupler, a))
-      ..drawCircle(const Offset(5, 6), 2.2, PaintKit.fill(colors.coupler, a))
-      ..drawLine(
-        const Offset(-3.5, 0),
-        const Offset(3.5, 0),
-        PaintKit.stroke(colors.text, 2, a)..strokeCap = StrokeCap.round,
-      )
-      ..drawLine(
-        const Offset(0, -3.5),
-        const Offset(0, 3.5),
-        PaintKit.stroke(colors.text, 2, a)..strokeCap = StrokeCap.round,
-      );
   }
 
   // The extra car rides with a ring in its colour; it blinks while it is about to leave.
@@ -340,18 +286,6 @@ class RidePainter extends CustomPainter {
       ..drawRRect(PaintKit.rr(-17, -13, 34, 26, 9), PaintKit.glow(col.withValues(alpha: 0.5 * blink), 6))
       ..drawRRect(PaintKit.rr(-17, -13, 34, 26, 9), PaintKit.stroke(col, 2, blink * (0.5 + 0.5 * (1 - k))))
       ..restore();
-  }
-
-  void _magnetIcon(Canvas canvas, double a) {
-    final Path shoe = Path()
-      ..moveTo(-5.5, -9)
-      ..lineTo(-5.5, 1)
-      ..arcTo(Rect.fromCircle(center: const Offset(0, 1), radius: 5.5), math.pi, -math.pi, false)
-      ..lineTo(5.5, -9);
-    canvas
-      ..drawPath(shoe, PaintKit.stroke(colors.magnet, 5.5, a)..strokeCap = StrokeCap.butt)
-      ..drawLine(const Offset(-5.5, -10), const Offset(-5.5, -6), PaintKit.stroke(colors.moon, 5.5, a))
-      ..drawLine(const Offset(5.5, -10), const Offset(5.5, -6), PaintKit.stroke(colors.moon, 5.5, a));
   }
 
   // Rocket: a golden glow under the train, and speed lines across the screen.
@@ -460,6 +394,7 @@ class RidePainter extends CustomPainter {
 
     final Color farHill = Color.lerp(s0.$2, s1.$2, e)!;
     final Color nearHill = Color.lerp(s0.$3, s1.$3, e)!;
+    _nearHill = nearHill;
     // far mountains with snow caps, clouds and a few birds, all standing still (no flicker)
     _mountains(canvas, size, Color.lerp(sky, farHill, 0.55)!, day);
     _clouds(canvas, size, night);
@@ -698,43 +633,112 @@ class RidePainter extends CustomPainter {
   void _rivers(Canvas canvas, double camX, double width) {
     for (final Junction j in game.junctions) {
       final double? rx = j.river;
-      if (rx != null && rx > camX - 80 && rx < camX + width + 80) {
-        _riverBand(canvas, rx);
+      if (rx != null && rx > camX - 110 && rx < camX + width + 110) {
+        _riverBand(canvas, rx, cfg.trackY - 22, cfg.trackY + 22);
         _deck(canvas, Offset(rx, cfg.trackY), 0);
       }
       if (j.drawbridge) {
         final double x = game.barrierX(j);
-        if (x < camX - 80 || x > camX + width + 80) {
+        if (x < camX - 110 || x > camX + width + 110) {
           continue;
         }
-        _riverBand(canvas, x);
+        final List<double> ys = [for (int a = 0; a < j.arms; a++) game.armY(j, a, x)];
+        _riverBand(canvas, x, ys.reduce(math.min) - 22, ys.reduce(math.max) + 22);
         for (int a = 0; a < j.arms; a++) {
           final double ang = math.atan2(game.armY(j, a, x + 0.5) - game.armY(j, a, x - 0.5), 1);
-          _deck(canvas, Offset(x, game.armY(j, a, x)), ang);
+          _deck(canvas, Offset(x, ys[a]), ang);
         }
       }
     }
   }
 
-  void _riverBand(Canvas canvas, double x) {
+  static double _smooth01(double v) {
+    final double c = v.clamp(0.0, 1.0);
+    return c * c * (3 - 2 * c);
+  }
+
+  // Centre x and width of a river at height y: it winds above and below the tracks and runs straight
+  // between [yTop] and [yBot], under the bridges. Narrow at the spring [ys], a little wider downstream.
+  (double, double) _riverAt(double x, double yTop, double yBot, double ys, double y) {
     final double w = cfg.riverWidth;
-    const double h = 400;
-    final Path p = Path()..moveTo(x - w / 2, 0);
-    for (double y = 0; y <= h; y += 10) {
-      p.lineTo(x - w / 2 + math.sin(y * 0.05 + x * 0.01) * 4, y);
+    final double seed = _hash(x.roundToDouble());
+    double m = 0;
+    double ww = w;
+    if (y < yTop) {
+      final double d = yTop - y;
+      m = (10 + 8 * seed) * math.sin(d * 0.06) * _smooth01(d / 30) * (seed < 0.5 ? 1 : -1);
+      ww = w * (0.45 + 0.55 * _smooth01((y - ys) / 60));
+    } else if (y > yBot) {
+      final double d = y - yBot;
+      m = (16 + 12 * seed) * math.sin(d * 0.035 + 0.4) * _smooth01(d / 30) * (seed < 0.5 ? -1 : 1);
+      ww = w * (1 + 0.25 * _smooth01(d / 120));
     }
-    for (double y = h; y >= 0; y -= 10) {
-      p.lineTo(x + w / 2 + math.sin(y * 0.05 + x * 0.01 + 1.3) * 4, y);
+    return (x + m, ww);
+  }
+
+  // A river (Nick, 3.12.): it springs from a little hill at the foot of the slope (drawn with the
+  // track, so it never slides against the background), winds down, runs straight under every track it
+  // crosses and flows off the bottom of the screen.
+  void _riverBand(Canvas canvas, double x, double yTop, double yBot) {
+    final double w = cfg.riverWidth;
+    final double ys = (yTop - 46).clamp(132.0, 176.0);
+    const double bottom = 400 + _overscan;
+    final List<Offset> left = [];
+    final List<Offset> right = [];
+    for (double y = ys; y <= bottom; y += 6) {
+      final (double cx, double ww) = _riverAt(x, yTop, yBot, ys, y);
+      left.add(Offset(cx - ww / 2 + math.sin(y * 0.05 + x * 0.01) * 2.5, y));
+      right.add(Offset(cx + ww / 2 + math.sin(y * 0.05 + x * 0.01 + 1.3) * 2.5, y));
     }
-    p.close();
-    canvas.drawPath(p, PaintKit.fill(colors.water));
+    Path band(double grow) => Path()
+      ..addPolygon([
+        for (final Offset p in left) p.translate(-grow, 0),
+        for (final Offset p in right.reversed) p.translate(grow, 0),
+      ], true);
+    // the hill it comes out of: lighter on top, melting into the plain below
+    final Path hill = Path()
+      ..moveTo(x - 100, ys + 24)
+      ..cubicTo(x - 55, ys - 38, x + 45, ys - 44, x + 105, ys + 24)
+      ..close();
+    canvas
+      ..drawPath(
+        hill,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [PaintKit.shade(colors, _nearHill, 0.08), _nearHill],
+          ).createShader(Rect.fromLTRB(x - 100, ys - 34, x + 105, ys + 24)),
+      )
+      // banks a shade darker, then the water
+      ..drawPath(band(3), PaintKit.fill(PaintKit.shade(colors, _nearHill, -0.25)))
+      ..drawPath(band(0), PaintKit.fill(colors.water))
+      // the spring: a dark mouth with rocks
+      ..drawArc(
+        Rect.fromCenter(center: Offset(x, ys + 2), width: w * 0.68, height: 14),
+        math.pi,
+        math.pi,
+        true,
+        PaintKit.fill(PaintKit.shade(colors, _nearHill, -0.45)),
+      );
+    for (final (double dx, double dy, double r) in [
+      (-w * 0.36, 4.0, 4.5),
+      (w * 0.38, 5.0, 4.0),
+      (-w * 0.22, 9.0, 3.0),
+      (w * 0.26, 10.0, 3.2),
+    ]) {
+      canvas.drawCircle(Offset(x + dx, ys + dy), r, PaintKit.fill(colors.rock));
+    }
+    // ripples drift downstream along the bends
     final Paint ripple = PaintKit.stroke(colors.waterLight, 1.6, 0.5);
-    for (int k = 0; k < 7; k++) {
-      final double y = (k * 61 + now * 26) % (h + 20) - 10;
+    final double span = bottom - ys;
+    for (int k = 0; k < 9; k++) {
+      final double y = ys + 14 + (k * 61 + now * 26) % span;
+      final double c = _riverAt(x, yTop, yBot, ys, y).$1;
       canvas.drawPath(
         Path()
-          ..moveTo(x - 6, y)
-          ..quadraticBezierTo(x, y - 3, x + 6, y),
+          ..moveTo(c - 6, y)
+          ..quadraticBezierTo(c, y - 3, c + 6, y),
         ripple,
       );
     }
@@ -939,9 +943,10 @@ class RidePainter extends CustomPainter {
     final List<TrackPoint> pos = game.carPositions();
     final double hurt = hurtAt == null ? 0 : math.max(0, 1 - (now - hurtAt!) / 1.2);
     final double blink = hurt > 0 ? 0.45 + 0.55 * math.cos(now * 12).abs() : 1;
-    paintCouplers(canvas, colors, pos, 4, blink);
+    _couplings(canvas, pos, blink);
     for (int i = 0; i < pos.length; i++) {
       final bool loco = i == 0;
+      _buffers(canvas, pos[i], front: i > 0, rear: i < pos.length - 1, alpha: blink);
       final double? f = loco ? null : carFlash[i - 1];
       paintCar(
         canvas,
@@ -956,6 +961,50 @@ class RidePainter extends CustomPainter {
         stripe: loco ? colors.accent : null,
       );
     }
+  }
+
+  // Couplings: a steel drawbar with a hook pin in the middle joins every car to the one in front.
+  void _couplings(Canvas canvas, List<TrackPoint> pos, double alpha) {
+    final double reach = cfg.carLength / 2 - 4;
+    for (int i = 1; i < pos.length; i++) {
+      final TrackPoint f = pos[i - 1];
+      final TrackPoint r = pos[i];
+      final Offset a = Offset(f.x - math.cos(f.angle) * reach, f.y - math.sin(f.angle) * reach);
+      final Offset b = Offset(r.x + math.cos(r.angle) * reach, r.y + math.sin(r.angle) * reach);
+      final Offset mid = (a + b) / 2;
+      canvas
+        ..drawLine(a, b, PaintKit.stroke(colors.coupler, 6, alpha))
+        ..drawLine(a, b, PaintKit.stroke(colors.couplerSteel, 3, alpha))
+        ..drawCircle(mid, 3.4, PaintKit.fill(colors.coupler, alpha))
+        ..drawCircle(mid, 1.9, PaintKit.fill(colors.couplerPin, alpha));
+    }
+  }
+
+  // Buffers: two round steel pads at each coupled end of a car, peeking out of the body (drawn under it).
+  void _buffers(Canvas canvas, TrackPoint p, {required bool front, required bool rear, required double alpha}) {
+    final double hl = cfg.carLength / 2;
+    final double y = cfg.carWidth / 2 * 0.52;
+    canvas
+      ..save()
+      ..translate(p.x, p.y)
+      ..rotate(p.angle);
+    for (final (bool on, double e) in [(front, hl), (rear, -hl)]) {
+      if (!on) {
+        continue;
+      }
+      for (final double side in const [-1, 1]) {
+        canvas
+          ..drawRRect(
+            PaintKit.rr(e > 0 ? e - 3 : e - 2.5, side * y - 3, 5.5, 6, 2),
+            PaintKit.fill(colors.coupler, alpha),
+          )
+          ..drawRRect(
+            PaintKit.rr(e > 0 ? e - 1 : e - 1.5, side * y - 2, 2.5, 4, 1),
+            PaintKit.fill(colors.couplerSteel, alpha),
+          );
+      }
+    }
+    canvas.restore();
   }
 
   void _effects(Canvas canvas) {

@@ -7,9 +7,9 @@ import '/app/ride/domain/ride_event.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/ride/state/ride/ride_cubit.dart';
 import '/ui/ride/state/ride/ride_state.dart';
+import '/ui/ride/widgets/effect_chips.dart';
 import '/ui/ride/widgets/ride_painter.dart';
 import '/ui/ride/widgets/speedometer.dart';
-import '/ui/ride/widgets/timer_bar.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/banner_pop.dart';
 import '/ui/shared/widgets/game_hud.dart';
@@ -133,29 +133,7 @@ class _RideViewState extends State<RideView> {
                     onTap: cubit.boost,
                   ),
                 ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 72,
-                  child: Column(
-                    children: [
-                      if (state.rocket > 0)
-                        TimerBar(left: state.rocket, label: context.l10n.bannerRocket, color: context.colors.accent),
-                      if (state.shield > 0)
-                        TimerBar(left: state.shield, label: context.l10n.bannerShield, color: context.colors.shield),
-                      if (state.magnet > 0)
-                        TimerBar(left: state.magnet, label: context.l10n.bannerMagnet, color: context.colors.magnet),
-                      if (state.car > 0)
-                        TimerBar(left: state.car, label: context.l10n.bannerExtraCar, color: context.colors.success),
-                      if (state.slow > 0)
-                        TimerBar(
-                          left: state.slow,
-                          label: context.l10n.bannerSlowMotion,
-                          color: context.colors.slowMotion,
-                        ),
-                    ],
-                  ),
-                ),
+                Positioned(left: 0, right: 0, top: 74, child: EffectChips(effects: state.effects)),
                 Positioned(
                   left: 0,
                   right: 0,
