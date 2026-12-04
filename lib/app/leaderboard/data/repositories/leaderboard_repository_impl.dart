@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:fpdart/fpdart.dart';
@@ -49,9 +51,10 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
         text.contains('unable to resolve host') ||
         text.contains('timed out');
     final FailureType type = offline ? FailureType.network : FailureType.serviceUnavailable;
-    // a short code the player can read out (for example "26502: ..."), the rest is in the log
-    if (e is PlatformException) {
-      return Failure(type, '${e.code}: ${e.message ?? ''}'.trim());
+    // Play Games' error code (for example "26502: ...") goes to Crashlytics, so a setup problem on a
+    // player's phone can be read in the Firebase console.
+    if (!offline && Firebase.apps.isNotEmpty) {
+      unawaited(FirebaseCrashlytics.instance.recordError(e, null, reason: 'leaderboard'));
     }
     return FailureMapper.fromException(e, fallback: type);
   }

@@ -10,7 +10,6 @@ class HomeState extends Equatable {
   const HomeState({
     this.best = 0,
     this.status = LeaderboardStatus.loading,
-    this.errorDetail,
     this.top,
     this.rewardDue,
     this.rewardDay = 0,
@@ -27,9 +26,6 @@ class HomeState extends Equatable {
 
   /// The all-time top 20 and the player's own place; null until loaded.
   final LeaderboardTop? top;
-
-  /// Why the leaderboard could not load (the Play Games error code), shown small under the message.
-  final String? errorDetail;
 
   /// Daily reward: the day waiting to be taken (shown once the tutorial game is behind), or null; the
   /// day taken today; the bonus waiting for the next game.
@@ -51,7 +47,6 @@ class HomeState extends Equatable {
     int? best,
     LeaderboardStatus? status,
     LeaderboardTop? top,
-    String? Function()? errorDetail,
     int? Function()? rewardDue,
     int? rewardDay,
     List<RideBonus>? bonus,
@@ -63,7 +58,6 @@ class HomeState extends Equatable {
     best: best ?? this.best,
     status: status ?? this.status,
     top: top ?? this.top,
-    errorDetail: errorDetail == null ? this.errorDetail : errorDetail(),
     rewardDue: rewardDue == null ? this.rewardDue : rewardDue(),
     rewardDay: rewardDay ?? this.rewardDay,
     bonus: bonus ?? this.bonus,
@@ -74,17 +68,5 @@ class HomeState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [
-    best,
-    status,
-    top,
-    errorDetail,
-    rewardDue,
-    rewardDay,
-    bonus,
-    missions,
-    stars,
-    adsOn,
-    shieldAds,
-  ];
+  List<Object?> get props => [best, status, top, rewardDue, rewardDay, bonus, missions, stars, adsOn, shieldAds];
 }

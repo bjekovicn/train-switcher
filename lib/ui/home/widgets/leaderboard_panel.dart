@@ -60,14 +60,12 @@ class LeaderboardPanel extends StatelessWidget {
                 LeaderboardStatus.offline => LeaderboardMessage(
                   icon: Icons.wifi_off_rounded,
                   text: context.l10n.lbOffline,
-                  detail: s.errorDetail,
                   action: context.l10n.retry,
                   onAction: cubit.signIn,
                 ),
                 LeaderboardStatus.unavailable => LeaderboardMessage(
                   icon: Icons.error_outline_rounded,
                   text: context.l10n.errorServiceUnavailable,
-                  detail: s.errorDetail,
                   action: context.l10n.retry,
                   onAction: cubit.signIn,
                 ),

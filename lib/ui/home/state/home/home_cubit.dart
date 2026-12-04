@@ -118,7 +118,7 @@ class HomeCubit extends Cubit<HomeState> {
       emit(state.copyWith(status: LeaderboardStatus.notConfigured));
       return;
     }
-    emit(state.copyWith(status: LeaderboardStatus.loading, errorDetail: () => null));
+    emit(state.copyWith(status: LeaderboardStatus.loading));
     final Either<Failure, Unit> r = await _leaderboard.signIn();
     if (isClosed) {
       return;
@@ -138,7 +138,7 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<void> _load() async {
-    emit(state.copyWith(status: LeaderboardStatus.loading, errorDetail: () => null));
+    emit(state.copyWith(status: LeaderboardStatus.loading));
     final Either<Failure, LeaderboardTop> r = await _leaderboard.top();
     if (isClosed) {
       return;
@@ -146,7 +146,7 @@ class HomeCubit extends Cubit<HomeState> {
     r.match(_fail, (top) => emit(state.copyWith(status: LeaderboardStatus.ready, top: top)));
   }
 
-  void _fail(Failure f) => emit(state.copyWith(status: _statusOf(f), errorDetail: () => f.details));
+  void _fail(Failure f) => emit(state.copyWith(status: _statusOf(f)));
 
   LeaderboardStatus _statusOf(Failure f) => switch (f.type) {
     FailureType.notConfigured => LeaderboardStatus.notConfigured,
