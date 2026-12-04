@@ -7,7 +7,7 @@ import '/app/ride/domain/ride_event.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/ride/state/ride/ride_cubit.dart';
 import '/ui/ride/state/ride/ride_state.dart';
-import '/ui/ride/widgets/effect_chip.dart';
+import '/ui/ride/widgets/effect_chips.dart';
 import '/ui/ride/widgets/ride_painter.dart';
 import '/ui/ride/widgets/speedometer.dart';
 import '/ui/shared/extensions/game_texts.dart';

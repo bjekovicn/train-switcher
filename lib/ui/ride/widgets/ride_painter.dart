@@ -53,7 +53,7 @@ class RidePainter extends CustomPainter {
   RideConfig get cfg => game.cfg;
 
   /// Colour of the near hills and the plain this frame (set by the background, used by the rivers).
-  Color _nearHill = const Color(0xFF356C3F);
+  late Color _nearHill;
 
   /// The scene is drawn this far past each edge of the stage, so it fills the whole screen when the screen is wider
   /// (or taller) than the stage, and nothing (a new car, a rail) is cut off at the stage edge.

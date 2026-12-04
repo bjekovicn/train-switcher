@@ -7,25 +7,6 @@ import '/ui/ride/state/ride/ride_state.dart';
 import '/ui/ride/widgets/gift_icon_paint.dart';
 import '/ui/shared/extensions/game_texts.dart';
 
-/// The timed gifts running now, side by side under the score, always in the same order.
-class EffectChips extends StatelessWidget {
-  const EffectChips({required this.effects, super.key});
-
-  final List<EffectTimer> effects;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      for (final EffectTimer e in effects)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3),
-          child: EffectChip(key: ValueKey(e.kind), effect: e),
-        ),
-    ],
-  );
-}
-
 /// One timed gift: its icon and a bar in its colour that runs out. It blinks in its last seconds.
 class EffectChip extends StatefulWidget {
   const EffectChip({required this.effect, super.key});
