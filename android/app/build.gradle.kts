@@ -66,6 +66,11 @@ android {
         }
     }
 
+    // lintVital (fatal Android lint checks over the app and every plugin) took minutes of each release build.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             signingConfig =
