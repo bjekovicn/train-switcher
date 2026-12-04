@@ -15,6 +15,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const String _musicKey = 'music';
   static const String _effectsKey = 'effects';
   static const String _languageKey = 'language';
+  static const String _vibrationKey = 'vibration';
+  static const String _tutorialKey = 'tutorialDone';
+  static const String _tipsKey = 'tipsSeen';
   final SharedPreferences _prefs;
 
   @override
@@ -35,6 +38,25 @@ class SettingsRepositoryImpl implements SettingsRepository {
   @override
   Future<Either<Failure, Unit>> setLanguageCode(String? code) =>
       _save(() => code == null ? _prefs.remove(_languageKey) : _prefs.setString(_languageKey, code));
+
+  @override
+  bool get vibrationOn => _prefs.getBool(_vibrationKey) ?? true;
+
+  @override
+  Future<Either<Failure, Unit>> setVibrationOn(bool on) => _save(() => _prefs.setBool(_vibrationKey, on));
+
+  @override
+  bool get tutorialDone => _prefs.getBool(_tutorialKey) ?? false;
+
+  @override
+  Future<Either<Failure, Unit>> setTutorialDone(bool done) => _save(() => _prefs.setBool(_tutorialKey, done));
+
+  @override
+  bool tipSeen(String key) => (_prefs.getStringList(_tipsKey) ?? const []).contains(key);
+
+  @override
+  Future<Either<Failure, Unit>> markTipSeen(String key) =>
+      _save(() => _prefs.setStringList(_tipsKey, {...?_prefs.getStringList(_tipsKey), key}.toList()));
 
   Future<Either<Failure, Unit>> _save(Future<bool> Function() write) async {
     try {

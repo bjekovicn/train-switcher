@@ -3,13 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
 import '/ui/settings/widgets/language_row.dart';
+import '/ui/settings/widgets/settings_action_row.dart';
 import '/ui/settings/widgets/settings_toggle_row.dart';
 import '/ui/shared/state/settings/settings_cubit.dart';
 import '/ui/shared/state/settings/settings_state.dart';
 import '/ui/shared/widgets/page_frame.dart';
 import '/ui/shared/widgets/panel_card.dart';
 
-/// Music, sound effects and language.
+/// Music, sound effects, vibration, language, and replaying the tutorial.
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
 
@@ -37,7 +38,24 @@ class SettingsView extends StatelessWidget {
                   onChanged: cubit.setEffects,
                 ),
                 Divider(color: context.colors.line, height: 1),
+                SettingsToggleRow(
+                  icon: Icons.vibration_rounded,
+                  label: context.l10n.settingsVibration,
+                  value: s.vibrationOn,
+                  onChanged: cubit.setVibration,
+                ),
+                Divider(color: context.colors.line, height: 1),
                 LanguageRow(code: s.languageCode, onChanged: cubit.setLanguage),
+                Divider(color: context.colors.line, height: 1),
+                SettingsActionRow(
+                  icon: Icons.school_rounded,
+                  label: context.l10n.settingsReplayTutorial,
+                  onTap: () {
+                    cubit.replayTutorial();
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(context.l10n.settingsReplayTutorialDone)));
+                  },
+                ),
               ],
             ),
           ),

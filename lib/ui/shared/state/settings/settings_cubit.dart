@@ -2,16 +2,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '/app/audio/domain/sound_repository.dart';
+import '/app/haptics/domain/haptics_repository.dart';
 import '/app/settings/domain/settings_repository.dart';
 import '/ui/shared/state/settings/settings_state.dart';
 
-/// App-wide settings: music, sound effects and language. Created once in main.dart.
+/// App-wide settings: music, sound effects, vibration and language. Created once in main.dart.
 @injectable
 class SettingsCubit extends Cubit<SettingsState> {
-  SettingsCubit(this._settings, this._sounds)
+  SettingsCubit(this._settings, this._sounds, this._haptics)
     : super(
-        SettingsState(musicOn: _settings.musicOn, effectsOn: _settings.effectsOn, languageCode: _settings.languageCode),
+        SettingsState(
+          musicOn: _settings.musicOn,
+          effectsOn: _settings.effectsOn,
+          vibrationOn: _settings.vibrationOn,
+          languageCode: _settings.languageCode,
+        ),
       ) {
+    _haptics.on = state.vibrationOn;
     _sounds
       ..musicOn = state.musicOn
       ..effectsOn = state.effectsOn
@@ -20,6 +27,7 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   final SettingsRepository _settings;
   final SoundRepository _sounds;
+  final HapticsRepository _haptics;
 
   Future<void> setMusic(bool on) async {
     _sounds.musicOn = on;
@@ -32,6 +40,18 @@ class SettingsCubit extends Cubit<SettingsState> {
     emit(state.copyWith(effectsOn: on));
     await _settings.setEffectsOn(on);
   }
+
+  Future<void> setVibration(bool on) async {
+    _haptics.on = on;
+    emit(state.copyWith(vibrationOn: on));
+    if (on) {
+      _haptics.play(Haptic.gift);
+    }
+    await _settings.setVibrationOn(on);
+  }
+
+  /// The next game starts with the guided junctions again.
+  Future<void> replayTutorial() => _settings.setTutorialDone(false);
 
   /// Null goes back to the phone's language.
   Future<void> setLanguage(String? code) async {

@@ -145,3 +145,18 @@ Prvo napravljen kao web prototip, pa prenesen u Flutter.
 - Nick je izabrao prijedlog A: dnevni pejzaž, žuti voz ide ka skretnici (bijeli krug sa strelicom) koja ga šalje na žutu stanicu, gore crvena stanica.
 - Android adaptivna ikonica (`mipmap-anydpi-v26/ic_launcher.xml`: background = nebo i brda, foreground = pruge, voz, stanice; monochrome za teme na Androidu 13+), stara `ic_launcher.png` u svim mipmap veličinama.
 - Za Play Console: `store/icon-512.png` i `store/feature-graphic.png` (1024x500, naslov fontom Fredoka).
+
+## Faza A: kombo, rekord, vibracija, tutorijal (Nick, 3.12.)
+
+- Kombo: svakih 5 tačnih stanica zaredom množilac raste do x5. Bedž sa množiocem i crticama niza stoji lijevo od poena; pri rastu iskoči uz akord (x2 do x5), pri gubitku „Kombo izgubljen“ i silazni ton. Štit čuva niz.
+- Ekran rekorda: na novi rekord konfete, fanfara i vibracija, „+N više od starog rekorda“, najveća brzina i najduži niz, pa mjesto na rang listi (sva vremena) i koliko poena fali do sljedećeg mjesta. Bez interneta piše da rezultat ide čim bude interneta. Dugme Podijeli (tekst sa poenima i brzinom).
+- Kraj partije bez rekorda: ispod poena „Do rekorda je falilo N“. Dugmad rade tek 0,8 s posle kraja, da slučajni tap ne pokrene novu partiju.
+- Ocjena u Google Playu: pita se posle novog rekorda, tek od 5. partije i najviše jednom u 30 dana.
+- Vibracija: gubitak života, kraj igre, rekord, poklon, štit koji spasi, rast komba. U postavkama se isključuje (podrazumijevano uključena).
+- Tutorijal u prvoj partiji: 3 vođena čvora sa 2 pruge, bez tunela, radova i mamaca. Na prva dva voz čeka dok poluga nije na pravoj pruzi (prsten oko reda na tabli i prst), treći igrač radi sam. Greška u tutorijalu ne oduzima život. Dugme „Preskoči uputstvo“; u postavkama „Ponovi uputstvo“.
+- Savjeti: prvi put kad se pojavi poklon, mamac, 3 ili 4 pruge, radovi, most, tunel, kombo ili greška, jednom kratak red na vrhu ekrana.
+- Statistika se već bilježi lokalno (partije, stanice, putnici, pokloni, izbjegnuti mamci, tuneli, km, vrijeme, najduži niz, najveća brzina, najdalji čvor); ekran statistike dolazi u 1.1.
+
+## Reklame (Nick, 3.12.)
+
+- Od verzije 1.1, prvo izdanje je bez reklama. Plan: nagradne (nastavak sa 1 životom jednom po partiji, dupla dnevna nagrada, start sa štitom do 3 puta dnevno) i preko cijelog ekrana najviše svaka 3. partija, najmanje 3 minuta razmaka, nikad u prvih 5 partija, bez banera.

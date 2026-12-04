@@ -36,6 +36,9 @@ game rules, values or looks.
 
 Firebase Analytics and Crashlytics (Android only) start in `core/config/firebase_config.dart`.
 | `audio` | none | every sound is synthesized in Dart and played with audioplayers |
+| `haptics` | none | vibration (package vibration), switch in settings |
+| `stats` | shared_preferences | lifetime ride statistics (screen comes in 1.1) |
+| `sharing` | shared_preferences | share a record (share_plus), ask for a review at most once in 30 days (in_app_review) |
 
 The simulations (`EndlessGame`, `RideGame` and their trains and junctions) are mutable engines
 that change every frame; they are not entities. Their config classes are immutable.
