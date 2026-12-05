@@ -74,12 +74,12 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
   }
 
   @override
-  Future<Either<Failure, Unit>> signIn() async {
+  Future<Either<Failure, Unit>> signIn({bool prompt = true}) async {
     if (!isConfigured) {
       return left(const Failure(FailureType.notConfigured));
     }
     try {
-      if (!await _signedIn()) {
+      if (prompt && !await _signedIn()) {
         await GamesServices.signIn().timeout(const Duration(seconds: 30));
       }
       if (!await _signedIn()) {
