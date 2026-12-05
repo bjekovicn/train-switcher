@@ -112,14 +112,15 @@ class HomeCubit extends Cubit<HomeState> {
   /// Google's achievements screen; false when the achievements are not set up yet.
   Future<bool> showAchievements() async => (await _achievements.show()).isRight();
 
-  /// Signs in (automatic at start, or from the button) and loads the leaderboard.
-  Future<void> signIn() async {
+  /// Signs in (automatic at start, or from the button) and loads the leaderboard. With [prompt] false (after
+  /// a game) Google's sign-in is not shown again: the list loads only when the player is already signed in.
+  Future<void> signIn({bool prompt = true}) async {
     if (!_leaderboard.isConfigured) {
       emit(state.copyWith(status: LeaderboardStatus.notConfigured));
       return;
     }
     emit(state.copyWith(status: LeaderboardStatus.loading));
-    final Either<Failure, Unit> r = await _leaderboard.signIn();
+    final Either<Failure, Unit> r = await _leaderboard.signIn(prompt: prompt);
     if (isClosed) {
       return;
     }
@@ -133,7 +134,7 @@ class HomeCubit extends Cubit<HomeState> {
     if (state.status == LeaderboardStatus.ready) {
       await _load();
     } else if (state.status != LeaderboardStatus.notConfigured) {
-      await signIn();
+      await signIn(prompt: false);
     }
   }
 

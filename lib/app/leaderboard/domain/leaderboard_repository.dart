@@ -9,9 +9,10 @@ abstract interface class LeaderboardRepository {
   /// False until the leaderboard IDs are filled in (see `leaderboard_ids.dart`).
   bool get isConfigured;
 
-  /// Signs in with the platform account (automatic; the nickname comes from that account) and sends a
-  /// score that is still waiting for the internet.
-  Future<Either<Failure, Unit>> signIn();
+  /// Signs in with the platform account (the nickname comes from that account) and sends a score that is
+  /// still waiting for the internet. With [prompt] false nothing is shown to the player: it only goes on
+  /// when the platform has already signed them in.
+  Future<Either<Failure, Unit>> signIn({bool prompt = true});
 
   /// The all-time top [count] and the signed-in player's own rank and best, also when outside the top.
   Future<Either<Failure, LeaderboardTop>> top({int count = 20});

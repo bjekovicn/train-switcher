@@ -1,7 +1,9 @@
 package com.nb.trainswitcher
 
+import android.os.Bundle
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.games.PlayGames
+import com.google.android.gms.games.PlayGamesSdk
 import com.google.android.gms.games.leaderboard.LeaderboardScore
 import com.google.android.gms.games.leaderboard.LeaderboardVariant
 import io.flutter.embedding.android.FlutterActivity
@@ -14,6 +16,13 @@ import io.flutter.plugin.common.MethodChannel
  * as soon as Play Games has them, with the real error code when it refuses.
  */
 class MainActivity : FlutterActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Play Games v2 must be initialized before any sign-in or leaderboard call (the games_services plugin
+        // does not do it); it also starts Google's automatic sign-in at launch.
+        PlayGamesSdk.initialize(this)
+        super.onCreate(savedInstanceState)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "trainswitcher/leaderboard")
