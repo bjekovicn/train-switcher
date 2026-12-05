@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:switchman/app/common/domain/difficulty_curve.dart';
+import 'package:switchman/app/common/domain/speed_curve.dart';
 import 'package:switchman/app/ride/domain/ride_config.dart';
 import 'package:switchman/app/ride/domain/ride_event.dart';
 import 'package:switchman/app/ride/domain/ride_game.dart';
@@ -141,7 +142,7 @@ void main() {
 
   test('brutal settings on every level stay fair', () {
     const RideConfig hard = RideConfig(
-      speed: DifficultyCurve(base: 230, step: 0, limit: 230),
+      speed: SpeedCurve.flat(230),
       gapTime: DifficultyCurve(base: 0, step: 0, limit: 0),
       react: DifficultyCurve(base: 1.0, step: 0, limit: 1.0),
       roadworksChance: 0.9,
@@ -187,7 +188,19 @@ void main() {
           g.update(1 / 60);
           g.events.clear();
           for (final Junction j in g.junctions) {
-            if (j.tut > 0 && (j.arms != 2 || j.gift != null || j.roadworks || j.tunnel != null)) {
+            final Gift? gift = j.gift;
+            final bool lesson = j.tut > RideGame.tutorialLeverJunctions;
+            if (j.tut > 0 &&
+                (j.arms != 2 ||
+                    j.roadworks ||
+                    j.tunnel != null ||
+                    // the first junctions teach the lever, the others carry one real gift on the right track
+                    (!lesson && gift != null) ||
+                    (lesson &&
+                        (gift == null ||
+                            gift.bait ||
+                            gift.arm != j.need ||
+                            gift.kind != RideGame.tutorialGifts[j.tut - RideGame.tutorialLeverJunctions - 1])))) {
               odd++;
             }
           }

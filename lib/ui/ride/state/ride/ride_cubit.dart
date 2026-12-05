@@ -166,6 +166,9 @@ class RideCubit extends Cubit<RideState> {
     return s.copyWith(tip: tip, tipId: s.tipId + 1);
   }
 
+  /// The gift of the tutorial junction in front, for the gift lesson.
+  GiftKind? tutorialGift() => game.active?.gift?.kind;
+
   int _tutorialStep() {
     if (!game.tutorial) {
       return 0;
@@ -175,8 +178,11 @@ class RideCubit extends Cubit<RideState> {
       return h.tut;
     }
     final Junction? a = game.active;
-    if (a != null && a.tut == 3 && a.signT != null) {
+    if (a != null && a.tut == RideGame.tutorialLeverJunctions && a.signT != null) {
       return 3;
+    }
+    if (a != null && a.tut > RideGame.tutorialLeverJunctions && a.signT != null) {
+      return 5;
     }
     if (game.passed >= game.first + RideGame.tutorialJunctions) {
       return 4;

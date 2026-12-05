@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TODO – Train Switcher: Rail Rush</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --text:#1d2433; --muted:#5b6577; --line:#e2e6ef; --accent:#e8590c; --soft:#fff1e8;
+          --high:#c92a2a; --mid:#e67700; --low:#5b6577; --done:#2b8a3e; --code:#eef1f7; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151c; --card:#1b2030; --text:#e8ecf5; --muted:#9aa5bb; --line:#2c3347; --accent:#ff8a4c; --soft:#2a2018;
+            --high:#ff8787; --mid:#ffc078; --low:#9aa5bb; --done:#69db7c; --code:#252c40; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 20px 96px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+  .rules { background: var(--soft); border: 1px solid var(--accent); border-radius: 12px; padding: 14px 18px; margin: 0 0 24px; }
+  .rules b { color: var(--accent); }
+  .rules ul { margin: 6px 0 0; padding-left: 20px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 24px; margin: 0 0 20px; }
+  h2 { font-size: 20px; margin: 0 0 4px; }
+  .intro { color: var(--muted); margin: 0 0 8px; font-size: 14px; }
+  ul.items { list-style: none; padding: 0; margin: 8px 0 0; }
+  li.item { padding: 10px 0 10px 34px; border-top: 1px solid var(--line); position: relative; }
+  li.item:first-child { border-top: 0; }
+  li.item::before { content: "☐"; position: absolute; left: 4px; top: 8px; font-size: 20px; color: var(--muted); }
+  li.item[data-status="done"]::before { content: "☑"; color: var(--done); }
+  li.item[data-status="done"] .what { text-decoration: line-through; color: var(--muted); }
+  .what { font-weight: 600; }
+  .why { color: var(--muted); font-size: 14px; display: block; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+         border-radius: 999px; padding: 1px 8px; margin-right: 6px; border: 1px solid currentColor; }
+  li.item[data-prio="high"] .tag { color: var(--high); }
+  li.item[data-prio="mid"] .tag { color: var(--mid); }
+  li.item[data-prio="low"] .tag { color: var(--low); }
+  li.item[data-status="done"] .tag { color: var(--done); }
+  code { background: var(--code); border-radius: 5px; padding: 1px 6px; font: 13.5px ui-monospace,Consolas,monospace; }
+  .empty { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<main>
+  <h1>TODO</h1>
+  <p class="lead">Sve što smo našli da treba popraviti, provjeriti ili dodati, da nam ne promakne.</p>
+
+  <div class="rules">
+    <b>Kako se koristi ovaj fajl</b> (važi i za Claude, vidi <code>CLAUDE.md</code>):
+    <ul>
+      <li>Svaka stavka je jedan <code>&lt;li class="item" data-status="open|done" data-prio="high|mid|low"&gt;</code> u svojoj sekciji.</li>
+      <li><b>Claude ovaj fajl čita na početku posla</b>, i kad naiđe na nešto što treba popraviti ili dodati, a ne radi se u istoj izmjeni, odmah to <b>dopiše ovdje</b> (jedna rečenica šta, jedna zašto).</li>
+      <li>Kad izmjena završi neku stavku, u istom commitu je označi <code>data-status="done"</code>. Stavke se ne brišu bez tvog odobrenja.</li>
+      <li>Prioritet: <b>high</b> = prije javnog izdanja ili kvari igru, <b>mid</b> = treba uskoro, <b>low</b> = kad stignemo.</li>
+      <li>Ovdje su stvari koje tek treba odraditi. <b>Odluke</b> o igri su u <code>DECISIONS.html</code>.</li>
+    </ul>
+  </div>
+
+  <section id="izdanje">
+    <h2>Prije javnog izdanja</h2>
+    <p class="intro">Bez ovoga igra nije spremna za sve igrače.</p>
+    <ul class="items">
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Objaviti Play Games konfiguraciju (sada je Draft)</span>
+        <span class="why">Dok je Draft, rang lista radi samo za naloge sa liste „Play Games Services testers“. Review and publish u Play Consoleu; objavu radi vlasnik.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Uskladiti Play Console izjavu o Advertising ID sa reklamama</span>
+        <span class="why">U prvom izdanju je bila izjava „Ne“ (bez reklama). Od verzije 1.1 postoji AD_ID dozvola zbog reklama, pa izjava mora odgovarati. Provjeriti prije objave 1.1.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Podsjetnik: novi OAuth client kad Play promijeni ključ za potpisivanje</span>
+        <span class="why">Igra se potpisuje Googleovim ključem; svaki novi otisak (SHA-1) treba svoj OAuth client u Play Games Authorization, inače je prijava DEVELOPER_ERROR. Postupak je u <code>DECISIONS.html</code>, sekcija Rang lista.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="igra">
+    <h2>Igra i balans</h2>
+    <p class="intro">Odluke koje se vide tek kad se igra igra.</p>
+    <ul class="items">
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Smisliti drugačiju dnevnu nagradu</span>
+        <span class="why">Sadašnji bonus se aktivira sam 1,5 s poslije starta i često se ne primijeti. Ideja sa zalihom i dugmetom u igri je odložena zbog rang liste (raketa daje velike bodove) i količina. Treba nova ideja ili odluka o ograničenjima.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Provjeriti novu skalu brzine igranjem</span>
+        <span class="why">Ubrzanje je 5/3/2/1 km/h po raskrsnici do 200/300/350/400 (oko 138 raskrsnica do 400). Izmjereno samo simulacijom; treba osjetiti da li je prosječan igrač zadovoljan, pa podesiti u <code>ride_config.dart</code>.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Odlučiti da li poklon vagona treba biti češći</span>
+        <span class="why">Sada se pojavljuje samo kad zaista može da se doda, pa je rijedak u prvoj fazi (6 boja). Opcije: ostaviti, vagon tek od 8 boja, veća paleta od starta.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Na telefonu provjeriti da li se dodatni vagon vidi na ekranu</span>
+        <span class="why">Prijavljeno je da se nikad ne pojavi. Kôd i simulacija kažu da se dodaje i crta, ali na uređaju nije provjereno (vagon se kači pozadi, četvrti iza lokomotive, blizu lijeve ivice).</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Provjeriti trajanje tutoriala i preklapanje teksta poklona sa savjetima</span>
+        <span class="why">Tutorial ima 8 vođenih raskrsnica (3 poluga + 5 poklona). Na uređaju provjeriti da li je predug i da li savjet „RideTip.gift“ prekriva tekst na dnu.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="izgled">
+    <h2>Izgled i ekrani</h2>
+    <ul class="items">
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Provjeriti nove kartice i statistiku na pravom telefonu</span>
+        <span class="why">Kartice dnevne nagrade, zadaci, statistika (3×4, pokloni u 2 reda) i ikonice poklona iste veličine provjereni su samo renderom u testu, ne na uređaju i ne na malim ekranima.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Ažurirati „Kako se igra“ za nova pravila</span>
+        <span class="why">Pokloni se pojavljuju samo kad imaju smisla (vagon, usporavanje od 200 km/h, život ispod punih života), 4 kraka su rijetka, a tutorial pokazuje poklone. Tekstovi moraju na svih 13 jezika.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="repo">
+    <h2>Projekat i repozitorijum</h2>
+    <ul class="items">
+      <li class="item" data-status="done" data-prio="mid">
+        <span class="what"><span class="tag">done</span>Provjeriti lokalne nekomitovane izmjene koje nisu iz razvoja igre</span>
+        <span class="why"><code>.metadata</code>, <code>pubspec.lock</code> i <code>web/</code> više se ne pojavljuju u <code>git status</code>.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Potvrditi da stara odluka o React prototipu više ne važi</span>
+        <span class="why">Stara odluka je bila „nove stvari prvo u testnu React aplikaciju, Flutter tek kad se odobri“. Izbačena je iz <code>DECISIONS.html</code> kao zastarjela; potvrditi.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="kasnije">
+    <h2>Kasnije (ideje)</h2>
+    <p class="intro">Nije za sada. Zapisano da se ne zaboravi.</p>
+    <ul class="items">
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Garaža: lokomotive otključane zvjezdicama i zlatni izgled (dan 7)</span>
+        <span class="why">Zvjezdice iz dnevnih zadataka i zlatni izgled već se skupljaju, ali garaža ne postoji.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Vratiti beskonačni mod, karijera, noćna vožnja, ranžiranje</span>
+        <span class="why">Beskonačni mod je skriven (kod i testovi postoje). Ostalo je u „Za kasnije“ u <code>DECISIONS.html</code>.</span>
+      </li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

@@ -79,7 +79,7 @@ class RideState extends Equatable {
   final RideTip? tip;
   final int tipId;
 
-  /// 0 = no tutorial; 1 = tap the sign row, 2 = tap anywhere, 3 = on your own, 4 = the speedometer.
+  /// 0 = no tutorial; 1 = tap the sign row, 2 = tap anywhere, 3 = on your own, 4 = the speedometer, 5 = a gift on the right track.
   final int tutorialStep;
 
   /// Game over: the best before this game, and the longest streak of this game.

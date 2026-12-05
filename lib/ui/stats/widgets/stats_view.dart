@@ -21,35 +21,48 @@ class StatsView extends StatelessWidget {
     final String time = minutes >= 60
         ? context.l10n.hoursMinutes(minutes ~/ 60, minutes % 60)
         : context.l10n.minutesShort(minutes);
-    final List<StatTile> tiles = [
-      StatTile(label: context.l10n.statGames, value: st.games),
-      StatTile(label: context.l10n.statPassengers, value: st.passengers),
-      StatTile(label: context.l10n.statStations, value: st.stations),
-      StatTile(label: context.l10n.statDistance, text: context.l10n.kmValue(st.km.toStringAsFixed(1))),
-      StatTile(label: context.l10n.statRideTime, text: time),
-      StatTile(label: context.l10n.statBestScore, value: s.best, highlight: true),
-      StatTile(label: context.l10n.statBestStreak, value: st.bestStreak),
-      StatTile(label: context.l10n.statTopSpeed, text: '${st.topKmh} ${context.l10n.kmh}'),
-      StatTile(label: context.l10n.statFarthest, value: st.farthestJunction),
-      StatTile(
-        label: context.l10n.statGifts,
-        value: st.gifts,
-        footer: GiftCounts(counts: st.giftKinds),
-      ),
-      StatTile(label: context.l10n.statBaits, value: st.baitsAvoided),
-      StatTile(label: context.l10n.statTunnels, value: st.tunnels),
+    // 3 rows of 4 equal tiles; the gift counts inside the gifts tile go in two rows of three when they do not fit in one
+    final List<List<(StatTile, int)>> rows = [
+      [
+        (StatTile(label: context.l10n.statGames, value: st.games), 1),
+        (StatTile(label: context.l10n.statPassengers, value: st.passengers), 1),
+        (StatTile(label: context.l10n.statStations, value: st.stations), 1),
+        (StatTile(label: context.l10n.statDistance, text: context.l10n.kmValue(st.km.toStringAsFixed(1))), 1),
+      ],
+      [
+        (StatTile(label: context.l10n.statRideTime, text: time), 1),
+        (StatTile(label: context.l10n.statBestScore, value: s.best, highlight: true), 1),
+        (StatTile(label: context.l10n.statBestStreak, value: st.bestStreak), 1),
+        (StatTile(label: context.l10n.statTopSpeed, text: '${st.topKmh} ${context.l10n.kmh}'), 1),
+      ],
+      [
+        (StatTile(label: context.l10n.statFarthest, value: st.farthestJunction), 1),
+        (StatTile(label: context.l10n.statBaits, value: st.baitsAvoided), 1),
+        (StatTile(label: context.l10n.statTunnels, value: st.tunnels), 1),
+        (
+          StatTile(
+            label: context.l10n.statGifts,
+            value: st.gifts,
+            footer: GiftCounts(counts: st.giftKinds),
+          ),
+          1,
+        ),
+      ],
     ];
     return PageFrame(
       title: context.l10n.statsTitle,
       children: [
-        for (int r = 0; r < tiles.length; r += 4)
+        for (final List<(StatTile, int)> row in rows)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (int i = r; i < r + 4; i++) ...[if (i > r) const SizedBox(width: 8), Expanded(child: tiles[i])],
+                  for (int i = 0; i < row.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(flex: row[i].$2, child: row[i].$1),
+                  ],
                 ],
               ),
             ),

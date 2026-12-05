@@ -5,30 +5,46 @@ import '/core/extensions/context_extensions.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/gift_icon.dart';
 
-/// Gifts taken by kind: a small icon and the count for each.
+/// Gifts taken by kind: an icon and the count for each, in two equal rows of three (the tile is one quarter wide).
 class GiftCounts extends StatelessWidget {
   const GiftCounts({required this.counts, super.key});
+
+  static const int _perRow = 3;
 
   final Map<GiftKind, int> counts;
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 6,
+    final List<GiftKind> kinds = GiftKind.values;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        for (final GiftKind k in GiftKind.values)
-          Semantics(
-            label: '${context.l10n.bonusName(k)} ${counts[k] ?? 0}',
-            excludeSemantics: true,
+        for (int r = 0; r < kinds.length; r += _perRow)
+          Padding(
+            padding: EdgeInsets.only(top: r == 0 ? 0 : 6),
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
-                GiftIcon(k, size: 16),
-                Text(
-                  '${counts[k] ?? 0}',
-                  style: context.textTheme.labelSmall?.copyWith(color: context.colors.textMuted),
-                ),
+                for (final GiftKind k in kinds.skip(r).take(_perRow))
+                  Expanded(
+                    child: Semantics(
+                      label: '${context.l10n.bonusName(k)} ${counts[k] ?? 0}',
+                      excludeSemantics: true,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            GiftIcon(k, size: 22),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${counts[k] ?? 0}',
+                              style: context.textTheme.labelMedium?.copyWith(color: context.colors.textMuted),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

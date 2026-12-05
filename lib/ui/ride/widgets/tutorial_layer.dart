@@ -1,19 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
+import '/app/ride/domain/ride_event.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/ride/widgets/tap_finger.dart';
 
 /// The guided first junctions: a light dim, a ring on the sign row to tap, a tapping finger, one
 /// sentence, and "Skip tutorial". Taps go through to the game.
 class TutorialLayer extends StatelessWidget {
-  const TutorialLayer({required this.step, required this.onSkip, this.ring, this.finger, super.key});
+  const TutorialLayer({required this.step, required this.onSkip, this.ring, this.finger, this.gift, super.key});
 
-  /// 1 = tap the sign row, 2 = tap anywhere, 3 = on your own, 4 = the speedometer.
+  /// 1 = tap the sign row, 2 = tap anywhere, 3 = on your own, 4 = the speedometer, 5 = a gift on the right track.
   final int step;
 
   /// Stage coordinates.
   final Rect? ring;
   final Offset? finger;
+
+  /// The gift on the track in front (step 5).
+  final GiftKind? gift;
   final VoidCallback onSkip;
 
   @override
@@ -22,6 +26,15 @@ class TutorialLayer extends StatelessWidget {
       1 => context.l10n.tutorialSign,
       2 => context.l10n.tutorialAnywhere,
       3 => context.l10n.tutorialYourTurn,
+      5 => switch (gift) {
+        GiftKind.life => context.l10n.giftLife,
+        GiftKind.rocket => context.l10n.giftRocket,
+        GiftKind.shield => context.l10n.giftShield,
+        GiftKind.slow => context.l10n.giftSlow,
+        GiftKind.magnet => context.l10n.giftMagnet,
+        GiftKind.car => context.l10n.giftCar,
+        null => context.l10n.tutorialYourTurn,
+      },
       _ => context.l10n.tutorialSpeedometer,
     };
     final Rect? r = ring;
@@ -61,7 +74,7 @@ class TutorialLayer extends StatelessWidget {
             ),
           ),
         ),
-        if (step <= 3)
+        if (step <= 3 || step == 5)
           Positioned(
             right: 8,
             bottom: 12,

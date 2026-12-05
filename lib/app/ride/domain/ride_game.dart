@@ -15,6 +15,9 @@ class Gift {
   final int arm;
   final GiftKind kind;
 
+  /// An extra car gift: the colour kept free for it (no later junction uses it as a board colour).
+  TrainColor? reserved;
+
   /// On a wrong track. A bait gift turns into a real one while an extra car makes its track right.
   bool bait;
   late final bool baitAtStart = bait;
@@ -178,11 +181,21 @@ class RideGame {
   final List<Junction> junctions = [];
   final List<RideEvent> events = [];
 
-  /// First game ever: the first [tutorialJunctions] junctions are guided (2 plain tracks, no life lost).
+  /// First game ever: the first [tutorialJunctions] junctions are guided (2 plain tracks, no life lost). The first 3
+  /// teach the lever; each of the others carries one gift on the right track, in the order of [tutorialGifts], so
+  /// every gift can be taken and seen working at once.
   /// At the first two everything holds while the sign is on screen and the lever points to a wrong
   /// track ([holding]). The UI turns it off when the player skips it.
   late bool tutorial;
-  static const int tutorialJunctions = 3;
+  static const int tutorialJunctions = 8;
+  static const int tutorialLeverJunctions = 3;
+  static const List<GiftKind> tutorialGifts = [
+    GiftKind.rocket,
+    GiftKind.shield,
+    GiftKind.slow,
+    GiftKind.magnet,
+    GiftKind.car,
+  ];
   Junction? holding;
 
   /// Per game, for the end screen and the statistics.
@@ -246,7 +259,7 @@ class RideGame {
   bool get magnet => magnetUntil != null;
 
   /// Speedometer km/h at junction [j] with a given [floor] raised by taps.
-  double kmhFor(int j, double floor) => math.min(cfg.speed.limit, math.max(cfg.speed.base, floor) + cfg.speed.step * j);
+  double kmhFor(int j, double floor) => cfg.speed.after(floor, j);
   double _px(double kmh) => cfg.pxBase + cfg.pxPerKmh * kmh;
   double speedFor(int j) => _px(kmhFor(j, boost));
 
@@ -365,7 +378,9 @@ class RideGame {
     while (needCols.length < (twoRight || works ? 2 : 1)) {
       needCols.add(surely.removeAt(_rng.nextInt(surely.length)));
     }
-    final List<TrainColor> others = pal.where((c) => !maybe.contains(c)).toList();
+    // tutorial: one colour no tutorial junction uses, so the extra car of the gift lesson can always join
+    final TrainColor? lesson = tut > 0 ? _lessonColour(pal) : null;
+    final List<TrainColor> others = pal.where((c) => !maybe.contains(c) && c != lesson).toList();
     // The first junction of a level that brings more tracks always shows the most it allows.
     final bool intro = cfg.stages.any((s) => s.at == i && s.arms != null);
     // right after a tunnel: only 2 tracks
@@ -382,8 +397,10 @@ class RideGame {
       for (int a = 0; a < arms; a++)
         if (needCols.contains(stations[a])) a,
     ];
-    final List<TrainColor> boardFrom = pal.where((c) => !maybe.contains(c)).toList();
-    final TrainColor board = _pick(boardFrom);
+    final Set<TrainColor> held = _heldColours;
+    final List<TrainColor> boardOff = pal.where((c) => !maybe.contains(c) && c != lesson).toList();
+    final List<TrainColor> boardFrom = boardOff.where((c) => !held.contains(c)).toList();
+    final TrainColor board = _pick(boardFrom.isEmpty ? boardOff : boardFrom);
 
     final double v = _buildSpeed(i);
     final double react = cfg.react.at(i);
@@ -432,7 +449,9 @@ class RideGame {
     if (hasTunnel) {
       tunnels++;
     }
-    if (twoRight) {
+    if (tut > tutorialLeverJunctions) {
+      j.gift = _tutorialGift(j, needs.first, tutorialGifts[tut - tutorialLeverJunctions - 1]);
+    } else if (twoRight) {
       j.gift = _makeGift(j, needs[_rng.nextInt(needs.length)], bait: false);
     } else if (tut == 0 && !works && giftsOn && arms > 1 && _rng.nextDouble() < cfg.baitChance) {
       final List<int> wrongArms = [
@@ -464,18 +483,88 @@ class RideGame {
     return j;
   }
 
-  Gift _makeGift(Junction j, int arm, {required bool bait}) =>
-      Gift(arm: arm, kind: _giftKind(), bait: bait, x: j.split + j.length * cfg.giftAt);
+  Gift _makeGift(Junction j, int arm, {required bool bait}) {
+    final List<TrainColor> free = _carColours(j);
+    final GiftKind kind = _giftKind(j, free.isNotEmpty);
+    final Gift g = Gift(arm: arm, kind: kind, bait: bait, x: j.split + j.length * cfg.giftAt);
+    if (kind == GiftKind.car) {
+      g.reserved = _pick(free);
+    }
+    return g;
+  }
 
-  GiftKind _giftKind() {
-    double r = _rng.nextDouble() * cfg.giftKinds.values.fold(0.0, (a, b) => a + b);
-    for (final MapEntry<GiftKind, double> e in cfg.giftKinds.entries) {
+  TrainColor? _lesson;
+
+  TrainColor _lessonColour(List<TrainColor> pal) {
+    final TrainColor c = _lesson ?? _pick(pal.where((c) => !cars.contains(c)).toList());
+    _lesson = c;
+    return c;
+  }
+
+  // A tutorial gift: the kind is fixed (slow motion too, although the train is still slow), always on the right track.
+  Gift _tutorialGift(Junction j, int arm, GiftKind kind) {
+    final Gift g = Gift(arm: arm, kind: kind, bait: false, x: j.split + j.length * cfg.giftAt);
+    if (kind == GiftKind.car) {
+      g.reserved = _lesson;
+    }
+    return g;
+  }
+
+  // Colours an extra car can have at the moment the train picks the gift of junction [j] up, whatever is built until
+  // then: not on the train, not a board colour of any junction not served yet, not a station of [j] (its track is
+  // locked by then). Empty when no extra car can be promised: one is riding or waits on
+  // an earlier junction, or a start bonus car is coming.
+  List<TrainColor> _carColours(Junction j) {
+    if (extra != null || _bonus.any((b) => b.kind == GiftKind.car)) {
+      return const [];
+    }
+    final Set<TrainColor> bad = {...cars, j.board, ...j.stations};
+    for (final Junction k in junctions) {
+      final Gift? g = k.gift;
+      if (g != null && g.kind == GiftKind.car && !g.taken && headX <= k.join) {
+        return const [];
+      }
+      // earlier junctions are served by the time the gift is reached: their stations no longer matter, but their
+      // board colours become cars
+      if (!k.served) {
+        bad.add(k.board);
+      }
+    }
+    return cfg.stageAt(j.index).palette.where((c) => !bad.contains(c)).toList();
+  }
+
+  // The colours kept for extra car gifts that wait on the track: later junctions never use them as a board colour.
+  Set<TrainColor> get _heldColours => {
+    for (final Junction k in junctions)
+      if (k.gift case final Gift g when g.kind == GiftKind.car && !g.taken && g.reserved != null && headX <= k.join)
+        g.reserved!,
+  };
+
+  // A gift that would do nothing is never chosen: no slow motion while the train is slower than
+  // [RideConfig.slowMinKmh], no extra car when none can be promised and no life when the lives are full.
+  GiftKind _giftKind(Junction j, bool carFits) {
+    // lives only go up through life gifts, so a life gift is worth it while the lives and the life gifts still
+    // waiting on the track (a bait one turns real under a rocket or an extra car) do not fill them
+    final int waitingLives = junctions.where((k) {
+      final Gift? g = k.gift;
+      return g != null && g.kind == GiftKind.life && !g.taken && headX <= k.join;
+    }).length;
+    final bool lifeFits = lives + waitingLives < cfg.lives;
+    final Map<GiftKind, double> kinds = {
+      for (final MapEntry<GiftKind, double> e in cfg.giftKinds.entries)
+        if (!(e.key == GiftKind.car && !carFits) &&
+            !(e.key == GiftKind.life && !lifeFits) &&
+            !(e.key == GiftKind.slow && kmhFor(j.index, boost) < cfg.slowMinKmh))
+          e.key: e.value,
+    };
+    double r = _rng.nextDouble() * kinds.values.fold(0.0, (a, b) => a + b);
+    for (final MapEntry<GiftKind, double> e in kinds.entries) {
       if (r < e.value) {
         return e.key;
       }
       r -= e.value;
     }
-    return cfg.giftKinds.keys.last;
+    return kinds.keys.last;
   }
 
   /// The next junction the lever works on.
@@ -653,7 +742,9 @@ class RideGame {
   // A start bonus: the same effect the gift gives, [RideBonus.times] as long.
   void _applyBonus(RideBonus b) {
     final double t = b.times.toDouble();
-    switch (b.kind) {
+    // slow motion at the start (below the minimum speed) would do nothing: a saved one becomes a shield
+    final GiftKind kind = b.kind == GiftKind.slow && kmhFor(passed, boost) < cfg.slowMinKmh ? GiftKind.shield : b.kind;
+    switch (kind) {
       case GiftKind.rocket:
         rocketFrom = time;
         rocketUntil = time + cfg.rocketDuration * t;
@@ -680,7 +771,7 @@ class RideGame {
       case GiftKind.life:
         return;
     }
-    events.add(GiftTaken(b.kind));
+    events.add(GiftTaken(kind));
   }
 
   void _loseLife(RideLifeReason reason, TrainColor? station, double x, double y) {
@@ -908,7 +999,7 @@ class RideGame {
 
   // Extra car joins: a colour the train lacks that no junction already entered and no boarding colour
   // uses. Every station ahead in that colour becomes a right track.
-  void _addExtraCar(Gift g, double y) {
+  List<TrainColor> _freeCarColors() {
     final Set<TrainColor> bad = {...cars};
     for (final Junction k in junctions) {
       if (k.served) {
@@ -919,7 +1010,11 @@ class RideGame {
         bad.addAll(k.stations);
       }
     }
-    final List<TrainColor> ok = cfg.stageAt(passed).palette.where((c) => !bad.contains(c)).toList();
+    return cfg.stageAt(passed).palette.where((c) => !bad.contains(c)).toList();
+  }
+
+  void _addExtraCar(Gift g, double y) {
+    final List<TrainColor> ok = _freeCarColors();
     if (extra != null || ok.isEmpty) {
       score += cfg.fullLifePoints;
       effects.add(ScoreEffect(kind: ScoreEffectKind.points, x: g.x, y: y, time: time, points: cfg.fullLifePoints));
@@ -929,7 +1024,8 @@ class RideGame {
     final List<TrainColor> ahead = ok
         .where((c) => junctions.any((k) => k.locked == null && k.stations.contains(c)))
         .toList();
-    final TrainColor color = _pick(ahead.isNotEmpty ? ahead : ok);
+    final TrainColor? kept = g.reserved;
+    final TrainColor color = kept != null && ok.contains(kept) ? kept : _pick(ahead.isNotEmpty ? ahead : ok);
     cars.add(color);
     extra = ExtraCar(color: color, from: time, until: time + cfg.carDuration);
     for (final Junction k in junctions) {

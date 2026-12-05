@@ -1,5 +1,6 @@
 import '/app/common/domain/difficulty_curve.dart';
 import '/app/common/domain/game_banner.dart';
+import '/app/common/domain/speed_curve.dart';
 import '/app/common/domain/train_color.dart';
 import '/app/ride/domain/ride_event.dart';
 
@@ -66,7 +67,16 @@ class RideConfig {
     this.signLead = 150,
     this.minGap = 60,
     this.barrierAt = 120,
-    this.speed = const DifficultyCurve(base: 50, step: 4, limit: 400),
+    this.speed = const SpeedCurve(
+      base: 50,
+      limit: 400,
+      stages: [
+        SpeedStage(upTo: 200, step: 5),
+        SpeedStage(upTo: 300, step: 3),
+        SpeedStage(upTo: 350, step: 2),
+        SpeedStage(upTo: 400, step: 1),
+      ],
+    ),
     this.tapStep = 10,
     this.tapMax = 100,
     this.speedHeadroom = 30,
@@ -106,6 +116,7 @@ class RideConfig {
     this.slowDuration = 6,
     this.magnetDuration = 5,
     this.carDuration = 12,
+    this.slowMinKmh = 200,
     this.giftAt = 0.28,
     this.maxWaiting = 3,
     this.tunnelsFrom = 14,
@@ -155,8 +166,9 @@ class RideConfig {
   /// Distance after the split where a roadworks barrier stands.
   final double barrierAt;
 
-  /// Speed in km/h on the speedometer: it starts at 50 and climbs per junction up to 400 (Nick, 29.11.).
-  final DifficultyCurve speed;
+  /// Speed in km/h on the speedometer: it starts at 50 and climbs per junction up to 400, ever slower the faster it is
+  /// (5 km/h per junction up to 200, then 3 up to 300, 2 up to 350 and 1 up to 400).
+  final SpeedCurve speed;
 
   /// Every tap on the speedometer adds [tapStep] km/h, up to [tapMax].
   final double tapStep;
@@ -235,6 +247,9 @@ class RideConfig {
   /// ahead are right. It leaves when its passengers get off (once) or when its time is up.
   final double carDuration;
 
+  /// Slow motion is only a gift at or above this speed (km/h); below it halving the speed is no help.
+  final double slowMinKmh;
+
   /// Gift position along a track (0..1), before the station.
   final double giftAt;
 
@@ -306,7 +321,7 @@ class RideConfig {
       level: RideLevel.fourTracks,
       banner: GameBanner.fourTracks,
       palette: eightColours,
-      arms: {2: 0.45, 3: 0.35, 4: 0.2},
+      arms: {2: 0.6, 3: 0.3, 4: 0.1},
     ),
   ];
 
