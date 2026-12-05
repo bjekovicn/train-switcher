@@ -462,7 +462,9 @@ class RideCubit extends Cubit<RideState> {
 
   /// Where [score] stands on the all-time list once it is sent (at most a few seconds of waiting).
   Future<RideRank> _rankAfter(Future<void> sent, int score) async {
-    await sent.timeout(const Duration(seconds: 3), onTimeout: () {});
+    // Not `sent.timeout(onTimeout: () {})`: [sent] is really a Future<Either<..>>, and a callback that returns
+    // nothing fails its type check at runtime (a crash at the end of a game in 1.0.0 (6)).
+    await Future.any<void>([sent, Future<void>.delayed(const Duration(seconds: 3))]);
     final rows = await _leaderboard.top().timeout(
       const Duration(seconds: 4),
       onTimeout: () => left(const Failure(FailureType.network)),
