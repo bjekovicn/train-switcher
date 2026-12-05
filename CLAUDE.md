@@ -19,7 +19,9 @@ checked, not just kept:
 
 **Releasing:** `tool/release.sh [skip|internal|closed-testing]` pushes `develop` and starts the "Android Release Build"
 workflow on GitHub (it publishes to Play). Run it only when the user explicitly asks for a release, with the track they
-named. Never open testing or production from here.
+named. Never open testing or production from here. The workflow itself refuses closed testing, open testing and
+production from any branch but `develop` or `main`, runs one release at a time, and after a deploy creates the tag
+`v<version>+<build>` with a GitHub Release holding the bundle.
 
 Read `DECISIONS.html` before changing game rules, values or looks.
 
