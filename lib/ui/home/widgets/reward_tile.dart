@@ -21,7 +21,7 @@ class RewardTile extends StatelessWidget {
     return Opacity(
       opacity: taken ? 0.45 : 1,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 3),
         decoration: BoxDecoration(
           color: today ? context.colors.button : context.colors.panel,
           borderRadius: BorderRadius.circular(12),
@@ -31,15 +31,23 @@ class RewardTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(context.l10n.dailyDay(day), style: small?.copyWith(color: context.colors.textMuted)),
-            const SizedBox(height: 3),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [for (final GiftKind k in kinds) GiftIcon(k, size: 22)],
+            const SizedBox(height: 4),
+            // the same height for every day, so the names below always start on one line
+            SizedBox(
+              height: 24,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [for (final GiftKind k in kinds) GiftIcon(k, size: 22)],
+              ),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: 4),
             Text(kinds.map(context.l10n.bonusName).join(' + '), textAlign: TextAlign.center, maxLines: 2, style: small),
             if (day == DailyReward.liveryDay)
-              Text(context.l10n.dailyLivery, style: small?.copyWith(color: context.colors.accent)),
+              Text(
+                context.l10n.dailyLivery,
+                textAlign: TextAlign.center,
+                style: small?.copyWith(color: context.colors.accent),
+              ),
           ],
         ),
       ),

@@ -5,7 +5,7 @@ import '/app/ride/domain/ride_event.dart';
 abstract final class DailyReward {
   static const List<List<GiftKind>> days = [
     [GiftKind.shield],
-    [GiftKind.slow],
+    [GiftKind.magnet],
     [GiftKind.car],
     [GiftKind.shield],
     [GiftKind.rocket],

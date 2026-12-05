@@ -17,9 +17,12 @@ class MissionRow extends StatelessWidget {
     final String amount = m == DailyMission.distance ? v.toStringAsFixed(1) : '${v.floor()}';
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
+      // every mission card is as tall as a two-line text, so one-line texts do not make smaller cards
+      constraints: const BoxConstraints(minHeight: 64),
       padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
       decoration: BoxDecoration(color: context.colors.panel, borderRadius: BorderRadius.circular(12)),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Icon(Icons.star_rounded, size: 24, color: progress.done ? context.colors.accent : context.colors.lifeOff),
           const SizedBox(width: 10),
@@ -27,7 +30,12 @@ class MissionRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.l10n.missionText(m), style: context.textTheme.titleSmall),
+                Text(
+                  context.l10n.missionText(m),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.textTheme.titleSmall,
+                ),
                 const SizedBox(height: 5),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(3),
@@ -42,14 +50,19 @@ class MissionRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Text(
-            progress.done
-                ? context.l10n.missionDone
-                : m == DailyMission.combo
-                ? ''
-                : '$amount / ${m.goal}',
-            style: context.textTheme.bodySmall?.copyWith(
-              color: progress.done ? context.colors.success : context.colors.textMuted,
+          // the same width on every card, so the bars start and end on the same line
+          SizedBox(
+            width: 72,
+            child: Text(
+              progress.done
+                  ? context.l10n.missionDone
+                  : m == DailyMission.combo
+                  ? ''
+                  : '$amount / ${m.goal}',
+              textAlign: TextAlign.end,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: progress.done ? context.colors.success : context.colors.textMuted,
+              ),
             ),
           ),
         ],

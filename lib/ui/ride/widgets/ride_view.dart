@@ -194,6 +194,7 @@ class _RideViewState extends State<RideView> {
                       step: state.tutorialStep,
                       ring: cubit.tutorialRing(),
                       finger: cubit.tutorialFinger(),
+                      gift: cubit.tutorialGift(),
                       onSkip: cubit.skipTutorial,
                     ),
                   ),

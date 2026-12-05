@@ -15,16 +15,20 @@ class StatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TextStyle? labelStyle = context.textTheme.bodySmall?.copyWith(color: context.colors.textMuted);
+    // room for two lines of label on every tile, so the numbers of tiles side by side stand on one line
+    final double labelHeight = 2 * (labelStyle?.fontSize ?? 12) * (labelStyle?.height ?? 1.3);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
       decoration: BoxDecoration(color: context.colors.panel, borderRadius: BorderRadius.circular(14)),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: context.textTheme.bodySmall?.copyWith(color: context.colors.textMuted),
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: labelHeight),
+            child: Center(
+              child: Text(label, textAlign: TextAlign.center, style: labelStyle),
+            ),
           ),
           Text(
             text ?? '$value',

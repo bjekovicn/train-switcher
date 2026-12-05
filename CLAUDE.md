@@ -4,8 +4,24 @@
 
 An offline mobile game about trains and switches, played in landscape. One app with two modes; for the
 first release only Ride is shown (Endless stays in the code, its route is commented out).
-Every agreed decision is in [`docs/DECISIONS.md`](docs/DECISIONS.md); read it before changing
-game rules, values or looks.
+Every agreed game and business decision is in [`docs/DECISIONS.html`](docs/DECISIONS.html), grouped by topic and
+only the current state. It is the single source of truth: when a decision changes, change that file and the code
+together. Technical rules are not there; they live in `guidelines/` (shared subrepo).
+
+**Open work lives in [`docs/TODO.html`](docs/TODO.html)** (things to fix, check or add, so nothing is forgotten). It is
+checked, not just kept:
+- At the start of every task, read the open items; if one touches the task, say so.
+- Whenever you notice something that should be fixed, checked or added and it is not done in the same change, add it
+  to `TODO.html` right away (area, one sentence what, one sentence why, a priority). Do not leave it only in chat.
+- When a change finishes an item, mark it `data-status="done"` in the same commit. Never delete an item without the
+  user's ok.
+- Before every commit, scan the open items for ones this change finishes or makes wrong.
+
+**Releasing:** `tool/release.sh [skip|internal|closed-testing]` pushes `develop` and starts the "Android Release Build"
+workflow on GitHub (it publishes to Play). Run it only when the user explicitly asks for a release, with the track they
+named. Never open testing or production from here.
+
+Read `DECISIONS.html` before changing game rules, values or looks.
 
 ## Game rules (short)
 

@@ -12,17 +12,20 @@ class WeekStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (int d = 1; d <= DailyReward.days.length; d++)
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: RewardTile(day: d, taken: d < day || (d == day && taken), today: d == day && !taken),
+    // every tile as tall as the tallest one (day 7 has an extra line)
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (int d = 1; d <= DailyReward.days.length; d++)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: RewardTile(day: d, taken: d < day || (d == day && taken), today: d == day && !taken),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

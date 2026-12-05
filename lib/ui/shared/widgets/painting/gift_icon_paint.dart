@@ -5,9 +5,30 @@ import '/app/ride/domain/ride_event.dart';
 import '/core/theme/app_colors.dart';
 import '/ui/shared/widgets/painting/paint_kit.dart';
 
-/// The icon of a gift, centred on the origin and about 20 px across: on the gift box on the track and
-/// on the effect timer chip in the HUD.
+/// How each icon is drawn on its own (centre and size of what it actually covers, measured), so that every icon can be
+/// centred and scaled to the same 20-unit box.
+const Map<GiftKind, ({double cx, double cy, double size})> _measured = {
+  GiftKind.life: (cx: 0, cy: -0.375, size: 12),
+  GiftKind.rocket: (cx: -1.25, cy: 1.25, size: 14.5),
+  GiftKind.shield: (cx: 0, cy: 0.5, size: 19),
+  GiftKind.slow: (cx: 0, cy: 0, size: 20),
+  GiftKind.magnet: (cx: 0, cy: -1.75, size: 22),
+  GiftKind.car: (cx: 0, cy: 1.625, size: 18),
+};
+
+/// The icon of a gift, centred on the origin and 20 units across at its widest or tallest side, the same for every
+/// gift: on the gift box on the track, on the effect timer chip in the HUD, in the daily reward and the statistics.
 void paintGiftIcon(Canvas canvas, AppColors colors, GiftKind kind, [double a = 1]) {
+  final ({double cx, double cy, double size}) m = _measured[kind]!;
+  canvas
+    ..save()
+    ..scale(20 / m.size)
+    ..translate(-m.cx, -m.cy);
+  _paintRawGiftIcon(canvas, colors, kind, a);
+  canvas.restore();
+}
+
+void _paintRawGiftIcon(Canvas canvas, AppColors colors, GiftKind kind, double a) {
   switch (kind) {
     case GiftKind.life:
       final Path heart = Path()
