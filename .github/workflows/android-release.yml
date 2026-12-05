@@ -189,9 +189,12 @@ jobs:
       - name: Run code generation
         run: dart run build_runner build --delete-conflicting-outputs
 
+      # Phones only (32- and 64-bit ARM): no x86_64, which only emulators and a few Chromebooks use, so the
+      # native code is built twice instead of three times.
       - name: Build release app bundle
         run: >
           flutter build appbundle --release
+          --target-platform android-arm,android-arm64
           --dart-define-from-file=config/env.json
           --build-name=${{ steps.build_meta.outputs.version }}
           --build-number=${{ steps.build_meta.outputs.build_number }}
