@@ -8,6 +8,14 @@ Every agreed game and business decision is in [`docs/DECISIONS.html`](docs/DECIS
 only the current state. It is the single source of truth: when a decision changes, change that file and the code
 together. Technical rules are not there; they live in `guidelines/` (shared subrepo).
 
+**Git: every change goes through a pull request. This is mandatory.**
+- Never commit or push to `develop` or `main` directly, and never leave commits on a local `develop`. Before the first
+  commit of a task run `git branch --show-current`; if it says `develop` or `main`, create a branch `claude/<topic>`
+  first.
+- One task, one branch, one pull request (`gh pr create --base develop`), merged with a merge commit like the earlier
+  ones. Keep the branch to one or a few meaningful commits; do not scatter small ones.
+- Merge a pull request only when the user says to. Docs, `TODO.html` and config follow the same rule as code.
+
 **Open work lives in [`docs/TODO.html`](docs/TODO.html)** (things to fix, check or add, so nothing is forgotten). It is
 checked, not just kept:
 - At the start of every task, read the open items; if one touches the task, say so.
@@ -17,8 +25,8 @@ checked, not just kept:
   user's ok.
 - Before every commit, scan the open items for ones this change finishes or makes wrong.
 
-**Releasing:** `tool/release.sh [skip|internal|closed-testing]` pushes `develop` and starts the "Android Release Build"
-workflow on GitHub (it publishes to Play). Run it only when the user explicitly asks for a release, with the track they
+**Releasing:** `tool/release.sh [skip|internal|closed-testing] [completed|draft]` starts the "Android Release Build"
+workflow on GitHub for `develop` (it publishes to Play) and refuses when local `develop` differs from GitHub. Run it only when the user explicitly asks for a release, with the track they
 named. Never open testing or production from here. The workflow itself refuses closed testing, open testing and
 production from any branch but `develop` or `main`, runs one release at a time, and after a deploy creates the tag
 `v<version>+<build>` with a GitHub Release holding the bundle.
