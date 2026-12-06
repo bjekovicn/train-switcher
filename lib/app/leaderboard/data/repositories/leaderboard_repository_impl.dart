@@ -11,6 +11,7 @@ import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '/app/leaderboard/data/leaderboard_ids.dart';
+import '/app/garage/domain/locomotive.dart';
 import '/app/leaderboard/domain/leaderboard_entry.dart';
 import '/app/leaderboard/domain/leaderboard_repository.dart';
 import '/app/leaderboard/domain/leaderboard_top.dart';
@@ -23,6 +24,7 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
 
   static const String _pendingScoreKey = 'leaderboard.pendingScore';
   static const String _pendingKmhKey = 'leaderboard.pendingKmh';
+  static const String _pendingLocoKey = 'leaderboard.pendingLoco';
   final SharedPreferences _prefs;
   String? _playerId;
 
@@ -183,6 +185,7 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
     name: m['name'] as String? ?? '',
     score: (m['score'] as num?)?.toInt() ?? 0,
     topKmh: _kmhFromTag(m['tag'] as String?),
+    loco: _locoFromTag(m['tag'] as String?),
     isMe: me || (_playerId != null && m['playerId'] == _playerId),
   );
 
@@ -191,18 +194,19 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
     name: r.scoreHolder.displayName,
     score: r.rawScore,
     topKmh: _kmhFromTag(r.token),
+    loco: _locoFromTag(r.token),
     isMe: isMe,
   );
 
   @override
-  Future<Either<Failure, Unit>> submit({required int score, required int topKmh}) async {
+  Future<Either<Failure, Unit>> submit({required int score, required int topKmh, required Locomotive loco}) async {
     if (!isConfigured) {
       return left(const Failure(FailureType.notConfigured));
     }
     if (score <= 0) {
       return right(unit);
     }
-    _keepPending(score, topKmh);
+    _keepPending(score, topKmh, loco);
     try {
       if (!await _signedIn()) {
         return left(const Failure(FailureType.notSignedIn));
@@ -215,12 +219,13 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
   }
 
   /// Keeps the best unsent game; a lower one is not worth sending.
-  void _keepPending(int score, int topKmh) {
+  void _keepPending(int score, int topKmh, Locomotive loco) {
     final int old = _prefs.getInt(_pendingScoreKey) ?? 0;
     if (score > old) {
       _prefs
         ..setInt(_pendingScoreKey, score)
-        ..setInt(_pendingKmhKey, topKmh);
+        ..setInt(_pendingKmhKey, topKmh)
+        ..setString(_pendingLocoKey, loco.name);
     }
   }
 
@@ -229,7 +234,9 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
     if (score <= 0) {
       return;
     }
-    final String tag = '${_prefs.getInt(_pendingKmhKey) ?? 0}';
+    final String? loco = _prefs.getString(_pendingLocoKey);
+    // top speed, then the locomotive: "312.maglev" (Play Games allows letters, digits and . in a tag)
+    final String tag = '${_prefs.getInt(_pendingKmhKey) ?? 0}${loco == null ? '' : '.$loco'}';
     // A failed send throws, so the score stays pending.
     await GamesServices.submitScore(
       score: Score(
@@ -241,11 +248,17 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
     );
     await _prefs.remove(_pendingScoreKey);
     await _prefs.remove(_pendingKmhKey);
+    await _prefs.remove(_pendingLocoKey);
   }
 
-  /// The tag is the top speed in km/h as a plain number.
+  /// The tag is the top speed in km/h, then (since the garage) a dot and the locomotive: "312.maglev" or "312".
   int? _kmhFromTag(String? tag) {
-    final int? v = int.tryParse(tag ?? '');
+    final int? v = int.tryParse((tag ?? '').split('.').first);
     return v == null || v <= 0 ? null : v;
+  }
+
+  Locomotive? _locoFromTag(String? tag) {
+    final List<String> parts = (tag ?? '').split('.');
+    return parts.length < 2 ? null : Locomotive.values.where((l) => l.name == parts[1]).firstOrNull;
   }
 }

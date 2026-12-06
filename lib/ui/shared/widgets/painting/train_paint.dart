@@ -28,6 +28,7 @@ void paintCar(
   double alpha = 1,
   double flash = 0,
   Color? stripe,
+  Color? trim,
 }) {
   final double hl = length / 2;
   final double hw = width / 2;
@@ -157,6 +158,13 @@ void paintCar(
       canvas.drawRRect(
         PaintKit.rr(-hl, -hw, length, width, r),
         PaintKit.fill(PaintKit.shade(colors, base, 0.3), flash * 0.3),
+      );
+    }
+    // a thin trim in the style of the garage locomotive; the car keeps its passenger colour
+    if (trim != null && !PaintKit.isDark(base)) {
+      canvas.drawRRect(
+        PaintKit.rr(-hl + 0.7, -hw + 0.7, length - 1.4, width - 1.4, r - 0.5),
+        PaintKit.stroke(trim, 1.4, alpha),
       );
     }
   }

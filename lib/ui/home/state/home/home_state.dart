@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '/app/garage/domain/locomotive.dart';
 import '/app/daily/domain/daily_mission.dart';
 import '/app/leaderboard/domain/leaderboard_top.dart';
 import '/app/ride/domain/ride_event.dart';
@@ -18,6 +19,8 @@ class HomeState extends Equatable {
     this.stars = 0,
     this.adsOn = false,
     this.shieldAds = 0,
+    this.loco = Locomotive.classic,
+    this.garageDot = false,
   });
 
   /// Best points on this device.
@@ -43,6 +46,10 @@ class HomeState extends Equatable {
   /// "Start with a shield" ads left today; 0 hides the link (no ads, the tutorial ahead, or a bonus waiting).
   final int shieldAds;
 
+  /// The garage locomotive that drives, and whether a new one waits to be looked at (a red dot).
+  final Locomotive loco;
+  final bool garageDot;
+
   HomeState copyWith({
     int? best,
     LeaderboardStatus? status,
@@ -54,6 +61,8 @@ class HomeState extends Equatable {
     int? stars,
     bool? adsOn,
     int? shieldAds,
+    Locomotive? loco,
+    bool? garageDot,
   }) => HomeState(
     best: best ?? this.best,
     status: status ?? this.status,
@@ -65,8 +74,23 @@ class HomeState extends Equatable {
     stars: stars ?? this.stars,
     adsOn: adsOn ?? this.adsOn,
     shieldAds: shieldAds ?? this.shieldAds,
+    loco: loco ?? this.loco,
+    garageDot: garageDot ?? this.garageDot,
   );
 
   @override
-  List<Object?> get props => [best, status, top, rewardDue, rewardDay, bonus, missions, stars, adsOn, shieldAds];
+  List<Object?> get props => [
+    best,
+    status,
+    top,
+    rewardDue,
+    rewardDay,
+    bonus,
+    missions,
+    stars,
+    adsOn,
+    shieldAds,
+    loco,
+    garageDot,
+  ];
 }

@@ -53,4 +53,28 @@ enum GameSound {
 
   /// New record on the game over screen.
   fanfare,
+
+  /// Horns of the garage locomotives (the classic one is [horn]).
+  hornSteam,
+  hornDiesel,
+  hornElectric,
+  hornSoko,
+  hornNight,
+  hornStreamliner,
+  hornUsa,
+  hornSwiss,
+  hornAustrian,
+  hornGerman,
+  hornItalian,
+  hornTurkey,
+  hornKorea,
+  hornSpain,
+  hornFrench,
+  hornBullet,
+  hornChina,
+  hornMaglev,
+  hornGold,
+
+  /// Our own three-note station chime before an announcement.
+  stationChime,
 }

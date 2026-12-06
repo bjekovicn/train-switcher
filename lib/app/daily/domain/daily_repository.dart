@@ -27,6 +27,9 @@ abstract interface class DailyRepository {
   /// Adds a finished game to today's missions and returns the missions it completed.
   Future<List<DailyMission>> recordGame(RideSummary game);
 
+  /// Day 7 of the daily reward was taken at least once (it unlocks the gold locomotive).
+  bool get weekDone;
+
   /// Stars from every mission ever done.
   int get stars;
 

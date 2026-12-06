@@ -4,13 +4,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '/app/common/domain/score_effect.dart';
 import '/app/common/domain/vec.dart';
+import '/app/garage/domain/locomotive.dart';
 import '/app/ride/domain/ride_config.dart';
 import '/app/ride/domain/ride_game.dart';
 import '/core/theme/app_colors.dart';
+import '/core/theme/loco_colors.dart';
+import '/ui/ride/widgets/smoke_trail.dart';
 import '/ui/shared/widgets/painting/gift_icon_paint.dart';
 import '/ui/shared/extensions/train_color_values.dart';
 import '/ui/shared/widgets/painting/effect_paint.dart';
 import '/ui/shared/widgets/painting/lever_paint.dart';
+import '/ui/shared/widgets/painting/loco_paint.dart';
 import '/ui/shared/widgets/painting/paint_kit.dart';
 import '/ui/shared/widgets/painting/station_paint.dart';
 import '/ui/shared/widgets/painting/train_paint.dart';
@@ -20,6 +24,9 @@ class RidePainter extends CustomPainter {
   RidePainter({
     required this.game,
     required this.colors,
+    required this.locoColors,
+    required this.loco,
+    required this.smoke,
     required this.scoreStyle,
     required this.extraCarText,
     required this.extraLifeText,
@@ -35,6 +42,11 @@ class RidePainter extends CustomPainter {
 
   final RideGame game;
   final AppColors colors;
+  final LocoColors locoColors;
+
+  /// The garage locomotive that pulls the train, and its smoke.
+  final Locomotive loco;
+  final SmokeTrail smoke;
   final TextStyle scoreStyle;
   final String extraCarText;
   final String extraLifeText;
@@ -943,24 +955,64 @@ class RidePainter extends CustomPainter {
     final List<TrackPoint> pos = game.carPositions();
     final double hurt = hurtAt == null ? 0 : math.max(0, 1 - (now - hurtAt!) / 1.2);
     final double blink = hurt > 0 ? 0.45 + 0.55 * math.cos(now * 12).abs() : 1;
+    // the night express's windows light up at night and in tunnels
+    final double lights = math.max(
+      (1 - (game.dayPhase - 0.5).abs() / 0.22).clamp(0.0, 1.0),
+      game.tunnelAt(game.headX) != null ? 1.0 : 0.0,
+    );
+    final Color? trim = locoTrim(locoColors, loco);
     _couplings(canvas, pos, blink);
     for (int i = 0; i < pos.length; i++) {
-      final bool loco = i == 0;
+      final bool head = i == 0;
       _buffers(canvas, pos[i], front: i > 0, rear: i < pos.length - 1, alpha: blink);
-      final double? f = loco ? null : carFlash[i - 1];
+      if (head && loco != Locomotive.classic) {
+        final TrackPoint p = pos[i];
+        canvas
+          ..save()
+          ..translate(p.x, p.y)
+          ..rotate(p.angle);
+        paintLocoShadow(
+          canvas,
+          colors,
+          locoColors,
+          length: cfg.carLength + locoExtra,
+          width: cfg.carWidth,
+          alpha: blink,
+        );
+        canvas.translate(locoExtra / 2, 0);
+        paintLoco(
+          canvas,
+          colors,
+          locoColors,
+          loco,
+          length: cfg.carLength + locoExtra,
+          width: cfg.carWidth,
+          t: now,
+          lights: lights,
+          alpha: blink,
+        );
+        canvas.restore();
+        continue;
+      }
+      final double? f = head ? null : carFlash[i - 1];
       paintCar(
         canvas,
         colors,
         pos[i],
-        loco ? colors.loco : colors.train(game.cars[i - 1]),
-        loco ? CarKind.loco : CarKind.passenger,
+        head ? colors.loco : colors.train(game.cars[i - 1]),
+        head ? CarKind.loco : CarKind.passenger,
         length: cfg.carLength,
         width: cfg.carWidth,
         alpha: blink,
         flash: f == null ? 0 : math.max(0, 1 - (now - f) / 0.6),
-        stripe: loco ? colors.accent : null,
+        stripe: head ? colors.accent : null,
+        trim: head ? null : trim,
       );
     }
+    // smoke over the cars it blows back onto
+    smoke
+      ..step(loco, now, pos.first.x, pos.first.y, pos.first.angle)
+      ..paint(canvas, locoColors, now);
   }
 
   // Couplings: a steel drawbar with a hook pin in the middle joins every car to the one in front.
