@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
-import '/ui/info/widgets/gift_line.dart';
+import '/ui/shared/widgets/gift_list.dart';
 import '/ui/shared/widgets/page_frame.dart';
 import '/ui/shared/widgets/panel_card.dart';
 
@@ -21,32 +21,20 @@ class InfoView extends StatelessWidget {
         ),
         PanelCard(
           title: context.l10n.infoControlsTitle,
-          child: Text(context.l10n.infoControls, style: body),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(context.l10n.infoControls, style: body),
+              const SizedBox(height: 6),
+              Text(context.l10n.infoSpeed, style: body),
+            ],
+          ),
         ),
         PanelCard(
           title: context.l10n.infoComboTitle,
           child: Text(context.l10n.infoCombo, style: body),
         ),
-        PanelCard(
-          title: context.l10n.infoGiftsTitle,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              GiftLine(icon: Icons.favorite_rounded, color: context.colors.danger, text: context.l10n.giftLife),
-              GiftLine(icon: Icons.rocket_launch_rounded, color: context.colors.accent, text: context.l10n.giftRocket),
-              GiftLine(icon: Icons.shield_rounded, color: context.colors.shield, text: context.l10n.giftShield),
-              GiftLine(
-                icon: Icons.hourglass_bottom_rounded,
-                color: context.colors.slowMotion,
-                text: context.l10n.giftSlow,
-              ),
-              GiftLine(icon: Icons.groups_rounded, color: context.colors.magnet, text: context.l10n.giftMagnet),
-              GiftLine(icon: Icons.add_box_rounded, color: context.colors.success, text: context.l10n.giftCar),
-              const SizedBox(height: 4),
-              Text(context.l10n.infoBait, style: body?.copyWith(color: context.colors.textMuted)),
-            ],
-          ),
-        ),
+        PanelCard(title: context.l10n.infoGiftsTitle, child: const GiftList()),
         PanelCard(
           title: context.l10n.infoHazardsTitle,
           child: Text(context.l10n.infoHazards, style: body),

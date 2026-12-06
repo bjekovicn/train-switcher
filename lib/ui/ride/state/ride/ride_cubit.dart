@@ -121,9 +121,13 @@ class RideCubit extends Cubit<RideState> {
         tipId: state.tipId,
         comboUpId: state.comboUpId,
         comboLostId: state.comboLostId,
+        intro: tutorial,
       ),
     );
   }
+
+  /// "Go" on the tutorial intro: the guided ride starts.
+  void startTutorial() => emit(state.copyWith(intro: false));
 
   /// Skip the guided junctions; they never come back unless "Replay tutorial" is chosen.
   void skipTutorial() {
@@ -166,8 +170,11 @@ class RideCubit extends Cubit<RideState> {
     return s.copyWith(tip: tip, tipId: s.tipId + 1);
   }
 
-  /// The gift of the tutorial junction in front, for the gift lesson.
-  GiftKind? tutorialGift() => game.active?.gift?.kind;
+  /// The gift of the tutorial junction in front, for the gift lesson; on the pause junction after it, still that gift.
+  GiftKind? tutorialGift() {
+    final int tut = game.active?.tut ?? 0;
+    return RideGame.tutorialGiftAt(tut) ?? RideGame.tutorialGiftAt(tut - 1);
+  }
 
   int _tutorialStep() {
     if (!game.tutorial) {
@@ -193,7 +200,7 @@ class RideCubit extends Cubit<RideState> {
   void restart() => _start();
 
   void pause() {
-    if (!state.over && !state.offer) {
+    if (!state.over && !state.offer && !state.intro) {
       emit(state.copyWith(paused: true));
     }
   }
@@ -202,7 +209,7 @@ class RideCubit extends Cubit<RideState> {
 
   /// Next track down (wrapping), or a given track ([arm], keyboard arrows).
   void tap([int? arm]) {
-    if (state.paused || state.over || game.over) {
+    if (state.paused || state.over || state.intro || game.over) {
       return;
     }
     final Junction? j = game.active;
@@ -228,8 +235,8 @@ class RideCubit extends Cubit<RideState> {
   }
 
   void tick(double dt, double wallClock) {
-    _sounds.music(on: !state.paused && !state.over && !game.over);
-    if (state.paused || state.over) {
+    _sounds.music(on: !state.paused && !state.over && !state.intro && !game.over);
+    if (state.paused || state.over || state.intro) {
       return;
     }
     game.update(dt);
@@ -412,7 +419,7 @@ class RideCubit extends Cubit<RideState> {
 
   /// A tap on the speedometer.
   void boost() {
-    if (!state.paused && !state.over) {
+    if (!state.paused && !state.over && !state.intro) {
       game.boostTap();
     }
   }

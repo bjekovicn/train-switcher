@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '/app/ride/domain/ride_event.dart';
 import '/core/extensions/context_extensions.dart';
+import '/ui/shared/widgets/gift_icon.dart';
 
-/// One gift on the how-to-play screen: its icon and what it does.
+/// One gift: its icon, as on the track, and what it does.
 class GiftLine extends StatelessWidget {
-  const GiftLine({required this.icon, required this.color, required this.text, super.key});
+  const GiftLine({required this.kind, required this.text, super.key});
 
-  final IconData icon;
-  final Color color;
+  final GiftKind kind;
   final String text;
 
   @override
@@ -17,7 +18,7 @@ class GiftLine extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 22, color: color),
+          GiftIcon(kind, size: 22),
           const SizedBox(width: 10),
           Expanded(
             child: Text(text, style: context.textTheme.bodyMedium?.copyWith(color: context.colors.text)),

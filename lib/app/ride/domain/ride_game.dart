@@ -182,13 +182,14 @@ class RideGame {
   final List<RideEvent> events = [];
 
   /// First game ever: the first [tutorialJunctions] junctions are guided (2 plain tracks, no life lost). The first 3
-  /// teach the lever; each of the others carries one gift on the right track, in the order of [tutorialGifts], so
-  /// every gift can be taken and seen working at once.
+  /// teach the lever; after them every other junction carries one gift on the right track, in the order of
+  /// [tutorialGifts], so every gift can be taken and seen working at once. Between two gifts comes one plain junction,
+  /// so the player has time to read what the gift does.
   /// At the first two everything holds while the sign is on screen and the lever points to a wrong
   /// track ([holding]). The UI turns it off when the player skips it.
   late bool tutorial;
-  static const int tutorialJunctions = 8;
   static const int tutorialLeverJunctions = 3;
+  static const int tutorialJunctions = tutorialLeverJunctions + 5 * 2 - 1;
   // The rocket is last: while it runs every track is right, so a player would no longer steer to the gifts after it.
   static const List<GiftKind> tutorialGifts = [
     GiftKind.shield,
@@ -198,6 +199,12 @@ class RideGame {
     GiftKind.rocket,
   ];
   Junction? holding;
+
+  /// The gift of tutorial junction [tut] (1..[tutorialJunctions]), null on a lever or a pause junction.
+  static GiftKind? tutorialGiftAt(int tut) {
+    final int k = tut - tutorialLeverJunctions - 1;
+    return k < 0 || k.isOdd || k ~/ 2 >= tutorialGifts.length ? null : tutorialGifts[k ~/ 2];
+  }
 
   /// Per game, for the end screen and the statistics.
   int bestStreak = 0;
@@ -450,8 +457,9 @@ class RideGame {
     if (hasTunnel) {
       tunnels++;
     }
-    if (tut > tutorialLeverJunctions) {
-      j.gift = _tutorialGift(j, needs.first, tutorialGifts[tut - tutorialLeverJunctions - 1]);
+    final GiftKind? lessonGift = tutorialGiftAt(tut);
+    if (lessonGift != null) {
+      j.gift = _tutorialGift(j, needs.first, lessonGift);
     } else if (twoRight) {
       j.gift = _makeGift(j, needs[_rng.nextInt(needs.length)], bait: false);
     } else if (tut == 0 && !works && giftsOn && arms > 1 && _rng.nextDouble() < cfg.baitChance) {

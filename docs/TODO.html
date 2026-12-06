@@ -83,6 +83,10 @@
         <span class="what"><span class="tag">mid</span>Smisliti drugačiju dnevnu nagradu</span>
         <span class="why">Sadašnji bonus se aktivira sam 1,5 s poslije starta i često se ne primijeti. Ideja sa zalihom i dugmetom u igri je odložena zbog rang liste (raketa daje velike bodove) i količina. Treba nova ideja ili odluka o ograničenjima.</span>
       </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Refaktorisati dnevnu nagradu i dnevne zadatke (Nick, 6.12.)</span>
+        <span class="why">Nick: ovako nije dobro. Prijedlozi za dogovor: (1) dnevna nagrada ide u zalihu i igrač je sam uključi dugmetom prije partije, umjesto da se sama upali 1,5 s poslije starta; (2) napredak zadataka vidljiv na pauzi i na kraju partije, uz kratko obavještenje kad se zadatak završi; (3) zadaci laki, srednji i teški, sa većom nagradom za teži, i jedna zamjena zadatka dnevno uz nagradnu reklamu; (4) niz dana vidljiv na početnom ekranu i škrinja za 7 dana zaredom; (5) zvjezdice moraju nešto kupovati (garaža), inače nemaju smisla. Prvo plan i Nickova odluka, pa implementacija.</span>
+      </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Provjeriti novu skalu brzine igranjem</span>
         <span class="why">Ubrzanje je 5/3/2/1 km/h po raskrsnici do 200/300/350/400 (oko 138 raskrsnica do 400). Izmjereno samo simulacijom; treba osjetiti da li je prosječan igrač zadovoljan, pa podesiti u <code>ride_config.dart</code>.</span>
@@ -97,7 +101,7 @@
       </li>
       <li class="item" data-status="open" data-prio="low">
         <span class="what"><span class="tag">low</span>Provjeriti trajanje tutoriala i preklapanje teksta poklona sa savjetima</span>
-        <span class="why">Tutorial ima 8 vođenih raskrsnica (3 poluga + 5 poklona). Na uređaju provjeriti da li je predug i da li savjet „RideTip.gift“ prekriva tekst na dnu.</span>
+        <span class="why">Tutorial sada ima uvodni tekst i 12 vođenih raskrsnica (3 poluga + 5 poklona + 4 pauze). Na uređaju provjeriti da li je predug i da li savjet „RideTip.gift“ prekriva tekst na dnu.</span>
       </li>
     </ul>
   </section>
@@ -109,9 +113,13 @@
         <span class="what"><span class="tag">mid</span>Provjeriti nove kartice i statistiku na pravom telefonu</span>
         <span class="why">Kartice dnevne nagrade, zadaci, statistika (3×4, pokloni u 2 reda) i ikonice poklona iste veličine provjereni su samo renderom u testu, ne na uređaju i ne na malim ekranima.</span>
       </li>
-      <li class="item" data-status="open" data-prio="mid">
+      <li class="item" data-status="done" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Ažurirati „Kako se igra“ za nova pravila</span>
-        <span class="why">Pokloni se pojavljuju samo kad imaju smisla (vagon, usporavanje od 200 km/h, život ispod punih života), 4 kraka su rijetka, a tutorial pokazuje poklone. Tekstovi moraju na svih 13 jezika.</span>
+        <span class="why">Pokloni se pojavljuju samo kad imaju smisla (vagon, usporavanje od 200 km/h, život ispod punih života), 4 kraka su rijetka, a tutorial pokazuje poklone. Tekstovi moraju na svih 13 jezika. Urađeno 6.12.: novi tekstovi na 13 jezika, pokloni sa sekundama i pravim ikonicama, isti tekst u uvodu tutorijala.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Font Fredoka nema slovo „đ“</span>
+        <span class="why">U srpskom tekstu (npr. „izađe“, „uređaju“) telefon crta „đ“ drugim, sistemskim fontom, pa slovo odskače. Dodati font sa „đ“ ili verziju Fredoke koja ga ima.</span>
       </li>
     </ul>
   </section>
