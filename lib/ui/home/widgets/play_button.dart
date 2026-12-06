@@ -56,7 +56,7 @@ class _PlayButtonState extends State<PlayButton> with SingleTickerProviderStateM
             builder: (context, child) {
               final double k = 0.5 + 0.5 * math.sin(_c.value * 2 * math.pi);
               return Container(
-                width: 320,
+                width: double.infinity,
                 height: 76,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(38),

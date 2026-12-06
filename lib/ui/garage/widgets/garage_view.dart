@@ -8,10 +8,11 @@ import '/ui/garage/state/garage/garage_state.dart';
 import '/ui/garage/widgets/garage_info.dart';
 import '/ui/garage/widgets/garage_stage.dart';
 import '/ui/garage/widgets/garage_thumbs.dart';
-import '/ui/shared/widgets/game_stage.dart';
+import '/ui/shared/widgets/menu_stage.dart';
 import '/ui/shared/widgets/round_icon_button.dart';
 
-/// The garage: the locomotive on a big stage, what it is and how to unlock it, and every locomotive in a row below.
+/// The garage, in portrait: the locomotive on a big stage, what it is and how to unlock it, and every locomotive in a
+/// grid at the bottom.
 class GarageView extends StatelessWidget {
   const GarageView({super.key});
 
@@ -21,9 +22,9 @@ class GarageView extends StatelessWidget {
     final TextTheme t = context.textTheme;
     return Scaffold(
       backgroundColor: context.colors.background,
-      body: GameStage(
+      body: MenuStage(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           child: Column(
             children: [
               Row(
@@ -51,13 +52,13 @@ class GarageView extends StatelessWidget {
                   const SizedBox(width: 44),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 14),
               const GarageStage(),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               const GarageInfo(),
-              const SizedBox(height: 6),
+              const Spacer(),
               const GarageThumbs(),
-              const SizedBox(height: 4),
+              const SizedBox(height: 8),
               Text(
                 context.l10n.garageCount(s.owned.length, Locomotive.values.length),
                 style: t.bodySmall?.copyWith(color: context.colors.textMuted),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '/app/leaderboard/domain/leaderboard_top.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/home/widgets/leaderboard_row.dart';
+import '/ui/home/widgets/leaderboard_title.dart';
 
 /// Column titles, the scrolling top 20 and, under it, the player's own place: their row when they are
 /// outside the top 20, or a hint when they have no score yet. When the player is in the top 20, the list
@@ -40,16 +41,14 @@ class _LeaderboardListState extends State<LeaderboardList> {
           padding: const EdgeInsets.symmetric(horizontal: 11.5),
           child: Row(
             children: [
-              SizedBox(width: 44, child: Text('#', style: head)),
+              SizedBox(
+                width: LeaderboardRow.rankWidth,
+                child: Text('#', style: head),
+              ),
               Expanded(child: Text(context.l10n.lbPlayer, style: head)),
-              SizedBox(
-                width: 110,
-                child: Text(context.l10n.lbTopSpeed, textAlign: TextAlign.end, style: head),
-              ),
-              SizedBox(
-                width: 90,
-                child: Text(context.l10n.lbPoints, textAlign: TextAlign.end, style: head),
-              ),
+              LeaderboardTitle(context.l10n.lbTrain, width: LeaderboardRow.trainWidth),
+              LeaderboardTitle(context.l10n.lbTopSpeed, width: LeaderboardRow.speedWidth, end: true),
+              LeaderboardTitle(context.l10n.lbPoints, width: LeaderboardRow.pointsWidth, end: true),
             ],
           ),
         ),

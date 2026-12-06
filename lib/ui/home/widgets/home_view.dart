@@ -7,14 +7,13 @@ import '/ui/home/state/home/home_cubit.dart';
 import '/ui/home/state/home/home_state.dart';
 import '/ui/home/widgets/daily_reward_dialog.dart';
 import '/ui/home/widgets/daily_row.dart';
-import '/ui/home/widgets/garage_button.dart';
 import '/ui/home/widgets/home_app_bar.dart';
 import '/ui/home/widgets/leaderboard_panel.dart';
 import '/ui/home/widgets/play_button.dart';
-import '/ui/shared/widgets/game_stage.dart';
+import '/ui/shared/widgets/menu_stage.dart';
 
-/// Home: app bar, the Play button, today's missions and the leaderboard under it. The daily reward
-/// pops up once a day.
+/// Home, in portrait: the buttons, the title, the Play button, today's missions and the leaderboard under it. The daily
+/// reward pops up once a day.
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
 
@@ -70,31 +69,33 @@ class HomeView extends StatelessWidget {
           ),
         );
       },
-      child: GameStage(
+      child: MenuStage(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           child: Column(
             children: [
               const HomeAppBar(),
-              const SizedBox(height: 10),
+              const SizedBox(height: 18),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  BlocSelector<HomeCubit, HomeState, int>(
-                    selector: (s) => s.best,
-                    builder: (context, best) => PlayButton(
-                      label: context.l10n.play,
-                      subtitle: best > 0 ? context.l10n.bestScore(best) : null,
-                      onPressed: () => _play(context),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  const GarageButton(),
+                  Icon(Icons.train_rounded, color: context.colors.accent, size: 32),
+                  const SizedBox(width: 8),
+                  Text(context.l10n.appTitle, style: context.textTheme.headlineMedium),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 16),
+              BlocSelector<HomeCubit, HomeState, int>(
+                selector: (s) => s.best,
+                builder: (context, best) => PlayButton(
+                  label: context.l10n.play,
+                  subtitle: best > 0 ? context.l10n.bestScore(best) : null,
+                  onPressed: () => _play(context),
+                ),
+              ),
+              const SizedBox(height: 14),
               const DailyRow(),
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
               const Expanded(child: LeaderboardPanel()),
             ],
           ),

@@ -86,7 +86,7 @@
 
 <main>
   <h1>Odluke igre</h1>
-  <p class="lead">Train Switcher: Rail Rush · mobilna igra o vozovima i skretnicama, samo landscape, potpuno offline.</p>
+  <p class="lead">Train Switcher: Rail Rush · mobilna igra o vozovima i skretnicama: vožnja u landscape, meniji (početni ekran, garaža i ostali ekrani) u portretu, potpuno offline.</p>
 
   <div class="truth">
     <b>Ovaj fajl je jedini izvor istine</b> za pravila igre i poslovne odluke. Opisuje samo trenutno stanje,
@@ -282,6 +282,8 @@
     <h3>Opšte</h3>
     <ul>
       <li>Tamna tema, Fredoka font, jake boje vozova. Svijet se prikazuje u okviru 720×400 i skalira na ekran, a scena se crta i preko ivica, pa na širem ekranu ispunjava cijelu širinu.</li>
+      <li><b>Orijentacija (Nick, 6.12.):</b> vožnja je u landscape, a početni ekran, garaža i ostali meniji su u portretu. Telefon se okrene pri ulasku u vožnju i pri izlasku iz nje; garaža otvorena sa kraja partije je takođe u portretu. Početni ekran i garaža se crtaju u okviru širine 400 i skaliraju na ekran.</li>
+      <li><b>Veličina teksta je fiksna (Nick, 6.12.):</b> igra ne prati sistemsku veličinu fonta, jer veći font kvari raspored ekrana.</li>
       <li>Boje vagona moraju biti jasno različite: crvena, žuta, bijela, crna, plava, zelena, a za 4 kraka još narandžasta i roze. Crni vozovi i stanice imaju svijetli obrub da se vide na tamnoj pozadini.</li>
     </ul>
 
@@ -322,8 +324,8 @@
 
     <h3>Početni ekran</h3>
     <ul>
-      <li>Gore: naziv i ikonice <b>Kako se igra</b>, <b>Predlozi</b>, <b>Postavke</b>, <b>Dostignuća</b>, <b>Statistika</b>.</li>
-      <li>Veliko stilizovano dugme <b>Igraj</b> sa rekordom. Ispod njega red: niz dana („🔥 Dan 3/7“), dugme „Današnji zadaci“ sa zvjezdicama danas od 6, zaliha (štit, magnet, vagon sa brojem; samo prikaz) i, poslije tutorijala, „Kreni sa štitom“ (nagradna reklama).</li>
+      <li>Portret. Gore red ikonica: <b>Garaža</b> (sličica lokomotive koja vozi, crvena tačka za novu), <b>Dostignuća</b>, <b>Statistika</b>, <b>Kako se igra</b>, <b>Predlozi</b>, <b>Postavke</b>. Ispod naziv igre.</li>
+      <li>Veliko stilizovano dugme <b>Igraj</b> preko cijele širine, sa rekordom. Ispod njega (u dva reda kad ne stane u jedan): niz dana („🔥 Dan 3/7“), dugme „Današnji zadaci“ sa zvjezdicama danas od 6, zaliha (štit, magnet, vagon sa brojem; samo prikaz) i, poslije tutorijala, „Kreni sa štitom“ (nagradna reklama).</li>
       <li>Ispod toga <b>rang lista</b> (sekcija 13).</li>
     </ul>
 
@@ -383,7 +385,7 @@
 
     <h3>Statistika</h3>
     <ul>
-      <li>12 pločica u <b>3 reda po 4</b>, sve iste širine: partije, putnici, tačne stanice, pređeni put, vrijeme vožnje, rekord, najduži niz, najveća brzina, najdalja raskrsnica, izbjegnuti mamci, tuneli, pokloni.</li>
+      <li>12 pločica, sve iste širine, <b>po 2 u redu</b> u portretu (po 4 na širem ekranu): partije, putnici, tačne stanice, pređeni put, vrijeme vožnje, rekord, najduži niz, najveća brzina, najdalja raskrsnica, izbjegnuti mamci, tuneli, pokloni.</li>
       <li>U svakoj pločici je naziv u prostoru za dva reda, pa su brojevi pločica jedne do druge na istoj liniji.</li>
       <li>Pločica „Pokloni“ pokazuje ukupan broj i, ispod, po poklonu ikonicu i broj, uvijek u <b>dva reda po tri</b> (život, raketa, štit / usporavanje, magnet, vagon).</li>
       <li>Ikonice poklona su svuda <b>iste veličine</b> (najveća strana je jednaka za svaki poklon i svaka je centrirana): na stazi, na tajmeru efekata, u dnevnoj nagradi i u statistici.</li>
@@ -451,7 +453,8 @@
       <li><b>20 lokomotiva</b>, nikad se ne kupuju: svaka se otključa prekretnicom (bilo koji od njenih uslova je dovoljan). Otključana ostaje otključana.</li>
       <li>Lokomotiva mijenja samo izgled, trubu, najavu i startnu brzinu, nikad pravila ni bodove.</li>
       <li><b>Startna brzina</b> je isto što i nekoliko tapova na brzinomjer (najviše 100 km/h), pa rang lista ostaje fer. Tutorijal uvijek kreće normalnom brzinom.</li>
-      <li>Zaključana lokomotiva pokazuje <b>pravi izgled</b>, samo zatamnjen, sa katancem. Na dugmetu Garaža je crvena tačka dok nova lokomotiva nije pogledana.</li>
+      <li>Zaključana lokomotiva pokazuje <b>pravi izgled</b>, samo zatamnjen, sa katancem. Na ikonici Garaža u gornjem redu početnog ekrana je crvena tačka dok nova lokomotiva nije pogledana.</li>
+      <li>Garaža je u portretu: gore lokomotiva na pruzi, ispod ime, opis i dugme Izaberi (ili uslov), na dnu svih 20 lokomotiva, po 4 u redu.</li>
       <li>Imena su generička (bez TGV, Shinkansen, ICE, Fuxing, Railjet, Frecciarossa, AVE, KTX, YHT), bez logotipa i pravih džinglova. Soko je jedini sa pravim imenom (Nick).</li>
       <li>Nacionalne lokomotive imaju <b>zastavicu samo uz ime u garaži</b>, ne na krovu. Pozadina vožnje se ne mijenja (bez znamenitosti).</li>
       <li><b>Najave</b>: naš zvon, pa glas telefona na jeziku zemlje, na startu i svaka 12. tačna stanica (najviše jednom u 40 s). Bez glasa za taj jezik ide samo zvon. <b>Soko nema govor</b> (glasovi telefona loše čitaju srpski), samo zvon.</li>
@@ -494,7 +497,7 @@
     <ul>
       <li>Jedna lista, samo bodovi vožnje, <b>samo za sva vremena</b> (bez sedmične).</li>
       <li>Top 20, igrač je istaknut. Ako je izvan top 20, ispod liste je njegov red sa mjestom.</li>
-      <li>Najveća brzina i lokomotiva idu kao oznaka uz rezultat (<code>312.maglev</code>). U listi uz svaki rezultat stoji sličica lokomotive kojom je postignut; stari rezultati imaju klasičnu.</li>
+      <li>Najveća brzina i lokomotiva idu kao oznaka uz rezultat (<code>312.maglev</code>). U listi je lokomotiva <b>posebna kolona „Voz“</b> (Nick, 6.12.), kao brzina i poeni: #, igrač, voz, najveća brzina, poeni. Stari rezultati imaju klasičnu.</li>
       <li>Bez interneta ili bez prijave piše da rang lista nije dostupna. Najbolji neposlati rezultat se čuva i šalje kad ima interneta.</li>
       <li>Kad servis odbije, ekran pokazuje kod greške koji je vratio Play Games.</li>
       <li>Dok ID-jevi nisu uneseni, piše „Rang lista stiže uskoro“ i ništa se ne šalje.</li>
