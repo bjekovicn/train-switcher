@@ -5,7 +5,7 @@ import '/core/extensions/context_extensions.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/mission_stars.dart';
 
-/// One daily mission: its stars (1 easy, 2 medium, 3 hard), difficulty, what to do, a bar, how far the player is,
+/// One daily mission: its stars (1 easy, 2 medium, 3 hard), difficulty and how far the player is, what to do, a bar,
 /// and "Swap" (a rewarded ad, once a day) while it is not done.
 class MissionRow extends StatelessWidget {
   const MissionRow({required this.progress, this.onSwap, super.key});
@@ -24,70 +24,59 @@ class MissionRow extends StatelessWidget {
     };
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      // every mission card is as tall as a two-line text, so one-line texts do not make smaller cards
-      constraints: const BoxConstraints(minHeight: 64),
-      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(color: context.colors.panel, borderRadius: BorderRadius.circular(12)),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      // stars, difficulty and amount on top, the mission under them, then the bar and "Swap"
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          MissionStars(count: progress.stars, on: progress.done, size: 18),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+          Row(
+            children: [
+              MissionStars(count: progress.stars, on: progress.done, size: 16),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
                   context.l10n.missionTier(progress.pick.tier).toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: context.textTheme.labelSmall?.copyWith(color: tierColor),
                 ),
-                Text(
-                  context.l10n.missionText(progress.pick),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.titleSmall,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                context.l10n.missionAmount(progress),
+                style: context.textTheme.bodySmall?.copyWith(
+                  color: progress.done ? context.colors.success : context.colors.textMuted,
                 ),
-                const SizedBox(height: 5),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: (progress.value / progress.goal).clamp(0.0, 1.0),
-                    minHeight: 5,
-                    backgroundColor: context.colors.text.withValues(alpha: 0.12),
-                    color: context.colors.success,
-                  ),
-                ),
-              ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(context.l10n.missionText(progress.pick), style: context.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: LinearProgressIndicator(
+              value: (progress.value / progress.goal).clamp(0.0, 1.0),
+              minHeight: 5,
+              backgroundColor: context.colors.text.withValues(alpha: 0.12),
+              color: context.colors.success,
             ),
           ),
-          const SizedBox(width: 12),
-          // the same width on every card, so the bars start and end on the same line
-          SizedBox(
-            width: 78,
-            child: Text(
-              context.l10n.missionAmount(progress),
-              textAlign: TextAlign.end,
-              style: context.textTheme.bodySmall?.copyWith(
-                color: progress.done ? context.colors.success : context.colors.textMuted,
+          if (onSwap != null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: onSwap,
+                style: TextButton.styleFrom(
+                  foregroundColor: context.colors.success,
+                  textStyle: context.textTheme.titleSmall,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                ),
+                icon: const Icon(Icons.play_circle_fill_rounded, size: 18),
+                label: Text(context.l10n.missionSwap, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ),
-          ),
-          const SizedBox(width: 6),
-          SizedBox(
-            width: 124,
-            child: onSwap == null
-                ? null
-                : TextButton.icon(
-                    onPressed: onSwap,
-                    style: TextButton.styleFrom(
-                      foregroundColor: context.colors.success,
-                      textStyle: context.textTheme.titleSmall,
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                    ),
-                    icon: const Icon(Icons.play_circle_fill_rounded, size: 18),
-                    label: Text(context.l10n.missionSwap, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  ),
-          ),
         ],
       ),
     );

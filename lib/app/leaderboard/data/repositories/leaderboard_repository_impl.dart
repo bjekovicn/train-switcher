@@ -11,6 +11,7 @@ import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '/app/leaderboard/data/leaderboard_ids.dart';
+import '/app/leaderboard/data/mappers/leaderboard_cache_mapper.dart';
 import '/app/garage/domain/locomotive.dart';
 import '/app/leaderboard/domain/leaderboard_entry.dart';
 import '/app/leaderboard/domain/leaderboard_repository.dart';
@@ -25,8 +26,13 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
   static const String _pendingScoreKey = 'leaderboard.pendingScore';
   static const String _pendingKmhKey = 'leaderboard.pendingKmh';
   static const String _pendingLocoKey = 'leaderboard.pendingLoco';
+  static const String _cacheKey = 'leaderboard.cache';
   final SharedPreferences _prefs;
   String? _playerId;
+  late LeaderboardTop? _cached = LeaderboardCacheMapper.fromJson(_prefs.getString(_cacheKey));
+
+  @override
+  LeaderboardTop? get cached => _cached;
 
   /// Android: leaderboard reads straight from Play Games, without the avatars the games_services plugin
   /// loads one by one before it answers (see `MainActivity.kt`). Sign-in and sending stay in the plugin.
@@ -124,17 +130,26 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
       final List<LeaderboardEntry> entries = await _topRows(count).timeout(_timeout);
       final LeaderboardEntry? inList = entries.where((e) => e.isMe).firstOrNull;
       if (inList != null) {
-        return right(LeaderboardTop(entries: entries, me: inList));
+        return right(_kept(LeaderboardTop(entries: entries, me: inList)));
       }
       final LeaderboardEntry? me = await _me();
       // without the player ID the own row is found by its rank and points
       final List<LeaderboardEntry> marked = [
         for (final LeaderboardEntry e in entries) me != null && e.rank == me.rank && e.score == me.score ? me : e,
       ];
-      return right(LeaderboardTop(entries: marked, me: me));
+      return right(_kept(LeaderboardTop(entries: marked, me: me)));
     } catch (e) {
       return left(_failureOf(e));
     }
+  }
+
+  /// A loaded list replaces the cached one (saved only when it changed).
+  LeaderboardTop _kept(LeaderboardTop top) {
+    if (top != _cached) {
+      _cached = top;
+      unawaited(_prefs.setString(_cacheKey, LeaderboardCacheMapper.toJson(top)));
+    }
+    return top;
   }
 
   Future<List<LeaderboardEntry>> _topRows(int count) async {

@@ -321,7 +321,6 @@
   "statsTitle": "Statistics",
   "statsNote": "Only on this phone.",
   "statGames": "Games",
-  "statPassengers": "Passengers",
   "statStations": "Right stations",
   "statDistance": "Distance",
   "statRideTime": "Ride time",
@@ -330,8 +329,6 @@
   "statTopSpeed": "Top speed",
   "statFarthest": "Farthest junction",
   "statGifts": "Gifts",
-  "statBaits": "Baits avoided",
-  "statTunnels": "Tunnels",
   "kmValue": "{km} km",
   "@kmValue": {
     "placeholders": {

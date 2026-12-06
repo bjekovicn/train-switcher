@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '/app/daily/domain/daily_reward.dart';
 import '/ui/home/widgets/reward_tile.dart';
 
-/// The 7 days of the daily reward in a row, or 4 and 3 in two rows on a narrow screen; [day] is today's (0 = none),
+/// The 7 days of the daily reward in a row, or on a narrow screen 4 and 3 in two rows with the chest (day 7) twice as
+/// wide; [day] is today's (0 = none),
 /// [taken] whether today's is taken.
 class WeekStrip extends StatelessWidget {
   const WeekStrip({required this.day, required this.taken, super.key});
@@ -32,7 +33,8 @@ class WeekStrip extends StatelessWidget {
                     children: [
                       for (final int d in row)
                         SizedBox(
-                          width: box.maxWidth / rows.first.length,
+                          width:
+                              box.maxWidth / rows.first.length * (rows.length > 1 && d == DailyReward.chestDay ? 2 : 1),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 3),
                             child: RewardTile(day: d, taken: d < day || (d == day && taken), today: d == day && !taken),

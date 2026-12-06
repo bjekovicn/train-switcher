@@ -9,7 +9,8 @@ import '/ui/stats/state/stats/stats_cubit.dart';
 import '/ui/stats/state/stats/stats_state.dart';
 import '/ui/stats/widgets/gift_counts.dart';
 
-/// 12 numbers about every ride game on this phone, 4 in a row (2 in portrait).
+/// 8 numbers about every ride game on this phone, 4 in a row (2 in portrait), and the gifts taken by kind in a last
+/// row (Nick 6.12.: no passengers, tunnels or avoided baits).
 class StatsView extends StatelessWidget {
   const StatsView({super.key});
 
@@ -21,11 +22,9 @@ class StatsView extends StatelessWidget {
     final String time = minutes >= 60
         ? context.l10n.hoursMinutes(minutes ~/ 60, minutes % 60)
         : context.l10n.minutesShort(minutes);
-    // 12 equal tiles, 4 in a row, or 2 in a row on a narrow (portrait) screen; the gift counts inside the gifts tile go in
-    // two rows of three when they do not fit in one
+    // 8 equal tiles, 4 in a row, or 2 in a row on a narrow (portrait) screen, then the gifts over the whole width
     final List<StatTile> tiles = [
       StatTile(label: context.l10n.statGames, value: st.games),
-      StatTile(label: context.l10n.statPassengers, value: st.passengers),
       StatTile(label: context.l10n.statStations, value: st.stations),
       StatTile(label: context.l10n.statDistance, text: context.l10n.kmValue(st.km.toStringAsFixed(1))),
       StatTile(label: context.l10n.statRideTime, text: time),
@@ -33,16 +32,19 @@ class StatsView extends StatelessWidget {
       StatTile(label: context.l10n.statBestStreak, value: st.bestStreak),
       StatTile(label: context.l10n.statTopSpeed, text: '${st.topKmh} ${context.l10n.kmh}'),
       StatTile(label: context.l10n.statFarthest, value: st.farthestJunction),
-      StatTile(label: context.l10n.statBaits, value: st.baitsAvoided),
-      StatTile(label: context.l10n.statTunnels, value: st.tunnels),
-      StatTile(
-        label: context.l10n.statGifts,
-        value: st.gifts,
-        footer: GiftCounts(counts: st.giftKinds),
-      ),
     ];
     final int perRow = MediaQuery.sizeOf(context).width < 520 ? 2 : 4;
-    final List<List<StatTile>> rows = [for (int i = 0; i < tiles.length; i += perRow) tiles.sublist(i, i + perRow)];
+    final List<List<StatTile>> rows = [
+      for (int i = 0; i < tiles.length; i += perRow) tiles.sublist(i, i + perRow),
+      // the gifts get a whole row
+      [
+        StatTile(
+          label: context.l10n.statGifts,
+          value: st.gifts,
+          footer: GiftCounts(counts: st.giftKinds),
+        ),
+      ],
+    ];
     return PageFrame(
       title: context.l10n.statsTitle,
       children: [
