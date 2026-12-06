@@ -61,9 +61,13 @@ class HomeCubit extends Cubit<HomeState> {
       state.copyWith(
         rewardDue: () => _settings.tutorialDone ? _daily.rewardDue : null,
         rewardDay: _daily.rewardDay,
-        bonus: _daily.pendingBonus,
+        streak: _daily.streak,
+        streakSave: () => _settings.tutorialDone ? _daily.streakSaveDay : null,
+        stash: _daily.stash,
         missions: _daily.missions,
         stars: _daily.stars,
+        canSwap: _daily.canSwap,
+        allDone: _daily.allDone,
       ),
     );
     _loadAds();
@@ -87,14 +91,35 @@ class HomeCubit extends Cubit<HomeState> {
   void garageClosed() => emit(state.copyWith(loco: _garage.selected, garageDot: _garage.unseen.isNotEmpty));
 
   void _loadAds() {
-    final bool shield = _ads.enabled && _settings.tutorialDone && _daily.pendingBonus.isEmpty;
+    final bool shield = _ads.enabled && _settings.tutorialDone;
     emit(state.copyWith(adsOn: _ads.enabled, shieldAds: shield ? _ads.shieldsLeftToday : 0));
   }
 
   /// A rewarded ad is loaded (else the screen says to try again in a moment).
   bool get adReady => _ads.rewardedReady;
 
-  /// "Double it": a rewarded ad, then today's reward twice as long. False when no ad played to the end.
+  /// "Save my streak" after one missed day: a rewarded ad, then today's reward is the next day of the streak.
+  /// False when no ad played to the end.
+  Future<bool> saveStreak() async {
+    if (!await _ads.showRewarded()) {
+      return false;
+    }
+    await _daily.saveStreak();
+    _loadDaily();
+    return true;
+  }
+
+  /// "Swap" on a mission: a rewarded ad, then another mission of the same difficulty. False when no ad played.
+  Future<bool> swapMission(int index) async {
+    if (!_daily.canSwap || !await _ads.showRewarded()) {
+      return false;
+    }
+    await _daily.swapMission(index);
+    _loadDaily();
+    return true;
+  }
+
+  /// "Double the items": a rewarded ad, then today's reward twice. False when no ad played to the end.
   Future<bool> doubleReward() async {
     if (!await _ads.showRewarded()) {
       return false;
@@ -119,7 +144,7 @@ class HomeCubit extends Cubit<HomeState> {
     return super.close();
   }
 
-  /// Takes today's reward; its bonus goes into the next game.
+  /// Takes today's reward into the stash.
   Future<void> claimReward() async {
     await _daily.claimReward();
     _loadDaily();

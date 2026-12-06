@@ -359,16 +359,8 @@
     }
   },
   "missionsTitle": "Today's missions",
-  "missionsNote": "New missions every day. Stars will unlock locomotives in the garage.",
+  "missionsNote": "Finish all three for a free item in your stash. You can swap one mission a day with a short ad. Stars unlock locomotives in the garage.",
   "missionDone": "Done",
-  "missionDoneLine": "Mission done: {mission}",
-  "@missionDoneLine": {
-    "placeholders": {
-      "mission": {
-        "type": "String"
-      }
-    }
-  },
   "missionPassengers": "Bring {goal} passengers home",
   "@missionPassengers": {
     "placeholders": {
@@ -393,7 +385,7 @@
       }
     }
   },
-  "missionCombo": "Reach combo x3",
+  "missionCombo": "Reach combo x{multiplier}",
   "missionTunnels": "Ride through {goal} tunnels",
   "@missionTunnels": {
     "placeholders": {
@@ -466,7 +458,7 @@
       }
     }
   },
-  "dailyText": "For your next game. Come back tomorrow for day {next}; a missed day starts again at day 1.",
+  "dailyText": "It goes into your stash: use it during a ride when you need it. Come back tomorrow for day {next}.",
   "@dailyText": {
     "placeholders": {
       "next": {
@@ -475,16 +467,6 @@
     }
   },
   "dailyTake": "Take it",
-  "dailyLivery": "+ gold livery",
-  "nextGameBonus": "Next game starts with:",
-  "bonusTwice": "{name} ×2",
-  "@bonusTwice": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "giftNameLife": "Life",
   "giftNameRocket": "Rocket",
   "giftNameShield": "Shield",
@@ -498,7 +480,7 @@
   "continueWithLife": "Continue with 1 life",
   "continueNote": "Watch a short ad. Your combo starts over. Once per game.",
   "noThanks": "No thanks",
-  "dailyDouble": "Double it",
+  "dailyDouble": "Double the items",
   "shieldStart": "Start with a shield",
   "shieldAdsLeft": "{count} of 3 left today",
   "@shieldAdsLeft": {
@@ -660,5 +642,64 @@
   "factBullet": "Japan opened the world's first high-speed line in 1964.",
   "factChina": "China has the largest high-speed network in the world, with trains at 350 km/h.",
   "factMaglev": "A Japanese maglev holds the world record for trains: 603 km/h in 2015.",
-  "factGold": "For true collectors."
+  "factGold": "For true collectors.",
+  "@missionCombo": {
+    "placeholders": {
+      "multiplier": {
+        "type": "int"
+      }
+    }
+  },
+  "missionTierEasy": "Easy",
+  "missionTierMedium": "Medium",
+  "missionTierHard": "Hard",
+  "missionSwap": "Swap",
+  "missionsAllDone": "All three done. New missions tomorrow.",
+  "missionNoteTitle": "Mission done!",
+  "missionsBonus": "All three missions done: +1 {item} in your stash",
+  "@missionsBonus": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "streakDay": "Day {day}/7",
+  "@streakDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "streakMissedTitle": "You missed a day!",
+  "streakMissedText": "Your streak was heading for day {day}. Save it with a short ad (once a week) or start again from day 1.",
+  "@streakMissedText": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "streakSave": "Save my streak",
+  "streakRestart": "Start from day 1",
+  "dailyChestTitle": "Day 7: the chest!",
+  "dailyChestBonus": "+{stars} stars and the gold locomotive",
+  "@dailyChestBonus": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "stashLabel": "Your stash: use it during a ride",
+  "stashEmpty": "Your stash is empty. Daily rewards and missions fill it.",
+  "stashUse": "Use {name}",
+  "@stashUse": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

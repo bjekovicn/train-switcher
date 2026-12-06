@@ -39,7 +39,13 @@ class RideState extends Equatable {
     this.prevBest = 0,
     this.bestStreak = 0,
     this.rank = const RideRank(),
-    this.missionsDone = const [],
+    this.missionsBefore = const [],
+    this.missionsAfter = const [],
+    this.missionBonus,
+    this.missions = const [],
+    this.missionNote,
+    this.missionNoteId = 0,
+    this.stash = const [],
     this.newLocos = const [],
     this.offer = false,
     this.intro = false,
@@ -90,8 +96,21 @@ class RideState extends Equatable {
   final int bestStreak;
   final RideRank rank;
 
-  /// Daily missions this game completed (shown on the end screen).
-  final List<DailyMission> missionsDone;
+  /// Today's missions before and after this game (bars on the end screen), and the stash item for finishing all
+  /// three (null when not now).
+  final List<MissionProgress> missionsBefore;
+  final List<MissionProgress> missionsAfter;
+  final GiftKind? missionBonus;
+
+  /// Today's missions as they stand during this game (on the pause screen).
+  final List<MissionProgress> missions;
+
+  /// A mission this game just finished ("Mission done!" for a moment), and a counter that changes with each one.
+  final MissionProgress? missionNote;
+  final int missionNoteId;
+
+  /// The stash at the bottom left of the ride: what is in it and what can be turned on now.
+  final List<StashSlot> stash;
 
   /// Locomotives this game unlocked (a card on the end screen).
   final List<Locomotive> newLocos;
@@ -131,7 +150,13 @@ class RideState extends Equatable {
     int? prevBest,
     int? bestStreak,
     RideRank? rank,
-    List<DailyMission>? missionsDone,
+    List<MissionProgress>? missionsBefore,
+    List<MissionProgress>? missionsAfter,
+    GiftKind? Function()? missionBonus,
+    List<MissionProgress>? missions,
+    MissionProgress? missionNote,
+    int? missionNoteId,
+    List<StashSlot>? stash,
     List<Locomotive>? newLocos,
     bool? offer,
     bool? intro,
@@ -165,7 +190,13 @@ class RideState extends Equatable {
     prevBest: prevBest ?? this.prevBest,
     bestStreak: bestStreak ?? this.bestStreak,
     rank: rank ?? this.rank,
-    missionsDone: missionsDone ?? this.missionsDone,
+    missionsBefore: missionsBefore ?? this.missionsBefore,
+    missionsAfter: missionsAfter ?? this.missionsAfter,
+    missionBonus: missionBonus == null ? this.missionBonus : missionBonus(),
+    missions: missions ?? this.missions,
+    missionNote: missionNote ?? this.missionNote,
+    missionNoteId: missionNoteId ?? this.missionNoteId,
+    stash: stash ?? this.stash,
     newLocos: newLocos ?? this.newLocos,
     offer: offer ?? this.offer,
     intro: intro ?? this.intro,
@@ -202,7 +233,13 @@ class RideState extends Equatable {
     prevBest,
     bestStreak,
     rank,
-    missionsDone,
+    missionsBefore,
+    missionsAfter,
+    missionBonus,
+    missions,
+    missionNote,
+    missionNoteId,
+    stash,
     newLocos,
     offer,
     intro,
@@ -223,4 +260,18 @@ class EffectTimer extends Equatable {
 
   @override
   List<Object?> get props => [kind, left, ending];
+}
+
+/// One kind in the ride's stash: how many are left, whether one was used this game (one of each per game) and
+/// whether a tap would turn it on now.
+class StashSlot extends Equatable {
+  const StashSlot(this.kind, this.count, {this.used = false, this.ready = false});
+
+  final GiftKind kind;
+  final int count;
+  final bool used;
+  final bool ready;
+
+  @override
+  List<Object?> get props => [kind, count, used, ready];
 }

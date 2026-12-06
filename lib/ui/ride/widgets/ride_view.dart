@@ -11,12 +11,14 @@ import '/ui/ride/state/ride/ride_state.dart';
 import '/ui/ride/state/ride/ride_tip.dart';
 import '/ui/ride/widgets/continue_offer.dart';
 import '/ui/ride/widgets/effect_chips.dart';
-import '/ui/ride/widgets/missions_done.dart';
+import '/ui/ride/widgets/mission_bars.dart';
+import '/ui/ride/widgets/mission_note.dart';
 import '/ui/ride/widgets/record_overlay.dart';
 import '/ui/ride/widgets/new_loco_card.dart';
 import '/ui/ride/widgets/ride_painter.dart';
 import '/ui/ride/widgets/smoke_trail.dart';
 import '/ui/ride/widgets/speedometer.dart';
+import '/ui/ride/widgets/stash_bar.dart';
 import '/ui/ride/widgets/tip_line.dart';
 import '/ui/ride/widgets/tutorial_intro.dart';
 import '/ui/ride/widgets/tutorial_layer.dart';
@@ -176,11 +178,25 @@ class _RideViewState extends State<RideView> {
                     ),
                     Positioned(left: 0, right: 0, top: 74, child: EffectChips(effects: state.effects)),
                     Positioned(
-                      left: 0,
-                      right: 0,
+                      // next to the stash, never under it
+                      left: state.stash.isEmpty ? 0 : 200,
+                      right: state.stash.isEmpty ? 0 : 120,
                       bottom: 12,
                       child: HintLine(text: context.l10n.rideHint, visible: state.showHint),
                     ),
+                    if (state.stash.isNotEmpty && !state.over && !state.offer)
+                      Positioned(
+                        left: 14,
+                        bottom: 14,
+                        child: StashBar(slots: state.stash, onUse: cubit.useStash),
+                      ),
+                    if (state.missionNote != null && !state.over)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: 108,
+                        child: MissionNote(key: ValueKey(state.missionNoteId), progress: state.missionNote!),
+                      ),
                     if (state.banner != null || state.bannerCombo > 0)
                       Positioned(
                         left: 0,
@@ -222,6 +238,14 @@ class _RideViewState extends State<RideView> {
                           topKmh: state.maxKmh,
                           bestStreak: state.bestStreak,
                           rank: state.rank,
+                          extra: state.missionsAfter.isEmpty
+                              ? null
+                              : MissionBars(
+                                  missions: state.missionsAfter,
+                                  before: state.missionsBefore,
+                                  bonus: state.missionBonus,
+                                  row: true,
+                                ),
                           onAgain: () => cubit.leave(cubit.restart),
                           onShare: () => cubit.share(context.l10n.shareText(state.score, state.maxKmh)),
                           onMenu: () => cubit.leave(Navigator.of(context).pop),
@@ -238,27 +262,27 @@ class _RideViewState extends State<RideView> {
                           best: state.best,
                           isRecord: state.isRecord,
                           note: _overNote(context, state),
+                          extra: state.missionsAfter.isEmpty
+                              ? null
+                              : MissionBars(
+                                  missions: state.missionsAfter,
+                                  before: state.missionsBefore,
+                                  bonus: state.missionBonus,
+                                  row: true,
+                                ),
                           onAgain: () => cubit.leave(cubit.restart),
                           onMenu: () => cubit.leave(Navigator.of(context).pop),
                         ),
                       ),
-                    if (state.over && (state.missionsDone.isNotEmpty || state.newLocos.isNotEmpty))
+                    if (state.over && state.newLocos.isNotEmpty)
                       Positioned(
                         left: 0,
                         right: 0,
                         top: 8,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (state.missionsDone.isNotEmpty)
-                              IgnorePointer(child: MissionsDone(missions: state.missionsDone)),
-                            if (state.newLocos.isNotEmpty)
-                              NewLocoCard(
-                                locos: state.newLocos,
-                                onSee: () =>
-                                    Navigator.of(context).pushNamed(AppRoutes.garage, arguments: state.newLocos.first),
-                              ),
-                          ],
+                        child: NewLocoCard(
+                          locos: state.newLocos,
+                          onSee: () =>
+                              Navigator.of(context).pushNamed(AppRoutes.garage, arguments: state.newLocos.first),
                         ),
                       ),
                   ],
@@ -267,7 +291,8 @@ class _RideViewState extends State<RideView> {
             ),
           ),
           BlocBuilder<RideCubit, RideState>(
-            buildWhen: (a, b) => a.paused != b.paused || a.intro != b.intro || a.stageIdx != b.stageIdx,
+            buildWhen: (a, b) =>
+                a.paused != b.paused || a.intro != b.intro || a.stageIdx != b.stageIdx || a.missions != b.missions,
             builder: (context, state) => state.intro
                 ? TutorialIntro(onGo: cubit.startTutorial)
                 : state.paused
@@ -277,6 +302,26 @@ class _RideViewState extends State<RideView> {
                     onResume: cubit.resume,
                     onRestart: cubit.restart,
                     onMenu: () => Navigator.of(context).pop(),
+                    side: state.missions.isEmpty
+                        ? null
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                context.l10n.missionsTitle,
+                                style: context.textTheme.titleSmall?.copyWith(color: context.colors.textMuted),
+                              ),
+                              const SizedBox(height: 8),
+                              MissionBars(missions: state.missions),
+                              const SizedBox(height: 8),
+                              Text(
+                                '${levels[state.stageIdx]} · ${state.stageIdx + 1} / ${levels.length}',
+                                textAlign: TextAlign.center,
+                                style: context.textTheme.bodySmall?.copyWith(color: context.colors.textMuted),
+                              ),
+                            ],
+                          ),
                   )
                 : const SizedBox.shrink(),
           ),

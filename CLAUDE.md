@@ -58,7 +58,7 @@ Firebase Analytics and Crashlytics (Android only) start in `core/config/firebase
 | `haptics` | none | vibration (package vibration), switch in settings |
 | `stats` | shared_preferences | lifetime ride statistics (statistics screen) |
 | `achievements` | Play Games (games_services), shared_preferences | 17 achievements sent at the end of a game; IDs in `achievement_ids.dart` |
-| `daily` | shared_preferences | 7-day daily reward (bonus for the next game) and 3 daily missions with stars |
+| `daily` | shared_preferences | 7-day daily reward into the stash (used with buttons during a ride), streak, 3 daily missions (easy/medium/hard, 1–3 stars) |
 | `reminder` | flutter_local_notifications | one local notification at 6 PM on days without a game |
 | `ads` | google_mobile_ads (AdMob + UMP), shared_preferences | rewarded and full-screen ads from 1.1; IDs from `config/env.json` |
 | `sharing` | shared_preferences | share a record (share_plus), ask for a review at most once in 30 days (in_app_review) |
@@ -74,7 +74,8 @@ challenge, no own backend), other ad formats (no banners), coins, new game modes
 ## Rewarded ads and statistics
 
 Rewarded ads, only when the player picks one: continue with 1 life (once per game, a 5 s offer, never in the tutorial),
-double the daily reward, start with a shield (at most 3 a day). A full-screen ad only when leaving the end screen: at most every
+double the daily reward, save the streak after one missed day (at most once a week), swap one daily mission a day,
+start with a shield (at most 3 a day). A full-screen ad only when leaving the end screen: at most every
 3rd game, 3 minutes apart, never in the first 5 games or within a minute of a rewarded ad (`AppBehaviorConfig`). Never during a ride.
 
 A game is recorded when it ends: best score on the device, statistics, daily missions, achievements, and the leaderboard

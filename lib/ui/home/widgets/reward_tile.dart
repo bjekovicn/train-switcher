@@ -6,7 +6,8 @@ import '/core/extensions/context_extensions.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/gift_icon.dart';
 
-/// One day of the 7-day reward: taken (faded), today (framed) or still to come.
+/// One day of the 7-day reward: taken (faded), today (framed) or still to come. Day 7 is the chest, with its stars
+/// and the gold locomotive.
 class RewardTile extends StatelessWidget {
   const RewardTile({required this.day, required this.taken, required this.today, super.key});
 
@@ -42,9 +43,9 @@ class RewardTile extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(kinds.map(context.l10n.bonusName).join(' + '), textAlign: TextAlign.center, maxLines: 2, style: small),
-            if (day == DailyReward.liveryDay)
+            if (day == DailyReward.chestDay)
               Text(
-                context.l10n.dailyLivery,
+                context.l10n.dailyChestBonus(DailyReward.chestStars),
                 textAlign: TextAlign.center,
                 style: small?.copyWith(color: context.colors.accent),
               ),

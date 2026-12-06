@@ -24,7 +24,7 @@ class HomeView extends StatelessWidget {
     await cubit.refresh();
   }
 
-  // "Double it": the dialog stays open when no ad could play, so "Take it" still works
+  // "Double the items": the dialog stays open when no ad could play, so "Take it" still works
   Future<void> _double(BuildContext context, BuildContext dialog) async {
     final HomeCubit cubit = context.read<HomeCubit>();
     final NavigatorState nav = Navigator.of(dialog);
@@ -37,22 +37,36 @@ class HomeView extends StatelessWidget {
     }
   }
 
+  // "Save my streak": after the ad the dialog shows the next day of the streak to take
+  Future<void> _save(BuildContext context) async {
+    final HomeCubit cubit = context.read<HomeCubit>();
+    if (!cubit.adReady) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.adUnavailable)));
+      return;
+    }
+    await cubit.saveStreak();
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<HomeCubit, HomeState>(
-      listenWhen: (a, b) => b.rewardDue != null && a.rewardDue != b.rewardDue,
+      // only when a reward appears: a saved streak changes the day while the dialog is open
+      listenWhen: (a, b) => b.rewardDue != null && a.rewardDue == null,
       listener: (context, s) {
         final HomeCubit cubit = context.read<HomeCubit>();
         showDialog<void>(
           context: context,
           barrierDismissible: false,
-          builder: (dialog) => DailyRewardDialog(
-            day: s.rewardDue!,
-            onTake: () {
-              Navigator.of(dialog).pop();
-              cubit.claimReward();
-            },
-            onDouble: s.adsOn ? () => _double(context, dialog) : null,
+          builder: (dialog) => BlocProvider.value(
+            value: cubit,
+            child: DailyRewardDialog(
+              onTake: () {
+                Navigator.of(dialog).pop();
+                cubit.claimReward();
+              },
+              onDouble: s.adsOn ? () => _double(context, dialog) : null,
+              onSave: s.adsOn ? () => _save(context) : null,
+            ),
           ),
         );
       },

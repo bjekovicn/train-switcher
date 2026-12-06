@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '/app/daily/domain/daily_mission.dart';
 import '/core/extensions/context_extensions.dart';
 
-/// "Today's missions" with a star per mission (filled when done).
+/// "Today's missions" with the stars earned today out of 6 (1 easy, 2 medium, 3 hard).
 class MissionsButton extends StatelessWidget {
   const MissionsButton({required this.missions, required this.onPressed, super.key});
 
@@ -12,10 +12,11 @@ class MissionsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int done = missions.where((m) => m.done).length;
+    final int got = missions.fold(0, (s, m) => s + (m.done ? m.stars : 0));
+    final int all = missions.fold(0, (s, m) => s + m.stars);
     return Semantics(
       button: true,
-      label: '${context.l10n.missionsTitle}, $done / ${missions.length}',
+      label: '${context.l10n.missionsTitle}, $got / $all',
       excludeSemantics: true,
       child: Material(
         color: context.colors.panel,
@@ -30,8 +31,9 @@ class MissionsButton extends StatelessWidget {
               children: [
                 Text(context.l10n.missionsTitle, style: context.textTheme.titleSmall),
                 const SizedBox(width: 10),
-                for (final MissionProgress m in missions)
-                  Icon(Icons.star_rounded, size: 20, color: m.done ? context.colors.accent : context.colors.lifeOff),
+                Icon(Icons.star_rounded, size: 20, color: got > 0 ? context.colors.accent : context.colors.lifeOff),
+                const SizedBox(width: 2),
+                Text('$got / $all', style: context.textTheme.titleSmall?.copyWith(color: context.colors.accent)),
               ],
             ),
           ),

@@ -753,6 +753,32 @@ class RideGame {
     return true;
   }
 
+  /// Whether a stash item would do something now: no shield or magnet while one runs; an extra car only when no
+  /// car rides or waits on the track and a colour is free. Never in the tutorial or after the last life.
+  bool canUseStash(GiftKind kind) {
+    if (over || tutorial) {
+      return false;
+    }
+    return switch (kind) {
+      GiftKind.shield => !shield,
+      GiftKind.magnet => !magnet,
+      GiftKind.car =>
+        extra == null &&
+            !junctions.any((k) => k.gift?.kind == GiftKind.car && !k.gift!.taken && headX <= k.join) &&
+            _freeCarColors().isNotEmpty,
+      _ => false,
+    };
+  }
+
+  /// Turns a stash item on now (the same effect its gift gives); false when it would do nothing.
+  bool useStash(GiftKind kind) {
+    if (!canUseStash(kind)) {
+      return false;
+    }
+    _applyBonus(RideBonus(kind));
+    return true;
+  }
+
   // A start bonus: the same effect the gift gives, [RideBonus.times] as long.
   void _applyBonus(RideBonus b) {
     final double t = b.times.toDouble();

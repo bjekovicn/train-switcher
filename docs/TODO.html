@@ -79,13 +79,21 @@
     <h2>Igra i balans</h2>
     <p class="intro">Odluke koje se vide tek kad se igra igra.</p>
     <ul class="items">
-      <li class="item" data-status="open" data-prio="mid">
-        <span class="what"><span class="tag">mid</span>Smisliti drugačiju dnevnu nagradu</span>
-        <span class="why">Sadašnji bonus se aktivira sam 1,5 s poslije starta i često se ne primijeti. Ideja sa zalihom i dugmetom u igri je odložena zbog rang liste (raketa daje velike bodove) i količina. Treba nova ideja ili odluka o ograničenjima.</span>
+      <li class="item" data-status="done" data-prio="mid">
+        <span class="what"><span class="tag">done</span>Smisliti drugačiju dnevnu nagradu</span>
+        <span class="why">Sadašnji bonus se aktivira sam 1,5 s poslije starta i često se ne primijeti. Ideja sa zalihom i dugmetom u igri je odložena zbog rang liste (raketa daje velike bodove) i količina. Treba nova ideja ili odluka o ograničenjima. Urađeno 6.12.: nagrada ide u zalihu, a igrač je pali dugmetom u vožnji kad mu treba (jedan od svake vrste po partiji); raketa nije u zalihi zbog rang liste.</span>
       </li>
-      <li class="item" data-status="open" data-prio="high">
-        <span class="what"><span class="tag">high</span>Refaktorisati dnevnu nagradu i dnevne zadatke (Nick, 6.12.)</span>
-        <span class="why">Nick: ovako nije dobro. Prijedlozi za dogovor: (1) dnevna nagrada ide u zalihu i igrač je sam uključi dugmetom prije partije, umjesto da se sama upali 1,5 s poslije starta; (2) napredak zadataka vidljiv na pauzi i na kraju partije, uz kratko obavještenje kad se zadatak završi; (3) zadaci laki, srednji i teški, sa većom nagradom za teži, i jedna zamjena zadatka dnevno uz nagradnu reklamu; (4) niz dana vidljiv na početnom ekranu i škrinja za 7 dana zaredom; (5) zvjezdice moraju nešto kupovati (garaža), inače nemaju smisla. Prvo plan i Nickova odluka, pa implementacija.</span>
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">done</span>Refaktorisati dnevnu nagradu i dnevne zadatke (Nick, 6.12.)</span>
+        <span class="why">Nick: ovako nije dobro. Prijedlozi za dogovor: (1) dnevna nagrada ide u zalihu i igrač je sam uključi dugmetom prije partije, umjesto da se sama upali 1,5 s poslije starta; (2) napredak zadataka vidljiv na pauzi i na kraju partije, uz kratko obavještenje kad se zadatak završi; (3) zadaci laki, srednji i teški, sa većom nagradom za teži, i jedna zamjena zadatka dnevno uz nagradnu reklamu; (4) niz dana vidljiv na početnom ekranu i škrinja za 7 dana zaredom; (5) zvjezdice moraju nešto kupovati (garaža), inače nemaju smisla. Prvo plan i Nickova odluka, pa implementacija. Urađeno 6.12. (Nick odobrio sve, pa zalihu dugmadima u vožnji): zaliha, napredak zadataka u vožnji, na pauzi i na kraju, laki/srednji/teški zadaci sa zamjenom uz reklamu, niz dana na početnom ekranu, škrinja dana 7 i čuvanje niza uz reklamu. Zvjezdice se i dalje ne troše (garaža ih broji).</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Na telefonu provjeriti dugmad zalihe u vožnji i nove kartice zadataka</span>
+        <span class="why">Dugmad zalihe (dolje lijevo), traka „Zadatak urađen!“, zadaci na pauzi i na kraju partije provjereni su samo renderom u testu. Treba vidjeti da dugmad ne smetaju tapu na prugu i da se tekstovi na svim jezicima ne sijeku na malom ekranu.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Podesiti ciljeve lakih, srednjih i teških zadataka igranjem</span>
+        <span class="why">Ciljevi (npr. težak: 3.000 bodova, raskrsnica 45, 10 km) su procjena. Ako su teški zadaci rijetko urađeni ili laki prelaki, nagrada za sva tri se gotovo nikad ili prečesto dobija; vrijednosti su u <code>daily_mission.dart</code>.</span>
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Provjeriti novu skalu brzine igranjem</span>

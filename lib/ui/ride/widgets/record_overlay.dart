@@ -18,6 +18,7 @@ class RecordOverlay extends StatefulWidget {
     required this.onAgain,
     required this.onShare,
     required this.onMenu,
+    this.extra,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class RecordOverlay extends StatefulWidget {
   final VoidCallback onAgain;
   final VoidCallback onShare;
   final VoidCallback onMenu;
+
+  /// Under the leaderboard place (today's missions).
+  final Widget? extra;
 
   @override
   State<RecordOverlay> createState() => _RecordOverlayState();
@@ -94,6 +98,7 @@ class _RecordOverlayState extends State<RecordOverlay> {
                 ),
                 const SizedBox(height: 8),
                 RankLine(rank: widget.rank),
+                if (widget.extra != null) ...[const SizedBox(height: 10), widget.extra!],
                 const Spacer(),
                 Row(
                   children: [
@@ -108,10 +113,12 @@ class _RecordOverlayState extends State<RecordOverlay> {
                     Expanded(
                       child: BigButton(label: context.l10n.share, onPressed: () => _guard(widget.onShare)),
                     ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: BigButton(label: context.l10n.mainMenu, onPressed: () => _guard(widget.onMenu)),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                BigButton(label: context.l10n.mainMenu, onPressed: () => _guard(widget.onMenu)),
               ],
             ),
           ),

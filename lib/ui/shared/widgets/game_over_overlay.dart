@@ -17,6 +17,7 @@ class GameOverOverlay extends StatefulWidget {
     required this.onAgain,
     required this.onMenu,
     this.note,
+    this.extra,
     super.key,
   });
 
@@ -32,6 +33,9 @@ class GameOverOverlay extends StatefulWidget {
 
   /// An extra line under the stats (the ride shows its top speed).
   final String? note;
+
+  /// Under the note (the ride shows today's missions); the buttons then sit side by side to make room.
+  final Widget? extra;
 
   @override
   State<GameOverOverlay> createState() => _GameOverOverlayState();
@@ -55,7 +59,8 @@ class _GameOverOverlayState extends State<GameOverOverlay> {
     return ColoredBox(
       color: context.colors.background,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 170, vertical: 24),
+        // with the extra block everything sits a little closer, so it fits the stage
+        padding: EdgeInsets.symmetric(horizontal: 170, vertical: widget.extra == null ? 24 : 14),
         child: Column(
           children: [
             const Spacer(),
@@ -66,7 +71,7 @@ class _GameOverOverlayState extends State<GameOverOverlay> {
               textAlign: TextAlign.center,
               style: context.textTheme.bodyLarge?.copyWith(color: context.colors.textMuted),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: widget.extra == null ? 16 : 10),
             Row(
               children: [
                 Expanded(
@@ -91,10 +96,33 @@ class _GameOverOverlayState extends State<GameOverOverlay> {
                 padding: const EdgeInsets.only(top: 10),
                 child: Text(widget.note!, style: context.textTheme.titleSmall?.copyWith(color: context.colors.accent)),
               ),
+            if (widget.extra != null) ...[const SizedBox(height: 10), widget.extra!],
             const Spacer(),
-            BigButton(label: context.l10n.playAgain, primary: true, onPressed: () => _ready ? widget.onAgain() : null),
-            const SizedBox(height: 12),
-            BigButton(label: context.l10n.mainMenu, onPressed: () => _ready ? widget.onMenu() : null),
+            if (widget.extra != null)
+              Row(
+                children: [
+                  Expanded(
+                    child: BigButton(
+                      label: context.l10n.playAgain,
+                      primary: true,
+                      onPressed: () => _ready ? widget.onAgain() : null,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: BigButton(label: context.l10n.mainMenu, onPressed: () => _ready ? widget.onMenu() : null),
+                  ),
+                ],
+              )
+            else ...[
+              BigButton(
+                label: context.l10n.playAgain,
+                primary: true,
+                onPressed: () => _ready ? widget.onAgain() : null,
+              ),
+              const SizedBox(height: 12),
+              BigButton(label: context.l10n.mainMenu, onPressed: () => _ready ? widget.onMenu() : null),
+            ],
           ],
         ),
       ),
