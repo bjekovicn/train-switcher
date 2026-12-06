@@ -1,7 +1,10 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/widgets/big_button.dart';
+import '/ui/shared/widgets/game_stage.dart';
 import '/ui/shared/widgets/level_list.dart';
 
 class PauseOverlay extends StatelessWidget {
@@ -22,32 +25,48 @@ class PauseOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: context.colors.overlay,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-        child: Row(
-          children: [
-            Expanded(
-              child: Center(
-                child: LevelList(labels: levels, current: current),
+    // the game behind is blurred beyond reading, so a pause can never be used to look at the signs ahead
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: ColoredBox(
+          color: context.colors.overlay,
+          child: SafeArea(
+            child: Center(
+              child: FittedBox(
+                child: SizedBox(
+                  width: GameStage.width,
+                  height: GameStage.height,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Center(
+                            child: LevelList(labels: levels, current: current),
+                          ),
+                        ),
+                        const SizedBox(width: 28),
+                        SizedBox(
+                          width: 300,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              BigButton(label: context.l10n.resume, primary: true, onPressed: onResume),
+                              const SizedBox(height: 12),
+                              BigButton(label: context.l10n.restart, onPressed: onRestart),
+                              const SizedBox(height: 12),
+                              BigButton(label: context.l10n.mainMenu, onPressed: onMenu),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-            const SizedBox(width: 28),
-            SizedBox(
-              width: 300,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  BigButton(label: context.l10n.resume, primary: true, onPressed: onResume),
-                  const SizedBox(height: 12),
-                  BigButton(label: context.l10n.restart, onPressed: onRestart),
-                  const SizedBox(height: 12),
-                  BigButton(label: context.l10n.mainMenu, onPressed: onMenu),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

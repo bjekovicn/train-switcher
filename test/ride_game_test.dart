@@ -189,18 +189,19 @@ void main() {
           g.events.clear();
           for (final Junction j in g.junctions) {
             final Gift? gift = j.gift;
-            final bool lesson = j.tut > RideGame.tutorialLeverJunctions;
+            final GiftKind? lessonGift = RideGame.tutorialGiftAt(j.tut);
+            final bool lesson = lessonGift != null;
             if (j.tut > 0 &&
                 (j.arms != 2 ||
                     j.roadworks ||
                     j.tunnel != null ||
-                    // the first junctions teach the lever, the others carry one real gift on the right track
+                    // the first junctions teach the lever, then a gift on the right track and a pause, in turn
                     (!lesson && gift != null) ||
                     (lesson &&
                         (gift == null ||
                             gift.bait ||
                             gift.arm != j.need ||
-                            gift.kind != RideGame.tutorialGifts[j.tut - RideGame.tutorialLeverJunctions - 1])))) {
+                            gift.kind != lessonGift)))) {
               odd++;
             }
           }

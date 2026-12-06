@@ -40,6 +40,7 @@ class RideState extends Equatable {
     this.rank = const RideRank(),
     this.missionsDone = const [],
     this.offer = false,
+    this.intro = false,
   });
 
   final int score;
@@ -93,6 +94,9 @@ class RideState extends Equatable {
   /// Out of lives: "Continue with 1 life" (a rewarded ad) is offered for a few seconds.
   final bool offer;
 
+  /// Before the tutorial: the short text about the game is on screen and the train waits.
+  final bool intro;
+
   RideState copyWith({
     int? score,
     int? lives,
@@ -124,6 +128,7 @@ class RideState extends Equatable {
     RideRank? rank,
     List<DailyMission>? missionsDone,
     bool? offer,
+    bool? intro,
   }) => RideState(
     score: score ?? this.score,
     lives: lives ?? this.lives,
@@ -156,6 +161,7 @@ class RideState extends Equatable {
     rank: rank ?? this.rank,
     missionsDone: missionsDone ?? this.missionsDone,
     offer: offer ?? this.offer,
+    intro: intro ?? this.intro,
   );
 
   @override
@@ -191,6 +197,7 @@ class RideState extends Equatable {
     rank,
     missionsDone,
     offer,
+    intro,
   ];
 }
 

@@ -160,11 +160,11 @@
     <table>
       <tr><th>Poklon</th><th>Šansa</th><th>Šta radi</th></tr>
       <tr><td><b>Život</b></td><td>20%</td><td>+1 život. <b>Pojavljuje se samo kad životi nisu puni</b> (računaju se i životi sa poklona koji još čekaju na stazi). Ako se ipak uzme sa punim životima (npr. mamac koji raketa pretvori u pravi), daje +50 bodova.</td></tr>
-      <tr><td><b>Raketa</b></td><td>20%</td><td>Voz ide 3x brže, najmanje 4 s. Svaki krak je ispravan, ništa ne oduzima život, barijere se razbijaju, bodovi teku. Gasi se tek odmah poslije skretnice, pa sljedeća raskrsnica dobija puno vrijeme pri normalnoj brzini. Poslije rakete sljedeće dvije raskrsnice imaju polugu već na ispravnom kraku, a radovi na njima ne zatvaraju krak sa polugom.</td></tr>
-      <tr><td><b>Štit</b></td><td>17%</td><td>6 s (pred kraj blinka). Nijedna greška ne oduzima život (pogrešna stanica, zatvorena pruga, dignut most). Novi štit produžava trajanje.</td></tr>
+      <tr><td><b>Raketa</b></td><td>20%</td><td>Voz ide 3x brže, najmanje 5 s. Svaki krak je ispravan, ništa ne oduzima život, barijere se razbijaju, bodovi teku. Gasi se tek odmah poslije skretnice, pa sljedeća raskrsnica dobija puno vrijeme pri normalnoj brzini. Poslije rakete sljedeće dvije raskrsnice imaju polugu već na ispravnom kraku, a radovi na njima ne zatvaraju krak sa polugom.</td></tr>
+      <tr><td><b>Štit</b></td><td>17%</td><td>8 s (pred kraj blinka). Nijedna greška ne oduzima život (pogrešna stanica, zatvorena pruga, dignut most). Novi štit produžava trajanje. Greška ne gasi štit: traje do kraja svog vremena.</td></tr>
       <tr><td><b>Dodatni vagon</b></td><td>17%</td><td>Na kraj voza se doda vagon u boji koja fali, pa je više krakova ispravno. Ikonica je putnički vagon sa prozorima, točkovima i značkom „+“. Vidi pravilo ispod.</td></tr>
-      <tr><td><b>Usporavanje</b></td><td>13%</td><td>6 s voz ide upola sporije (samo više vremena, nikad manje). <b>Pojavljuje se samo kad je brzina na toj raskrsnici najmanje 200 km/h</b>, jer ispod toga ne pomaže.</td></tr>
-      <tr><td><b>Magnet</b></td><td>13%</td><td>5 s. Pravi krak i dalje moraš izabrati, ali na pravoj stanici magnet povuče u voz putnike sa svih perona te raskrsnice (bodovi za sve).</td></tr>
+      <tr><td><b>Usporavanje</b></td><td>13%</td><td>8 s voz ide upola sporije (samo više vremena, nikad manje). <b>Pojavljuje se samo kad je brzina na toj raskrsnici najmanje 200 km/h</b>, jer ispod toga ne pomaže.</td></tr>
+      <tr><td><b>Magnet</b></td><td>13%</td><td>7 s. Pravi krak i dalje moraš izabrati, ali na pravoj stanici magnet povuče u voz putnike sa svih perona te raskrsnice (bodovi za sve).</td></tr>
     </table>
     <p class="intro">Šanse su težine među poklonima koji u tom trenutku imaju smisla. Ako vagon, usporavanje ili život nisu mogući (vidi gore), ostali dijele šansu.</p>
 
@@ -174,7 +174,7 @@
       <li>Vagon dobija <b>jednu rezervisanu boju</b>: boju koju voz nema, koja nije „board“ boja nijedne neposlužene raskrsnice i nije stanica te ili neke ranije raskrsnice. Dok poklon čeka na stazi, nijedna kasnija raskrsnica ne koristi tu boju kao „board“.</li>
       <li>Poklon vagona se ne pojavljuje dok već vozi dodatni vagon, dok čeka drugi poklon vagona ili dok je u redu početni bonus vagona.</li>
       <li>Posljedica: poklon vagona je rjeđi, naročito u prvoj fazi (6 boja). To je svjesna cijena garancije.</li>
-      <li>Vagon traje 12 s. Odlazi kad njegovi putnici izađu (jednom) ili kad mu istekne vrijeme. Tada se otkači čim nijedna stanica ispred više nema njegovu boju (tabla se nikad ne mijenja ispod igrača).</li>
+      <li>Vagon traje 14 s. Odlazi kad njegovi putnici izađu (jednom) ili kad mu istekne vrijeme. Tada se otkači čim nijedna stanica ispred više nema njegovu boju (tabla se nikad ne mijenja ispod igrača).</li>
       <li>Svaka stanica ispred u boji dodatnog vagona postaje ispravan krak.</li>
     </ul>
 
@@ -343,14 +343,18 @@
       <li>„Privatnost reklama“, kad je zakonski obavezna.</li>
     </ul>
 
+    <h3>Pauza</h3>
+    <p>Dijalog pauze pokriva cijeli ekran (i dio scene koji se crta izvan pozornice) i jako zamućuje igru iza sebe, da se pauza ne može koristiti za gledanje table unaprijed (Nick, 6.12.).</p>
+
     <h3>Tutorijal (prva partija)</h3>
-    <p>Ima 8 vođenih raskrsnica, sve sa 2 pruge, bez tunela, radova i mamaca. Greška u tutorijalu ne oduzima život. Dugme „Preskoči uputstvo“ stoji sve dok traju vođene raskrsnice.</p>
+    <p><b>Uvod (Nick, 6.12.):</b> prije vožnje sa uputstvom (prva partija i „Ponovi uputstvo“) cijeli ekran pokazuje kratak tekst: cilj, šta igrač radi, kombo i svi pokloni sa trajanjem u sekundama (iz <code>ride_config.dart</code>) i upozorenjem o mamcu. Voz čeka dok igrač ne tapne „Kreni“; dugme je uvijek vidljivo, tekst iznad se skroluje. Isti tekstovi su na ekranu „Kako se igra“.</p>
+    <p>Ima 12 vođenih raskrsnica, sve sa 2 pruge, bez tunela, radova i mamaca. Greška u tutorijalu ne oduzima život. Dugme „Preskoči uputstvo“ stoji sve dok traju vođene raskrsnice.</p>
     <ul>
       <li><b>Raskrsnice 1–3: poluga.</b> Na prva dva voz čeka dok poluga nije na pravoj pruzi (prsten oko reda na tabli i prst), treća je igračeva.</li>
-      <li><b>Raskrsnice 4–8: pokloni.</b> Na svakoj je jedan poklon na <b>ispravnoj</b> pruzi, pa ga igrač odmah uzima i vidi kako djeluje. Redom: štit, usporavanje, magnet, dodatni vagon i <b>raketa zadnja</b>: dok raketa radi svaki krak je ispravan, pa igrač više ne bi morao da ide ka poklonima poslije nje i preskočio bi ih. Život nije među njima, jer igrač u tutorijalu ima pune živote (život se uči iz „Kako se igra“).</li>
+      <li><b>Raskrsnice 4–12: pokloni i pauze (Nick, 6.12.).</b> Na 4., 6., 8., 10. i 12. je jedan poklon na <b>ispravnoj</b> pruzi; između njih je po jedna mirna raskrsnica bez poklona, da igrač stigne pročitati šta poklon radi (tekst poklona ostaje na dnu i na njoj). Igrač poklon odmah uzima i vidi kako djeluje. Redom: štit, usporavanje, magnet, dodatni vagon i <b>raketa zadnja</b>: dok raketa radi svaki krak je ispravan, pa igrač više ne bi morao da ide ka poklonima poslije nje i preskočio bi ih. Život nije među njima, jer igrač u tutorijalu ima pune živote (život se uči iz „Kako se igra“).</li>
       <li>Dok je poklon ispred, pri dnu piše jedan red o tom poklonu (isti tekst kao u „Kako se igra“: koji je poklon i šta radi).</li>
       <li>U tutorijalu se pokazuju svi pokloni koji mogu da djeluju, i usporavanje (iako je voz sporiji od 200 km/h) i vagon. Vagon uvijek može da se doda: za tutorijal je od početka rezervisana jedna boja koju nijedna vođena raskrsnica ne koristi.</li>
-      <li>Poslije osme raskrsnice na red dolazi savjet o brzinomjeru („Tapni brzinomjer da ide brže“).</li>
+      <li>Poslije dvanaeste raskrsnice na red dolazi savjet o brzinomjeru („Tapni brzinomjer da ide brže“).</li>
     </ul>
 
     <h3>Savjeti</h3>
@@ -395,12 +399,12 @@
     </ul>
     <table>
       <tr><th>Dan</th><th>Nagrada</th><th>Šta daje u partiji</th></tr>
-      <tr><td>1</td><td>Štit</td><td>6 s bez gubitka života zbog greške.</td></tr>
-      <tr><td>2</td><td>Magnet</td><td>5 s: prava stanica povuče putnike sa svih perona.</td></tr>
-      <tr><td>3</td><td>Dodatni vagon</td><td>Vagon u boji koja fali, 12 s.</td></tr>
-      <tr><td>4</td><td>Štit</td><td>6 s bez gubitka života zbog greške.</td></tr>
-      <tr><td>5</td><td>Raketa</td><td>3x brže, najmanje 4 s, svaki krak ispravan.</td></tr>
-      <tr><td>6</td><td>Magnet</td><td>5 s.</td></tr>
+      <tr><td>1</td><td>Štit</td><td>8 s bez gubitka života zbog greške.</td></tr>
+      <tr><td>2</td><td>Magnet</td><td>7 s: prava stanica povuče putnike sa svih perona.</td></tr>
+      <tr><td>3</td><td>Dodatni vagon</td><td>Vagon u boji koja fali, 14 s.</td></tr>
+      <tr><td>4</td><td>Štit</td><td>8 s bez gubitka života zbog greške.</td></tr>
+      <tr><td>5</td><td>Raketa</td><td>3x brže, najmanje 5 s, svaki krak ispravan.</td></tr>
+      <tr><td>6</td><td>Magnet</td><td>7 s.</td></tr>
       <tr><td>7</td><td>Štit + raketa + zlatni izgled za garažu</td><td>Oba efekta zajedno, a zlatni izgled lokomotive se otključava.</td></tr>
     </table>
     <ul>

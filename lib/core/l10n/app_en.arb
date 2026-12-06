@@ -128,21 +128,58 @@
   "back": "Back",
   "infoTitle": "How to play",
   "infoGoalTitle": "Goal",
-  "infoGoal": "Your train drives on its own. Before every junction a sign shows the colour of each track's station. Take the track whose colour has passengers on your train: they get off and you score points. A wrong station costs a life, and you have three.",
+  "infoGoal": "You are the switchman. Your train drives on its own, ever faster, and you set the switches. The passengers on board want the station of their own colour. Every passenger who gets off scores points.",
   "infoControlsTitle": "Controls",
-  "infoControls": "Tap a track or a row of the sign to take that track. A tap anywhere else moves the lever to the next track. Tap the speedometer to speed up to 100 km/h; after that the train speeds up on its own, up to 400 km/h.",
+  "infoControls": "Before every junction a sign shows the colour of each track's station. Pick the track whose colour has passengers on your train. Tap that track or its row on the sign. A tap anywhere else moves the lever to the next track. A wrong station costs a life, and you have three.",
+  "infoSpeed": "Tap the speedometer to speed up to 100 km/h; after that the train speeds up on its own, up to 400 km/h.",
   "infoGiftsTitle": "Gifts on the tracks",
+  "infoGiftsHow": "Pick them up by driving over them.",
   "giftLife": "Life: one more life.",
-  "giftRocket": "Rocket: three times faster, and every track is right for a few seconds.",
-  "giftShield": "Shield: no mistake costs a life for a few seconds.",
-  "giftSlow": "Slow motion: half speed for a while.",
-  "giftMagnet": "Magnet: the right station also pulls in everyone waiting at the other platforms.",
-  "giftCar": "Extra car: a car in a new colour joins your train for a while.",
-  "infoBait": "Careful: a gift on a wrong track can be bait.",
+  "giftRocket": "Rocket ({seconds} s): three times faster, and every track is right.",
+  "@giftRocket": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "giftShield": "Shield ({seconds} s): a mistake costs neither a life nor the combo.",
+  "@giftShield": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "giftSlow": "Slow motion ({seconds} s): half speed, more time to decide.",
+  "@giftSlow": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "giftMagnet": "Magnet ({seconds} s): the right station also picks up the passengers from the other platforms.",
+  "@giftMagnet": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "giftCar": "Extra car ({seconds} s): a car in a new colour, so more tracks are right.",
+  "@giftCar": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "infoBait": "Careful: a gift on a wrong track is bait.",
   "infoHazardsTitle": "Watch out",
   "infoHazards": "Roadworks close a track, and a raised bridge closes the way over a river. A tunnel is not an obstacle: inside it you just cannot see the sign, which shows up as you come out.",
   "infoOptionsTitle": "Options",
-  "infoOptions": "In the settings you can turn the music and the sound effects on or off and choose the language. The leaderboard shows the top 20 players of all time with the top speed of each game, and your own place even when you are not in the top 20.",
+  "infoOptions": "In the settings you choose the music, sound effects, vibration, the daily reminder and the language, and “Replay tutorial” starts the introduction and the guided ride again. The leaderboard shows the top 20 players of all time and your own place.",
   "suggestTitle": "Suggestions",
   "suggestText": "Have an idea for the game or found a bug? Write to us. We read every message.",
   "suggestHint": "Your suggestion",
@@ -277,7 +314,7 @@
   "settingsReplayTutorial": "Replay tutorial",
   "settingsReplayTutorialDone": "The tutorial starts in your next game.",
   "infoComboTitle": "Combo",
-  "infoCombo": "Every 5 right stations in a row raise the multiplier, up to x5. A mistake ends the streak; a shield keeps it.",
+  "infoCombo": "Every 5 right stations in a row raise the points multiplier: x2, x3, all the way to x5. A mistake drops the combo back to x1, unless you have a shield.",
   "achievementsTitle": "Achievements",
   "achievementsSoon": "Achievements are coming soon.",
   "statsTitle": "Statistics",
@@ -472,5 +509,8 @@
     }
   },
   "adUnavailable": "No ad right now. Try again in a moment.",
-  "settingsAdPrivacy": "Ad privacy"
+  "settingsAdPrivacy": "Ad privacy",
+  "introDoTitle": "What you do",
+  "introReady": "Now a short guided ride begins.",
+  "introGo": "Go"
 }

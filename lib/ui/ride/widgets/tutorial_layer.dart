@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '/app/ride/domain/ride_config.dart';
 import '/app/ride/domain/ride_event.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/ride/widgets/tap_finger.dart';
+import '/ui/shared/extensions/game_texts.dart';
 
 /// The guided first junctions: a light dim, a ring on the sign row to tap, a tapping finger, one
 /// sentence, and "Skip tutorial". Taps go through to the game.
@@ -27,12 +29,7 @@ class TutorialLayer extends StatelessWidget {
       2 => context.l10n.tutorialAnywhere,
       3 => context.l10n.tutorialYourTurn,
       5 => switch (gift) {
-        GiftKind.life => context.l10n.giftLife,
-        GiftKind.rocket => context.l10n.giftRocket,
-        GiftKind.shield => context.l10n.giftShield,
-        GiftKind.slow => context.l10n.giftSlow,
-        GiftKind.magnet => context.l10n.giftMagnet,
-        GiftKind.car => context.l10n.giftCar,
+        final GiftKind g => context.l10n.giftText(g, const RideConfig()),
         null => context.l10n.tutorialYourTurn,
       },
       _ => context.l10n.tutorialSpeedometer,

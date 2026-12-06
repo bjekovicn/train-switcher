@@ -67,6 +67,16 @@ extension GameTexts on AppLocalizations {
     GiftKind.car => giftNameCar,
   };
 
+  /// What a gift does, with its seconds from [cfg]: on how to play, the tutorial intro and the gift lesson.
+  String giftText(GiftKind g, RideConfig cfg) => switch (g) {
+    GiftKind.life => giftLife,
+    GiftKind.rocket => giftRocket(cfg.rocketDuration.round()),
+    GiftKind.shield => giftShield(cfg.shieldDuration.round()),
+    GiftKind.slow => giftSlow(cfg.slowDuration.round()),
+    GiftKind.magnet => giftMagnet(cfg.magnetDuration.round()),
+    GiftKind.car => giftCar(cfg.carDuration.round()),
+  };
+
   String missionText(DailyMission m) => switch (m) {
     DailyMission.passengers => missionPassengers(m.goal),
     DailyMission.shields => missionShields(m.goal),
