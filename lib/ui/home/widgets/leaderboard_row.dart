@@ -5,12 +5,18 @@ import '/app/leaderboard/domain/leaderboard_entry.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/widgets/loco_view.dart';
 
-/// One player: rank (a medal for the first three), nickname, top speed and points. The signed-in player's
+/// One player: rank (a medal for the first three), nickname, the locomotive of the record, top speed and points. The signed-in player's
 /// row is outlined in the accent colour.
 class LeaderboardRow extends StatelessWidget {
   const LeaderboardRow({required this.entry, super.key});
 
   final LeaderboardEntry entry;
+
+  // the columns, shared with the titles above the list
+  static const double rankWidth = 30;
+  static const double trainWidth = 48;
+  static const double speedWidth = 74;
+  static const double pointsWidth = 64;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +34,7 @@ class LeaderboardRow extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: 44,
+            width: LeaderboardRow.rankWidth,
             child: entry.rank >= 1 && entry.rank <= 3
                 ? Align(
                     alignment: Alignment.centerLeft,
@@ -43,17 +49,6 @@ class LeaderboardRow extends StatelessWidget {
                     ),
                   ),
           ),
-          // the locomotive of that record (the classic one for records from before the garage)
-          LocoView(
-            loco: entry.loco ?? Locomotive.classic,
-            width: 40,
-            height: 22,
-            scale: 0.72,
-            bare: true,
-            lights: 1,
-            animate: false,
-          ),
-          const SizedBox(width: 8),
           Expanded(
             child: Text(
               entry.isMe ? '${entry.name} (${context.l10n.lbYou})' : entry.name,
@@ -61,8 +56,23 @@ class LeaderboardRow extends StatelessWidget {
               style: t.bodyMedium?.copyWith(color: main),
             ),
           ),
+          // the locomotive of that record (the classic one for records from before the garage)
           SizedBox(
-            width: 110,
+            width: LeaderboardRow.trainWidth,
+            child: Center(
+              child: LocoView(
+                loco: entry.loco ?? Locomotive.classic,
+                width: 40,
+                height: 22,
+                scale: 0.72,
+                bare: true,
+                lights: 1,
+                animate: false,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: LeaderboardRow.speedWidth,
             child: Text(
               entry.topKmh == null ? '–' : '${entry.topKmh} ${context.l10n.kmh}',
               textAlign: TextAlign.end,
@@ -70,7 +80,7 @@ class LeaderboardRow extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: 90,
+            width: LeaderboardRow.pointsWidth,
             child: Text(
               '${entry.score}',
               textAlign: TextAlign.end,

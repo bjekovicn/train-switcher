@@ -38,7 +38,7 @@ class _GarageStageState extends State<GarageStage> {
           }
         },
         child: Container(
-          height: 128,
+          height: 150,
           decoration: BoxDecoration(color: context.colors.panel, borderRadius: BorderRadius.circular(18)),
           child: Row(
             children: [
@@ -51,15 +51,18 @@ class _GarageStageState extends State<GarageStage> {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    LocoView(
-                      key: ValueKey(s.loco),
-                      loco: s.loco,
-                      width: 560,
-                      height: 112,
-                      scale: 2.05,
-                      cars: 2,
-                      run: !locked,
-                      locked: locked,
+                    // a short stretch of track around the train, scaled to the narrow screen
+                    FittedBox(
+                      child: LocoView(
+                        key: ValueKey(s.loco),
+                        loco: s.loco,
+                        width: 330,
+                        height: 112,
+                        scale: 2.05,
+                        cars: 2,
+                        run: !locked,
+                        locked: locked,
+                      ),
                     ),
                     if (locked)
                       Container(

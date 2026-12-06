@@ -25,7 +25,7 @@ class MissionsDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: context.colors.background,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 680),
         child: BlocBuilder<HomeCubit, HomeState>(

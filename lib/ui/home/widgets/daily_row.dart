@@ -37,10 +37,13 @@ class DailyRow extends StatelessWidget {
     return BlocBuilder<HomeCubit, HomeState>(
       buildWhen: (a, b) =>
           a.missions != b.missions || a.stash != b.stash || a.streak != b.streak || a.shieldAds != b.shieldAds,
-      builder: (context, s) => Row(
+      builder: (context, s) => Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 10,
+        runSpacing: 8,
         children: [
           StreakBadge(day: s.streak),
-          const SizedBox(width: 10),
           MissionsButton(
             missions: s.missions,
             onPressed: () => showDialog<void>(
@@ -48,13 +51,8 @@ class DailyRow extends StatelessWidget {
               builder: (_) => BlocProvider.value(value: context.read<HomeCubit>(), child: const MissionsDialog()),
             ),
           ),
-          const SizedBox(width: 10),
           StashRow(stash: s.stash),
-          const SizedBox(width: 10),
-          if (s.shieldAds > 0)
-            Flexible(
-              child: ShieldAdLink(left: s.shieldAds, onPressed: () => _shieldAd(context)),
-            ),
+          if (s.shieldAds > 0) ShieldAdLink(left: s.shieldAds, onPressed: () => _shieldAd(context)),
         ],
       ),
     );

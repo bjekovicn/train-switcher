@@ -34,7 +34,7 @@ class _DailyRewardDialogState extends State<DailyRewardDialog> {
     final TextStyle? muted = context.textTheme.bodyMedium?.copyWith(color: context.colors.textMuted);
     return Dialog(
       backgroundColor: context.colors.background,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
         child: BlocBuilder<HomeCubit, HomeState>(
@@ -65,15 +65,17 @@ class _DailyRewardDialogState extends State<DailyRewardDialog> {
                     style: muted,
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  // side by side when they fit, one under the other on a narrow screen
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 12,
+                    runSpacing: 10,
                     children: save != null
                         ? [
                             SizedBox(
                               width: 240,
                               child: AdButton(label: context.l10n.streakSave, onPressed: widget.onSave!),
                             ),
-                            const SizedBox(width: 12),
                             SizedBox(
                               width: 240,
                               child: BigButton(
@@ -87,13 +89,11 @@ class _DailyRewardDialogState extends State<DailyRewardDialog> {
                               width: 240,
                               child: BigButton(label: context.l10n.dailyTake, primary: true, onPressed: widget.onTake),
                             ),
-                            if (widget.onDouble != null) ...[
-                              const SizedBox(width: 12),
+                            if (widget.onDouble != null)
                               SizedBox(
                                 width: 240,
                                 child: AdButton(label: context.l10n.dailyDouble, onPressed: widget.onDouble!),
                               ),
-                            ],
                           ],
                   ),
                 ],

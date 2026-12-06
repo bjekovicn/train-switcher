@@ -9,7 +9,7 @@ import '/ui/stats/state/stats/stats_cubit.dart';
 import '/ui/stats/state/stats/stats_state.dart';
 import '/ui/stats/widgets/gift_counts.dart';
 
-/// 12 numbers about every ride game on this phone, 4 in a row.
+/// 12 numbers about every ride game on this phone, 4 in a row (2 in portrait).
 class StatsView extends StatelessWidget {
   const StatsView({super.key});
 
@@ -21,38 +21,32 @@ class StatsView extends StatelessWidget {
     final String time = minutes >= 60
         ? context.l10n.hoursMinutes(minutes ~/ 60, minutes % 60)
         : context.l10n.minutesShort(minutes);
-    // 3 rows of 4 equal tiles; the gift counts inside the gifts tile go in two rows of three when they do not fit in one
-    final List<List<(StatTile, int)>> rows = [
-      [
-        (StatTile(label: context.l10n.statGames, value: st.games), 1),
-        (StatTile(label: context.l10n.statPassengers, value: st.passengers), 1),
-        (StatTile(label: context.l10n.statStations, value: st.stations), 1),
-        (StatTile(label: context.l10n.statDistance, text: context.l10n.kmValue(st.km.toStringAsFixed(1))), 1),
-      ],
-      [
-        (StatTile(label: context.l10n.statRideTime, text: time), 1),
-        (StatTile(label: context.l10n.statBestScore, value: s.best, highlight: true), 1),
-        (StatTile(label: context.l10n.statBestStreak, value: st.bestStreak), 1),
-        (StatTile(label: context.l10n.statTopSpeed, text: '${st.topKmh} ${context.l10n.kmh}'), 1),
-      ],
-      [
-        (StatTile(label: context.l10n.statFarthest, value: st.farthestJunction), 1),
-        (StatTile(label: context.l10n.statBaits, value: st.baitsAvoided), 1),
-        (StatTile(label: context.l10n.statTunnels, value: st.tunnels), 1),
-        (
-          StatTile(
-            label: context.l10n.statGifts,
-            value: st.gifts,
-            footer: GiftCounts(counts: st.giftKinds),
-          ),
-          1,
-        ),
-      ],
+    // 12 equal tiles, 4 in a row, or 2 in a row on a narrow (portrait) screen; the gift counts inside the gifts tile go in
+    // two rows of three when they do not fit in one
+    final List<StatTile> tiles = [
+      StatTile(label: context.l10n.statGames, value: st.games),
+      StatTile(label: context.l10n.statPassengers, value: st.passengers),
+      StatTile(label: context.l10n.statStations, value: st.stations),
+      StatTile(label: context.l10n.statDistance, text: context.l10n.kmValue(st.km.toStringAsFixed(1))),
+      StatTile(label: context.l10n.statRideTime, text: time),
+      StatTile(label: context.l10n.statBestScore, value: s.best, highlight: true),
+      StatTile(label: context.l10n.statBestStreak, value: st.bestStreak),
+      StatTile(label: context.l10n.statTopSpeed, text: '${st.topKmh} ${context.l10n.kmh}'),
+      StatTile(label: context.l10n.statFarthest, value: st.farthestJunction),
+      StatTile(label: context.l10n.statBaits, value: st.baitsAvoided),
+      StatTile(label: context.l10n.statTunnels, value: st.tunnels),
+      StatTile(
+        label: context.l10n.statGifts,
+        value: st.gifts,
+        footer: GiftCounts(counts: st.giftKinds),
+      ),
     ];
+    final int perRow = MediaQuery.sizeOf(context).width < 520 ? 2 : 4;
+    final List<List<StatTile>> rows = [for (int i = 0; i < tiles.length; i += perRow) tiles.sublist(i, i + perRow)];
     return PageFrame(
       title: context.l10n.statsTitle,
       children: [
-        for (final List<(StatTile, int)> row in rows)
+        for (final List<StatTile> row in rows)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: IntrinsicHeight(
@@ -61,7 +55,7 @@ class StatsView extends StatelessWidget {
                 children: [
                   for (int i = 0; i < row.length; i++) ...[
                     if (i > 0) const SizedBox(width: 8),
-                    Expanded(flex: row[i].$2, child: row[i].$1),
+                    Expanded(child: row[i]),
                   ],
                 ],
               ),

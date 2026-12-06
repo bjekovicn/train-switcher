@@ -13,6 +13,7 @@ import '/ui/home/screens/home_screen.dart';
 import '/ui/info/screens/info_screen.dart';
 import '/ui/ride/screens/ride_screen.dart';
 import '/ui/settings/screens/settings_screen.dart';
+import '/ui/shared/widgets/orientation_lock.dart';
 import '/ui/shared/state/settings/settings_cubit.dart';
 import '/ui/shared/state/settings/settings_state.dart';
 import '/ui/stats/screens/stats_screen.dart';
@@ -20,8 +21,8 @@ import '/ui/suggestions/screens/suggestions_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // The game is played in landscape only, full screen.
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+  // The menus are portrait, the ride turns the phone to landscape (OrientationLock); full screen.
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   await configureFirebase();
   await configureDependencies();
@@ -47,17 +48,20 @@ class TrainSwitcherApp extends StatelessWidget {
           localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
           supportedLocales: AppLocalizations.supportedLocales,
           navigatorObservers: firebaseNavigatorObservers,
+          // Text keeps its size whatever the phone's font size setting is: the layouts are drawn for it.
+          builder: (context, child) => MediaQuery.withNoTextScaling(child: child!),
           initialRoute: AppRoutes.home,
           routes: {
             AppRoutes.home: (_) => const HomeScreen(),
-            AppRoutes.ride: (_) => const RideScreen(),
+            AppRoutes.ride: (_) => const OrientationLock(landscape: true, child: RideScreen()),
             AppRoutes.info: (_) => const InfoScreen(),
             AppRoutes.suggestions: (_) => const SuggestionsScreen(),
             AppRoutes.settings: (_) => const SettingsScreen(),
             AppRoutes.stats: (_) => const StatsScreen(),
-            AppRoutes.garage: (_) => const GarageScreen(),
+            // portrait also when it opens from the end of a ride
+            AppRoutes.garage: (_) => const OrientationLock(landscape: false, child: GarageScreen()),
             // The endless mode is hidden for the first release; its code stays in the repo.
-            // AppRoutes.endless: (_) => const EndlessScreen(),
+            // AppRoutes.endless: (_) => const OrientationLock(landscape: true, child: EndlessScreen()),
           },
         ),
       ),
