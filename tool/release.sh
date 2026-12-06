@@ -1,14 +1,24 @@
 #!/usr/bin/env bash
 # Pushes develop and starts the "Android Release Build" workflow on GitHub for the chosen Play track, so nothing has to
-# be clicked on github.com. Usage: tool/release.sh [skip|internal|closed-testing]   (default: closed-testing)
+# be clicked on github.com. Usage: tool/release.sh [skip|internal|closed-testing] [completed|draft]
+# Defaults: closed-testing, completed. While the app is still a draft in Play Console, Google only accepts `draft`.
 # Open testing and production are deliberately not possible from here: start those by hand on GitHub.
 set -euo pipefail
 
 track="${1:-closed-testing}"
+status="${2:-completed}"
 case "$track" in
   skip | internal | closed-testing) ;;
   *)
     echo "Unknown or not allowed track '$track'. Use: skip, internal or closed-testing." >&2
+    exit 1
+    ;;
+esac
+
+case "$status" in
+  completed | draft) ;;
+  *)
+    echo "Unknown status '$status'. Use: completed or draft." >&2
     exit 1
     ;;
 esac
@@ -25,7 +35,7 @@ fi
 
 git push origin develop
 gh workflow run android-release.yml --ref develop \
-  -f deploy_to_play="$track" -f run_checks=true -f release_status=completed
+  -f deploy_to_play="$track" -f run_checks=true -f release_status="$status"
 sleep 5
-echo "Started the release for '$track'. Latest run:"
+echo "Started the release for '$track' (status: $status). Latest run:"
 gh run list --workflow android-release.yml --limit 1

@@ -1,6 +1,6 @@
 name: Android Release Build
 
-# Manual release: Actions → Android Release Build → Run workflow, pick the Play track.
+# Manual release: Actions → Android Release Build → Run workflow, pick the Play track, or run tool/release.sh.
 # Secrets: ANDROID_KEYSTORE_B64, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, ANDROID_STORE_PASSWORD,
 # GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64 (only for a deploy), GUIDELINES_TOKEN (already used by ci) and
 # ADMOB_ENV_JSON (the content of config/env.json with the real AdMob IDs; without it the build has Google's test ads).
@@ -41,8 +41,34 @@ on:
 permissions:
   contents: read
 
+# One release at a time: a second run waits for the first instead of uploading next to it.
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
 jobs:
+  # Closed testing, open testing and production are published only from develop or main, so code that is not merged
+  # never reaches testers. internal and skip work from any branch.
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the branch against the track
+        shell: bash
+        env:
+          TRACK: ${{ github.event.inputs.deploy_to_play }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          case "$TRACK" in
+            closed-testing | open-testing | production)
+              if [ "$BRANCH" != "develop" ] && [ "$BRANCH" != "main" ]; then
+                echo "::error::'$TRACK' can only be published from develop or main, not from '$BRANCH'. Merge the pull request first, or use internal or skip."
+                exit 1
+              fi
+              ;;
+          esac
+
   quality-checks:
+    needs: guard
     if: ${{ github.event.inputs.run_checks == 'true' }}
     runs-on: ubuntu-latest
     steps:
@@ -79,6 +105,7 @@ jobs:
         run: flutter test
 
   build-android-release:
+    needs: guard
     runs-on: ubuntu-latest
     outputs:
       build_number: ${{ steps.build_meta.outputs.build_number }}
@@ -224,6 +251,37 @@ jobs:
           path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
+      # What this run built, and which high-priority items in docs/TODO.html are still open (they do not block the
+      # release, they are only shown so nobody forgets them).
+      - name: Release summary
+        shell: bash
+        env:
+          VERSION: ${{ steps.build_meta.outputs.version }}
+          BUILD: ${{ steps.build_meta.outputs.build_number }}
+          TRACK: ${{ github.event.inputs.deploy_to_play }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          size="$(du -h build/app/outputs/bundle/release/app-release.aab | cut -f1)"
+          open_high="$(awk '/data-status="open" data-prio="high"/ { f = 1; next } f && /class="what"/ { gsub(/<span class="tag">[^<]*<\/span>/, ""); gsub(/<[^>]*>/, ""); sub(/^[ 	]+/, ""); print "- " $0; f = 0 }' docs/TODO.html)"
+          {
+            echo "## Android release"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Version | $VERSION ($BUILD) |"
+            echo "| Play track | $TRACK |"
+            echo "| Branch | $BRANCH |"
+            echo "| Commit | \`${GITHUB_SHA::7}\` |"
+            echo "| Bundle size | $size |"
+            echo ""
+            echo "### Open high-priority items (docs/TODO.html)"
+            echo ""
+            echo "${open_high:-None.}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$open_high" ]; then
+            echo "::warning::Open high-priority items in docs/TODO.html, see the summary."
+          fi
+
   deploy-to-play:
     needs: [quality-checks, build-android-release]
     if: |
@@ -277,3 +335,36 @@ jobs:
           track: ${{ steps.play_track.outputs.track }}
           status: ${{ github.event.inputs.release_status }}
           whatsNewDirectory: whatsnew
+
+  # After a deploy: a git tag and a GitHub Release with the bundle, so every build on Play maps to one commit.
+  tag-release:
+    needs: [build-android-release, deploy-to-play]
+    if: needs.deploy-to-play.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build-android-release.outputs.version }}
+      BUILD: ${{ needs.build-android-release.outputs.build_number }}
+      TRACK: ${{ github.event.inputs.deploy_to_play }}
+    steps:
+      - name: Download app bundle artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: app-release-${{ needs.build-android-release.outputs.build_number }}
+          path: build/
+
+      - name: Create the tag and the release
+        shell: bash
+        run: |
+          tag="v${VERSION}+${BUILD}"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "Release $tag already exists."
+            exit 0
+          fi
+          pre="--prerelease"
+          if [ "$TRACK" = "production" ]; then
+            pre=""
+          fi
+          gh release create "$tag" build/app-release.aab             --repo "$GITHUB_REPOSITORY"             --target "$GITHUB_SHA"             --title "$VERSION ($BUILD), $TRACK"             --generate-notes             $pre
