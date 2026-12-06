@@ -8,6 +8,8 @@ import '/app/achievements/domain/achievements_repository.dart';
 import '/app/ads/domain/ads_repository.dart';
 import '/app/common/domain/game_mode.dart';
 import '/app/daily/domain/daily_repository.dart';
+import '/app/garage/domain/garage_repository.dart';
+import '/app/garage/domain/locomotive.dart';
 import '/app/leaderboard/domain/leaderboard_repository.dart';
 import '/app/leaderboard/domain/leaderboard_top.dart';
 import '/app/reminder/domain/reminder_repository.dart';
@@ -31,6 +33,7 @@ class HomeCubit extends Cubit<HomeState> {
     this._settings,
     this._stats,
     this._ads,
+    this._garage,
     @factoryParam this._reminderText,
   ) : super(const HomeState()) {
     _adsChanged = _ads.changes.listen((_) => isClosed ? null : _loadAds());
@@ -48,6 +51,7 @@ class HomeCubit extends Cubit<HomeState> {
   final SettingsRepository _settings;
   final StatsRepository _stats;
   final AdsRepository _ads;
+  final GarageRepository _garage;
   final ReminderText? _reminderText;
   late final StreamSubscription<void> _adsChanged;
 
@@ -63,12 +67,24 @@ class HomeCubit extends Cubit<HomeState> {
       ),
     );
     _loadAds();
+    _loadGarage();
     final ReminderText? text = _reminderText;
     if (text != null) {
       // the notification permission is asked once, after the player's first game
       _reminder.plan(text, playedToday: _daily.playedToday, askPermission: _stats.stats.games > 0);
     }
   }
+
+  // Milestones reached before the garage came (or a day-7 reward just taken) unlock here too.
+  Future<void> _loadGarage() async {
+    await _garage.unlock(GarageProgress.of(_stats.stats, stars: _daily.stars, week: _daily.weekDone));
+    if (!isClosed) {
+      emit(state.copyWith(loco: _garage.selected, garageDot: _garage.unseen.isNotEmpty));
+    }
+  }
+
+  /// Back from the garage: the locomotive that drives now.
+  void garageClosed() => emit(state.copyWith(loco: _garage.selected, garageDot: _garage.unseen.isNotEmpty));
 
   void _loadAds() {
     final bool shield = _ads.enabled && _settings.tutorialDone && _daily.pendingBonus.isEmpty;

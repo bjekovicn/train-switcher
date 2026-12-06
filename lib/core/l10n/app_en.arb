@@ -512,5 +512,153 @@
   "settingsAdPrivacy": "Ad privacy",
   "introDoTitle": "What you do",
   "introReady": "Now a short guided ride begins.",
-  "introGo": "Go"
+  "introGo": "Go",
+  "garageTitle": "Garage",
+  "garageCount": "{owned} of {total} unlocked · same points with every locomotive",
+  "@garageCount": {
+    "placeholders": {
+      "owned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "garageChoose": "Choose",
+  "garageDriving": "Driving",
+  "garageStartsAt": "starts at {kmh} km/h",
+  "@garageStartsAt": {
+    "placeholders": {
+      "kmh": {
+        "type": "int"
+      }
+    }
+  },
+  "garageLocked": "Locked",
+  "garagePrevious": "Previous locomotive",
+  "garageNext": "Next locomotive",
+  "unlockPassengers": "Bring {goal} passengers home",
+  "@unlockPassengers": {
+    "placeholders": {
+      "goal": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "unlockGames": "Play {goal} games",
+  "@unlockGames": {
+    "placeholders": {
+      "goal": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "unlockTopKmh": "Reach {goal} km/h",
+  "@unlockTopKmh": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "unlockTunnels": "Ride through {goal} tunnels",
+  "@unlockTunnels": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "unlockStars": "Collect {goal} stars in daily missions",
+  "@unlockStars": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "unlockWeek": "Claim day 7 of the daily reward",
+  "unlockOthers": "Unlock all the other locomotives",
+  "unlockOr": "or: {way}",
+  "@unlockOr": {
+    "placeholders": {
+      "way": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockProgress": "{value} / {goal}",
+  "@unlockProgress": {
+    "placeholders": {
+      "value": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "goal": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "newLocomotive": "New locomotive!",
+  "seeIt": "See it",
+  "loading": "Loading",
+  "locoClassic": "Classic",
+  "locoSteam": "Steam",
+  "locoDiesel": "Diesel",
+  "locoElectric": "Electric",
+  "locoSoko": "Soko",
+  "locoNight": "Night Express",
+  "locoStreamliner": "Blue Streamliner",
+  "locoUsa": "American Giant",
+  "locoTurkey": "Anatolian Express",
+  "locoSwiss": "Alpine Red",
+  "locoAustrian": "Alpine Express",
+  "locoGerman": "Intercity White",
+  "locoItalian": "Red Arrow",
+  "locoKorea": "Korean High-Speed",
+  "locoSpain": "Duck-Bill Express",
+  "locoFrench": "French High-Speed",
+  "locoBullet": "Bullet Train",
+  "locoChina": "Dragon High-Speed",
+  "locoMaglev": "Maglev",
+  "locoGold": "Gold",
+  "hornClassic": "Two-note horn",
+  "hornSteam": "Whistle and chuffs",
+  "hornDiesel": "Deep horn",
+  "hornElectric": "Two tones",
+  "hornSoft": "Soft horn",
+  "hornTwoTone": "Two-tone horn",
+  "hornThreeChime": "Three-chime whistle",
+  "hornChimeBell": "Deep chime whistle and bell",
+  "hornAlpine": "Alpine two-tone",
+  "hornBright": "Bright two-tone",
+  "hornClear": "Clear two-tone",
+  "hornHighAir": "High air horn",
+  "hornLong": "Long horn",
+  "hornElectronic": "Electronic chime",
+  "hornFanfare": "Festive fanfare",
+  "factClassic": "The grey workhorse every switchman starts with.",
+  "factSteam": "Steam locomotives pulled the world's trains for more than 150 years.",
+  "factDiesel": "From the 1950s diesels took over from steam on most lines.",
+  "factElectric": "Electric trains take their power from a wire above the track.",
+  "factSoko": "Since 2022 a fast train takes you from Belgrade to Novi Sad in about 36 minutes.",
+  "factNight": "Night trains let you sleep while you travel across a country.",
+  "factStreamliner": "In 1938 a streamlined British steam engine reached 202 km/h, still the record for steam.",
+  "factUsa": "The biggest steam engines ever built ran in America: over 40 m long with the tender.",
+  "factTurkey": "Turkey opened its first high-speed line in 2009; today fast trains link Ankara, Istanbul and Konya.",
+  "factSwiss": "Swiss mountain lines climb through spiral tunnels and over tall stone viaducts.",
+  "factAustrian": "Austria's mountain railway over the Semmering pass, opened in 1854, is a UNESCO World Heritage Site.",
+  "factGerman": "Germany's high-speed trains run at up to 300 km/h.",
+  "factItalian": "Italy's red high-speed trains link Milan and Rome at up to 300 km/h.",
+  "factKorea": "Korea's high-speed trains cross the country from Seoul to Busan in under three hours.",
+  "factSpain": "Spain has the longest high-speed network in Europe.",
+  "factFrench": "In 2007 a French high-speed train set the record on wheels: 574.8 km/h.",
+  "factBullet": "Japan opened the world's first high-speed line in 1964.",
+  "factChina": "China has the largest high-speed network in the world, with trains at 350 km/h.",
+  "factMaglev": "A Japanese maglev holds the world record for trains: 603 km/h in 2015.",
+  "factGold": "For true collectors."
 }

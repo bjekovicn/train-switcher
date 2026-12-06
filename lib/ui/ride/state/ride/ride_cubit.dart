@@ -12,6 +12,8 @@ import '/app/audio/domain/sound_repository.dart';
 import '/app/common/domain/game_mode.dart';
 import '/app/daily/domain/daily_mission.dart';
 import '/app/daily/domain/daily_repository.dart';
+import '/app/garage/domain/garage_repository.dart';
+import '/app/garage/domain/locomotive.dart';
 import '/app/haptics/domain/haptics_repository.dart';
 import '/app/leaderboard/domain/leaderboard_entry.dart';
 import '/app/leaderboard/domain/leaderboard_repository.dart';
@@ -42,6 +44,7 @@ class RideCubit extends Cubit<RideState> {
     this._daily,
     this._achievements,
     this._ads,
+    this._garage,
     @factoryParam List<RideBonus>? extra,
   ) : _extra = extra ?? const [],
       super(const RideState()) {
@@ -58,6 +61,18 @@ class RideCubit extends Cubit<RideState> {
   final DailyRepository _daily;
   final AchievementsRepository _achievements;
   final AdsRepository _ads;
+  final GarageRepository _garage;
+
+  /// The garage locomotive of this game.
+  Locomotive loco = Locomotive.classic;
+
+  /// Game time of the next station announcement (the first one right after the start), or null.
+  double? _announceAt;
+  bool _departing = true;
+
+  /// Right stations this game (an announcement every 12th) and the game time of the last announcement.
+  int _delivered = 0;
+  double _announcedAt = -1e9;
 
   /// A bonus for the first game only (a shield from a rewarded ad on home).
   List<RideBonus> _extra;
@@ -103,7 +118,12 @@ class RideCubit extends Cubit<RideState> {
     final List<RideBonus> bonus = [...daily, if (!tutorial) ..._extra];
     _extra = const [];
     _leaving = false;
-    game = RideGame(tutorial: tutorial, bonus: bonus);
+    loco = _garage.selected;
+    game = RideGame(tutorial: tutorial, bonus: bonus, startKmh: loco.startKmh);
+    _announceAt = loco.chimes ? 1.8 : null;
+    _departing = true;
+    _delivered = 0;
+    _announcedAt = -1e9;
     _tutorialDoneAt = null;
     lastFlip = null;
     carFlash.clear();
@@ -124,6 +144,22 @@ class RideCubit extends Cubit<RideState> {
         intro: tutorial,
       ),
     );
+  }
+
+  // Our chime, then the line in the country's language (a moment later, when the chime has rung out).
+  void _announce() {
+    final bool departing = _departing;
+    _announcedAt = game.time;
+    _sounds.play(GameSound.stationChime);
+    final Announcement? a = loco.announcement;
+    if (a == null) {
+      return;
+    }
+    Future<void>.delayed(const Duration(milliseconds: 1100), () {
+      if (!isClosed && !state.over && !state.paused) {
+        _sounds.announce(a.language, departing ? a.departing : a.nextStation);
+      }
+    });
   }
 
   /// "Go" on the tutorial intro: the guided ride starts.
@@ -235,14 +271,23 @@ class RideCubit extends Cubit<RideState> {
   }
 
   void tick(double dt, double wallClock) {
-    _sounds.music(on: !state.paused && !state.over && !state.intro && !game.over);
+    final bool riding = !state.paused && !state.over && !state.intro && !game.over;
+    _sounds
+      ..music(on: riding)
+      ..hum(on: riding && loco == Locomotive.maglev);
     if (state.paused || state.over || state.intro) {
       return;
     }
     game.update(dt);
     if (!game.over && game.time >= _hornAt) {
-      _sounds.play(GameSound.horn);
+      _sounds.play(loco.horn);
       _hornAt = game.time + 18 + _rnd.nextDouble() * 17;
+    }
+    final double? at = _announceAt;
+    if (!game.over && at != null && game.time >= at) {
+      _announceAt = null;
+      _announce();
+      _departing = false;
     }
     RideState next = state;
     for (final RideEvent e in game.events) {
@@ -253,6 +298,10 @@ class RideCubit extends Cubit<RideState> {
           _sounds.play(GameSound.values[GameSound.ding1.index + multiplier.clamp(1, 5) - 1]);
           carFlash[car] = game.time;
           served[junction] = game.time;
+          // now and then the next station is announced (at most once in 40 s)
+          if (loco.chimes && ++_delivered % 12 == 0 && game.time - _announcedAt >= 40) {
+            _announceAt = game.time + 0.7;
+          }
         case SpeedBoosted():
           _sounds.play(GameSound.boost);
           next = next.copyWith(boosts: next.boosts + 1);
@@ -429,7 +478,10 @@ class RideCubit extends Cubit<RideState> {
 
   @override
   Future<void> close() {
-    _sounds.music(on: false);
+    _sounds
+      ..music(on: false)
+      ..hum(on: false)
+      ..stopAnnouncement();
     return super.close();
   }
 
@@ -442,8 +494,12 @@ class RideCubit extends Cubit<RideState> {
     final List<DailyMission> missions = await _daily.recordGame(summary);
     // achievements go out at the end of a game, never during a ride; Google shows its own popup
     _achievements.report(summary, _stats.stats);
+    // new locomotives whose milestone this game reached
+    final List<Locomotive> fresh = await _garage.unlock(
+      GarageProgress.of(_stats.stats, stars: _daily.stars, week: _daily.weekDone),
+    );
     // Sent now, or kept and sent when the internet is back; the game never waits for it.
-    final Future<void> sent = _leaderboard.submit(score: game.score, topKmh: game.maxKmh);
+    final Future<void> sent = _leaderboard.submit(score: game.score, topKmh: game.maxKmh, loco: loco);
     emit(
       state.copyWith(
         over: true,
@@ -455,6 +511,7 @@ class RideCubit extends Cubit<RideState> {
         bestStreak: game.bestStreak,
         maxKmh: game.maxKmh,
         missionsDone: missions,
+        newLocos: fresh,
         rank: RideRank(status: record && _leaderboard.isConfigured ? RankStatus.waiting : RankStatus.none),
       ),
     );

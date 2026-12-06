@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '/core/theme/app_colors.dart';
 import '/core/theme/app_palette.dart';
 import '/core/theme/app_typography.dart';
+import '/core/theme/loco_colors.dart';
 
 /// The game has one dark look (as in the prototype).
 abstract final class AppTheme {
@@ -20,7 +21,7 @@ abstract final class AppTheme {
         error: AppPalette.red,
       ),
       textTheme: text,
-      extensions: const [AppColors.dark],
+      extensions: const [AppColors.dark, LocoColors.standard],
     );
   }
 }

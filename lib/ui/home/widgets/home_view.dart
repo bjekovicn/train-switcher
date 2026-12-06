@@ -7,6 +7,7 @@ import '/ui/home/state/home/home_cubit.dart';
 import '/ui/home/state/home/home_state.dart';
 import '/ui/home/widgets/daily_reward_dialog.dart';
 import '/ui/home/widgets/daily_row.dart';
+import '/ui/home/widgets/garage_button.dart';
 import '/ui/home/widgets/home_app_bar.dart';
 import '/ui/home/widgets/leaderboard_panel.dart';
 import '/ui/home/widgets/play_button.dart';
@@ -62,13 +63,20 @@ class HomeView extends StatelessWidget {
             children: [
               const HomeAppBar(),
               const SizedBox(height: 10),
-              BlocSelector<HomeCubit, HomeState, int>(
-                selector: (s) => s.best,
-                builder: (context, best) => PlayButton(
-                  label: context.l10n.play,
-                  subtitle: best > 0 ? context.l10n.bestScore(best) : null,
-                  onPressed: () => _play(context),
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  BlocSelector<HomeCubit, HomeState, int>(
+                    selector: (s) => s.best,
+                    builder: (context, best) => PlayButton(
+                      label: context.l10n.play,
+                      subtitle: best > 0 ? context.l10n.bestScore(best) : null,
+                      onPressed: () => _play(context),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const GarageButton(),
+                ],
               ),
               const SizedBox(height: 10),
               const DailyRow(),

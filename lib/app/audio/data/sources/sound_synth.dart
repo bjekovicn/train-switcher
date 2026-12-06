@@ -111,6 +111,74 @@ class SoundSynth {
           _tone(buf, notes[i].$2, notes[i].$1, d, _Wave.triangle, 0.12);
           _tone(buf, notes[i].$2, notes[i].$1 / 2, d, _Wave.sine, 0.06);
         }
+      case GameSound.hornSteam:
+        // two chuffs, then a whistle with a little vibrato
+        _noise(buf, 0, 0.13, _Filter.bandpass, 900, 0.9, 0.5);
+        _noise(buf, 0.17, 0.13, _Filter.bandpass, 900, 0.9, 0.5);
+        _blast(buf, 0.36, 0.55, [740, 932], _Wave.triangle, 0.05, vibrato: 6);
+        _blast(buf, 0.36, 0.55, [1480], _Wave.sine, 0.025, vibrato: 6);
+      case GameSound.hornDiesel:
+        _blast(buf, 0, 0.95, [147, 175, 220], _Wave.sawtooth, 0.04, attack: 0.06);
+      case GameSound.hornElectric:
+        _blast(buf, 0, 0.32, [440], _Wave.square, 0.03);
+        _blast(buf, 0.36, 0.42, [554], _Wave.square, 0.03);
+      case GameSound.hornSoko:
+        _blast(buf, 0, 0.35, [466], _Wave.square, 0.03);
+        _blast(buf, 0.4, 0.5, [587], _Wave.square, 0.03);
+      case GameSound.hornNight:
+        _blast(buf, 0, 1.1, [262, 330, 392], _Wave.triangle, 0.045, attack: 0.25);
+      case GameSound.hornStreamliner:
+        _blast(buf, 0, 1.0, [349, 440, 523], _Wave.triangle, 0.045, attack: 0.08, vibrato: 5);
+      case GameSound.hornUsa:
+        _blast(buf, 0, 1.1, [220, 277, 330], _Wave.sawtooth, 0.03, attack: 0.12, vibrato: 4);
+        for (final double d in [1.25, 1.6]) {
+          _tone(buf, d, 1245, 0.6, _Wave.sine, 0.07);
+          _tone(buf, d, 2490, 0.3, _Wave.sine, 0.02);
+        }
+      case GameSound.hornSwiss:
+        _blast(buf, 0, 0.45, [392, 523], _Wave.triangle, 0.05, attack: 0.06, vibrato: 3);
+        _blast(buf, 0.5, 0.7, [440, 587], _Wave.triangle, 0.05, attack: 0.06, vibrato: 3);
+      case GameSound.hornAustrian:
+        _blast(buf, 0, 0.3, [415], _Wave.square, 0.03);
+        _blast(buf, 0.35, 0.55, [523], _Wave.square, 0.03);
+      case GameSound.hornGerman:
+        _blast(buf, 0, 0.3, [370], _Wave.square, 0.03);
+        _blast(buf, 0.35, 0.55, [440], _Wave.square, 0.03);
+      case GameSound.hornItalian:
+        _blast(buf, 0, 0.22, [494, 659], _Wave.square, 0.025);
+        _blast(buf, 0.28, 0.45, [494, 659], _Wave.square, 0.025);
+      case GameSound.hornTurkey:
+        _blast(buf, 0, 0.28, [440, 554], _Wave.triangle, 0.045);
+        _blast(buf, 0.33, 0.55, [494, 622], _Wave.triangle, 0.045);
+      case GameSound.hornKorea:
+        _blast(buf, 0, 0.3, [523], _Wave.triangle, 0.05);
+        _blast(buf, 0.34, 0.5, [659], _Wave.triangle, 0.05);
+      case GameSound.hornSpain:
+        _blast(buf, 0, 0.35, [349, 440], _Wave.square, 0.025);
+        _blast(buf, 0.42, 0.55, [330, 415], _Wave.square, 0.025);
+      case GameSound.hornFrench:
+        _blast(buf, 0, 0.4, [392], _Wave.triangle, 0.05, attack: 0.03);
+        _blast(buf, 0.45, 0.6, [330], _Wave.triangle, 0.05, attack: 0.03);
+      case GameSound.hornBullet:
+        _blast(buf, 0, 0.18, [988, 1175], _Wave.triangle, 0.05, attack: 0.015);
+        _blast(buf, 0.24, 0.5, [988, 1175], _Wave.triangle, 0.05, attack: 0.015);
+      case GameSound.hornChina:
+        _blast(buf, 0, 1.2, [330, 392], _Wave.sawtooth, 0.035, attack: 0.05);
+      case GameSound.hornMaglev:
+        for (int i = 0; i < 4; i++) {
+          _tone(buf, i * 0.09, const [880.0, 1109.0, 1319.0, 1760.0][i], 0.35, _Wave.sine, 0.08);
+        }
+        _noise(buf, 0, 0.9, _Filter.bandpass, 700, 0.4, 0.25);
+      case GameSound.hornGold:
+        const List<(double, double)> gold = [(523, 0), (659, 0.13), (784, 0.26), (1047, 0.42)];
+        for (int i = 0; i < gold.length; i++) {
+          _blast(buf, gold[i].$2, i == 3 ? 0.6 : 0.16, [gold[i].$1, gold[i].$1 / 2], _Wave.sawtooth, 0.03);
+        }
+      case GameSound.stationChime:
+        for (final (double, double) c in const [(659.0, 0.0), (523.0, 0.32), (784.0, 0.64)]) {
+          _tone(buf, c.$2, c.$1, 0.6, _Wave.sine, 0.09);
+          _tone(buf, c.$2, c.$1 * 2, 0.4, _Wave.sine, 0.025);
+        }
     }
     return _wav(buf);
   }
@@ -131,6 +199,16 @@ class SoundSynth {
     GameSound.comboLost => 0.45,
     GameSound.fanfare => 1.25,
     GameSound.tick => 0.1,
+    GameSound.hornSteam => 0.95,
+    GameSound.hornDiesel || GameSound.hornNight || GameSound.hornStreamliner || GameSound.hornChina => 1.25,
+    GameSound.hornUsa => 2.25,
+    GameSound.hornElectric || GameSound.hornSoko || GameSound.hornAustrian || GameSound.hornGerman => 0.95,
+    GameSound.hornSwiss || GameSound.hornFrench || GameSound.hornSpain => 1.25,
+    GameSound.hornTurkey || GameSound.hornKorea => 1.0,
+    GameSound.hornItalian || GameSound.hornBullet => 0.8,
+    GameSound.hornMaglev => 1.0,
+    GameSound.hornGold => 1.1,
+    GameSound.stationChime => 1.3,
     _ => 0.4,
   };
 
@@ -170,6 +248,26 @@ class SoundSynth {
     return _wav(buf);
   }
 
+  /// The maglev's electric hum while it rides, one seamless 2 s loop: a soft low buzz (98 Hz), its fifth and a high
+  /// whine that wobble slowly together (one 0.5 Hz wobble per loop, so the end meets the start).
+  Uint8List buildHum() {
+    const double d = 2;
+    final List<double> buf = List<double>.filled((rate * d).round(), 0);
+    final List<double> phase = [0, 0, 0];
+    for (int i = 0; i < buf.length; i++) {
+      final double t = i / rate;
+      final double wobble = math.sin(2 * math.pi * 0.5 * t);
+      phase[0] += (98 + 6 * wobble) / rate;
+      phase[1] += 147 / rate;
+      phase[2] += (392 + 6 * wobble) / rate;
+      final double p0 = phase[0] - phase[0].floorToDouble();
+      final double saw = 0.3 * (2 * p0 - 1) + 0.7 * (1 - 4 * (p0 - 0.5).abs());
+      buf[i] = 0.35 * saw + 0.5 * math.sin(2 * math.pi * phase[1]) + 0.12 * math.sin(2 * math.pi * phase[2]);
+      buf[i] *= 0.5 * (0.9 + 0.1 * wobble);
+    }
+    return _wav(buf);
+  }
+
   // Held note (flat, short attack and release) with a soft sawtooth+triangle mix, for the horn.
   void _held(List<double> buf, double start, double f, double d, double vol) {
     final int s0 = (start * rate).round();
@@ -182,6 +280,39 @@ class SoundSynth {
       final double tt = i / rate;
       final double env = math.min(1, math.min(tt / 0.04, (d - tt) / 0.08));
       buf[s0 + i] += v * vol * env;
+    }
+  }
+
+  // A horn blast: [freqs] held together with a soft attack and release (and an optional vibrato in Hz).
+  void _blast(
+    List<double> buf,
+    double start,
+    double d,
+    List<double> freqs,
+    _Wave wave,
+    double vol, {
+    double attack = 0.02,
+    double vibrato = 0,
+  }) {
+    final int s0 = (start * rate).round();
+    final int n = (d * rate).round();
+    for (final double f in freqs) {
+      double phase = 0;
+      for (int i = 0; i < n && s0 + i < buf.length; i++) {
+        final double tt = i / rate;
+        final double freq = vibrato > 0 ? f * (1 + 0.012 * math.sin(2 * math.pi * vibrato * tt)) : f;
+        phase += freq / rate;
+        final double p = phase - phase.floorToDouble();
+        // the sharp waves are mixed with a triangle so they stay soft
+        final double raw = switch (wave) {
+          _Wave.sine => math.sin(2 * math.pi * p),
+          _Wave.triangle => 1 - 4 * (p - 0.5).abs(),
+          _Wave.square => 0.5 * (p < 0.5 ? 1 : -1) + 0.5 * (1 - 4 * (p - 0.5).abs()),
+          _Wave.sawtooth => 0.4 * (2 * p - 1) + 0.6 * (1 - 4 * (p - 0.5).abs()),
+        };
+        final double env = math.min(1, math.min(tt / attack, (d - tt) / 0.08));
+        buf[s0 + i] += raw * vol * env;
+      }
     }
   }
 

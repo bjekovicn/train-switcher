@@ -115,5 +115,8 @@ class DailyRepositoryImpl implements DailyRepository {
   int get stars => _prefs.getInt(_stars) ?? 0;
 
   @override
+  bool get weekDone => _prefs.getBool(_livery) ?? false;
+
+  @override
   bool get playedToday => _prefs.getInt(_playedOn) == _today;
 }

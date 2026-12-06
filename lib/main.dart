@@ -8,6 +8,7 @@ import '/core/config/dependencies_config.dart';
 import '/core/config/firebase_config.dart';
 import '/core/gen/l10n/app_localizations.dart';
 import '/core/theme/app_theme.dart';
+import '/ui/garage/screens/garage_screen.dart';
 import '/ui/home/screens/home_screen.dart';
 import '/ui/info/screens/info_screen.dart';
 import '/ui/ride/screens/ride_screen.dart';
@@ -54,6 +55,7 @@ class TrainSwitcherApp extends StatelessWidget {
             AppRoutes.suggestions: (_) => const SuggestionsScreen(),
             AppRoutes.settings: (_) => const SettingsScreen(),
             AppRoutes.stats: (_) => const StatsScreen(),
+            AppRoutes.garage: (_) => const GarageScreen(),
             // The endless mode is hidden for the first release; its code stays in the repo.
             // AppRoutes.endless: (_) => const EndlessScreen(),
           },

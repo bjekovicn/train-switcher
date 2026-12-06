@@ -310,7 +310,7 @@
   <section id="zvuk">
     <h2><span class="no">10</span>Zvuk i vibracija</h2>
     <ul>
-      <li>Muzika u pozadini (tiha, vrti se dok se igra) i povremena truba voza (svakih 18–35 s).</li>
+      <li>Muzika u pozadini (tiha, vrti se dok se igra) i povremena truba voza (svakih 18–35 s). Svaka lokomotiva iz garaže ima svoju trubu.</li>
       <li>Muzika i zvučni efekti se isključuju <b>posebno</b>, u postavkama.</li>
       <li>Poluga ima metalni „klak“. Kombo ima akord (x2 do x5) i silazni ton pri gubitku. Rekord ima fanfaru.</li>
       <li>Vibracija: gubitak života, kraj igre, rekord, poklon, štit koji spasi, rast komba. U postavkama se isključuje, podrazumijevano je uključena.</li>
@@ -415,7 +415,7 @@
     <ul>
       <li>Dugme <b>„Današnji zadaci“</b> na početnom ekranu pokazuje 3 zadatka i broj skupljenih zvjezdica.</li>
       <li><b>Novi zadaci svaki dan.</b> Isti su za cijeli dan i biraju se po datumu, 3 različita od 11 vrsta.</li>
-      <li>Svaki urađen zadatak daje <b>jednu zvjezdicu</b>. Zvjezdice će otključavati lokomotive u garaži (garaža još nije izašla).</li>
+      <li>Svaki urađen zadatak daje <b>jednu zvjezdicu</b>. Zvjezdice otključavaju lokomotive u garaži. <b>Ne troše se</b>, samo se broje (prag).</li>
       <li>Zadaci se računaju samo za partije odigrane tog dana. Poslije ponoći kreću novi zadaci i nula napretka.</li>
       <li>Zadatak „skupa“ sabira sve današnje partije. Zadatak „u jednoj partiji“ traži da se cilj dostigne u jednoj partiji.</li>
       <li>Urađeni zadaci se pokažu na kraju partije (red „Zadatak urađen: …“).</li>
@@ -442,6 +442,43 @@
       <li>Kartice zadataka su <b>jednake</b>: ista najmanja visina (za dva reda teksta), traka napretka iste dužine, a „x / cilj“ u koloni iste širine i desno poravnato.</li>
     </ul>
 
+    <h3>Garaža lokomotiva (Nick, 6.12.)</h3>
+    <ul>
+      <li><b>20 lokomotiva</b>, nikad se ne kupuju: svaka se otključa prekretnicom (bilo koji od njenih uslova je dovoljan). Otključana ostaje otključana.</li>
+      <li>Lokomotiva mijenja samo izgled, trubu, najavu i startnu brzinu, nikad pravila ni bodove.</li>
+      <li><b>Startna brzina</b> je isto što i nekoliko tapova na brzinomjer (najviše 100 km/h), pa rang lista ostaje fer. Tutorijal uvijek kreće normalnom brzinom.</li>
+      <li>Zaključana lokomotiva pokazuje <b>pravi izgled</b>, samo zatamnjen, sa katancem. Na dugmetu Garaža je crvena tačka dok nova lokomotiva nije pogledana.</li>
+      <li>Imena su generička (bez TGV, Shinkansen, ICE, Fuxing, Railjet, Frecciarossa, AVE, KTX, YHT), bez logotipa i pravih džinglova. Soko je jedini sa pravim imenom (Nick).</li>
+      <li>Nacionalne lokomotive imaju <b>zastavicu samo uz ime u garaži</b>, ne na krovu. Pozadina vožnje se ne mijenja (bez znamenitosti).</li>
+      <li><b>Najave</b>: naš zvon, pa glas telefona na jeziku zemlje, na startu i svaka 12. tačna stanica (najviše jednom u 40 s). Bez glasa za taj jezik ide samo zvon. <b>Soko nema govor</b> (glasovi telefona loše čitaju srpski), samo zvon.</li>
+      <li>Maglev nema točkove, ima ujednačen plavi sjaj i tiho električno zujanje dok vozi.</li>
+      <li>Vagoni zadržavaju boju putnika i dobijaju tanak obrub u stilu lokomotive. Parne i dizel lokomotive puštaju dim.</li>
+      <li>Na kraju partije kartica „Nova lokomotiva!“ sa dugmetom „Pogledaj“. Stari napredak (prije garaže) otključava pri prvom otvaranju početnog ekrana.</li>
+    </ul>
+    <table>
+      <tr><th>Lokomotiva</th><th>Uslov</th><th>Start</th></tr>
+      <tr><td>Klasična</td><td>od početka</td><td>10</td></tr>
+      <tr><td>Parna</td><td>1.000 putnika</td><td>10</td></tr>
+      <tr><td>Dizel</td><td>25 partija</td><td>10</td></tr>
+      <tr><td>Električna</td><td>150 km/h</td><td>10</td></tr>
+      <tr><td>Soko (RS)</td><td>200 km/h</td><td>20</td></tr>
+      <tr><td>Noćni ekspres</td><td>25 tunela</td><td>10</td></tr>
+      <tr><td>Blue Streamliner (GB)</td><td>20 zvjezdica</td><td>10</td></tr>
+      <tr><td>American Giant (US)</td><td>5.000 putnika</td><td>10</td></tr>
+      <tr><td>Anatolian Express (TR)</td><td>10.000 putnika</td><td>30</td></tr>
+      <tr><td>Alpine Red (CH)</td><td>40 zvjezdica</td><td>10</td></tr>
+      <tr><td>Alpine Express (AT)</td><td>75 partija</td><td>30</td></tr>
+      <tr><td>Intercity White (DE)</td><td>120 partija</td><td>30</td></tr>
+      <tr><td>Red Arrow (IT)</td><td>60 zvjezdica</td><td>30</td></tr>
+      <tr><td>Korean High-Speed (KR)</td><td>80 zvjezdica</td><td>40</td></tr>
+      <tr><td>Duck-Bill Express (ES)</td><td>200 partija</td><td>40</td></tr>
+      <tr><td>French High-Speed (FR)</td><td>250 km/h</td><td>30</td></tr>
+      <tr><td>Bullet Train (JP)</td><td>300 km/h</td><td>40</td></tr>
+      <tr><td>Dragon High-Speed (CN)</td><td>350 km/h</td><td>50</td></tr>
+      <tr><td>Maglev (JP)</td><td>400 km/h</td><td>60</td></tr>
+      <tr><td>Zlatna</td><td>svih 18 ostalih ili 7. dan dnevne nagrade</td><td>10</td></tr>
+    </table>
+
     <h3>Podsjetnik</h3>
     <p>Jedna lokalna notifikacija u 18 h, samo u danima bez partije. Dozvola (Android 13+) traži se jednom, poslije prve partije. Isključuje se u postavkama.</p>
   </section>
@@ -453,7 +490,7 @@
     <ul>
       <li>Jedna lista, samo bodovi vožnje, <b>samo za sva vremena</b> (bez sedmične).</li>
       <li>Top 20, igrač je istaknut. Ako je izvan top 20, ispod liste je njegov red sa mjestom.</li>
-      <li>Najveća brzina ide kao oznaka uz rezultat.</li>
+      <li>Najveća brzina i lokomotiva idu kao oznaka uz rezultat (<code>312.maglev</code>). U listi uz svaki rezultat stoji sličica lokomotive kojom je postignut; stari rezultati imaju klasičnu.</li>
       <li>Bez interneta ili bez prijave piše da rang lista nije dostupna. Najbolji neposlati rezultat se čuva i šalje kad ima interneta.</li>
       <li>Kad servis odbije, ekran pokazuje kod greške koji je vratio Play Games.</li>
       <li>Dok ID-jevi nisu uneseni, piše „Rang lista stiže uskoro“ i ništa se ne šalje.</li>

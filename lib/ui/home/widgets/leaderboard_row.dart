@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '/app/garage/domain/locomotive.dart';
 import '/app/leaderboard/domain/leaderboard_entry.dart';
 import '/core/extensions/context_extensions.dart';
+import '/ui/shared/widgets/loco_view.dart';
 
 /// One player: rank (a medal for the first three), nickname, top speed and points. The signed-in player's
 /// row is outlined in the accent colour.
@@ -41,6 +43,17 @@ class LeaderboardRow extends StatelessWidget {
                     ),
                   ),
           ),
+          // the locomotive of that record (the classic one for records from before the garage)
+          LocoView(
+            loco: entry.loco ?? Locomotive.classic,
+            width: 40,
+            height: 22,
+            scale: 0.72,
+            bare: true,
+            lights: 1,
+            animate: false,
+          ),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               entry.isMe ? '${entry.name} (${context.l10n.lbYou})' : entry.name,

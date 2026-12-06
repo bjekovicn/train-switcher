@@ -6,6 +6,7 @@ import '/ui/home/state/home/home_cubit.dart';
 import '/ui/home/state/home/home_state.dart';
 import '/ui/home/widgets/leaderboard_list.dart';
 import '/ui/home/widgets/leaderboard_message.dart';
+import '/ui/shared/widgets/train_loader.dart';
 
 /// The ride leaderboard: points only, all time, with the top speed of each game. Top 20 and the player's
 /// own place.
@@ -41,12 +42,7 @@ class LeaderboardPanel extends StatelessWidget {
             const SizedBox(height: 6),
             Expanded(
               child: switch (s.status) {
-                LeaderboardStatus.loading => Center(
-                  child: SizedBox.square(
-                    dimension: 26,
-                    child: CircularProgressIndicator(strokeWidth: 3, color: context.colors.accent),
-                  ),
-                ),
+                LeaderboardStatus.loading => const Center(child: TrainLoader()),
                 LeaderboardStatus.notConfigured => LeaderboardMessage(
                   icon: Icons.schedule_rounded,
                   text: context.l10n.lbComingSoon,

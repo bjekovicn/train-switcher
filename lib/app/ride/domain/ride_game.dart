@@ -144,12 +144,17 @@ class RideGame {
     int startStage = 0,
     bool tutorial = false,
     List<RideBonus> bonus = const [],
+    int startKmh = 0,
   }) : _bonus = List.of(bonus),
        _rng = math.Random(seed ?? DateTime.now().microsecondsSinceEpoch) {
     this.tutorial = tutorial && !autopilot;
     first = cfg.stages[startStage.clamp(0, cfg.stages.length - 1)].at;
     passed = first;
     stageIdx = cfg.stageIndex(first);
+    // a fast locomotive starts as if the player had tapped the speedometer a few times (never in the tutorial)
+    if (startKmh > 0 && !this.tutorial) {
+      boost = startKmh.toDouble().clamp(cfg.speed.base, cfg.tapMax);
+    }
     speed = speedFor(first);
     lives = cfg.lives;
     final List<TrainColor> pal = List.of(cfg.stageAt(first).palette);

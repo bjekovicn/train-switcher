@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import '/app/common/domain/game_banner.dart';
 import '/app/daily/domain/daily_mission.dart';
+import '/app/garage/domain/locomotive.dart';
 import '/app/ride/domain/ride_event.dart';
 import '/ui/ride/state/ride/ride_rank.dart';
 import '/ui/ride/state/ride/ride_tip.dart';
@@ -39,6 +40,7 @@ class RideState extends Equatable {
     this.bestStreak = 0,
     this.rank = const RideRank(),
     this.missionsDone = const [],
+    this.newLocos = const [],
     this.offer = false,
     this.intro = false,
   });
@@ -91,6 +93,9 @@ class RideState extends Equatable {
   /// Daily missions this game completed (shown on the end screen).
   final List<DailyMission> missionsDone;
 
+  /// Locomotives this game unlocked (a card on the end screen).
+  final List<Locomotive> newLocos;
+
   /// Out of lives: "Continue with 1 life" (a rewarded ad) is offered for a few seconds.
   final bool offer;
 
@@ -127,6 +132,7 @@ class RideState extends Equatable {
     int? bestStreak,
     RideRank? rank,
     List<DailyMission>? missionsDone,
+    List<Locomotive>? newLocos,
     bool? offer,
     bool? intro,
   }) => RideState(
@@ -160,6 +166,7 @@ class RideState extends Equatable {
     bestStreak: bestStreak ?? this.bestStreak,
     rank: rank ?? this.rank,
     missionsDone: missionsDone ?? this.missionsDone,
+    newLocos: newLocos ?? this.newLocos,
     offer: offer ?? this.offer,
     intro: intro ?? this.intro,
   );
@@ -196,6 +203,7 @@ class RideState extends Equatable {
     bestStreak,
     rank,
     missionsDone,
+    newLocos,
     offer,
     intro,
   ];

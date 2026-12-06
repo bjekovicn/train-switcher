@@ -53,7 +53,8 @@ Read `DECISIONS.html` before changing game rules, values or looks.
 | `feedback` | Firebase (Firestore, anonymous auth) | player suggestions |
 
 Firebase Analytics and Crashlytics (Android only) start in `core/config/firebase_config.dart`.
-| `audio` | none | every sound is synthesized in Dart and played with audioplayers |
+| `audio` | none | every sound is synthesized in Dart and played with audioplayers; station announcements use the phone's voice (flutter_tts) |
+| `garage` | shared_preferences | 20 locomotives unlocked by milestones (never bought); look, horn, announcement and start speed only |
 | `haptics` | none | vibration (package vibration), switch in settings |
 | `stats` | shared_preferences | lifetime ride statistics (statistics screen) |
 | `achievements` | Play Games (games_services), shared_preferences | 17 achievements sent at the end of a game; IDs in `achievement_ids.dart` |

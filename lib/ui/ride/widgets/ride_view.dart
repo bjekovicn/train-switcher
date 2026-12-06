@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '/app/ride/domain/ride_config.dart';
 import '/app/ride/domain/ride_event.dart';
+import '/core/config/app_routes.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/ride/state/ride/ride_cubit.dart';
 import '/ui/ride/state/ride/ride_state.dart';
@@ -12,7 +13,9 @@ import '/ui/ride/widgets/continue_offer.dart';
 import '/ui/ride/widgets/effect_chips.dart';
 import '/ui/ride/widgets/missions_done.dart';
 import '/ui/ride/widgets/record_overlay.dart';
+import '/ui/ride/widgets/new_loco_card.dart';
 import '/ui/ride/widgets/ride_painter.dart';
+import '/ui/ride/widgets/smoke_trail.dart';
 import '/ui/ride/widgets/speedometer.dart';
 import '/ui/ride/widgets/tip_line.dart';
 import '/ui/ride/widgets/tutorial_intro.dart';
@@ -35,6 +38,7 @@ class RideView extends StatefulWidget {
 
 class _RideViewState extends State<RideView> {
   final ValueNotifier<int> _frame = ValueNotifier(0);
+  final SmokeTrail _smoke = SmokeTrail();
   final FocusNode _focus = FocusNode();
 
   @override
@@ -122,6 +126,9 @@ class _RideViewState extends State<RideView> {
                             painter: RidePainter(
                               game: cubit.game,
                               colors: context.colors,
+                              locoColors: context.locoColors,
+                              loco: cubit.loco,
+                              smoke: _smoke,
                               scoreStyle: context.textTheme.titleMedium!,
                               extraCarText: context.l10n.extraCar,
                               extraLifeText: context.l10n.extraLife,
@@ -235,13 +242,23 @@ class _RideViewState extends State<RideView> {
                           onMenu: () => cubit.leave(Navigator.of(context).pop),
                         ),
                       ),
-                    if (state.over && state.missionsDone.isNotEmpty)
+                    if (state.over && (state.missionsDone.isNotEmpty || state.newLocos.isNotEmpty))
                       Positioned(
                         left: 0,
                         right: 0,
                         top: 8,
-                        child: IgnorePointer(
-                          child: Center(child: MissionsDone(missions: state.missionsDone)),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (state.missionsDone.isNotEmpty)
+                              IgnorePointer(child: MissionsDone(missions: state.missionsDone)),
+                            if (state.newLocos.isNotEmpty)
+                              NewLocoCard(
+                                locos: state.newLocos,
+                                onSee: () =>
+                                    Navigator.of(context).pushNamed(AppRoutes.garage, arguments: state.newLocos.first),
+                              ),
+                          ],
                         ),
                       ),
                   ],

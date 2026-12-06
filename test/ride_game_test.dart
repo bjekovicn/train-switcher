@@ -2,7 +2,7 @@
 // nothing is built on screen, a perfect player never loses a life, and lives are lost only for a
 // wrong station or a closed track. Gifts: nothing costs a life in a rocket, and the junction after a
 // rocket still gets its full time. Roadworks only at a junction with two right tracks; tapping the
-// speedometer never makes the game unfair. Tunnels: the sign is never seen before the train goes in, yet the player still gets enough time.
+// speedometer or a garage locomotive's faster start never makes the game unfair. Tunnels: the sign is never seen before the train goes in, yet the player still gets enough time.
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -32,7 +32,7 @@ class RideResult {
   Set<int> armCounts = {};
 }
 
-RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int startStage = 0}) {
+RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int startStage = 0, int startKmh = 0}) {
   final RideResult res = RideResult();
   for (int seed = 1; seed <= seeds; seed++) {
     final RideGame g = RideGame(
@@ -40,6 +40,7 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
       seed: seed,
       autopilot: player == 'perfect' || player == 'booster',
       startStage: startStage,
+      startKmh: startKmh == 0 ? 0 : startKmh + 10 * (seed % 5),
     );
     final math.Random r = math.Random(seed * 13);
     while (g.time < seconds && !g.over) {
@@ -116,6 +117,19 @@ void main() {
     expect(r.wrongSigns + r.builtOnScreen + r.signBeforeTunnel + r.worksOnSingle, 0);
     expect(r.maxKmh, greaterThan(100));
     expect(r.maxKmh, lessThanOrEqualTo(400));
+  });
+
+  test('a garage locomotive that starts faster (20 to 100 km/h): still fair, no life lost; never in the tutorial', () {
+    for (final String p in ['perfect', 'booster']) {
+      final RideResult r = ride(const RideConfig(), p, 10, 600, startKmh: 20);
+      expect(r.livesLost, 0, reason: p);
+      expect(r.unfair, 0, reason: p);
+      expect(r.wrongSigns + r.builtOnScreen + r.signBeforeTunnel + r.worksOnSingle, 0, reason: p);
+    }
+    final RideResult s = ride(const RideConfig(), 'sloppy', 10, 400, startKmh: 60);
+    expect(s.unfair + s.wrongSigns + s.builtOnScreen, 0);
+    expect(RideGame(tutorial: true, startKmh: 60).boost, const RideConfig().speed.base);
+    expect(RideGame(startKmh: 60).boost, 60);
   });
 
   test('random and sloppy players: signs stay right and fair', () {
@@ -197,11 +211,7 @@ void main() {
                     j.tunnel != null ||
                     // the first junctions teach the lever, then a gift on the right track and a pause, in turn
                     (!lesson && gift != null) ||
-                    (lesson &&
-                        (gift == null ||
-                            gift.bait ||
-                            gift.arm != j.need ||
-                            gift.kind != lessonGift)))) {
+                    (lesson && (gift == null || gift.bait || gift.arm != j.need || gift.kind != lessonGift)))) {
               odd++;
             }
           }

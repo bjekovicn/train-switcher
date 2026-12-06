@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:injectable/injectable.dart';
 
 import '/app/audio/data/sources/sound_synth.dart';
@@ -25,7 +26,33 @@ class SoundRepositoryImpl implements SoundRepository {
   }
 
   @override
-  set effectsOn(bool value) => _effectsOn = value;
+  set effectsOn(bool value) {
+    _effectsOn = value;
+    _applyHum();
+  }
+
+  AudioPlayer? _hum;
+  bool _humWanted = false;
+  bool _humPlaying = false;
+
+  @override
+  void hum({required bool on}) {
+    if (_humWanted == on) {
+      return;
+    }
+    _humWanted = on;
+    _applyHum();
+  }
+
+  void _applyHum() {
+    final AudioPlayer? h = _hum;
+    final bool play = _humWanted && _effectsOn;
+    if (h == null || play == _humPlaying) {
+      return;
+    }
+    _humPlaying = play;
+    (play ? h.resume() : h.pause()).catchError((Object _) {});
+  }
 
   @override
   void music({required bool on}) {
@@ -63,7 +90,9 @@ class SoundRepositoryImpl implements SoundRepository {
     for (final GameSound s in GameSound.values) {
       try {
         final List<AudioPlayer> list = [];
-        for (int i = 0; i < 2; i++) {
+        // a locomotive's horn and the chime never overlap themselves: one player is enough
+        final int players = s.index >= GameSound.hornSteam.index ? 1 : 2;
+        for (int i = 0; i < players; i++) {
           final AudioPlayer p = AudioPlayer();
           await p.setReleaseMode(ReleaseMode.stop);
           await p.setSource(BytesSource(synth.build(s), mimeType: 'audio/wav'));
@@ -84,6 +113,67 @@ class SoundRepositoryImpl implements SoundRepository {
     } catch (_) {
       // No music is fine.
     }
+    try {
+      final AudioPlayer h = AudioPlayer();
+      await h.setReleaseMode(ReleaseMode.loop);
+      await h.setVolume(0.3);
+      await h.setSource(BytesSource(synth.buildHum(), mimeType: 'audio/wav'));
+      _hum = h;
+      _applyHum();
+    } catch (_) {
+      // No hum is fine.
+    }
+  }
+
+  FlutterTts? _tts;
+
+  /// Languages asked before: the voice to use for each (or null when the phone has none close enough).
+  final Map<String, String?> _voiceLang = {};
+
+  @override
+  Future<void> announce(String language, String text) async {
+    if (!_effectsOn) {
+      return;
+    }
+    try {
+      final FlutterTts tts = _tts ??= FlutterTts();
+      final String? lang = _voiceLang.containsKey(language)
+          ? _voiceLang[language]
+          : _voiceLang[language] = await _pickLanguage(tts, language);
+      if (lang == null) {
+        return;
+      }
+      await tts.setLanguage(lang);
+      await tts.setSpeechRate(0.45);
+      await tts.setVolume(0.85);
+      await tts.stop();
+      await tts.speak(text);
+    } catch (_) {
+      // No voice: the chime alone is fine.
+    }
+  }
+
+  // The exact language when the phone has it, else the same language of another country (de-CH -> de-DE).
+  Future<String?> _pickLanguage(FlutterTts tts, String language) async {
+    if (await tts.isLanguageAvailable(language) == true) {
+      return language;
+    }
+    final String base = language.split('-').first;
+    final Object? all = await tts.getLanguages;
+    if (all is List) {
+      for (final Object? l in all) {
+        final String tag = '$l'.replaceAll('_', '-');
+        if (tag.toLowerCase().startsWith('$base-') || tag.toLowerCase() == base) {
+          return tag;
+        }
+      }
+    }
+    return null;
+  }
+
+  @override
+  void stopAnnouncement() {
+    _tts?.stop().catchError((Object _) => 0);
   }
 
   @override

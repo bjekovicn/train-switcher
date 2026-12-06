@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 
+import '/app/garage/domain/locomotive.dart';
 import '/app/leaderboard/domain/leaderboard_top.dart';
 import '/core/error_handling/failure.dart';
 
@@ -19,5 +20,6 @@ abstract interface class LeaderboardRepository {
 
   /// Sends a finished game. When it cannot be sent now (offline, not signed in), the best unsent score is
   /// kept and sent on the next [signIn].
-  Future<Either<Failure, Unit>> submit({required int score, required int topKmh});
+  /// [loco] goes with it, so the list can show the locomotive of each record.
+  Future<Either<Failure, Unit>> submit({required int score, required int topKmh, required Locomotive loco});
 }
