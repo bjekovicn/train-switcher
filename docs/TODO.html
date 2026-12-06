@@ -127,6 +127,10 @@
         <span class="what"><span class="tag">high</span>Aplikacija je u Play Consoleu još u statusu „draft“: izdanja idu samo kao draft</span>
         <span class="why">Objava na closed testing sa statusom „completed“ pada sa „Only releases with status draft may be created on draft app“. Dok se ne objavi prvo izdanje i ne završe obavezna podešavanja aplikacije, koristiti <code>tool/release.sh closed-testing draft</code> i poslije ručno poslati izdanje na pregled u Play Consoleu.</span>
       </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Politika privatnosti pominje nedeljnu rang listu, a igra ima samo listu za sva vremena</span>
+        <span class="why">U <code>hosting/public/privacy/index.html</code> (engleski i srpski) piše „weekly and all-time leaderboard“, a odluka je samo sva vremena. Ispraviti tekst, pa ponovo <code>firebase deploy --only hosting --project train-switcher-9a86f --account b3rg3r.apps@gmail.com</code> (projekat pripada nalogu b3rg3r.apps, ne n.bjekovic97). Politika je trenutno objavljena kakva jeste.</span>
+      </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Provjeriti prvu objavu sa novim workflowom (zaštita grane, tag, sažetak)</span>
         <span class="why">Zaštita grane (closed/open/production samo sa develop ili main), red objava, sažetak sa otvorenim <code>high</code> stavkama i automatski tag + GitHub Release sa .aab dodani su u <code>android-release.yml</code>, ali su provjereni samo kao YAML i lokalno. Poslije prve stvarne objave pogledati da li se pojavio tag <code>v&lt;verzija&gt;+&lt;build&gt;</code> i Release.</span>
