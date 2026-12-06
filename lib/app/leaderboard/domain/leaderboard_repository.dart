@@ -15,8 +15,12 @@ abstract interface class LeaderboardRepository {
   /// when the platform has already signed them in.
   Future<Either<Failure, Unit>> signIn({bool prompt = true});
 
-  /// The all-time top [count] and the signed-in player's own rank and best, also when outside the top.
+  /// The all-time top [count] and the signed-in player's own rank and best, also when outside the top. A loaded
+  /// list is kept on the phone as [cached].
   Future<Either<Failure, LeaderboardTop>> top({int count = 20});
+
+  /// The list as it was last loaded (kept on the phone), so home shows it at once; null before the first load.
+  LeaderboardTop? get cached;
 
   /// Sends a finished game. When it cannot be sent now (offline, not signed in), the best unsent score is
   /// kept and sent on the next [signIn].

@@ -5,11 +5,11 @@ import '/core/extensions/context_extensions.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/gift_icon.dart';
 
-/// Gifts taken by kind: an icon and the count for each, in two equal rows of three (the tile is one quarter wide).
+/// Gifts taken by kind: an icon and the count for each, all six in one row (the tile is as wide as the screen).
 class GiftCounts extends StatelessWidget {
   const GiftCounts({required this.counts, super.key});
 
-  static const int _perRow = 3;
+  static const int _perRow = 6;
 
   final Map<GiftKind, int> counts;
 

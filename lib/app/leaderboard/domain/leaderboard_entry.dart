@@ -21,4 +21,18 @@ class LeaderboardEntry {
 
   /// The garage locomotive of that game; null for scores sent before the garage (shown as the classic one).
   final Locomotive? loco;
+
+  // equal rows mean nothing changed, so a fresh list that is the same as the cached one is not shown again
+  @override
+  bool operator ==(Object other) =>
+      other is LeaderboardEntry &&
+      other.rank == rank &&
+      other.name == name &&
+      other.score == score &&
+      other.topKmh == topKmh &&
+      other.isMe == isMe &&
+      other.loco == loco;
+
+  @override
+  int get hashCode => Object.hash(rank, name, score, topKmh, isMe, loco);
 }

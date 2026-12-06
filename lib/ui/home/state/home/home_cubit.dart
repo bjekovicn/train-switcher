@@ -155,12 +155,13 @@ class HomeCubit extends Cubit<HomeState> {
 
   /// Signs in (automatic at start, or from the button) and loads the leaderboard. With [prompt] false (after
   /// a game) Google's sign-in is not shown again: the list loads only when the player is already signed in.
+  /// The cached list shows at once; the fresh one replaces it only when something changed.
   Future<void> signIn({bool prompt = true}) async {
     if (!_leaderboard.isConfigured) {
       emit(state.copyWith(status: LeaderboardStatus.notConfigured));
       return;
     }
-    emit(state.copyWith(status: LeaderboardStatus.loading));
+    _showCached();
     final Either<Failure, Unit> r = await _leaderboard.signIn(prompt: prompt);
     if (isClosed) {
       return;
@@ -179,8 +180,18 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
+  // the list from the last load, without waiting; the spinner only before the very first load
+  void _showCached() {
+    final LeaderboardTop? cached = _leaderboard.cached;
+    emit(
+      cached == null
+          ? state.copyWith(status: LeaderboardStatus.loading)
+          : state.copyWith(status: LeaderboardStatus.ready, top: cached),
+    );
+  }
+
+  // checks in the background; an equal list changes nothing on screen (the state stays equal)
   Future<void> _load() async {
-    emit(state.copyWith(status: LeaderboardStatus.loading));
     final Either<Failure, LeaderboardTop> r = await _leaderboard.top();
     if (isClosed) {
       return;
@@ -188,7 +199,17 @@ class HomeCubit extends Cubit<HomeState> {
     r.match(_fail, (top) => emit(state.copyWith(status: LeaderboardStatus.ready, top: top)));
   }
 
-  void _fail(Failure f) => emit(state.copyWith(status: _statusOf(f)));
+  // with a list on screen, a failed check (offline, service down) keeps it; signed out, the screen asks to sign in
+  void _fail(Failure f) {
+    final LeaderboardStatus status = _statusOf(f);
+    final bool keep =
+        state.status == LeaderboardStatus.ready &&
+        state.top != null &&
+        (status == LeaderboardStatus.offline || status == LeaderboardStatus.unavailable);
+    if (!keep) {
+      emit(state.copyWith(status: status));
+    }
+  }
 
   LeaderboardStatus _statusOf(Failure f) => switch (f.type) {
     FailureType.notConfigured => LeaderboardStatus.notConfigured,
