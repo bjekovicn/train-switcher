@@ -13,7 +13,7 @@ const Map<GiftKind, ({double cx, double cy, double size})> _measured = {
   GiftKind.shield: (cx: 0, cy: 0.5, size: 19),
   GiftKind.slow: (cx: 0, cy: 0, size: 20),
   GiftKind.magnet: (cx: 0, cy: -1.75, size: 22),
-  GiftKind.car: (cx: 0, cy: 1.625, size: 18),
+  GiftKind.car: (cx: 0.125, cy: -1.375, size: 27.25),
 };
 
 /// The icon of a gift, centred on the origin and 20 units across at its widest or tallest side, the same for every
@@ -125,20 +125,29 @@ void _hourglassIcon(Canvas canvas, AppColors colors, double a) {
 }
 
 // Extra car: a little green car with a plus.
+// A passenger car from the side (body, three windows, wheels on a rail, drawbars at both ends) with a "+" badge.
 void _carIcon(Canvas canvas, AppColors colors, double a) {
   canvas
-    ..drawRRect(PaintKit.rr(-9, -5, 18, 10, 3), PaintKit.fill(colors.success, a))
-    ..drawCircle(const Offset(-5, 6), 2.2, PaintKit.fill(colors.coupler, a))
-    ..drawCircle(const Offset(5, 6), 2.2, PaintKit.fill(colors.coupler, a))
+    ..drawLine(const Offset(-12.5, 1), const Offset(-9.5, 1), PaintKit.stroke(colors.text, 1.8, a))
+    ..drawLine(const Offset(9.5, 1), const Offset(12.5, 1), PaintKit.stroke(colors.text, 1.8, a))
+    ..drawRRect(PaintKit.rr(-9.5, -5, 19, 11, 2.5), PaintKit.fill(colors.success, a))
+    ..drawRRect(PaintKit.rr(-7.5, -3, 4, 3.6, 1), PaintKit.fill(colors.text, a))
+    ..drawRRect(PaintKit.rr(-2, -3, 4, 3.6, 1), PaintKit.fill(colors.text, a))
+    ..drawRRect(PaintKit.rr(3.5, -3, 4, 3.6, 1), PaintKit.fill(colors.text, a))
+    ..drawLine(const Offset(-8, 3.4), const Offset(8, 3.4), PaintKit.stroke(colors.text, 1, a * 0.55))
+    ..drawLine(const Offset(-11, 9.2), const Offset(11, 9.2), PaintKit.stroke(colors.text, 1.3, a * 0.7))
+    ..drawCircle(const Offset(-5.5, 7), 2.3, PaintKit.fill(colors.text, a))
+    ..drawCircle(const Offset(5.5, 7), 2.3, PaintKit.fill(colors.text, a))
+    ..drawCircle(const Offset(9, -8), 4.6, PaintKit.fill(colors.accent, a))
     ..drawLine(
-      const Offset(-3.5, 0),
-      const Offset(3.5, 0),
-      PaintKit.stroke(colors.text, 2, a)..strokeCap = StrokeCap.round,
+      const Offset(6.8, -8),
+      const Offset(11.2, -8),
+      PaintKit.stroke(colors.background, 1.8, a)..strokeCap = StrokeCap.round,
     )
     ..drawLine(
-      const Offset(0, -3.5),
-      const Offset(0, 3.5),
-      PaintKit.stroke(colors.text, 2, a)..strokeCap = StrokeCap.round,
+      const Offset(9, -10.2),
+      const Offset(9, -5.8),
+      PaintKit.stroke(colors.background, 1.8, a)..strokeCap = StrokeCap.round,
     );
 }
 

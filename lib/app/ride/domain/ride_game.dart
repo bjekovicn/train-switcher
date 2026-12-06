@@ -189,12 +189,13 @@ class RideGame {
   late bool tutorial;
   static const int tutorialJunctions = 8;
   static const int tutorialLeverJunctions = 3;
+  // The rocket is last: while it runs every track is right, so a player would no longer steer to the gifts after it.
   static const List<GiftKind> tutorialGifts = [
-    GiftKind.rocket,
     GiftKind.shield,
     GiftKind.slow,
     GiftKind.magnet,
     GiftKind.car,
+    GiftKind.rocket,
   ];
   Junction? holding;
 
