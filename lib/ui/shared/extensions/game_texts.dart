@@ -77,17 +77,37 @@ extension GameTexts on AppLocalizations {
     GiftKind.car => giftCar(cfg.carDuration.round()),
   };
 
-  String missionText(DailyMission m) => switch (m) {
-    DailyMission.passengers => missionPassengers(m.goal),
-    DailyMission.shields => missionShields(m.goal),
-    DailyMission.speed => missionSpeed(m.goal),
-    DailyMission.combo => missionCombo,
-    DailyMission.tunnels => missionTunnels(m.goal),
-    DailyMission.gifts => missionGifts(m.goal),
-    DailyMission.baits => missionBaits(m.goal),
-    DailyMission.score => missionScore(m.goal),
-    DailyMission.junction => missionJunction(m.goal),
-    DailyMission.games => missionGames(m.goal),
-    DailyMission.distance => missionDistance(m.goal),
+  String missionText(MissionPick p) => switch (p.mission) {
+    DailyMission.passengers => missionPassengers(p.goal),
+    DailyMission.shields => missionShields(p.goal),
+    DailyMission.speed => missionSpeed(p.goal),
+    DailyMission.combo => missionCombo(DailyMission.comboOf(p.goal)),
+    DailyMission.tunnels => missionTunnels(p.goal),
+    DailyMission.gifts => missionGifts(p.goal),
+    DailyMission.baits => missionBaits(p.goal),
+    DailyMission.score => missionScore(p.goal),
+    DailyMission.junction => missionJunction(p.goal),
+    DailyMission.games => missionGames(p.goal),
+    DailyMission.distance => missionDistance(p.goal),
   };
+
+  /// Easy, medium or hard.
+  String missionTier(int tier) => switch (tier) {
+    0 => missionTierEasy,
+    1 => missionTierMedium,
+    _ => missionTierHard,
+  };
+
+  /// How far a mission is: "x / goal" (with one decimal for km, the multiplier for the combo), or "Done".
+  String missionAmount(MissionProgress p) {
+    if (p.done) {
+      return missionDone;
+    }
+    final double v = p.value.clamp(0, p.goal.toDouble());
+    return switch (p.mission) {
+      DailyMission.combo => 'x${DailyMission.comboOf(v)} / x${DailyMission.comboOf(p.goal)}',
+      DailyMission.distance => '${v.toStringAsFixed(1)} / ${p.goal}',
+      _ => '${v.floor()} / ${p.goal}',
+    };
+  }
 }

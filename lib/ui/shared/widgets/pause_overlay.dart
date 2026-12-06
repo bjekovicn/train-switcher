@@ -14,6 +14,7 @@ class PauseOverlay extends StatelessWidget {
     required this.onResume,
     required this.onRestart,
     required this.onMenu,
+    this.side,
     super.key,
   });
 
@@ -22,6 +23,9 @@ class PauseOverlay extends StatelessWidget {
   final VoidCallback onResume;
   final VoidCallback onRestart;
   final VoidCallback onMenu;
+
+  /// Shown on the left instead of the level list (the ride shows today's missions there).
+  final Widget? side;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +47,7 @@ class PauseOverlay extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Center(
-                            child: LevelList(labels: levels, current: current),
+                            child: side ?? LevelList(labels: levels, current: current),
                           ),
                         ),
                         const SizedBox(width: 28),

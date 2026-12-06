@@ -323,9 +323,8 @@
     <h3>Početni ekran</h3>
     <ul>
       <li>Gore: naziv i ikonice <b>Kako se igra</b>, <b>Predlozi</b>, <b>Postavke</b>, <b>Dostignuća</b>, <b>Statistika</b>.</li>
-      <li>Veliko stilizovano dugme <b>Igraj</b> sa rekordom. Ispod njega dugme „Današnji zadaci“ sa 3 zvjezdice i red „Sljedeća partija počinje sa: …“.</li>
+      <li>Veliko stilizovano dugme <b>Igraj</b> sa rekordom. Ispod njega red: niz dana („🔥 Dan 3/7“), dugme „Današnji zadaci“ sa zvjezdicama danas od 6, zaliha (štit, magnet, vagon sa brojem; samo prikaz) i, poslije tutorijala, „Kreni sa štitom“ (nagradna reklama).</li>
       <li>Ispod toga <b>rang lista</b> (sekcija 13).</li>
-      <li>Kad ne čeka bonus, poslije tutorijala, dugme „Kreni sa štitom“ (nagradna reklama).</li>
     </ul>
 
     <h3>Kako se igra</h3>
@@ -345,6 +344,15 @@
 
     <h3>Pauza</h3>
     <p>Dijalog pauze pokriva cijeli ekran (i dio scene koji se crta izvan pozornice) i jako zamućuje igru iza sebe, da se pauza ne može koristiti za gledanje table unaprijed (Nick, 6.12.).</p>
+    <p>Lijevo su <b>današnji zadaci</b> sa trakama (sa napretkom ove partije) i red sa levelom; u tutorijalu spisak levela (Nick, 6.12.).</p>
+
+    <h3>Zaliha u vožnji (Nick, 6.12.)</h3>
+    <ul>
+      <li>Dolje lijevo stoje dugmad zalihe (štit, magnet, dodatni vagon) sa brojem. Tap uključi efekat <b>odmah</b>, kao da je igrač uzeo poklon; dugme tada dobije ✓.</li>
+      <li>Najviše <b>jedan od svake vrste po partiji</b>. Dugme radi (zlatni okvir) samo kad efekat ima smisla: štit i magnet kad već ne traju, vagon kad nijedan dodatni vagon ne vozi niti čeka na pruzi i ima slobodna boja. Nikad u tutorijalu.</li>
+      <li>Zaliha se ne pali prije partije. Raketa nikad nije u zalihi, jer donosi mnogo bodova i kvarila bi rang listu.</li>
+      <li>Kad se zadatak završi u toku vožnje, gore se na oko 2,5 s pokaže „Zadatak urađen!“ sa zvjezdicama (zvuk table i vibracija).</li>
+    </ul>
 
     <h3>Tutorijal (prva partija)</h3>
     <p><b>Uvod (Nick, 6.12.):</b> prije vožnje sa uputstvom (prva partija i „Ponovi uputstvo“) cijeli ekran pokazuje kratak tekst: cilj, šta igrač radi, kombo i svi pokloni sa trajanjem u sekundama (iz <code>ride_config.dart</code>) i upozorenjem o mamcu. Voz čeka dok igrač ne tapne „Kreni“; dugme je uvijek vidljivo, tekst iznad se skroluje. Isti tekstovi su na ekranu „Kako se igra“.</p>
@@ -366,6 +374,7 @@
       <li><b>Bez rekorda:</b> ispod bodova „Do rekorda je falilo N“.</li>
       <li>Dugmad na kraju rade tek 0,8 s poslije kraja, da slučajni tap ne pokrene novu partiju.</li>
       <li>Ocjena u Google Playu: pita se poslije novog rekorda, tek od 5. partije i najviše jednom u 30 dana.</li>
+      <li><b>Zadaci na kraju (Nick, 6.12.):</b> tri kartice jedna do druge; traka pokazuje zeleno ono od ranije i žuto ono što je dodala ova partija (animacija), a zadatak koji je ova partija završila ima zlatni okvir. Ako su sva tri urađena, ispod piše šta je stiglo u zalihu. Dugmad su tada u jednom redu.</li>
     </ul>
   </section>
 
@@ -388,58 +397,53 @@
       <li>Dok ID-jevi nisu uneseni, piše „Dostignuća stižu uskoro“.</li>
     </ul>
 
-    <h3>Dnevna nagrada</h3>
+    <h3>Dnevna nagrada (refaktor, Nick 6.12.)</h3>
     <ul>
       <li>Nagrada se uzima <b>prvi put kad igrač otvori igru u danu</b>, poslije tutorijala. Prozor pokazuje svih 7 dana, a današnji je uokviren.</li>
-      <li><b>7 dana zaredom.</b> Ako dan prođe bez ulaska, serija kreće ispočetka od dana 1. Poslije dana 7 opet dolazi dan 1.</li>
-      <li>Nagrada je <b>bonus za sljedeću partiju</b>: počinje 1,5 s poslije starta, kao da je igrač uzeo poklon.</li>
-      <li>Neiskorišćen bonus čeka do sljedeće partije. Ako igrač uzme istu vrstu dva puta, duži efekat se zadržava.</li>
-      <li>Nagrada se može <b>udvostručiti nagradnom reklamom</b> („Udvostruči“): efekat traje dvostruko duže. Ako reklama ne može da se pusti, prozor ostaje i „Uzmi“ radi.</li>
-      <li>Na početnom ekranu, pod dugmetom „Igraj“, stoji red „Sljedeća partija počinje sa: …“ dok bonus čeka.</li>
+      <li>Nagrada ide u <b>zalihu</b>, a igrač je koristi tokom vožnje kad mu zatreba (sekcija 11, „Zaliha u vožnji“). Zaliha ne ističe.</li>
+      <li><b>7 dana zaredom.</b> Poslije dana 7 opet dolazi dan 1. Ako dan prođe bez ulaska, niz kreće od dana 1, osim ako igrač <b>sačuva niz</b> nagradnom reklamom: samo kad je propušten tačno jedan dan i najviše jednom u 7 dana. Prozor tada prvo pita „Sačuvaj niz“ ili „Kreni od dana 1“.</li>
+      <li><b>„Udvostruči nagradu“</b> (nagradna reklama): dvostruko više predmeta. Ako reklama ne može da se pusti, prozor ostaje i „Uzmi“ radi.</li>
+      <li>Nagrada iz starije verzije koja je čekala sljedeću partiju prelazi u zalihu (raketa i usporavanje postaju štit).</li>
     </ul>
     <table>
-      <tr><th>Dan</th><th>Nagrada</th><th>Šta daje u partiji</th></tr>
-      <tr><td>1</td><td>Štit</td><td>8 s bez gubitka života zbog greške.</td></tr>
-      <tr><td>2</td><td>Magnet</td><td>7 s: prava stanica povuče putnike sa svih perona.</td></tr>
-      <tr><td>3</td><td>Dodatni vagon</td><td>Vagon u boji koja fali, 14 s.</td></tr>
-      <tr><td>4</td><td>Štit</td><td>8 s bez gubitka života zbog greške.</td></tr>
-      <tr><td>5</td><td>Raketa</td><td>3x brže, najmanje 5 s, svaki krak ispravan.</td></tr>
-      <tr><td>6</td><td>Magnet</td><td>7 s.</td></tr>
-      <tr><td>7</td><td>Štit + raketa + zlatni izgled za garažu</td><td>Oba efekta zajedno, a zlatni izgled lokomotive se otključava.</td></tr>
+      <tr><th>Dan</th><th>U zalihu</th></tr>
+      <tr><td>1</td><td>Štit</td></tr>
+      <tr><td>2</td><td>Magnet</td></tr>
+      <tr><td>3</td><td>Dodatni vagon</td></tr>
+      <tr><td>4</td><td>Štit</td></tr>
+      <tr><td>5</td><td>Magnet</td></tr>
+      <tr><td>6</td><td>Dodatni vagon</td></tr>
+      <tr><td>7</td><td><b>Škrinja:</b> štit + magnet, <b>+5 zvjezdica</b> i zlatna lokomotiva u garaži</td></tr>
     </table>
-    <ul>
-      <li>Usporavanje nije dnevna nagrada, jer na početku partije (ispod 200 km/h) ne bi pomagalo. Ako neko ima od ranije sačuvan bonus usporavanja, dobija štit iste dužine.</li>
-    </ul>
 
-    <h3>Dnevni zadaci</h3>
+    <h3>Dnevni zadaci (refaktor, Nick 6.12.)</h3>
     <ul>
-      <li>Dugme <b>„Današnji zadaci“</b> na početnom ekranu pokazuje 3 zadatka i broj skupljenih zvjezdica.</li>
-      <li><b>Novi zadaci svaki dan.</b> Isti su za cijeli dan i biraju se po datumu, 3 različita od 11 vrsta.</li>
-      <li>Svaki urađen zadatak daje <b>jednu zvjezdicu</b>. Zvjezdice otključavaju lokomotive u garaži. <b>Ne troše se</b>, samo se broje (prag).</li>
-      <li>Zadaci se računaju samo za partije odigrane tog dana. Poslije ponoći kreću novi zadaci i nula napretka.</li>
-      <li>Zadatak „skupa“ sabira sve današnje partije. Zadatak „u jednoj partiji“ traži da se cilj dostigne u jednoj partiji.</li>
-      <li>Urađeni zadaci se pokažu na kraju partije (red „Zadatak urađen: …“).</li>
-      <li>Ispod zadataka u prozoru je i traka sa 7 dana dnevne nagrade.</li>
+      <li>Svaki dan <b>jedan lak, jedan srednji i jedan težak</b> zadatak (3 različite vrste od 11), isti cijeli dan, biraju se po datumu. Daju <b>1, 2 i 3 zvjezdice</b> (do 6 dnevno).</li>
+      <li>Kad su <b>sva tri</b> urađena, u zalihu stiže jedan nasumičan predmet (štit, magnet ili vagon), jednom dnevno.</li>
+      <li><b>Zamjena:</b> jedan zadatak dnevno koji nije urađen može se zamijeniti drugim iste težine, uz nagradnu reklamu („Zameni“ u prozoru zadataka). Napredak zamijenjenog zadatka se briše.</li>
+      <li>Zvjezdice otključavaju lokomotive u garaži. <b>Ne troše se</b>, samo se broje (prag).</li>
+      <li>Zadaci se računaju samo za partije odigrane tog dana. Poslije ponoći kreću novi zadaci i nula napretka. Zadatak „skupa“ sabira sve današnje partije, „u jednoj partiji“ traži cilj u jednoj partiji.</li>
+      <li>Napredak se vidi u toku vožnje („Zadatak urađen!“), na pauzi i na kraju partije (sekcija 11). Ispod zadataka u prozoru je i traka sa 7 dana dnevne nagrade.</li>
     </ul>
     <table>
-      <tr><th>Zadatak</th><th>Cilj</th><th>Računa se</th></tr>
-      <tr><td>Dovedi putnike kući</td><td>60 putnika</td><td>skupa za dan</td></tr>
-      <tr><td>Uzmi štitove</td><td>2 štita</td><td>skupa za dan</td></tr>
-      <tr><td>Dostigni brzinu</td><td>180 km/h</td><td>u jednoj partiji</td></tr>
-      <tr><td>Dostigni kombo x3</td><td>niz od 10 tačnih stanica</td><td>u jednoj partiji</td></tr>
-      <tr><td>Prođi kroz tunele</td><td>3 tunela</td><td>skupa za dan</td></tr>
-      <tr><td>Uzmi poklone</td><td>5 poklona</td><td>skupa za dan</td></tr>
-      <tr><td>Mimoiđi mamce</td><td>2 mamca</td><td>skupa za dan</td></tr>
-      <tr><td>Osvoji bodove</td><td>1.500 bodova</td><td>u jednoj partiji</td></tr>
-      <tr><td>Stigni do raskrsnice</td><td>30</td><td>u jednoj partiji</td></tr>
-      <tr><td>Odigraj partije</td><td>3 partije</td><td>skupa za dan</td></tr>
-      <tr><td>Pređi put</td><td>5 km</td><td>skupa za dan</td></tr>
+      <tr><th>Zadatak</th><th>Lak</th><th>Srednji</th><th>Težak</th><th>Računa se</th></tr>
+      <tr><td>Dovedi putnike kući</td><td>30</td><td>60</td><td>120</td><td>skupa za dan</td></tr>
+      <tr><td>Uzmi štitove</td><td>2</td><td>3</td><td>4</td><td>skupa za dan</td></tr>
+      <tr><td>Dostigni brzinu (km/h)</td><td>150</td><td>180</td><td>220</td><td>u jednoj partiji</td></tr>
+      <tr><td>Dostigni kombo</td><td>x2 (niz 5)</td><td>x3 (niz 10)</td><td>x4 (niz 15)</td><td>u jednoj partiji</td></tr>
+      <tr><td>Prođi kroz tunele</td><td>2</td><td>3</td><td>6</td><td>skupa za dan</td></tr>
+      <tr><td>Uzmi poklone</td><td>3</td><td>5</td><td>10</td><td>skupa za dan</td></tr>
+      <tr><td>Mimoiđi mamce</td><td>2</td><td>3</td><td>5</td><td>skupa za dan</td></tr>
+      <tr><td>Osvoji bodove</td><td>800</td><td>1.500</td><td>3.000</td><td>u jednoj partiji</td></tr>
+      <tr><td>Stigni do raskrsnice</td><td>20</td><td>30</td><td>45</td><td>u jednoj partiji</td></tr>
+      <tr><td>Odigraj partije</td><td>2</td><td>3</td><td>5</td><td>skupa za dan</td></tr>
+      <tr><td>Pređi put (km)</td><td>3</td><td>5</td><td>10</td><td>skupa za dan</td></tr>
     </table>
 
     <h3>Izgled kartica</h3>
     <ul>
-      <li>Kartice dana dnevne nagrade su <b>iste visine</b> (najviša određuje visinu, dan 7 ima dodatni red „zlatni izgled“). Dan, ikonice i imena su poravnati na istim linijama, ikonice su u redu iste visine.</li>
-      <li>Kartice zadataka su <b>jednake</b>: ista najmanja visina (za dva reda teksta), traka napretka iste dužine, a „x / cilj“ u koloni iste širine i desno poravnato.</li>
+      <li>Kartice dana dnevne nagrade su <b>iste visine</b> (najviša određuje visinu, dan 7 ima dodatni red sa zvjezdicama i zlatnom lokomotivom). Dan, ikonice i imena su poravnati na istim linijama, ikonice su u redu iste visine.</li>
+      <li>Kartice zadataka su <b>jednake</b>: ista najmanja visina (za dva reda teksta), iznad teksta težina (lak zeleno, srednji žuto, težak crveno), zvjezdice u koloni širine tri zvjezdice, traka napretka iste dužine, „x / cilj“ u koloni iste širine i desno poravnato, pa „Zameni“.</li>
     </ul>
 
     <h3>Garaža lokomotiva (Nick, 6.12.)</h3>
@@ -538,8 +542,10 @@
     <h3>Nagradne (samo kad igrač izabere, zeleno dugme sa ▶)</h3>
     <ul>
       <li><b>Nastavak:</b> kad padne zadnji život, poslije 1,1 s nudi se 5 s „Nastavi sa 1 životom“. Jednom po partiji, nikad u tutorijalu, samo kad je reklama spremna. Kombo od nule, 3 s štita, ista partija ide dalje.</li>
-      <li><b>Dnevna nagrada „Udvostruči“:</b> dvostruko trajanje. Ako reklama ne može, prozor ostaje i „Uzmi“ radi.</li>
-      <li><b>„Kreni sa štitom“:</b> ispod „Igraj“ kad ne čeka bonus, poslije tutorijala, najviše 3 dnevno. Štit važi samo za partiju koja odmah kreće.</li>
+      <li><b>Dnevna nagrada „Udvostruči nagradu“:</b> dvostruko više predmeta u zalihi. Ako reklama ne može, prozor ostaje i „Uzmi“ radi.</li>
+      <li><b>„Sačuvaj niz“:</b> poslije tačno jednog propuštenog dana, najviše jednom u 7 dana.</li>
+      <li><b>„Zameni“ zadatak:</b> jednom dnevno, zadatak koji nije urađen.</li>
+      <li><b>„Kreni sa štitom“:</b> ispod „Igraj“ poslije tutorijala, najviše 3 dnevno. Štit važi samo za partiju koja odmah kreće (1,5 s poslije starta).</li>
     </ul>
 
     <h3>Preko cijelog ekrana</h3>

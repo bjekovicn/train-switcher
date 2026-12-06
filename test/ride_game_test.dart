@@ -2,7 +2,7 @@
 // nothing is built on screen, a perfect player never loses a life, and lives are lost only for a
 // wrong station or a closed track. Gifts: nothing costs a life in a rocket, and the junction after a
 // rocket still gets its full time. Roadworks only at a junction with two right tracks; tapping the
-// speedometer or a garage locomotive's faster start never makes the game unfair. Tunnels: the sign is never seen before the train goes in, yet the player still gets enough time.
+// speedometer, a garage locomotive's faster start or a stash item never makes the game unfair. Tunnels: the sign is never seen before the train goes in, yet the player still gets enough time.
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -268,4 +268,34 @@ void main() {
     expect(bad, 0);
     expect(revives, greaterThan(0));
   });
+  test(
+    'stash during the ride: items turned on at any moment never make the sign lie or cost a perfect player a life',
+    () {
+      int lost = 0, bad = 0, used = 0;
+      for (int seed = 1; seed <= 40; seed++) {
+        final RideGame g = RideGame(seed: seed, autopilot: true);
+        final math.Random r = math.Random(seed * 7);
+        final Set<GiftKind> done = {};
+        while (g.time < 240 && !g.over) {
+          for (final GiftKind k in const [GiftKind.shield, GiftKind.magnet, GiftKind.car]) {
+            if (!done.contains(k) && r.nextDouble() < 0.004) {
+              if (g.useStash(k)) {
+                done.add(k);
+                used++;
+              } else if (g.canUseStash(k)) {
+                bad++;
+              }
+            }
+          }
+          g.update(1 / 60);
+          g.events.clear();
+        }
+        lost += g.lifeReasons.length;
+        bad += g.unfair + g.wrongSigns;
+      }
+      expect(lost, 0);
+      expect(bad, 0);
+      expect(used, greaterThan(40));
+    },
+  );
 }

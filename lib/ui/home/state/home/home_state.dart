@@ -14,7 +14,11 @@ class HomeState extends Equatable {
     this.top,
     this.rewardDue,
     this.rewardDay = 0,
-    this.bonus = const [],
+    this.streak = 0,
+    this.streakSave,
+    this.stash = const {},
+    this.canSwap = false,
+    this.allDone = false,
     this.missions = const [],
     this.stars = 0,
     this.adsOn = false,
@@ -31,19 +35,26 @@ class HomeState extends Equatable {
   final LeaderboardTop? top;
 
   /// Daily reward: the day waiting to be taken (shown once the tutorial game is behind), or null; the
-  /// day taken today; the bonus waiting for the next game.
+  /// day taken today; the streak shown on home; the day a rewarded ad would keep after one missed day.
   final int? rewardDue;
   final int rewardDay;
-  final List<RideBonus> bonus;
+  final int streak;
+  final int? streakSave;
 
-  /// Today's missions, and stars from every mission done.
+  /// Items in the stash, turned on during a ride.
+  final Map<GiftKind, int> stash;
+
+  /// Today's missions, stars from every mission and chest, whether one mission can still be swapped today, and
+  /// whether all three are done.
   final List<MissionProgress> missions;
   final int stars;
+  final bool canSwap;
+  final bool allDone;
 
   /// Ads can play (consent given, SDK running): "Double it" on the daily reward.
   final bool adsOn;
 
-  /// "Start with a shield" ads left today; 0 hides the link (no ads, the tutorial ahead, or a bonus waiting).
+  /// "Start with a shield" ads left today; 0 hides the link (no ads, or the tutorial ahead).
   final int shieldAds;
 
   /// The garage locomotive that drives, and whether a new one waits to be looked at (a red dot).
@@ -56,7 +67,11 @@ class HomeState extends Equatable {
     LeaderboardTop? top,
     int? Function()? rewardDue,
     int? rewardDay,
-    List<RideBonus>? bonus,
+    int? streak,
+    int? Function()? streakSave,
+    Map<GiftKind, int>? stash,
+    bool? canSwap,
+    bool? allDone,
     List<MissionProgress>? missions,
     int? stars,
     bool? adsOn,
@@ -69,7 +84,11 @@ class HomeState extends Equatable {
     top: top ?? this.top,
     rewardDue: rewardDue == null ? this.rewardDue : rewardDue(),
     rewardDay: rewardDay ?? this.rewardDay,
-    bonus: bonus ?? this.bonus,
+    streak: streak ?? this.streak,
+    streakSave: streakSave == null ? this.streakSave : streakSave(),
+    stash: stash ?? this.stash,
+    canSwap: canSwap ?? this.canSwap,
+    allDone: allDone ?? this.allDone,
     missions: missions ?? this.missions,
     stars: stars ?? this.stars,
     adsOn: adsOn ?? this.adsOn,
@@ -85,7 +104,11 @@ class HomeState extends Equatable {
     top,
     rewardDue,
     rewardDay,
-    bonus,
+    streak,
+    streakSave,
+    stash,
+    canSwap,
+    allDone,
     missions,
     stars,
     adsOn,

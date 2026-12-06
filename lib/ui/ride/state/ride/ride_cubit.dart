@@ -77,6 +77,13 @@ class RideCubit extends Cubit<RideState> {
   /// A bonus for the first game only (a shield from a rewarded ad on home).
   List<RideBonus> _extra;
 
+  /// The stash when this game started (less what it used), the kinds used this game (one of each), the missions
+  /// already done (a "Mission done!" note comes once each), and the game time of the last mission check.
+  Map<GiftKind, int> _stash = const {};
+  final Set<GiftKind> _stashUsed = {};
+  Set<DailyMission> _missionsSeen = {};
+  double _missionsAt = 0;
+
   /// Leaving the end screen (a full-screen ad may come first).
   bool _leaving = false;
 
@@ -110,13 +117,16 @@ class RideCubit extends Cubit<RideState> {
 
   void _start() {
     final bool tutorial = !_settings.tutorialDone;
-    // the daily reward's bonus goes into the next normal game (never into the tutorial)
-    final List<RideBonus> daily = tutorial ? const [] : _daily.pendingBonus;
-    if (daily.isNotEmpty) {
-      _daily.takeBonus();
-    }
-    final List<RideBonus> bonus = [...daily, if (!tutorial) ..._extra];
+    // a shield from the rewarded ad on home goes into the first normal game (never into the tutorial)
+    final List<RideBonus> bonus = tutorial ? const [] : _extra;
     _extra = const [];
+    _stash = _daily.stash;
+    _stashUsed.clear();
+    _missionsSeen = {
+      for (final MissionProgress p in _daily.missions)
+        if (p.done) p.mission,
+    };
+    _missionsAt = 0;
     _leaving = false;
     loco = _garage.selected;
     game = RideGame(tutorial: tutorial, bonus: bonus, startKmh: loco.startKmh);
@@ -141,6 +151,7 @@ class RideCubit extends Cubit<RideState> {
         tipId: state.tipId,
         comboUpId: state.comboUpId,
         comboLostId: state.comboLostId,
+        missionNoteId: state.missionNoteId,
         intro: tutorial,
       ),
     );
@@ -237,8 +248,50 @@ class RideCubit extends Cubit<RideState> {
 
   void pause() {
     if (!state.over && !state.offer && !state.intro) {
-      emit(state.copyWith(paused: true));
+      emit(state.copyWith(paused: true, missions: game.tutorial ? const [] : _daily.preview(game.summary)));
     }
+  }
+
+  /// A tap on a stash item at the bottom left: its effect starts now (one of each kind per game).
+  Future<void> useStash(GiftKind kind) async {
+    if (state.paused || state.over || state.intro || _stashUsed.contains(kind) || (_stash[kind] ?? 0) <= 0) {
+      return;
+    }
+    if (!game.useStash(kind) || !await _daily.useStash(kind)) {
+      return;
+    }
+    _stashUsed.add(kind);
+    _stash = _daily.stash;
+  }
+
+  // The stash slots for the HUD: kinds in the stash or used this game; none in the tutorial.
+  List<StashSlot> _stashSlots() => game.tutorial
+      ? const []
+      : [
+          for (final MapEntry<GiftKind, int> e in _stash.entries)
+            if (e.value > 0 || _stashUsed.contains(e.key))
+              StashSlot(
+                e.key,
+                e.value,
+                used: _stashUsed.contains(e.key),
+                ready: !_stashUsed.contains(e.key) && e.value > 0 && game.canUseStash(e.key),
+              ),
+        ];
+
+  // Twice a second: a mission this game just finished shows "Mission done!" at once.
+  RideState _missionCheck(RideState s) {
+    if (game.tutorial || game.over || game.time - _missionsAt < 0.5) {
+      return s;
+    }
+    _missionsAt = game.time;
+    for (final MissionProgress p in _daily.preview(game.summary)) {
+      if (p.done && _missionsSeen.add(p.mission)) {
+        _sounds.play(GameSound.banner);
+        _haptics.play(Haptic.gift);
+        s = s.copyWith(missionNote: p, missionNoteId: s.missionNoteId + 1);
+      }
+    }
+    return s;
   }
 
   void resume() => emit(state.copyWith(paused: false));
@@ -376,7 +429,8 @@ class RideCubit extends Cubit<RideState> {
     if (_tutorialDoneAt != null && game.tutorial && game.time - _tutorialDoneAt! > 5) {
       game.tutorial = false;
     }
-    next = next.copyWith(
+    next = _missionCheck(next).copyWith(
+      stash: _stashSlots(),
       score: game.score,
       lives: game.lives,
       multiplier: game.multiplier,
@@ -491,7 +545,8 @@ class RideCubit extends Cubit<RideState> {
     final RideSummary summary = game.summary;
     await _stats.record(PlayerStats.ofGame(summary));
     await _ads.gameEnded();
-    final List<DailyMission> missions = await _daily.recordGame(summary);
+    final List<MissionProgress> before = _daily.missions;
+    final MissionsResult missions = await _daily.recordGame(summary);
     // achievements go out at the end of a game, never during a ride; Google shows its own popup
     _achievements.report(summary, _stats.stats);
     // new locomotives whose milestone this game reached
@@ -510,7 +565,9 @@ class RideCubit extends Cubit<RideState> {
         prevBest: prevBest,
         bestStreak: game.bestStreak,
         maxKmh: game.maxKmh,
-        missionsDone: missions,
+        missionsBefore: before,
+        missionsAfter: _daily.missions,
+        missionBonus: () => missions.bonus,
         newLocos: fresh,
         rank: RideRank(status: record && _leaderboard.isConfigured ? RankStatus.waiting : RankStatus.none),
       ),

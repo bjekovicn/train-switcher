@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,22 +14,51 @@ import '/core/error_handling/failure_mapper.dart';
 
 @LazySingleton(as: DailyRepository)
 class DailyRepositoryImpl implements DailyRepository {
-  DailyRepositoryImpl(this._prefs);
+  DailyRepositoryImpl(this._prefs) {
+    _migrateBonus();
+  }
 
   static const String _lastClaim = 'daily.lastClaim';
   static const String _lastDay = 'daily.lastDay';
+  static const String _savedOn = 'daily.savedOn';
   static const String _bonus = 'daily.bonus';
+  static const String _stashPrefix = 'daily.stash.';
   static const String _missionDay = 'daily.missionDay';
   static const String _missionPrefix = 'daily.mission.';
+  static const String _picksDay = 'daily.picksDay';
+  static const String _picks = 'daily.picks';
+  static const String _allDoneOn = 'daily.allDoneOn';
   static const String _stars = 'daily.stars';
   static const String _playedOn = 'daily.playedOn';
   static const String _livery = 'daily.livery7';
+
+  /// The kinds that go into the stash.
+  static const List<GiftKind> stashKinds = [GiftKind.shield, GiftKind.magnet, GiftKind.car];
   final SharedPreferences _prefs;
+  final math.Random _rnd = math.Random();
 
   /// Today as days since the epoch, by the phone's local date.
   int get _today {
     final DateTime n = DateTime.now();
     return DateTime.utc(n.year, n.month, n.day).millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+  }
+
+  // A bonus saved for the next game before 1.1 goes into the stash (a rocket or slow motion becomes a shield).
+  void _migrateBonus() {
+    final List<String>? old = _prefs.getStringList(_bonus);
+    if (old == null) {
+      return;
+    }
+    final Map<GiftKind, int> s = stash;
+    for (final String b in old) {
+      final GiftKind k = GiftKind.values.where((g) => g.name == b.split(':').first).firstOrNull ?? GiftKind.shield;
+      final GiftKind into = stashKinds.contains(k) ? k : GiftKind.shield;
+      s[into] = (s[into] ?? 0) + (int.tryParse(b.split(':').last) ?? 1);
+    }
+    for (final MapEntry<GiftKind, int> e in s.entries) {
+      _prefs.setInt('$_stashPrefix${e.key.name}', e.value);
+    }
+    _prefs.remove(_bonus);
   }
 
   @override
@@ -38,22 +69,51 @@ class DailyRepositoryImpl implements DailyRepository {
   int get rewardDay => _prefs.getInt(_lastClaim) == _today ? _prefs.getInt(_lastDay) ?? 0 : 0;
 
   @override
+  int get streak {
+    final int? last = _prefs.getInt(_lastClaim);
+    return last == _today || last == _today - 1 ? _prefs.getInt(_lastDay) ?? 0 : 0;
+  }
+
+  @override
+  int? get streakSaveDay => DailyReward.saveable(
+    today: _today,
+    lastClaim: _prefs.getInt(_lastClaim),
+    lastDay: _prefs.getInt(_lastDay) ?? 0,
+    savedOn: _prefs.getInt(_savedOn),
+  );
+
+  @override
+  Future<Either<Failure, Unit>> saveStreak() async {
+    if (streakSaveDay == null) {
+      return right(unit);
+    }
+    try {
+      await Future.wait([_prefs.setInt(_lastClaim, _today - 1), _prefs.setInt(_savedOn, _today)]);
+      return right(unit);
+    } catch (e) {
+      return left(FailureMapper.fromException(e, fallback: FailureType.storage));
+    }
+  }
+
+  @override
   Future<Either<Failure, Unit>> claimReward({int times = 1}) async {
     final int? day = rewardDue;
     if (day == null) {
       return right(unit);
     }
     try {
-      // an unused bonus from an earlier day stays; the same kind keeps the longer one
-      final Map<GiftKind, int> by = {for (final RideBonus b in pendingBonus) b.kind: b.times};
+      final Map<GiftKind, int> s = stash;
       for (final GiftKind k in DailyReward.days[day - 1]) {
-        by[k] = by[k] == null || by[k]! < times ? times : by[k]!;
+        s[k] = (s[k] ?? 0) + times;
       }
       await Future.wait([
         _prefs.setInt(_lastClaim, _today),
         _prefs.setInt(_lastDay, day),
-        _prefs.setStringList(_bonus, [for (final MapEntry<GiftKind, int> e in by.entries) '${e.key.name}:${e.value}']),
-        if (day == DailyReward.liveryDay) _prefs.setBool(_livery, true),
+        for (final MapEntry<GiftKind, int> e in s.entries) _prefs.setInt('$_stashPrefix${e.key.name}', e.value),
+        if (day == DailyReward.chestDay) ...[
+          _prefs.setBool(_livery, true),
+          _prefs.setInt(_stars, stars + DailyReward.chestStars),
+        ],
       ]);
       return right(unit);
     } catch (e) {
@@ -62,17 +122,36 @@ class DailyRepositoryImpl implements DailyRepository {
   }
 
   @override
-  List<RideBonus> get pendingBonus => [
-    for (final String s in _prefs.getStringList(_bonus) ?? const [])
-      if (GiftKind.values.where((k) => k.name == s.split(':').first).firstOrNull case final GiftKind k)
-        RideBonus(k, times: int.tryParse(s.split(':').last) ?? 1),
-  ];
+  Map<GiftKind, int> get stash => {
+    for (final GiftKind k in stashKinds) k: _prefs.getInt('$_stashPrefix${k.name}') ?? 0,
+  };
 
   @override
-  Future<List<RideBonus>> takeBonus() async {
-    final List<RideBonus> b = pendingBonus;
-    await _prefs.remove(_bonus);
-    return b;
+  Future<bool> useStash(GiftKind kind) async {
+    final int n = stash[kind] ?? 0;
+    if (n <= 0) {
+      return false;
+    }
+    await _prefs.setInt('$_stashPrefix${kind.name}', n - 1);
+    return true;
+  }
+
+  Future<void> _addStash(GiftKind kind) =>
+      _prefs.setInt('$_stashPrefix${kind.name}', (_prefs.getInt('$_stashPrefix${kind.name}') ?? 0) + 1);
+
+  // Today's picks: by the date, or the ones saved after a swap.
+  List<MissionPick> get _picksToday {
+    if (_prefs.getInt(_picksDay) == _today) {
+      final List<MissionPick> saved = [
+        for (final String s in _prefs.getStringList(_picks) ?? const [])
+          if (DailyMission.values.where((m) => m.name == s.split(':').first).firstOrNull case final DailyMission m)
+            MissionPick(m, int.tryParse(s.split(':').last)?.clamp(0, 2) ?? 0),
+      ];
+      if (saved.length == 3) {
+        return saved;
+      }
+    }
+    return DailyMission.of(_today);
   }
 
   // today's progress; a new day starts with new missions and nothing done
@@ -81,35 +160,76 @@ class DailyRepositoryImpl implements DailyRepository {
 
   @override
   List<MissionProgress> get missions => [
-    for (final DailyMission m in DailyMission.of(_today)) MissionProgress(m, _value(m)),
+    for (final MissionPick p in _picksToday) MissionProgress(p, _value(p.mission)),
   ];
 
   @override
-  Future<List<DailyMission>> recordGame(RideSummary game) async {
-    final List<DailyMission> done = [];
+  List<MissionProgress> preview(RideSummary game) => [
+    for (final MissionProgress p in missions)
+      p.done ? p : MissionProgress(p.pick, p.mission.after(p.value, game, live: true)),
+  ];
+
+  @override
+  Future<MissionsResult> recordGame(RideSummary game) async {
     final List<MissionProgress> before = missions;
+    final List<MissionProgress> after = [
+      for (final MissionProgress p in before) p.done ? p : MissionProgress(p.pick, p.mission.after(p.value, game)),
+    ];
+    final List<MissionProgress> done = [
+      for (int i = 0; i < after.length; i++)
+        if (after[i].done && !before[i].done) after[i],
+    ];
     await _prefs.setInt(_missionDay, _today);
-    for (final MissionProgress p in before) {
-      if (p.done) {
-        await _prefs.setDouble('$_missionPrefix${p.mission.name}', p.value);
-        continue;
-      }
-      final double v = p.mission.after(p.value, game);
-      await _prefs.setDouble('$_missionPrefix${p.mission.name}', v);
-      if (v >= p.mission.goal) {
-        done.add(p.mission);
-      }
+    for (final MissionProgress p in after) {
+      await _prefs.setDouble('$_missionPrefix${p.mission.name}', p.value);
     }
     // missions of other days are cleared, so an old value never counts again
     for (final DailyMission m in DailyMission.values) {
-      if (!before.any((p) => p.mission == m)) {
+      if (!after.any((p) => p.mission == m)) {
         await _prefs.remove('$_missionPrefix${m.name}');
       }
     }
-    await _prefs.setInt(_stars, stars + done.length);
+    await _prefs.setInt(_stars, stars + done.fold(0, (s, p) => s + p.stars));
     await _prefs.setInt(_playedOn, _today);
-    return done;
+    GiftKind? bonus;
+    if (after.every((p) => p.done) && _prefs.getInt(_allDoneOn) != _today) {
+      bonus = stashKinds[_rnd.nextInt(stashKinds.length)];
+      await _addStash(bonus);
+      await _prefs.setInt(_allDoneOn, _today);
+    }
+    return MissionsResult(done: done, bonus: bonus);
   }
+
+  @override
+  bool get canSwap => _prefs.getInt(_picksDay) != _today;
+
+  @override
+  Future<Either<Failure, Unit>> swapMission(int index) async {
+    final List<MissionProgress> now = missions;
+    if (!canSwap || index < 0 || index >= now.length || now[index].done) {
+      return right(unit);
+    }
+    try {
+      final List<DailyMission> free = [
+        for (final DailyMission m in DailyMission.values)
+          if (!now.any((p) => p.mission == m)) m,
+      ];
+      final MissionPick old = now[index].pick;
+      final List<MissionPick> picks = [for (final MissionProgress p in now) p.pick]
+        ..[index] = MissionPick(free[_rnd.nextInt(free.length)], old.tier);
+      await Future.wait([
+        _prefs.setInt(_picksDay, _today),
+        _prefs.setStringList(_picks, [for (final MissionPick p in picks) '${p.mission.name}:${p.tier}']),
+        _prefs.remove('$_missionPrefix${old.mission.name}'),
+      ]);
+      return right(unit);
+    } catch (e) {
+      return left(FailureMapper.fromException(e, fallback: FailureType.storage));
+    }
+  }
+
+  @override
+  bool get allDone => missions.every((p) => p.done);
 
   @override
   int get stars => _prefs.getInt(_stars) ?? 0;
