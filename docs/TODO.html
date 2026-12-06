@@ -155,6 +155,10 @@
         <span class="what"><span class="tag">mid</span>Provjeriti R8 mapping i debug simbole za Play i Crashlytics</span>
         <span class="why">Igra koristi R8 (već je jednom pukla zbog njega), a workflow ne šalje <code>mappingFile</code> ni debug simbole, pa stack trace-ovi mogu biti zamućeni. Prvo provjeriti da li to Crashlytics Gradle plugin već radi sam.</span>
       </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Pravilo „sve kroz PR, nikad direktno na develop“ prebaciti u zajednički repozitorijum pravila</span>
+        <span class="why">Pravilo važi za sve Flutter igre, pa mu je mjesto u <code>guidelines/docs/workflow.md</code> (repozitorijum <code>flutter-guidelines</code>, mijenja se tamo, pa <code>git submodule update --remote guidelines</code>). Dok se ne prebaci, stoji u <code>CLAUDE.md</code> ovog projekta.</span>
+      </li>
       <li class="item" data-status="open" data-prio="low">
         <span class="what"><span class="tag">low</span>Potvrditi da stara odluka o React prototipu više ne važi</span>
         <span class="why">Stara odluka je bila „nove stvari prvo u testnu React aplikaciju, Flutter tek kad se odobri“. Izbačena je iz <code>DECISIONS.html</code> kao zastarjela; potvrditi.</span>
