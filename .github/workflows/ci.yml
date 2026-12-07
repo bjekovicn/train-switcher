@@ -3,23 +3,37 @@ name: Code checks (rules, analyze, tests)
 on:
   push:
     branches: [main, develop]
+    paths-ignore: ["**.md", "docs/**", "whatsnew/**"]
   pull_request:
+    paths-ignore: ["**.md", "docs/**", "whatsnew/**"]
+
+permissions:
+  contents: read
+
+# A new push to the same branch or pull request cancels the run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.1 # the same version as in the release workflow and on the developers' machines
 
 jobs:
   check:
     name: Rules, analyze and game tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      # flutter-guidelines is a private repository: the default token cannot read it, so the
-      # submodule is fetched with a token that has read access to it (repository secret).
-      - uses: actions/checkout@v4
+      # flutter-guidelines is private: the default token cannot read the submodule.
+      - uses: actions/checkout@v5
         with:
           submodules: true
           token: ${{ secrets.GUIDELINES_TOKEN }}
+      # cache: true keeps the Flutter SDK and the pub cache between runs.
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.50.1
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
       - run: flutter gen-l10n
