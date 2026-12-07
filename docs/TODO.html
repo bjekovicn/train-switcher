@@ -169,7 +169,12 @@
       </li>
       <li class="item" data-status="open" data-prio="high">
         <span class="what"><span class="tag">high</span>Podesiti Firebase konzolu za vlastite događaje reklama</span>
-        <span class="why">Bez toga se događaji šalju, ali se ne vide po mjestu: povezati AdMob sa Firebaseom, retenciju podataka u GA4 postaviti na 14 mjeseci i registrovati prilagođene dimenzije <code>place</code>, <code>end</code>, <code>result</code>, <code>format</code> i metriku <code>value_micros</code>. Uraditi prije produkcije.</span>
+        <span class="why">Bez toga se događaji šalju, ali se ne vide po mjestu i A/B Testing ne može da mjeri prihod. Koraci (projekat <code>train-switcher-9a86f</code>, nalog b3rg3r.apps, aplikacija <code>com.nb.trainswitcher</code>):
+          (1) AdMob → Apps → Rail Rush → App settings → „Link to Firebase“ i izabrati ovaj projekat. Tek tada Analytics dobija <code>ad_impression</code>, a A/B Testing cilj „Estimated AdMob revenue“.
+          (2) Firebase → Project settings → Integrations → Google Analytics: provjeriti da je Analytics uključen za projekat.
+          (3) Analytics (GA4) → Admin → Data collection and modification → Data retention: event data na 14 mjeseci (politika privatnosti već kaže 14).
+          (4) Analytics → Admin → Custom definitions → Create custom dimension (scope Event) za parametre <code>place</code>, <code>result</code>, <code>end</code>, <code>format</code>, <code>loco</code>, <code>tier</code>, <code>mission</code>, i custom metric za <code>value_micros</code>, <code>score</code>, <code>ride_n</code>, <code>duration_s</code>. Korisnička svojstva <code>rides_bucket</code> i <code>streak_bucket</code> kao custom dimension sa scope User. GA4 broji samo od trenutka kad je definicija napravljena.
+          (5) Provjera na telefonu: <code>adb shell setprop debug.firebase.analytics.app com.nb.trainswitcher</code>, odigrati vožnju i pogledati Analytics → DebugView (treba da se vide <code>ride_start</code>, <code>ride_end</code>, <code>inter_result</code>, <code>ad_paid</code>). Na kraju <code>adb shell setprop debug.firebase.analytics.app .none.</code></span>
       </li>
       <li class="item" data-status="open" data-prio="high">
         <span class="what"><span class="tag">high</span>Ažurirati Data Safety u Play Consoleu zbog vlastitih događaja</span>
@@ -186,6 +191,18 @@
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Prvi A/B test učestalosti reklama tek poslije 4 sedmice mjerenja u produkciji</span>
         <span class="why">Bez osnovne linije ne znamo varijaciju prihoda ni koliko korisnika treba. Prvi test: <code>inter_every_rides</code> 3 naspram 2, cilj procijenjeni AdMob prihod, zaštita D1/D7 zadržavanje. U closed testingu je igrača premalo.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Uključiti Remote Config u Firebase konzoli i objaviti parametre reklama</span>
+        <span class="why">Igra radi i bez toga (podrazumijevane vrijednosti u kodu), ali A/B Testing traži Remote Config u projektu. Firebase → Run → Remote Config → „Create configuration“, dodati 6 parametara tipa Number sa istim vrijednostima kao u kodu: <code>inter_first_after_rides</code> 5, <code>inter_every_rides</code> 3, <code>inter_min_gap_s</code> 180, <code>inter_after_reward_s</code> 60, <code>shield_ads_per_day</code> 3, <code>continue_offer_s</code> 5, pa „Publish changes“. Vrijednost van opsega iz <code>DECISIONS.html</code> (sekcija 14) igra sama pomjeri na granicu. Nove vrijednosti stižu najranije 12 h poslije i važe od sljedećeg pokretanja.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Dopuniti politiku privatnosti za vlastite događaje i Remote Config</span>
+        <span class="why"><code>hosting/public/privacy/index.html</code> (engleski i srpski) sad pominje samo ekrane i sesije. Dodati: događaje u igri (vožnje, izabrane nagradne reklame, prihod po prikazu reklame) i da Remote Config preuzima podešavanja reklama. Pa <code>firebase deploy --only hosting --project train-switcher-9a86f --account b3rg3r.apps@gmail.com</code>. Mora biti prije izdanja sa ovim kodom, uz Data Safety.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Napraviti prvi A/B test u Firebase konzoli kad dođe vrijeme</span>
+        <span class="why">Firebase → Run → A/B Testing → Create experiment → Remote Config. Ciljanje: aplikacija <code>com.nb.trainswitcher</code>, 100% korisnika; parametar <code>inter_every_rides</code>: kontrola 3, varijanta 2; primarni cilj „Estimated AdMob revenue“, dodatni „Retention (1 day)“ i „Retention (7 days)“. Ne prije 4 sedmice mjerenja u produkciji (vidi stavku o prvom A/B testu).</span>
       </li>
     </ul>
   </section>
