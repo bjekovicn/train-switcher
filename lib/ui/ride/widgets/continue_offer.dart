@@ -3,11 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/widgets/ad_button.dart';
 
-/// Out of lives: "Continue with 1 life" for a rewarded ad, counting down 5 s, then the end screen.
+/// Out of lives: "Continue with 1 life" for a rewarded ad, counting down a few seconds, then the end screen.
 class ContinueOffer extends StatefulWidget {
-  const ContinueOffer({required this.onYes, required this.onNo, super.key});
+  const ContinueOffer({required this.time, required this.onYes, required this.onNo, super.key});
 
-  static const Duration time = Duration(seconds: 5);
+  /// How long the offer stays (5 s unless Remote Config says otherwise).
+  final Duration time;
 
   final VoidCallback onYes;
   final VoidCallback onNo;
@@ -17,7 +18,7 @@ class ContinueOffer extends StatefulWidget {
 }
 
 class _ContinueOfferState extends State<ContinueOffer> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: ContinueOffer.time)
+  late final AnimationController _c = AnimationController(vsync: this, duration: widget.time)
     ..addStatusListener((s) {
       if (s == AnimationStatus.completed) {
         widget.onNo();
@@ -60,7 +61,7 @@ class _ContinueOfferState extends State<ContinueOffer> with SingleTickerProvider
                         ),
                         Center(
                           child: Text(
-                            '${(ContinueOffer.time.inSeconds * (1 - _c.value)).ceil()}',
+                            '${(widget.time.inSeconds * (1 - _c.value)).ceil()}',
                             style: context.textTheme.headlineSmall,
                           ),
                         ),

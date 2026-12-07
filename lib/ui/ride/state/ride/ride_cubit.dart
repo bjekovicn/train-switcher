@@ -500,6 +500,9 @@ class RideCubit extends Cubit<RideState> {
     return out;
   }
 
+  /// How long "Continue with 1 life" stays on screen.
+  Duration get continueOffer => _ads.continueOffer;
+
   /// "Continue with 1 life": a rewarded ad, then the same game goes on (combo from zero, a short shield).
   Future<void> acceptContinue() async {
     if (!state.offer) {

@@ -1,0 +1,85 @@
+import 'dart:async';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_remote_config/firebase_remote_config.dart';
+import 'package:flutter/foundation.dart';
+import 'package:injectable/injectable.dart';
+
+import '/app/ads/domain/ad_policy.dart';
+import '/app/ads/domain/ad_policy_repository.dart';
+import '/core/config/app_behavior_config.dart';
+
+/// Ad timing from Firebase Remote Config (Nick, 7.12.), for A/B tests. The defaults are [AppBehaviorConfig]; a value
+/// outside its range (a mistake in the console) is moved to the nearest end.
+@LazySingleton(as: AdPolicyRepository)
+class RemoteAdPolicyRepository implements AdPolicyRepository {
+  static const String _first = 'inter_first_after_rides';
+  static const String _every = 'inter_every_rides';
+  static const String _gap = 'inter_min_gap_s';
+  static const String _afterReward = 'inter_after_reward_s';
+  static const String _shields = 'shield_ads_per_day';
+  static const String _continue = 'continue_offer_s';
+
+  /// Key → (default, lowest, highest).
+  static final Map<String, (int, int, int)> _params = {
+    _first: (AppBehaviorConfig.gamesBeforeAd, 3, 10),
+    _every: (AppBehaviorConfig.gamesBetweenAds, 2, 5),
+    _gap: (AppBehaviorConfig.adGap.inSeconds, 90, 600),
+    _afterReward: (AppBehaviorConfig.adAfterRewarded.inSeconds, 60, 600),
+    _shields: (AppBehaviorConfig.shieldAdsPerDay, 1, 5),
+    _continue: (AppBehaviorConfig.continueOffer.inSeconds, 4, 8),
+  };
+
+  AdPolicy _policy = _build((key) => _params[key]!.$1);
+  bool _started = false;
+
+  @override
+  AdPolicy get policy => _policy;
+
+  static AdPolicy _build(int Function(String key) read) {
+    int v(String key) {
+      final (_, int lo, int hi) = _params[key]!;
+      return read(key).clamp(lo, hi);
+    }
+
+    return AdPolicy(
+      interFirstAfterRides: v(_first),
+      interEveryRides: v(_every),
+      interMinGap: Duration(seconds: v(_gap)),
+      interAfterReward: Duration(seconds: v(_afterReward)),
+      shieldAdsPerDay: v(_shields),
+      continueOffer: Duration(seconds: v(_continue)),
+    );
+  }
+
+  @override
+  Future<void> initialize() async {
+    if (_started) {
+      return;
+    }
+    _started = true;
+    try {
+      if (Firebase.apps.isEmpty) {
+        return;
+      }
+      final FirebaseRemoteConfig rc = FirebaseRemoteConfig.instance;
+      await rc.setConfigSettings(
+        RemoteConfigSettings(
+          fetchTimeout: const Duration(seconds: 10),
+          minimumFetchInterval: const Duration(hours: 12),
+        ),
+      );
+      await rc.setDefaults({for (final MapEntry<String, (int, int, int)> e in _params.entries) e.key: e.value.$1});
+      // the values fetched last time; what is fetched now counts from the next launch
+      await rc.activate();
+      _policy = _build((key) => rc.getInt(key));
+      unawaited(
+        rc.fetch().catchError((Object e) {
+          debugPrint('Remote Config fetch: $e');
+        }),
+      );
+    } catch (e) {
+      debugPrint('Remote Config: $e');
+    }
+  }
+}

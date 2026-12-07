@@ -179,9 +179,13 @@
         <span class="what"><span class="tag">low</span>Dodati događaje <code>streak_lost</code> i <code>reminder_open</code></span>
         <span class="why">Model reklama ih predviđa kao znak da igrač odlazi i za vrijednost podsjetnika, ali traže izmjene u dnevnom nizu i u otvaranju iz obavještenja, pa nisu u prvom PR-u analitike.</span>
       </li>
+      <li class="item" data-status="done" data-prio="mid">
+        <span class="what"><span class="tag">done</span>Remote Config za vrijednosti reklama (A/B testovi)</span>
+        <span class="why">Nick je 7.12. odobrio Remote Config i A/B Testing. Sljedeći PR: <code>AdPolicyConfig</code> sa današnjim vrijednostima iz <code>AppBehaviorConfig</code> kao podrazumijevanim, aktivacija na sljedećem pokretanju, bez promjene ponašanja. Urađeno: <code>RemoteAdPolicyRepository</code>.</span>
+      </li>
       <li class="item" data-status="open" data-prio="mid">
-        <span class="what"><span class="tag">mid</span>Remote Config za vrijednosti reklama (A/B testovi)</span>
-        <span class="why">Nick je 7.12. odobrio Remote Config i A/B Testing. Sljedeći PR: <code>AdPolicyConfig</code> sa današnjim vrijednostima iz <code>AppBehaviorConfig</code> kao podrazumijevanim, aktivacija na sljedećem pokretanju, bez promjene ponašanja.</span>
+        <span class="what"><span class="tag">mid</span>Prvi A/B test učestalosti reklama tek poslije 4 sedmice mjerenja u produkciji</span>
+        <span class="why">Bez osnovne linije ne znamo varijaciju prihoda ni koliko korisnika treba. Prvi test: <code>inter_every_rides</code> 3 naspram 2, cilj procijenjeni AdMob prihod, zaštita D1/D7 zadržavanje. U closed testingu je igrača premalo.</span>
       </li>
     </ul>
   </section>

@@ -9,17 +9,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '/app/ads/data/ad_ids.dart';
 import '/app/ads/domain/ad_place.dart';
+import '/app/ads/domain/ad_policy.dart';
+import '/app/ads/domain/ad_policy_repository.dart';
 import '/app/ads/domain/ads_repository.dart';
 import '/app/analytics/domain/analytics_event.dart';
 import '/app/analytics/domain/analytics_repository.dart';
-import '/core/config/app_behavior_config.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
 
 /// AdMob on Android. Consent first (UMP), then the SDK; one rewarded and one full-screen ad are kept loaded.
 @LazySingleton(as: AdsRepository)
 class AdsRepositoryImpl implements AdsRepository {
-  AdsRepositoryImpl(this._prefs, this._analytics);
+  AdsRepositoryImpl(this._prefs, this._analytics, this._policies);
 
   static const String _sinceKey = 'ads.gamesSinceInterstitial';
   static const String _lastKey = 'ads.lastInterstitialAt';
@@ -33,6 +34,9 @@ class AdsRepositoryImpl implements AdsRepository {
 
   final SharedPreferences _prefs;
   final AnalyticsRepository _analytics;
+  final AdPolicyRepository _policies;
+
+  AdPolicy get _policy => _policies.policy;
 
   /// Place of the rewarded ad on screen now (its revenue is logged with it).
   AdPlace? _place;
@@ -88,6 +92,7 @@ class AdsRepositoryImpl implements AdsRepository {
         _changes.add(null);
         return right(unit);
       }
+      await _policies.initialize();
       await MobileAds.instance.initialize();
       _enabled = true;
       _loadRewarded();
@@ -207,10 +212,11 @@ class AdsRepositoryImpl implements AdsRepository {
 
   bool _interstitialDue(int games) {
     final int now = _now;
-    return games > AppBehaviorConfig.gamesBeforeAd &&
-        (_prefs.getInt(_sinceKey) ?? 0) >= AppBehaviorConfig.gamesBetweenAds &&
-        now - (_prefs.getInt(_lastKey) ?? 0) >= AppBehaviorConfig.adGap.inMilliseconds &&
-        now - (_prefs.getInt(_rewardedKey) ?? 0) >= AppBehaviorConfig.adAfterRewarded.inMilliseconds;
+    final AdPolicy p = _policy;
+    return games > p.interFirstAfterRides &&
+        (_prefs.getInt(_sinceKey) ?? 0) >= p.interEveryRides &&
+        now - (_prefs.getInt(_lastKey) ?? 0) >= p.interMinGap.inMilliseconds &&
+        now - (_prefs.getInt(_rewardedKey) ?? 0) >= p.interAfterReward.inMilliseconds;
   }
 
   @override
@@ -255,16 +261,19 @@ class AdsRepositoryImpl implements AdsRepository {
   }
 
   @override
+  Duration get continueOffer => _policy.continueOffer;
+
+  @override
   int get shieldsLeftToday {
     final int used = _prefs.getInt(_shieldDayKey) == _today ? _prefs.getInt(_shieldCountKey) ?? 0 : 0;
-    return (AppBehaviorConfig.shieldAdsPerDay - used).clamp(0, AppBehaviorConfig.shieldAdsPerDay);
+    return (_policy.shieldAdsPerDay - used).clamp(0, _policy.shieldAdsPerDay);
   }
 
   @override
   Future<void> shieldUsed() async {
     final int left = shieldsLeftToday;
     await _prefs.setInt(_shieldDayKey, _today);
-    await _prefs.setInt(_shieldCountKey, AppBehaviorConfig.shieldAdsPerDay - left + 1);
+    await _prefs.setInt(_shieldCountKey, _policy.shieldAdsPerDay - left + 1);
     _changes.add(null);
   }
 

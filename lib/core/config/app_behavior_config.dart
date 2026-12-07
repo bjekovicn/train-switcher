@@ -1,4 +1,7 @@
 /// How often ads may come (Nick, 3.12.). Rewarded ads come only when the player picks one.
+///
+/// These are the defaults: Remote Config may change them within fixed ranges (Nick, 7.12.), see
+/// `RemoteAdPolicyRepository`.
 class AppBehaviorConfig {
   const AppBehaviorConfig._();
 
@@ -16,4 +19,7 @@ class AppBehaviorConfig {
 
   /// "Start with a shield" rewarded ads per day.
   static const int shieldAdsPerDay = 3;
+
+  /// How long "Continue with 1 life" stays on screen.
+  static const Duration continueOffer = Duration(seconds: 5);
 }
