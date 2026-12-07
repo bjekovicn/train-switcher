@@ -228,7 +228,11 @@ class _RideViewState extends State<RideView> {
                       ),
                     if (state.offer)
                       Positioned.fill(
-                        child: ContinueOffer(onYes: cubit.acceptContinue, onNo: cubit.declineContinue),
+                        child: ContinueOffer(
+                          time: cubit.continueOffer,
+                          onYes: cubit.acceptContinue,
+                          onNo: cubit.declineContinue,
+                        ),
                       ),
                     if (state.over && state.isRecord)
                       Positioned.fill(

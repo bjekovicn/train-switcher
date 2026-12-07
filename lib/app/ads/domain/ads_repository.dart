@@ -29,6 +29,9 @@ abstract interface class AdsRepository {
   /// and returns once it is closed. Returns at once when none is due.
   Future<void> showInterstitialIfDue({required int games});
 
+  /// How long "Continue with 1 life" stays on screen.
+  Duration get continueOffer;
+
   /// "Start with a shield" rewarded ads left today.
   int get shieldsLeftToday;
 

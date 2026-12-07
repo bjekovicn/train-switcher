@@ -524,6 +524,7 @@
       <tr><td>Dostignuća (Play Games)</td><td>17 dostignuća, šalju se na kraju partije.</td></tr>
       <tr><td>Predlozi igrača (Firebase Firestore)</td><td>Tekst do 1000 znakova, anonimno.</td></tr>
       <tr><td>Firebase Analytics</td><td>Automatski događaji, prikazi ekrana i vlastiti događaji za model reklama (Nick, 7.12.): <code>ride_start</code>, <code>ride_end</code>, <code>tutorial_complete</code>, <code>daily_claim</code>, <code>mission_done</code>, <code>loco_unlock</code>, <code>reward_offer</code>, <code>reward_tap</code>, <code>reward_done</code>, <code>inter_result</code>, <code>ad_paid</code> (prihod po prikazu iz AdMob-a) i korisnička svojstva <code>rides_bucket</code>, <code>streak_bucket</code>. Nikakav lični podatak, lokacija ni lista aplikacija. Ne čita Advertising ID za personalizaciju.</td></tr>
+      <tr><td>Firebase Remote Config i A/B Testing</td><td>Samo vrijeme reklama (Nick, 7.12.): <code>inter_first_after_rides</code> 5 (3–10), <code>inter_every_rides</code> 3 (2–5), <code>inter_min_gap_s</code> 180 (90–600), <code>inter_after_reward_s</code> 60 (60–600), <code>shield_ads_per_day</code> 3 (1–5), <code>continue_offer_s</code> 5 (4–8). Vrijednost van opsega igra pomjeri na najbližu granicu. Nove vrijednosti važe od sljedećeg pokretanja. Nikad težina, bodovi, vrijeme ni znak vožnje.</td></tr>
       <tr><td>Firebase Crashlytics</td><td>Sve greške (i asinhrone). U debug buildu isključeno.</td></tr>
       <tr><td>AdMob reklame</td><td>Vidi sekciju 15.</td></tr>
     </table>
@@ -557,6 +558,7 @@
     <ul>
       <li>Samo kad se napušta kraj partije („Igraj ponovo“ ili „Meni“).</li>
       <li>Najviše svaka 3. partija, najmanje 3 minuta razmaka, nikad u prvih 5 partija ni minut poslije nagradne.</li>
+      <li>Ovo su podrazumijevane vrijednosti; Remote Config ih može mijenjati samo u opsegu iz sekcije 14, za A/B testove.</li>
       <li>Nikad tokom vožnje. Bez banera.</li>
     </ul>
 
