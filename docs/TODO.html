@@ -153,7 +153,7 @@
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Provjeriti prvu objavu sa novim workflowom (zaštita grane, tag, sažetak)</span>
-        <span class="why">Zaštita grane (closed/open/production samo sa develop ili main), red objava, sažetak sa otvorenim <code>high</code> stavkama i automatski tag + GitHub Release sa .aab dodani su u <code>android-release.yml</code>, ali su provjereni samo kao YAML i lokalno. Poslije prve stvarne objave pogledati da li se pojavio tag <code>v&lt;verzija&gt;+&lt;build&gt;</code> i Release.</span>
+        <span class="why">Zaštita grane (closed/open/production samo sa develop ili main), red objava, sažetak sa otvorenim <code>high</code> stavkama i automatski tag + GitHub Release sa .aab dodani su u <code>android-release.yml</code>, ali su provjereni samo kao YAML i lokalno. Poslije prve stvarne objave pogledati da li se pojavio tag <code>v&lt;verzija&gt;+&lt;build&gt;</code> i Release. Workflow je 7.12. prebačen na šablon iz <code>guidelines/templates/ci</code> (ulaz <code>track</code> umjesto <code>deploy_to_play</code>, staged rollout, rani pad na pogrešnom ulazu ili secretu), pa provjeriti i to.</span>
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Provjeriti R8 mapping i debug simbole za Play i Crashlytics</span>
@@ -213,7 +213,7 @@
     <ul class="items">
       <li class="item" data-status="open" data-prio="low">
         <span class="what"><span class="tag">low</span>Workflow: obavijest kad objava završi, automatski internal na merge u develop, postepeno uvođenje production</span>
-        <span class="why">Obavijest (Telegram/Slack/mail) traži secret. Automatski <code>internal</code> na svaki merge u develop, a closed testing ostaje ručan. Za production <code>userFraction</code> (10%, pa 50%).</span>
+        <span class="why">Obavijest (Telegram/Slack/mail) traži secret. Automatski <code>internal</code> na svaki merge u develop, a closed testing ostaje ručan. Postepeno uvođenje production je urađeno 7.12. (<code>tool/release.sh production inProgress 0.1</code>); ostaju obavijest i automatski internal.</span>
       </li>
       <li class="item" data-status="open" data-prio="med">
         <span class="what"><span class="tag">med</span>Garaža na telefonu: provjeriti najave na svim jezicima i izgled 20 lokomotiva</span>

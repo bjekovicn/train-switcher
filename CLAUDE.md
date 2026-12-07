@@ -25,11 +25,14 @@ checked, not just kept:
   user's ok.
 - Before every commit, scan the open items for ones this change finishes or makes wrong.
 
-**Releasing:** `tool/release.sh [skip|internal|closed-testing] [completed|draft]` starts the "Android Release Build"
-workflow on GitHub for `develop` (it publishes to Play) and refuses when local `develop` differs from GitHub. Run it only when the user explicitly asks for a release, with the track they
-named. Never open testing or production from here. The workflow itself refuses closed testing, open testing and
-production from any branch but `develop` or `main`, runs one release at a time, and after a deploy creates the tag
-`v<version>+<build>` with a GitHub Release holding the bundle.
+**Releasing:** the workflows come from `guidelines/templates/ci` and follow `guidelines/docs/ci.md`.
+`tool/release.sh <skip|internal|closed-testing|open-testing|production> [completed|draft|inProgress] [user_fraction]`
+starts the "Android Release Build" workflow on GitHub for the current branch (it publishes to Play), refuses when the
+branch differs from GitHub, and prints the run's link. Releases go from `develop`. Run it only when the user explicitly
+asks for a release, with the track they named; open testing and production only when the user named that track in the
+same request. The workflow refuses closed testing, open testing and production from any branch but `develop` or
+`main`, runs one release at a time, and after a deploy creates the tag `v<version>+<build>` with a GitHub Release
+holding the bundle.
 
 Read `DECISIONS.html` before changing game rules, values or looks.
 
