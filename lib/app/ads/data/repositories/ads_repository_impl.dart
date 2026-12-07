@@ -8,7 +8,10 @@ import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '/app/ads/data/ad_ids.dart';
+import '/app/ads/domain/ad_place.dart';
 import '/app/ads/domain/ads_repository.dart';
+import '/app/analytics/domain/analytics_event.dart';
+import '/app/analytics/domain/analytics_repository.dart';
 import '/core/config/app_behavior_config.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
@@ -16,7 +19,7 @@ import '/core/error_handling/failure_mapper.dart';
 /// AdMob on Android. Consent first (UMP), then the SDK; one rewarded and one full-screen ad are kept loaded.
 @LazySingleton(as: AdsRepository)
 class AdsRepositoryImpl implements AdsRepository {
-  AdsRepositoryImpl(this._prefs);
+  AdsRepositoryImpl(this._prefs, this._analytics);
 
   static const String _sinceKey = 'ads.gamesSinceInterstitial';
   static const String _lastKey = 'ads.lastInterstitialAt';
@@ -29,6 +32,10 @@ class AdsRepositoryImpl implements AdsRepository {
   static const int _maxRetries = 4;
 
   final SharedPreferences _prefs;
+  final AnalyticsRepository _analytics;
+
+  /// Place of the rewarded ad on screen now (its revenue is logged with it).
+  AdPlace? _place;
   final StreamController<void> _changes = StreamController<void>.broadcast();
   bool _enabled = false;
   bool _privacy = false;
@@ -104,6 +111,8 @@ class AdsRepositoryImpl implements AdsRepository {
         onAdLoaded: (ad) {
           _loadingRewarded = false;
           _rewardedRetries = 0;
+          ad.onPaidEvent = (_, value, precision, currency) =>
+              _paid('rewarded', _place?.key ?? 'unknown', value, precision, currency);
           _rewarded = ad;
           _changes.add(null);
         },
@@ -129,6 +138,8 @@ class AdsRepositoryImpl implements AdsRepository {
         onAdLoaded: (ad) {
           _loadingInterstitial = false;
           _interstitialRetries = 0;
+          ad.onPaidEvent = (_, value, precision, currency) =>
+              _paid('interstitial', 'ride_end', value, precision, currency);
           _interstitial = ad;
         },
         onAdFailedToLoad: (_) {
@@ -141,9 +152,22 @@ class AdsRepositoryImpl implements AdsRepository {
     );
   }
 
+  void _paid(String format, String place, double valueMicros, PrecisionType precision, String currency) {
+    _analytics.log(
+      AnalyticsEvent.adPaid(
+        format: format,
+        place: place,
+        valueMicros: valueMicros.round(),
+        currency: currency,
+        precision: precision.name,
+      ),
+    );
+  }
+
   @override
-  Future<bool> showRewarded() async {
+  Future<bool> showRewarded(AdPlace place) async {
     final RewardedAd? ad = _rewarded;
+    _analytics.log(AnalyticsEvent.rewardTap(place: place.key, ready: ad != null));
     if (ad == null) {
       _rewardedRetries = 0;
       _loadRewarded();
@@ -166,8 +190,10 @@ class AdsRepositoryImpl implements AdsRepository {
         }
       },
     );
+    _place = place;
     await ad.show(onUserEarnedReward: (_, _) => earned = true);
     final bool ok = await closed.future;
+    _analytics.log(AnalyticsEvent.rewardDone(place: place.key, earned: ok));
     if (ok) {
       await _prefs.setInt(_rewardedKey, _now);
     }
@@ -190,10 +216,16 @@ class AdsRepositoryImpl implements AdsRepository {
   @override
   Future<void> showInterstitialIfDue({required int games}) async {
     final InterstitialAd? ad = _interstitial;
-    if (!_enabled || !_interstitialDue(games)) {
+    if (!_enabled) {
+      _analytics.log(AnalyticsEvent.interResult('off'));
+      return;
+    }
+    if (!_interstitialDue(games)) {
+      _analytics.log(AnalyticsEvent.interResult('not_due'));
       return;
     }
     if (ad == null) {
+      _analytics.log(AnalyticsEvent.interResult('not_ready'));
       _interstitialRetries = 0;
       _loadInterstitial();
       return;
@@ -216,6 +248,7 @@ class AdsRepositoryImpl implements AdsRepository {
     );
     await _prefs.setInt(_sinceKey, 0);
     await _prefs.setInt(_lastKey, _now);
+    _analytics.log(AnalyticsEvent.interResult('shown'));
     await ad.show();
     await closed.future;
     _loadInterstitial();

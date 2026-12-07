@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 
+import '/app/ads/domain/ad_place.dart';
 import '/core/error_handling/failure.dart';
 
 /// AdMob from version 1.1 (Nick, 3.12.): rewarded ads only when the player picks one (continue with
@@ -18,8 +19,8 @@ abstract interface class AdsRepository {
   /// A rewarded ad is loaded and can be shown at once.
   bool get rewardedReady;
 
-  /// Shows a rewarded ad; true only when the player watched it to the reward.
-  Future<bool> showRewarded();
+  /// Shows a rewarded ad the player picked at [place]; true only when it was watched to the reward.
+  Future<bool> showRewarded(AdPlace place);
 
   /// A game ended (counts toward the next full-screen ad).
   Future<void> gameEnded();

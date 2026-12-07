@@ -69,6 +69,7 @@ Firebase Analytics and Crashlytics (Android only) start in `core/config/firebase
 | `daily` | shared_preferences | 7-day daily reward into the stash (used with buttons during a ride), streak, 3 daily missions (easy/medium/hard, 1–3 stars) |
 | `reminder` | flutter_local_notifications | one local notification at 6 PM on days without a game |
 | `ads` | google_mobile_ads (AdMob + UMP), shared_preferences | rewarded and full-screen ads from 1.1; IDs from `config/env.json` |
+| `analytics` | Firebase Analytics | own events for the ad model (rides, rewarded ads, revenue per impression); list in `DECISIONS.html` section 14 |
 | `sharing` | shared_preferences | share a record (share_plus), ask for a review at most once in 30 days (in_app_review) |
 
 The simulations (`EndlessGame`, `RideGame` and their trains and junctions) are mutable engines

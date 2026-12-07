@@ -5,7 +5,10 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '/app/achievements/domain/achievements_repository.dart';
+import '/app/ads/domain/ad_place.dart';
 import '/app/ads/domain/ads_repository.dart';
+import '/app/analytics/domain/analytics_event.dart';
+import '/app/analytics/domain/analytics_repository.dart';
 import '/app/common/domain/game_mode.dart';
 import '/app/daily/domain/daily_repository.dart';
 import '/app/garage/domain/garage_repository.dart';
@@ -34,6 +37,7 @@ class HomeCubit extends Cubit<HomeState> {
     this._stats,
     this._ads,
     this._garage,
+    this._analytics,
     @factoryParam this._reminderText,
   ) : super(const HomeState()) {
     _adsChanged = _ads.changes.listen((_) => isClosed ? null : _loadAds());
@@ -52,6 +56,7 @@ class HomeCubit extends Cubit<HomeState> {
   final StatsRepository _stats;
   final AdsRepository _ads;
   final GarageRepository _garage;
+  final AnalyticsRepository _analytics;
   final ReminderText? _reminderText;
   late final StreamSubscription<void> _adsChanged;
 
@@ -70,6 +75,9 @@ class HomeCubit extends Cubit<HomeState> {
         allDone: _daily.allDone,
       ),
     );
+    _analytics
+      ..setStreak(_daily.streak)
+      ..setRides(_stats.stats.games);
     _loadAds();
     _loadGarage();
     final ReminderText? text = _reminderText;
@@ -81,7 +89,12 @@ class HomeCubit extends Cubit<HomeState> {
 
   // Milestones reached before the garage came (or a day-7 reward just taken) unlock here too.
   Future<void> _loadGarage() async {
-    await _garage.unlock(GarageProgress.of(_stats.stats, stars: _daily.stars, week: _daily.weekDone));
+    final List<Locomotive> fresh = await _garage.unlock(
+      GarageProgress.of(_stats.stats, stars: _daily.stars, week: _daily.weekDone),
+    );
+    for (final Locomotive l in fresh) {
+      _analytics.log(AnalyticsEvent.locoUnlock(l.name));
+    }
     if (!isClosed) {
       emit(state.copyWith(loco: _garage.selected, garageDot: _garage.unseen.isNotEmpty));
     }
@@ -101,7 +114,7 @@ class HomeCubit extends Cubit<HomeState> {
   /// "Save my streak" after one missed day: a rewarded ad, then today's reward is the next day of the streak.
   /// False when no ad played to the end.
   Future<bool> saveStreak() async {
-    if (!await _ads.showRewarded()) {
+    if (!await _ads.showRewarded(AdPlace.streakSave)) {
       return false;
     }
     await _daily.saveStreak();
@@ -111,7 +124,7 @@ class HomeCubit extends Cubit<HomeState> {
 
   /// "Swap" on a mission: a rewarded ad, then another mission of the same difficulty. False when no ad played.
   Future<bool> swapMission(int index) async {
-    if (!_daily.canSwap || !await _ads.showRewarded()) {
+    if (!_daily.canSwap || !await _ads.showRewarded(AdPlace.missionSwap)) {
       return false;
     }
     await _daily.swapMission(index);
@@ -121,17 +134,18 @@ class HomeCubit extends Cubit<HomeState> {
 
   /// "Double the items": a rewarded ad, then today's reward twice. False when no ad played to the end.
   Future<bool> doubleReward() async {
-    if (!await _ads.showRewarded()) {
+    if (!await _ads.showRewarded(AdPlace.dailyDouble)) {
       return false;
     }
     await _daily.claimReward(times: 2);
+    _analytics.log(AnalyticsEvent.dailyClaim(day: _daily.rewardDay, doubled: true));
     _loadDaily();
     return true;
   }
 
   /// "Start with a shield": a rewarded ad; the bonus for the game that starts right after, or null.
   Future<List<RideBonus>?> watchForShield() async {
-    if (_ads.shieldsLeftToday <= 0 || !await _ads.showRewarded()) {
+    if (_ads.shieldsLeftToday <= 0 || !await _ads.showRewarded(AdPlace.shieldStart)) {
       return null;
     }
     await _ads.shieldUsed();
@@ -147,6 +161,7 @@ class HomeCubit extends Cubit<HomeState> {
   /// Takes today's reward into the stash.
   Future<void> claimReward() async {
     await _daily.claimReward();
+    _analytics.log(AnalyticsEvent.dailyClaim(day: _daily.rewardDay, doubled: false));
     _loadDaily();
   }
 
