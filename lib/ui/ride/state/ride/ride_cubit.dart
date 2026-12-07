@@ -6,7 +6,10 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
 import '/app/achievements/domain/achievements_repository.dart';
+import '/app/ads/domain/ad_place.dart';
 import '/app/ads/domain/ads_repository.dart';
+import '/app/analytics/domain/analytics_event.dart';
+import '/app/analytics/domain/analytics_repository.dart';
 import '/app/audio/domain/game_sound.dart';
 import '/app/audio/domain/sound_repository.dart';
 import '/app/common/domain/game_mode.dart';
@@ -45,6 +48,7 @@ class RideCubit extends Cubit<RideState> {
     this._achievements,
     this._ads,
     this._garage,
+    this._analytics,
     @factoryParam List<RideBonus>? extra,
   ) : _extra = extra ?? const [],
       super(const RideState()) {
@@ -62,6 +66,7 @@ class RideCubit extends Cubit<RideState> {
   final AchievementsRepository _achievements;
   final AdsRepository _ads;
   final GarageRepository _garage;
+  final AnalyticsRepository _analytics;
 
   /// The garage locomotive of this game.
   Locomotive loco = Locomotive.classic;
@@ -130,6 +135,14 @@ class RideCubit extends Cubit<RideState> {
     _leaving = false;
     loco = _garage.selected;
     game = RideGame(tutorial: tutorial, bonus: bonus, startKmh: loco.startKmh);
+    _analytics.log(
+      AnalyticsEvent.rideStart(
+        rideN: _stats.stats.games + 1,
+        loco: loco.name,
+        shieldAd: bonus.isNotEmpty,
+        tutorial: tutorial,
+      ),
+    );
     _announceAt = loco.chimes ? 1.8 : null;
     _departing = true;
     _delivered = 0;
@@ -181,6 +194,7 @@ class RideCubit extends Cubit<RideState> {
     game.tutorial = false;
     game.holding = null;
     _settings.setTutorialDone(true);
+    _analytics.log(AnalyticsEvent.tutorialComplete());
     emit(state.copyWith(tutorialStep: 0));
   }
 
@@ -425,6 +439,7 @@ class RideCubit extends Cubit<RideState> {
     if (game.tutorial && _tutorialDoneAt == null && game.passed >= game.first + RideGame.tutorialJunctions) {
       _tutorialDoneAt = game.time;
       _settings.setTutorialDone(true);
+      _analytics.log(AnalyticsEvent.tutorialComplete());
     }
     if (_tutorialDoneAt != null && game.tutorial && game.time - _tutorialDoneAt! > 5) {
       game.tutorial = false;
@@ -450,6 +465,7 @@ class RideCubit extends Cubit<RideState> {
       _overAt = -2;
       // once per game, never in the tutorial, and only with an ad ready to play
       if (!game.tutorial && !game.revived && _ads.rewardedReady) {
+        _analytics.log(AnalyticsEvent.rewardOffer(place: AdPlace.continueRide.key, ready: true));
         emit(state.copyWith(offer: true));
       } else {
         _finish();
@@ -490,7 +506,7 @@ class RideCubit extends Cubit<RideState> {
       return;
     }
     emit(state.copyWith(offer: false));
-    final bool earned = await _ads.showRewarded();
+    final bool earned = await _ads.showRewarded(AdPlace.continueRide);
     if (isClosed) {
       return;
     }
@@ -553,6 +569,34 @@ class RideCubit extends Cubit<RideState> {
     final List<Locomotive> fresh = await _garage.unlock(
       GarageProgress.of(_stats.stats, stars: _daily.stars, week: _daily.weekDone),
     );
+    _analytics
+      ..log(
+        AnalyticsEvent.rideEnd(
+          rideN: _stats.stats.games,
+          score: game.score,
+          topSpeed: game.maxKmh,
+          junctions: summary.junctionsPassed,
+          seconds: summary.seconds.round(),
+          end: game.lastLoss?.reason.name ?? 'other',
+          continued: game.revived,
+          stashUsed: _stashUsed.length,
+          comboMax: game.bestStreak,
+          newBest: record,
+        ),
+      )
+      ..setRides(_stats.stats.games);
+    for (final MissionProgress m in missions.done) {
+      _analytics.log(
+        AnalyticsEvent.missionDone(
+          mission: m.mission.name,
+          tier: const ['easy', 'medium', 'hard'][m.pick.tier],
+          stars: m.stars,
+        ),
+      );
+    }
+    for (final Locomotive l in fresh) {
+      _analytics.log(AnalyticsEvent.locoUnlock(l.name));
+    }
     // Sent now, or kept and sent when the internet is back; the game never waits for it.
     final Future<void> sent = _leaderboard.submit(score: game.score, topKmh: game.maxKmh, loco: loco);
     emit(
