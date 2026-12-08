@@ -7,12 +7,12 @@ import '/ui/garage/state/garage/garage_cubit.dart';
 import '/ui/garage/state/garage/garage_state.dart';
 import '/ui/garage/widgets/garage_info.dart';
 import '/ui/garage/widgets/garage_stage.dart';
-import '/ui/garage/widgets/garage_yard.dart';
+import '/ui/garage/widgets/garage_cards.dart';
 import '/ui/shared/widgets/menu_stage.dart';
 import '/ui/shared/widgets/round_icon_button.dart';
 
 /// The garage, in portrait: the locomotive on a big stage, what it is and how to unlock it, and every locomotive in a
-/// depot yard at the bottom.
+/// list of cards at the bottom.
 class GarageView extends StatelessWidget {
   const GarageView({super.key});
 
@@ -56,8 +56,8 @@ class GarageView extends StatelessWidget {
               const GarageStage(),
               const SizedBox(height: 12),
               const GarageInfo(),
-              const SizedBox(height: 14),
-              const Expanded(child: GarageYard()),
+              const SizedBox(height: 10),
+              const Expanded(child: GarageCards()),
               const SizedBox(height: 6),
               Text(
                 context.l10n.garageCount(s.owned.length, Locomotive.values.length),

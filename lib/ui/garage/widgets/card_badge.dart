@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
 
-/// A small round badge with an icon on a locomotive in the depot yard (the tick, the padlock).
-class YardBadge extends StatelessWidget {
-  const YardBadge({required this.color, required this.icon, required this.scale, super.key});
+/// A small round badge with an icon on a locomotive on a garage card (the tick, the padlock).
+class CardBadge extends StatelessWidget {
+  const CardBadge({required this.color, required this.icon, required this.scale, super.key});
 
   final Color color;
   final IconData icon;
