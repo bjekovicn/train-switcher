@@ -9,7 +9,7 @@ import '/app/ads/domain/ad_policy.dart';
 import '/app/ads/domain/ad_policy_repository.dart';
 import '/core/config/app_behavior_config.dart';
 
-/// Ad timing from Firebase Remote Config (Nick, 7.12.), for A/B tests. The defaults are [AppBehaviorConfig]; a value
+/// Ad and reminder timing from Firebase Remote Config (Nick, 7.12.), for A/B tests. The defaults are [AppBehaviorConfig]; a value
 /// outside its range (a mistake in the console) is moved to the nearest end.
 @LazySingleton(as: AdPolicyRepository)
 class RemoteAdPolicyRepository implements AdPolicyRepository {
@@ -22,6 +22,8 @@ class RemoteAdPolicyRepository implements AdPolicyRepository {
   static const String _endGifts = 'end_gift_ads_per_day';
   static const String _skipAfter = 'inter_skip_after_rewards';
   static const String _banners = 'banners_on';
+  static const String _reminderFirst = 'reminder_first_after_days';
+  static const String _reminderCount = 'reminder_count';
 
   /// Key → (default, lowest, highest).
   static final Map<String, (int, int, int)> _params = {
@@ -34,6 +36,8 @@ class RemoteAdPolicyRepository implements AdPolicyRepository {
     _endGifts: (AppBehaviorConfig.endGiftAdsPerDay, 0, 5),
     _skipAfter: (AppBehaviorConfig.interSkipAfterRewards, 0, 10),
     _banners: (AppBehaviorConfig.bannersOn ? 1 : 0, 0, 1),
+    _reminderFirst: (AppBehaviorConfig.reminderFirstAfterDays, 2, 7),
+    _reminderCount: (AppBehaviorConfig.reminderCount, 0, 3),
   };
 
   AdPolicy _policy = _build((key) => _params[key]!.$1);
@@ -58,6 +62,8 @@ class RemoteAdPolicyRepository implements AdPolicyRepository {
       endGiftAdsPerDay: v(_endGifts),
       interSkipAfterRewards: v(_skipAfter),
       bannersOn: v(_banners) == 1,
+      reminderFirstAfterDays: v(_reminderFirst),
+      reminderCount: v(_reminderCount),
     );
   }
 

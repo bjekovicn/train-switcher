@@ -6,6 +6,7 @@ import 'package:injectable/injectable.dart';
 
 import '/app/achievements/domain/achievements_repository.dart';
 import '/app/ads/domain/ad_place.dart';
+import '/app/ads/domain/ad_policy_repository.dart';
 import '/app/ads/domain/ads_repository.dart';
 import '/app/analytics/domain/analytics_event.dart';
 import '/app/analytics/domain/analytics_repository.dart';
@@ -24,7 +25,8 @@ import '/core/error_handling/failure.dart';
 import '/ui/home/state/home/home_state.dart';
 
 /// Home screen: the best score on this device, the all-time leaderboard (top 20 and the player's own place), the daily
-/// reward and today's missions. It also plans the daily reminder ([reminderText] in the player's language).
+/// reward and today's missions. It also plans the reminders for a player who stays away ([reminderText] in the
+/// player's language).
 @injectable
 class HomeCubit extends Cubit<HomeState> {
   HomeCubit(
@@ -38,6 +40,7 @@ class HomeCubit extends Cubit<HomeState> {
     this._ads,
     this._garage,
     this._analytics,
+    this._policy,
     @factoryParam this._reminderText,
   ) : super(const HomeState()) {
     _adsChanged = _ads.changes.listen((_) => isClosed ? null : _loadAds());
@@ -57,6 +60,7 @@ class HomeCubit extends Cubit<HomeState> {
   final AdsRepository _ads;
   final GarageRepository _garage;
   final AnalyticsRepository _analytics;
+  final AdPolicyRepository _policy;
   final ReminderText? _reminderText;
   late final StreamSubscription<void> _adsChanged;
 
@@ -83,7 +87,7 @@ class HomeCubit extends Cubit<HomeState> {
     final ReminderText? text = _reminderText;
     if (text != null) {
       // the notification permission is asked once, after the player's first game
-      _reminder.plan(text, playedToday: _daily.playedToday, askPermission: _stats.stats.games > 0);
+      _reminder.plan(text, afterDays: _policy.policy.reminderDays, askPermission: _stats.stats.games > 0);
     }
   }
 

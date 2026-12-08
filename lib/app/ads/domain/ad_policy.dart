@@ -1,4 +1,4 @@
-/// How often ads may come. Only ad timing: never difficulty, points, time or the sign of a ride.
+/// How often ads and reminders may come. Only ad timing: never difficulty, points, time or the sign of a ride.
 class AdPolicy {
   const AdPolicy({
     required this.interFirstAfterRides,
@@ -10,6 +10,8 @@ class AdPolicy {
     required this.endGiftAdsPerDay,
     required this.interSkipAfterRewards,
     required this.bannersOn,
+    required this.reminderFirstAfterDays,
+    required this.reminderCount,
   });
 
   /// No full-screen ad in the first this many games on a phone.
@@ -36,4 +38,16 @@ class AdPolicy {
 
   /// Banners on home and the end screen.
   final bool bannersOn;
+
+  /// The first reminder after this many days away; the next ones wait longer ([reminderDays]).
+  final int reminderFirstAfterDays;
+
+  /// At most this many reminders while the player stays away; 0 is off.
+  final int reminderCount;
+
+  /// Days after the last visit on which a reminder comes: d, 2d + 1, 4d + 2 (3, 7, 14), the first [reminderCount].
+  List<int> get reminderDays {
+    final int d = reminderFirstAfterDays;
+    return [d, 2 * d + 1, 4 * d + 2].take(reminderCount).toList();
+  }
 }
