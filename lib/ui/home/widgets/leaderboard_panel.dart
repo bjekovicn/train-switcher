@@ -42,7 +42,9 @@ class LeaderboardPanel extends StatelessWidget {
             const SizedBox(height: 6),
             Expanded(
               child: switch (s.status) {
-                LeaderboardStatus.loading => const Center(child: TrackLoader()),
+                LeaderboardStatus.loading => const Center(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: TrackLoader()),
+                ),
                 LeaderboardStatus.notConfigured => LeaderboardMessage(
                   icon: Icons.schedule_rounded,
                   text: context.l10n.lbComingSoon,

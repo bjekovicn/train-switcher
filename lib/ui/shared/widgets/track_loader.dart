@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
-import '/ui/shared/widgets/painting/track_loader_painter.dart';
+import '/ui/shared/widgets/painting/junction_loader_painter.dart';
 
-/// The loading indicator: a plain little train running round an oval track (Nick 6.12.: simple trains on a track,
-/// not the garage locomotives).
+/// The loading indicator: a little junction that a plain train with three cars rushes through, taking the other
+/// track on each pass (Nick 8.12., as in the web prototype's menu).
 class TrackLoader extends StatefulWidget {
   const TrackLoader({super.key});
 
@@ -13,8 +13,11 @@ class TrackLoader extends StatefulWidget {
 }
 
 class _TrackLoaderState extends State<TrackLoader> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))
-    ..repeat();
+  // two passes, one on each track
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: Duration(milliseconds: (2000 * JunctionLoaderPainter.lap / JunctionLoaderPainter.speed).round()),
+  )..repeat();
 
   @override
   void dispose() {
@@ -28,18 +31,14 @@ class _TrackLoaderState extends State<TrackLoader> with SingleTickerProviderStat
       label: context.l10n.loading,
       liveRegion: true,
       child: SizedBox(
-        width: 150,
-        height: 70,
+        width: 260,
+        height: 100,
         child: AnimatedBuilder(
           animation: _c,
           builder: (context, _) => CustomPaint(
-            painter: TrackLoaderPainter(
-              t: _c.value,
-              rail: context.colors.rail,
-              sleeper: context.colors.sleeper,
-              loco: context.colors.accent,
-              cars: [context.colors.trainRed, context.colors.trainBlue],
-              window: context.colors.text,
+            painter: JunctionLoaderPainter(
+              t: _c.value * 2 * JunctionLoaderPainter.lap / JunctionLoaderPainter.speed,
+              colors: context.colors,
             ),
           ),
         ),
