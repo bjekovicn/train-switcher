@@ -192,12 +192,12 @@
         <span class="what"><span class="tag">mid</span>Prvi A/B test učestalosti reklama tek poslije 4 sedmice mjerenja u produkciji</span>
         <span class="why">Bez osnovne linije ne znamo varijaciju prihoda ni koliko korisnika treba. Prvi test: <code>inter_every_rides</code> 3 naspram 2, cilj procijenjeni AdMob prihod, zaštita D1/D7 zadržavanje. U closed testingu je igrača premalo.</span>
       </li>
-      <li class="item" data-status="open" data-prio="high">
+      <li class="item" data-status="done" data-prio="high">
         <span class="what"><span class="tag">high</span>Uključiti Remote Config u Firebase konzoli i objaviti parametre reklama</span>
         <span class="why">Igra radi i bez toga (podrazumijevane vrijednosti u kodu), ali A/B Testing traži Remote Config u projektu. Firebase → Run → Remote Config → „Create configuration“, dodati 9 parametara tipa Number sa istim vrijednostima kao u kodu: <code>inter_first_after_rides</code> 5, <code>inter_every_rides</code> 3, <code>inter_min_gap_s</code> 180, <code>inter_after_reward_s</code> 60, <code>shield_ads_per_day</code> 3, <code>continue_offer_s</code> 5, <code>end_gift_ads_per_day</code> 2, <code>inter_skip_after_rewards</code> 0, <code>banners_on</code> 1, pa „Publish changes“. Vrijednost van opsega iz <code>DECISIONS.html</code> (sekcija 14) igra sama pomjeri na granicu. Nove vrijednosti stižu najranije 12 h poslije i važe od sljedećeg pokretanja.</span>
       </li>
       <li class="item" data-status="open" data-prio="high">
-        <span class="what"><span class="tag">high</span>Napraviti AdMob jedinicu za baner i dodati njen ID u secret <code>ADMOB_ENV_JSON</code></span>
+        <span class="what"><span class="tag">high</span>Dodati ID-jeve AdMob jedinica (i baner) u secret <code>ADMOB_ENV_JSON</code></span>
         <span class="why">Bez nje izdanje prikazuje Googleove testne banere (i u produkciji, a to AdMob ne dozvoljava). AdMob → Apps → Rail Rush → Ad units → Add ad unit → Banner, ime „banner_menu“; pa u GitHub secret <code>ADMOB_ENV_JSON</code> dodati <code>"ADMOB_BANNER_ID": "ca-app-pub-…/…"</code> (isto kao u <code>config/env.example.json</code>).</span>
       </li>
       <li class="item" data-status="open" data-prio="mid">
