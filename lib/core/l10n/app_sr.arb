@@ -168,7 +168,7 @@
   "missionsTitle": "Današnji zadaci",
   "missionsNote": "Uradi sva tri zadatka i dobićeš besplatan predmet u zalihi. Jedan zadatak dnevno možeš da zameniš uz kratku reklamu. Zvezdice otključavaju lokomotive u garaži.",
   "missionDone": "Urađeno",
-  "missionPassengers": "Doveži {goal} putnika",
+  "missionPassengers": "Dovezi {goal} putnika",
   "missionShields": "Uzmi {goal} štita",
   "missionSpeed": "Dostigni {goal} km/h",
   "missionCombo": "Dostigni kombo x{multiplier}",
