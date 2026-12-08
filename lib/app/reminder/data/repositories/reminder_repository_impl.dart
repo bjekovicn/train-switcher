@@ -20,10 +20,13 @@ class ReminderRepositoryImpl implements ReminderRepository {
 
   static const String _onKey = 'reminder.on';
   static const String _askedKey = 'reminder.permissionAsked';
-  static const int _id = 18;
+  // one id per planned reminder (at most 3); 18 was the old daily one
+  static const List<int> _ids = [18, 19, 20];
   static const int _hour = 18;
   final SharedPreferences _prefs;
   final AnalyticsRepository _analytics;
+  // the days of the last plan (defaults of AppBehaviorConfig until the home screen plans), used by setOn
+  List<int> _lastDays = const [3, 7, 14];
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
 
@@ -66,13 +69,13 @@ class ReminderRepositoryImpl implements ReminderRepository {
     } catch (e) {
       return left(FailureMapper.fromException(e, fallback: FailureType.storage));
     }
-    return plan(text, playedToday: false, askPermission: on);
+    return plan(text, afterDays: _lastDays, askPermission: on);
   }
 
   @override
   Future<Either<Failure, Unit>> plan(
     ReminderText text, {
-    required bool playedToday,
+    required List<int> afterDays,
     required bool askPermission,
   }) async {
     if (!_android) {
@@ -80,7 +83,10 @@ class ReminderRepositoryImpl implements ReminderRepository {
     }
     try {
       await _init();
-      await _plugin.cancel(id: _id);
+      _lastDays = afterDays;
+      for (final int id in _ids) {
+        await _plugin.cancel(id: id);
+      }
       if (!on) {
         return right(unit);
       }
@@ -90,20 +96,19 @@ class ReminderRepositoryImpl implements ReminderRepository {
         await _prefs.setBool(_askedKey, true);
         await android?.requestNotificationsPermission();
       }
-      // 6 PM local time today, or tomorrow when the player already played today or it is past 6 PM
+      // 6 PM local time, the given days after today (today's visit counts as activity)
       final DateTime now = DateTime.now();
-      DateTime at = DateTime(now.year, now.month, now.day, _hour);
-      if (playedToday || !at.isAfter(now)) {
-        at = DateTime(now.year, now.month, now.day + 1, _hour);
+      for (int i = 0; i < afterDays.length && i < _ids.length; i++) {
+        final DateTime at = DateTime(now.year, now.month, now.day + afterDays[i], _hour);
+        await _plugin.zonedSchedule(
+          id: _ids[i],
+          scheduledDate: tz.TZDateTime.from(at.toUtc(), tz.UTC),
+          notificationDetails: NotificationDetails(android: AndroidNotificationDetails('daily', text.channel)),
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          title: text.title,
+          body: text.body,
+        );
       }
-      await _plugin.zonedSchedule(
-        id: _id,
-        scheduledDate: tz.TZDateTime.from(at.toUtc(), tz.UTC),
-        notificationDetails: NotificationDetails(android: AndroidNotificationDetails('daily', text.channel)),
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        title: text.title,
-        body: text.body,
-      );
       return right(unit);
     } catch (e) {
       return left(FailureMapper.fromException(e, fallback: FailureType.unexpected));
