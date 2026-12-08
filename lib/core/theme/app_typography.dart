@@ -14,6 +14,9 @@ abstract final class AppTypography {
         height: 1.15,
       );
 
+  /// [s] with tight letter spacing, for small text in narrow tiles (the daily reward).
+  static TextStyle? tight(TextStyle? s) => s?.copyWith(letterSpacing: 0.4);
+
   static TextTheme build(TextTheme base) => base.copyWith(
     displayMedium: _w(base.displayMedium, 46, 700),
     displaySmall: _w(base.displaySmall, 40, 700),

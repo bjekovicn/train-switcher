@@ -8,6 +8,7 @@ import '/ui/settings/widgets/settings_action_row.dart';
 import '/ui/settings/widgets/settings_toggle_row.dart';
 import '/ui/shared/state/settings/settings_cubit.dart';
 import '/ui/shared/state/settings/settings_state.dart';
+import '/ui/shared/widgets/app_snack_bar.dart';
 import '/ui/shared/widgets/page_frame.dart';
 import '/ui/shared/widgets/panel_card.dart';
 
@@ -64,12 +65,11 @@ class SettingsView extends StatelessWidget {
                 LanguageRow(code: s.languageCode, onChanged: cubit.setLanguage),
                 Divider(color: context.colors.line, height: 1),
                 SettingsActionRow(
-                  icon: Icons.school_rounded,
+                  icon: Icons.replay_rounded,
                   label: context.l10n.settingsReplayTutorial,
                   onTap: () {
                     cubit.replayTutorial();
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text(context.l10n.settingsReplayTutorialDone)));
+                    AppSnackBar.show(ScaffoldMessenger.of(context), context, context.l10n.settingsReplayTutorialDone);
                   },
                 ),
                 if (s.adPrivacy) ...[

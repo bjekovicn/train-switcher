@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '/app/leaderboard/domain/leaderboard_top.dart';
 import '/core/extensions/context_extensions.dart';
+import '/ui/home/widgets/leaderboard_pull.dart';
 import '/ui/home/widgets/leaderboard_row.dart';
 import '/ui/home/widgets/leaderboard_title.dart';
 
@@ -9,9 +10,12 @@ import '/ui/home/widgets/leaderboard_title.dart';
 /// outside the top 20, or a hint when they have no score yet. When the player is in the top 20, the list
 /// opens scrolled to their row.
 class LeaderboardList extends StatefulWidget {
-  const LeaderboardList({required this.top, super.key});
+  const LeaderboardList({required this.top, required this.onRefresh, super.key});
 
   final LeaderboardTop top;
+
+  /// Pull to refresh.
+  final Future<void> Function() onRefresh;
 
   @override
   State<LeaderboardList> createState() => _LeaderboardListState();
@@ -55,9 +59,14 @@ class _LeaderboardListState extends State<LeaderboardList> {
         const SizedBox(height: 2),
         Expanded(
           // All 20 rows are built so the list can scroll to the player's row.
-          child: SingleChildScrollView(
-            child: Column(
-              children: [for (final e in top.entries) LeaderboardRow(key: e.isMe ? _meKey : null, entry: e)],
+          child: LeaderboardPull(
+            scrolls: true,
+            onRefresh: widget.onRefresh,
+            child: SingleChildScrollView(
+              physics: LeaderboardPull.physics,
+              child: Column(
+                children: [for (final e in top.entries) LeaderboardRow(key: e.isMe ? _meKey : null, entry: e)],
+              ),
             ),
           ),
         ),

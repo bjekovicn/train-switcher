@@ -205,6 +205,15 @@ class HomeCubit extends Cubit<HomeState> {
     }
   }
 
+  /// Pull to refresh on the leaderboard: a fresh list, or another try to sign in quietly.
+  Future<void> reloadLeaderboard() async {
+    if (state.status == LeaderboardStatus.ready) {
+      await _load();
+    } else if (state.status != LeaderboardStatus.notConfigured) {
+      await signIn(prompt: false);
+    }
+  }
+
   // the list from the last load, without waiting; the spinner only before the very first load
   void _showCached() {
     final LeaderboardTop? cached = _leaderboard.cached;
