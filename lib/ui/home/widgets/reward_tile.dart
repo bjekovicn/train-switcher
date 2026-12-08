@@ -4,6 +4,9 @@ import '/app/daily/domain/daily_reward.dart';
 import '/app/garage/domain/locomotive.dart';
 import '/app/ride/domain/ride_event.dart';
 import '/core/extensions/context_extensions.dart';
+import '/core/theme/app_typography.dart';
+import '/ui/home/widgets/fit_line.dart';
+import '/ui/home/widgets/gift_name_text.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/gift_icon.dart';
 import '/ui/shared/widgets/loco_view.dart';
@@ -26,7 +29,7 @@ class RewardTile extends StatelessWidget {
     final List<GiftKind> kinds = DailyReward.days[day - 1];
     final bool chest = day == DailyReward.chestDay;
     final Color accent = context.colors.accent;
-    final TextStyle? small = context.textTheme.labelSmall?.copyWith(letterSpacing: 0.4, height: 1.15);
+    final TextStyle? small = AppTypography.tight(context.textTheme.labelSmall);
     final String names = kinds.map(context.l10n.bonusName).join(' + ');
     return Opacity(
       opacity: taken ? 0.45 : 1,
@@ -94,69 +97,19 @@ class RewardTile extends StatelessWidget {
                     ? Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _Line(names, style: small),
-                          _Line(
+                          FitLine(names, style: small),
+                          FitLine(
                             context.l10n.dailyChestBonus(DailyReward.chestStars),
                             style: small?.copyWith(color: accent),
                           ),
                         ],
                       )
-                    : _Name(names, style: small),
+                    : GiftNameText(names, style: small),
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-/// One line that shrinks to fit instead of wrapping.
-class _Line extends StatelessWidget {
-  const _Line(this.text, {this.style});
-
-  final String text;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(text, maxLines: 1, style: style),
-    );
-  }
-}
-
-/// A gift's name on up to two lines, smaller when its longest word would not fit the tile (so no word is broken).
-class _Name extends StatelessWidget {
-  const _Name(this.text, {this.style});
-
-  final String text;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, box) {
-        double widest = 0;
-        for (final String word in text.split(' ')) {
-          final TextPainter p = TextPainter(
-            text: TextSpan(text: word, style: style),
-            textDirection: TextDirection.ltr,
-            textScaler: MediaQuery.textScalerOf(context),
-          )..layout();
-          widest = widest < p.width ? p.width : widest;
-          p.dispose();
-        }
-        final double scale = widest > box.maxWidth ? box.maxWidth / widest : 1;
-        return Text(
-          text,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: style?.copyWith(fontSize: (style?.fontSize ?? 11) * scale * 0.98),
-        );
-      },
     );
   }
 }
