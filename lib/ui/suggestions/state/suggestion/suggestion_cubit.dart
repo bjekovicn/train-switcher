@@ -14,8 +14,9 @@ class SuggestionCubit extends Cubit<SuggestionState> {
   /// Minimum length, so an empty or one-letter message is not sent.
   static const int minLength = 3;
 
+  /// Sends once: a second tap while it is sending, or after it was sent (the screen is closing), does nothing.
   Future<void> send(String text, String language) async {
-    if (state.isSending || text.trim().length < minLength) {
+    if (state.isSending || state.status == SuggestionStatus.sent || text.trim().length < minLength) {
       return;
     }
     emit(const SuggestionState(status: SuggestionStatus.sending));

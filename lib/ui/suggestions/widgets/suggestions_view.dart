@@ -3,13 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
 import '/core/l10n/failure_message.dart';
+import '/ui/shared/widgets/app_snack_bar.dart';
 import '/ui/shared/widgets/big_button.dart';
 import '/ui/shared/widgets/page_frame.dart';
 import '/ui/shared/widgets/panel_card.dart';
 import '/ui/suggestions/state/suggestion/suggestion_cubit.dart';
 import '/ui/suggestions/state/suggestion/suggestion_state.dart';
 
-/// A text field and a Send button; a thank-you after it is sent.
+/// A text field and a Send button. Once sent, the screen closes and home shows a thank-you notice.
 class SuggestionsView extends StatefulWidget {
   const SuggestionsView({super.key});
 
@@ -34,10 +35,12 @@ class _SuggestionsViewState extends State<SuggestionsView> {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<SuggestionCubit, SuggestionState>(
+      // sent: back to home, where a notice thanks the player
+      listenWhen: (a, b) => b.status == SuggestionStatus.sent && a.status != SuggestionStatus.sent,
       listener: (context, s) {
-        if (s.status == SuggestionStatus.sent) {
-          _text.clear();
-        }
+        final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+        AppSnackBar.show(messenger, context, context.l10n.suggestSent);
+        Navigator.of(context).pop();
       },
       builder: (context, s) => PageFrame(
         title: context.l10n.suggestTitle,
@@ -77,11 +80,6 @@ class _SuggestionsViewState extends State<SuggestionsView> {
                     ),
                   ),
                 ),
-                if (s.status == SuggestionStatus.sent)
-                  Text(
-                    context.l10n.suggestSent,
-                    style: context.textTheme.bodyMedium?.copyWith(color: context.colors.success),
-                  ),
                 if (s.status == SuggestionStatus.failed && s.failure != null)
                   Text(
                     s.failure!.message(context.l10n),
@@ -91,6 +89,7 @@ class _SuggestionsViewState extends State<SuggestionsView> {
                 BigButton(
                   label: s.isSending ? context.l10n.suggestSending : context.l10n.suggestSend,
                   primary: true,
+                  busy: s.isSending || s.status == SuggestionStatus.sent,
                   onPressed: _send,
                 ),
               ],

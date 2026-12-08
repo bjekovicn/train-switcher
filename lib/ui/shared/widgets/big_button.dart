@@ -3,11 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '/core/extensions/context_extensions.dart';
 
 class BigButton extends StatelessWidget {
-  const BigButton({required this.label, required this.onPressed, this.primary = false, super.key});
+  const BigButton({required this.label, required this.onPressed, this.primary = false, this.busy = false, super.key});
 
   final String label;
   final VoidCallback onPressed;
   final bool primary;
+
+  /// Dimmed and not tappable (e.g. while sending), so a quick double tap does nothing twice.
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
@@ -16,14 +19,18 @@ class BigButton extends StatelessWidget {
     return SizedBox(
       height: 56,
       width: double.infinity,
-      child: Material(
-        color: bg,
-        borderRadius: BorderRadius.circular(16),
-        child: InkWell(
+      child: AnimatedOpacity(
+        opacity: busy ? 0.6 : 1,
+        duration: const Duration(milliseconds: 150),
+        child: Material(
+          color: bg,
           borderRadius: BorderRadius.circular(16),
-          onTap: onPressed,
-          child: Center(
-            child: Text(label, style: context.textTheme.titleMedium?.copyWith(color: fg)),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: busy ? null : onPressed,
+            child: Center(
+              child: Text(label, style: context.textTheme.titleMedium?.copyWith(color: fg)),
+            ),
           ),
         ),
       ),

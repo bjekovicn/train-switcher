@@ -6,6 +6,7 @@ import '/ui/home/state/home/home_cubit.dart';
 import '/ui/home/state/home/home_state.dart';
 import '/ui/home/widgets/leaderboard_list.dart';
 import '/ui/home/widgets/leaderboard_message.dart';
+import '/ui/home/widgets/leaderboard_pull.dart';
 import '/ui/shared/widgets/track_loader.dart';
 
 /// The ride leaderboard: points only, all time, with the top speed of each game. Top 20 and the player's
@@ -41,37 +42,43 @@ class LeaderboardPanel extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Expanded(
-              child: switch (s.status) {
-                LeaderboardStatus.loading => const Center(
-                  child: FittedBox(fit: BoxFit.scaleDown, child: TrackLoader()),
-                ),
-                LeaderboardStatus.notConfigured => LeaderboardMessage(
-                  icon: Icons.schedule_rounded,
-                  text: context.l10n.lbComingSoon,
-                ),
-                LeaderboardStatus.notSignedIn => LeaderboardMessage(
-                  icon: Icons.person_outline_rounded,
-                  text: context.l10n.lbSignInHint,
-                  action: context.l10n.lbSignIn,
-                  onAction: cubit.signIn,
-                ),
-                LeaderboardStatus.offline => LeaderboardMessage(
-                  icon: Icons.wifi_off_rounded,
-                  text: context.l10n.lbOffline,
-                  action: context.l10n.retry,
-                  onAction: cubit.signIn,
-                ),
-                LeaderboardStatus.unavailable => LeaderboardMessage(
-                  icon: Icons.error_outline_rounded,
-                  text: context.l10n.errorServiceUnavailable,
-                  action: context.l10n.retry,
-                  onAction: cubit.signIn,
-                ),
-                LeaderboardStatus.ready =>
-                  s.top == null || s.top!.entries.isEmpty
-                      ? LeaderboardMessage(icon: Icons.flag_rounded, text: context.l10n.lbEmpty)
-                      : LeaderboardList(top: s.top!),
-              },
+              // the list pulls to refresh by itself (under its column titles); a message pulls as a whole
+              child: s.status == LeaderboardStatus.ready && s.top != null && s.top!.entries.isNotEmpty
+                  ? LeaderboardList(top: s.top!, onRefresh: cubit.reloadLeaderboard)
+                  : LeaderboardPull(
+                      onRefresh: cubit.reloadLeaderboard,
+                      child: switch (s.status) {
+                        LeaderboardStatus.loading => const Center(
+                          child: FittedBox(fit: BoxFit.scaleDown, child: TrackLoader()),
+                        ),
+                        LeaderboardStatus.notConfigured => LeaderboardMessage(
+                          icon: Icons.schedule_rounded,
+                          text: context.l10n.lbComingSoon,
+                        ),
+                        LeaderboardStatus.notSignedIn => LeaderboardMessage(
+                          icon: Icons.person_outline_rounded,
+                          text: context.l10n.lbSignInHint,
+                          action: context.l10n.lbSignIn,
+                          onAction: cubit.signIn,
+                        ),
+                        LeaderboardStatus.offline => LeaderboardMessage(
+                          icon: Icons.wifi_off_rounded,
+                          text: context.l10n.lbOffline,
+                          action: context.l10n.retry,
+                          onAction: cubit.signIn,
+                        ),
+                        LeaderboardStatus.unavailable => LeaderboardMessage(
+                          icon: Icons.error_outline_rounded,
+                          text: context.l10n.errorServiceUnavailable,
+                          action: context.l10n.retry,
+                          onAction: cubit.signIn,
+                        ),
+                        LeaderboardStatus.ready => LeaderboardMessage(
+                          icon: Icons.flag_rounded,
+                          text: context.l10n.lbEmpty,
+                        ),
+                      },
+                    ),
             ),
           ],
         ),
