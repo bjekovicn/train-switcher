@@ -19,6 +19,9 @@ class RemoteAdPolicyRepository implements AdPolicyRepository {
   static const String _afterReward = 'inter_after_reward_s';
   static const String _shields = 'shield_ads_per_day';
   static const String _continue = 'continue_offer_s';
+  static const String _endGifts = 'end_gift_ads_per_day';
+  static const String _skipAfter = 'inter_skip_after_rewards';
+  static const String _banners = 'banners_on';
 
   /// Key → (default, lowest, highest).
   static final Map<String, (int, int, int)> _params = {
@@ -28,6 +31,9 @@ class RemoteAdPolicyRepository implements AdPolicyRepository {
     _afterReward: (AppBehaviorConfig.adAfterRewarded.inSeconds, 60, 600),
     _shields: (AppBehaviorConfig.shieldAdsPerDay, 1, 5),
     _continue: (AppBehaviorConfig.continueOffer.inSeconds, 4, 8),
+    _endGifts: (AppBehaviorConfig.endGiftAdsPerDay, 0, 5),
+    _skipAfter: (AppBehaviorConfig.interSkipAfterRewards, 0, 10),
+    _banners: (AppBehaviorConfig.bannersOn ? 1 : 0, 0, 1),
   };
 
   AdPolicy _policy = _build((key) => _params[key]!.$1);
@@ -49,6 +55,9 @@ class RemoteAdPolicyRepository implements AdPolicyRepository {
       interAfterReward: Duration(seconds: v(_afterReward)),
       shieldAdsPerDay: v(_shields),
       continueOffer: Duration(seconds: v(_continue)),
+      endGiftAdsPerDay: v(_endGifts),
+      interSkipAfterRewards: v(_skipAfter),
+      bannersOn: v(_banners) == 1,
     );
   }
 

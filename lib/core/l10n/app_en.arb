@@ -699,5 +699,17 @@
         "type": "String"
       }
     }
+  },
+  "endGift": "Gift for your stash",
+  "endGiftTaken": "+1 {item} in your stash",
+  "@endGift": {
+    "description": "Rewarded ad on the end screen: one random item (shield, magnet or extra car) for the stash."
+  },
+  "@endGiftTaken": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -18,6 +18,7 @@ class GameOverOverlay extends StatefulWidget {
     required this.onMenu,
     this.note,
     this.extra,
+    this.action,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class GameOverOverlay extends StatefulWidget {
 
   /// Under the note (the ride shows today's missions); the buttons then sit side by side to make room.
   final Widget? extra;
+
+  /// Just above the buttons (the ride's "Gift for your stash").
+  final Widget? action;
 
   @override
   State<GameOverOverlay> createState() => _GameOverOverlayState();
@@ -60,7 +64,11 @@ class _GameOverOverlayState extends State<GameOverOverlay> {
       color: context.colors.background,
       child: Padding(
         // with the extra block everything sits a little closer, so it fits the stage
-        padding: EdgeInsets.symmetric(horizontal: 170, vertical: widget.extra == null ? 24 : 14),
+        // with the gift offer as well, a little closer still
+        padding: EdgeInsets.symmetric(
+          horizontal: 170,
+          vertical: widget.extra == null ? 24 : (widget.action == null ? 14 : 6),
+        ),
         child: Column(
           children: [
             const Spacer(),
@@ -98,6 +106,7 @@ class _GameOverOverlayState extends State<GameOverOverlay> {
               ),
             if (widget.extra != null) ...[const SizedBox(height: 10), widget.extra!],
             const Spacer(),
+            if (widget.action != null) ...[widget.action!, const SizedBox(height: 8)],
             if (widget.extra != null)
               Row(
                 children: [

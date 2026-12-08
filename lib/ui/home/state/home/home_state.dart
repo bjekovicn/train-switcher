@@ -25,6 +25,7 @@ class HomeState extends Equatable {
     this.shieldAds = 0,
     this.loco = Locomotive.classic,
     this.garageDot = false,
+    this.banner,
   });
 
   /// Best points on this device.
@@ -61,6 +62,9 @@ class HomeState extends Equatable {
   final Locomotive loco;
   final bool garageDot;
 
+  /// The banner ad unit at the bottom (after the tutorial game), or null for none.
+  final String? banner;
+
   HomeState copyWith({
     int? best,
     LeaderboardStatus? status,
@@ -78,6 +82,7 @@ class HomeState extends Equatable {
     int? shieldAds,
     Locomotive? loco,
     bool? garageDot,
+    String? Function()? banner,
   }) => HomeState(
     best: best ?? this.best,
     status: status ?? this.status,
@@ -95,6 +100,7 @@ class HomeState extends Equatable {
     shieldAds: shieldAds ?? this.shieldAds,
     loco: loco ?? this.loco,
     garageDot: garageDot ?? this.garageDot,
+    banner: banner == null ? this.banner : banner(),
   );
 
   @override
@@ -115,5 +121,6 @@ class HomeState extends Equatable {
     shieldAds,
     loco,
     garageDot,
+    banner,
   ];
 }

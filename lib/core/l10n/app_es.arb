@@ -295,5 +295,7 @@
   "dailyChestBonus": "+{stars} estrellas y la locomotora dorada",
   "stashLabel": "Tu reserva: úsala durante el viaje",
   "stashEmpty": "Tu reserva está vacía. Las recompensas diarias y las misiones la llenan.",
-  "stashUse": "Usar {name}"
+  "stashUse": "Usar {name}",
+  "endGift": "Regalo para tu reserva",
+  "endGiftTaken": "+1 {item} en tu reserva"
 }

@@ -48,6 +48,9 @@ class RideState extends Equatable {
     this.stash = const [],
     this.newLocos = const [],
     this.offer = false,
+    this.giftOffer = false,
+    this.gift,
+    this.adBanner,
     this.intro = false,
   });
 
@@ -118,6 +121,12 @@ class RideState extends Equatable {
   /// Out of lives: "Continue with 1 life" (a rewarded ad) is offered for a few seconds.
   final bool offer;
 
+  /// End screen: "Gift for your stash" (a rewarded ad) is offered, the stash item it gave, and the banner ad unit at
+  /// the bottom (null for none).
+  final bool giftOffer;
+  final GiftKind? gift;
+  final String? adBanner;
+
   /// Before the tutorial: the short text about the game is on screen and the train waits.
   final bool intro;
 
@@ -159,6 +168,9 @@ class RideState extends Equatable {
     List<StashSlot>? stash,
     List<Locomotive>? newLocos,
     bool? offer,
+    bool? giftOffer,
+    GiftKind? Function()? gift,
+    String? Function()? adBanner,
     bool? intro,
   }) => RideState(
     score: score ?? this.score,
@@ -199,6 +211,9 @@ class RideState extends Equatable {
     stash: stash ?? this.stash,
     newLocos: newLocos ?? this.newLocos,
     offer: offer ?? this.offer,
+    giftOffer: giftOffer ?? this.giftOffer,
+    gift: gift == null ? this.gift : gift(),
+    adBanner: adBanner == null ? this.adBanner : adBanner(),
     intro: intro ?? this.intro,
   );
 
@@ -242,6 +257,9 @@ class RideState extends Equatable {
     stash,
     newLocos,
     offer,
+    giftOffer,
+    gift,
+    adBanner,
     intro,
   ];
 }

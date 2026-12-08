@@ -22,4 +22,14 @@ class AppBehaviorConfig {
 
   /// How long "Continue with 1 life" stays on screen.
   static const Duration continueOffer = Duration(seconds: 5);
+
+  /// "Gift for your stash" rewarded ads on the end screen per day (Nick, 8.12.).
+  static const int endGiftAdsPerDay = 2;
+
+  /// No full-screen ad for the rest of the day once the player has watched this many rewarded ads today; 0 is off
+  /// (a lever for A/B tests).
+  static const int interSkipAfterRewards = 0;
+
+  /// A banner at the bottom of home and of the end screen, never during a ride (Nick, 8.12.).
+  static const bool bannersOn = true;
 }

@@ -295,5 +295,7 @@
   "dailyChestBonus": "+{stars} stelle e la locomotiva d'oro",
   "stashLabel": "La tua scorta: usala durante la corsa",
   "stashEmpty": "La tua scorta è vuota. Ricompense giornaliere e missioni la riempiono.",
-  "stashUse": "Usa {name}"
+  "stashUse": "Usa {name}",
+  "endGift": "Regalo per la scorta",
+  "endGiftTaken": "+1 {item} nella scorta"
 }

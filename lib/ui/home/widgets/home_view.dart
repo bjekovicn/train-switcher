@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '/core/ads/ad_banner.dart';
 import '/core/config/app_routes.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/home/state/home/home_cubit.dart';
@@ -97,6 +98,19 @@ class HomeView extends StatelessWidget {
               const DailyRow(),
               const SizedBox(height: 14),
               const Expanded(child: LeaderboardPanel()),
+              BlocSelector<HomeCubit, HomeState, String?>(
+                selector: (s) => s.banner,
+                builder: (context, unit) => unit == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: AdBanner(
+                          key: ValueKey(unit),
+                          unitId: unit,
+                          onPaid: context.read<HomeCubit>().bannerPaid,
+                        ),
+                      ),
+              ),
             ],
           ),
         ),

@@ -105,8 +105,18 @@ class HomeCubit extends Cubit<HomeState> {
 
   void _loadAds() {
     final bool shield = _ads.enabled && _settings.tutorialDone;
-    emit(state.copyWith(adsOn: _ads.enabled, shieldAds: shield ? _ads.shieldsLeftToday : 0));
+    emit(
+      state.copyWith(
+        adsOn: _ads.enabled,
+        shieldAds: shield ? _ads.shieldsLeftToday : 0,
+        banner: () => _settings.tutorialDone ? _ads.bannerUnit : null,
+      ),
+    );
   }
+
+  /// Revenue of one impression of the banner on home.
+  void bannerPaid(int valueMicros, String currency, String precision) =>
+      _ads.bannerPaid(place: 'home', valueMicros: valueMicros, currency: currency, precision: precision);
 
   /// A rewarded ad is loaded (else the screen says to try again in a moment).
   bool get adReady => _ads.rewardedReady;

@@ -7,6 +7,9 @@ class AdPolicy {
     required this.interAfterReward,
     required this.shieldAdsPerDay,
     required this.continueOffer,
+    required this.endGiftAdsPerDay,
+    required this.interSkipAfterRewards,
+    required this.bannersOn,
   });
 
   /// No full-screen ad in the first this many games on a phone.
@@ -24,4 +27,13 @@ class AdPolicy {
 
   /// How long "Continue with 1 life" stays on screen.
   final Duration continueOffer;
+
+  /// "Gift for your stash" rewarded ads on the end screen per day; 0 hides the offer.
+  final int endGiftAdsPerDay;
+
+  /// No full-screen ad for the rest of the day after this many rewarded ads today; 0 is off.
+  final int interSkipAfterRewards;
+
+  /// Banners on home and the end screen.
+  final bool bannersOn;
 }

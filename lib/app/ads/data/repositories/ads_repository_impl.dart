@@ -27,6 +27,10 @@ class AdsRepositoryImpl implements AdsRepository {
   static const String _rewardedKey = 'ads.lastRewardedAt';
   static const String _shieldDayKey = 'ads.shieldDay';
   static const String _shieldCountKey = 'ads.shieldCount';
+  static const String _giftDayKey = 'ads.endGiftDay';
+  static const String _giftCountKey = 'ads.endGiftCount';
+  static const String _rewardDayKey = 'ads.rewardDay';
+  static const String _rewardCountKey = 'ads.rewardCount';
 
   /// A failed load is tried again after this long, at most [_maxRetries] times in a row.
   static const Duration _retryAfter = Duration(seconds: 45);
@@ -201,6 +205,8 @@ class AdsRepositoryImpl implements AdsRepository {
     _analytics.log(AnalyticsEvent.rewardDone(place: place.key, earned: ok));
     if (ok) {
       await _prefs.setInt(_rewardedKey, _now);
+      await _prefs.setInt(_rewardCountKey, _rewardsToday + 1);
+      await _prefs.setInt(_rewardDayKey, _today);
     }
     _loadRewarded();
     _changes.add(null);
@@ -209,6 +215,12 @@ class AdsRepositoryImpl implements AdsRepository {
 
   @override
   Future<void> gameEnded() => _prefs.setInt(_sinceKey, (_prefs.getInt(_sinceKey) ?? 0) + 1);
+
+  /// Rewarded ads watched to the reward today.
+  int get _rewardsToday => _prefs.getInt(_rewardDayKey) == _today ? _prefs.getInt(_rewardCountKey) ?? 0 : 0;
+
+  /// The player watched enough rewarded ads today to be spared full-screen ads until tomorrow (off when 0).
+  bool get _sparedToday => _policy.interSkipAfterRewards > 0 && _rewardsToday >= _policy.interSkipAfterRewards;
 
   bool _interstitialDue(int games) {
     final int now = _now;
@@ -224,6 +236,10 @@ class AdsRepositoryImpl implements AdsRepository {
     final InterstitialAd? ad = _interstitial;
     if (!_enabled) {
       _analytics.log(AnalyticsEvent.interResult('off'));
+      return;
+    }
+    if (_sparedToday) {
+      _analytics.log(AnalyticsEvent.interResult('spared'));
       return;
     }
     if (!_interstitialDue(games)) {
@@ -275,6 +291,41 @@ class AdsRepositoryImpl implements AdsRepository {
     await _prefs.setInt(_shieldDayKey, _today);
     await _prefs.setInt(_shieldCountKey, _policy.shieldAdsPerDay - left + 1);
     _changes.add(null);
+  }
+
+  @override
+  int get endGiftsLeftToday {
+    final int used = _prefs.getInt(_giftDayKey) == _today ? _prefs.getInt(_giftCountKey) ?? 0 : 0;
+    return (_policy.endGiftAdsPerDay - used).clamp(0, _policy.endGiftAdsPerDay);
+  }
+
+  @override
+  Future<void> endGiftUsed() async {
+    final int used = _prefs.getInt(_giftDayKey) == _today ? _prefs.getInt(_giftCountKey) ?? 0 : 0;
+    await _prefs.setInt(_giftDayKey, _today);
+    await _prefs.setInt(_giftCountKey, used + 1);
+    _changes.add(null);
+  }
+
+  @override
+  String? get bannerUnit => _enabled && _policy.bannersOn ? AdIds.banner : null;
+
+  @override
+  void bannerPaid({
+    required String place,
+    required int valueMicros,
+    required String currency,
+    required String precision,
+  }) {
+    _analytics.log(
+      AnalyticsEvent.adPaid(
+        format: 'banner',
+        place: place,
+        valueMicros: valueMicros,
+        currency: currency,
+        precision: precision,
+      ),
+    );
   }
 
   @override

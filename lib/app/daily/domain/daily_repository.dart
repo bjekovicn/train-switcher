@@ -29,6 +29,10 @@ abstract interface class DailyRepository {
   /// Items in the stash (shield, magnet, extra car), turned on by the player during a ride.
   Map<GiftKind, int> get stash;
 
+  /// Puts one random stash item (shield, magnet or extra car) into the stash and returns it (a rewarded ad on the end
+  /// screen).
+  Future<GiftKind> giftToStash();
+
   /// Takes one [kind] out of the stash; false when there is none.
   Future<bool> useStash(GiftKind kind);
 
