@@ -42,6 +42,10 @@ class AnalyticsEvent {
     'new_best': _flag(newBest),
   });
 
+  /// Where the app was opened from: `reminder` (a tap on the daily reminder) or `icon` (anything else).
+  factory AnalyticsEvent.appOpenSource({required bool reminder}) =>
+      AnalyticsEvent('app_open_source', {'source': reminder ? 'reminder' : 'icon'});
+
   factory AnalyticsEvent.tutorialComplete() => const AnalyticsEvent('tutorial_complete');
 
   /// Today's daily reward was taken ([day] 1–7 of the week).

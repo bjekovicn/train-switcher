@@ -181,8 +181,8 @@
         <span class="why">Analitika sad bilježi interakcije u aplikaciji (vožnje, nagradne reklame, prihod po prikazu). „App interactions“, „Diagnostics“ i „Device or other IDs“ moraju biti prijavljeni za analitiku i reklame, inače Play može odbiti izdanje.</span>
       </li>
       <li class="item" data-status="open" data-prio="low">
-        <span class="what"><span class="tag">low</span>Dodati događaje <code>streak_lost</code> i <code>reminder_open</code></span>
-        <span class="why">Model reklama ih predviđa kao znak da igrač odlazi i za vrijednost podsjetnika, ali traže izmjene u dnevnom nizu i u otvaranju iz obavještenja, pa nisu u prvom PR-u analitike.</span>
+        <span class="what"><span class="tag">low</span>Dodati događaj <code>streak_lost</code></span>
+        <span class="why">Otvaranje iz podsjetnika se od 8.12. mjeri događajem <code>app_open_source</code> (pravilo iz <code>guidelines/docs/monetization.md</code>). Model reklama predviđa i <code>streak_lost</code> kao znak da igrač odlazi i za vrijednost podsjetnika, ali traži izmjene u dnevnom nizu, pa nije u prvom PR-u analitike.</span>
       </li>
       <li class="item" data-status="done" data-prio="mid">
         <span class="what"><span class="tag">done</span>Remote Config za vrijednosti reklama (A/B testovi)</span>
