@@ -8,19 +8,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '/app/analytics/domain/analytics_event.dart';
+import '/app/analytics/domain/analytics_repository.dart';
 import '/app/reminder/domain/reminder_repository.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
 
 @LazySingleton(as: ReminderRepository)
 class ReminderRepositoryImpl implements ReminderRepository {
-  ReminderRepositoryImpl(this._prefs);
+  ReminderRepositoryImpl(this._prefs, this._analytics);
 
   static const String _onKey = 'reminder.on';
   static const String _askedKey = 'reminder.permissionAsked';
   static const int _id = 18;
   static const int _hour = 18;
   final SharedPreferences _prefs;
+  final AnalyticsRepository _analytics;
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
 
@@ -33,8 +36,24 @@ class ReminderRepositoryImpl implements ReminderRepository {
     tzdata.initializeTimeZones();
     await _plugin.initialize(
       settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher_monochrome')),
+      // a tap on the reminder while the app is running (in the background)
+      onDidReceiveNotificationResponse: (_) => _analytics.log(AnalyticsEvent.appOpenSource(reminder: true)),
     );
     _ready = true;
+  }
+
+  @override
+  Future<void> logLaunch() async {
+    if (!_android) {
+      return;
+    }
+    try {
+      await _init();
+      final NotificationAppLaunchDetails? launch = await _plugin.getNotificationAppLaunchDetails();
+      _analytics.log(AnalyticsEvent.appOpenSource(reminder: launch?.didNotificationLaunchApp ?? false));
+    } catch (_) {
+      // measuring must never stop the game
+    }
   }
 
   @override

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/app/ads/domain/ads_repository.dart';
+import '/app/reminder/domain/reminder_repository.dart';
 import '/core/config/app_routes.dart';
 import '/core/config/dependencies_config.dart';
 import '/core/config/firebase_config.dart';
@@ -29,6 +30,8 @@ Future<void> main() async {
   runApp(const TrainSwitcherApp());
   // consent first (UMP), over the home screen; ads load only when it allows them
   getIt<AdsRepository>().initialize();
+  // opened from the daily reminder or not (Analytics app_open_source)
+  getIt<ReminderRepository>().logLaunch();
 }
 
 class TrainSwitcherApp extends StatelessWidget {

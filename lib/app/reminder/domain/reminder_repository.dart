@@ -23,4 +23,8 @@ abstract interface class ReminderRepository {
   /// Plans the next reminder: today at 6 PM when the player has not played today, else tomorrow.
   /// Asks for the notification permission once (Android 13+), after the player's first game.
   Future<Either<Failure, Unit>> plan(ReminderText text, {required bool playedToday, required bool askPermission});
+
+  /// Once per app start: logs `app_open_source` (opened from the reminder or not), and again for every tap on the
+  /// reminder while the app is running. Never fails.
+  Future<void> logLaunch();
 }
