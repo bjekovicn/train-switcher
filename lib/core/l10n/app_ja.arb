@@ -295,5 +295,7 @@
   "dailyChestBonus": "スター+{stars}とゴールドの機関車",
   "stashLabel": "ストック：走行中に使えます",
   "stashEmpty": "ストックは空です。デイリー報酬とミッションでたまります。",
-  "stashUse": "{name}を使う"
+  "stashUse": "{name}を使う",
+  "endGift": "ストックにプレゼント",
+  "endGiftTaken": "ストックに{item}+1"
 }

@@ -4,7 +4,8 @@ enum AdPlace {
   dailyDouble('daily_double'),
   streakSave('streak_save'),
   missionSwap('mission_swap'),
-  shieldStart('shield_start');
+  shieldStart('shield_start'),
+  endGift('end_gift');
 
   const AdPlace(this.key);
 

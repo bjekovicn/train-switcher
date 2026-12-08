@@ -295,5 +295,7 @@
   "dailyChestBonus": "+{stars} estrelas e a locomotiva dourada",
   "stashLabel": "Seu estoque: use durante a viagem",
   "stashEmpty": "Seu estoque está vazio. Recompensas diárias e missões o enchem.",
-  "stashUse": "Usar {name}"
+  "stashUse": "Usar {name}",
+  "endGift": "Presente para o estoque",
+  "endGiftTaken": "+1 {item} no seu estoque"
 }

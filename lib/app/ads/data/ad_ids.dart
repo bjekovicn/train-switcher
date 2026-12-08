@@ -8,6 +8,7 @@ class AdIds {
 
   static const String _rewarded = String.fromEnvironment('ADMOB_REWARDED_ID');
   static const String _interstitial = String.fromEnvironment('ADMOB_INTERSTITIAL_ID');
+  static const String _banner = String.fromEnvironment('ADMOB_BANNER_ID');
 
   // Google's test units (https://developers.google.com/admob/android/test-ads, .../ios/test-ads)
   static String get rewarded => _rewarded.isNotEmpty
@@ -17,4 +18,8 @@ class AdIds {
   static String get interstitial => _interstitial.isNotEmpty
       ? _interstitial
       : (Platform.isIOS ? 'ca-app-pub-3940256099942544/4411468910' : 'ca-app-pub-3940256099942544/1033173712');
+
+  static String get banner => _banner.isNotEmpty
+      ? _banner
+      : (Platform.isIOS ? 'ca-app-pub-3940256099942544/2435281174' : 'ca-app-pub-3940256099942544/9214589741');
 }

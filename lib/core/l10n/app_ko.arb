@@ -295,5 +295,7 @@
   "dailyChestBonus": "별 +{stars}개와 황금 기관차",
   "stashLabel": "보관함: 달리는 중에 사용",
   "stashEmpty": "보관함이 비어 있어요. 일일 보상과 미션으로 채워져요.",
-  "stashUse": "{name} 사용"
+  "stashUse": "{name} 사용",
+  "endGift": "보관함에 선물 받기",
+  "endGiftTaken": "보관함에 {item} +1"
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show Offset, Rect;
 
@@ -52,8 +53,14 @@ class RideCubit extends Cubit<RideState> {
     @factoryParam List<RideBonus>? extra,
   ) : _extra = extra ?? const [],
       super(const RideState()) {
+    _adsChanged = _ads.changes.listen((_) => _updateGiftOffer());
     _start();
   }
+
+  late final StreamSubscription<void> _adsChanged;
+
+  /// "Gift for your stash" was offered this game (logged once).
+  bool _giftOffered = false;
 
   final SoundRepository _sounds;
   final ScoreRepository _scores;
@@ -133,6 +140,7 @@ class RideCubit extends Cubit<RideState> {
     };
     _missionsAt = 0;
     _leaving = false;
+    _giftOffered = false;
     loco = _garage.selected;
     game = RideGame(tutorial: tutorial, bonus: bonus, startKmh: loco.startKmh);
     _analytics.log(
@@ -539,6 +547,46 @@ class RideCubit extends Cubit<RideState> {
     }
   }
 
+  // "Gift for your stash" on the end screen: never after the tutorial game, only with an ad ready and some left today.
+  void _updateGiftOffer() {
+    if (isClosed || !state.over || state.gift != null || _leaving) {
+      return;
+    }
+    final bool on = !game.tutorial && _ads.rewardedReady && _ads.endGiftsLeftToday > 0;
+    if (on && !_giftOffered) {
+      _giftOffered = true;
+      _analytics.log(AnalyticsEvent.rewardOffer(place: AdPlace.endGift.key, ready: true));
+    }
+    if (on != state.giftOffer) {
+      emit(state.copyWith(giftOffer: on));
+    }
+  }
+
+  /// "Gift for your stash": a rewarded ad, then one random stash item (shield, magnet or extra car).
+  Future<void> takeGift() async {
+    if (!state.giftOffer || _leaving) {
+      return;
+    }
+    emit(state.copyWith(giftOffer: false));
+    final bool earned = await _ads.showRewarded(AdPlace.endGift);
+    if (isClosed) {
+      return;
+    }
+    if (!earned) {
+      _updateGiftOffer();
+      return;
+    }
+    final GiftKind kind = await _daily.giftToStash();
+    await _ads.endGiftUsed();
+    if (!isClosed) {
+      emit(state.copyWith(gift: () => kind, giftOffer: false));
+    }
+  }
+
+  /// Revenue of one impression of the banner on the end screen.
+  void bannerPaid(int valueMicros, String currency, String precision) =>
+      _ads.bannerPaid(place: 'ride_end', valueMicros: valueMicros, currency: currency, precision: precision);
+
   /// A tap on the speedometer.
   void boost() {
     if (!state.paused && !state.over && !state.intro) {
@@ -551,6 +599,7 @@ class RideCubit extends Cubit<RideState> {
 
   @override
   Future<void> close() {
+    _adsChanged.cancel();
     _sounds
       ..music(on: false)
       ..hum(on: false)
@@ -617,8 +666,10 @@ class RideCubit extends Cubit<RideState> {
         missionBonus: () => missions.bonus,
         newLocos: fresh,
         rank: RideRank(status: record && _leaderboard.isConfigured ? RankStatus.waiting : RankStatus.none),
+        adBanner: () => game.tutorial ? null : _ads.bannerUnit,
       ),
     );
+    _updateGiftOffer();
     if (!record) {
       return;
     }

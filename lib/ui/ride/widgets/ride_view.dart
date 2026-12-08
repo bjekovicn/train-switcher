@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '/app/ride/domain/ride_config.dart';
 import '/app/ride/domain/ride_event.dart';
+import '/core/ads/ad_banner.dart';
 import '/core/config/app_routes.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/ride/state/ride/ride_cubit.dart';
@@ -11,6 +12,7 @@ import '/ui/ride/state/ride/ride_state.dart';
 import '/ui/ride/state/ride/ride_tip.dart';
 import '/ui/ride/widgets/continue_offer.dart';
 import '/ui/ride/widgets/effect_chips.dart';
+import '/ui/ride/widgets/end_gift_offer.dart';
 import '/ui/ride/widgets/mission_bars.dart';
 import '/ui/ride/widgets/mission_note.dart';
 import '/ui/ride/widgets/record_overlay.dart';
@@ -99,6 +101,10 @@ class _RideViewState extends State<RideView> {
     return state.best > state.score ? '$speed · ${context.l10n.shortOfBest(state.best - state.score)}' : speed;
   }
 
+  /// "Gift for your stash" while it is offered, then the item it gave.
+  EndGiftOffer? _giftAction(RideState state, RideCubit cubit) =>
+      state.giftOffer || state.gift != null ? EndGiftOffer(gift: state.gift, onTake: cubit.takeGift) : null;
+
   @override
   Widget build(BuildContext context) {
     final RideCubit cubit = context.read<RideCubit>();
@@ -111,188 +117,217 @@ class _RideViewState extends State<RideView> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          GameStage(
-            child: GameLoop(
-              repaint: _frame,
-              onTick: cubit.tick,
-              onBackground: cubit.pause,
-              child: BlocBuilder<RideCubit, RideState>(
-                builder: (context, state) => Stack(
-                  children: [
-                    Positioned.fill(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTapDown: (d) => cubit.tapAt(d.localPosition.dx, d.localPosition.dy),
-                        child: RepaintBoundary(
-                          child: CustomPaint(
-                            painter: RidePainter(
-                              game: cubit.game,
-                              colors: context.colors,
-                              locoColors: context.locoColors,
-                              loco: cubit.loco,
-                              smoke: _smoke,
-                              scoreStyle: context.textTheme.titleMedium!,
-                              extraCarText: context.l10n.extraCar,
-                              extraLifeText: context.l10n.extraLife,
-                              trapText: context.l10n.trap,
-                              shieldText: context.l10n.shieldSaved,
-                              now: cubit.game.time,
-                              lastFlip: cubit.lastFlip,
-                              carFlash: cubit.carFlash,
-                              served: cubit.served,
-                              hurtAt: cubit.hurtAt,
-                              repaint: _frame,
+          // the banner of the end screen sits under the stage, never scaled with it and never over a button
+          Column(
+            children: [
+              Expanded(
+                child: GameStage(
+                  child: GameLoop(
+                    repaint: _frame,
+                    onTick: cubit.tick,
+                    onBackground: cubit.pause,
+                    child: BlocBuilder<RideCubit, RideState>(
+                      builder: (context, state) => Stack(
+                        children: [
+                          Positioned.fill(
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTapDown: (d) => cubit.tapAt(d.localPosition.dx, d.localPosition.dy),
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  painter: RidePainter(
+                                    game: cubit.game,
+                                    colors: context.colors,
+                                    locoColors: context.locoColors,
+                                    loco: cubit.loco,
+                                    smoke: _smoke,
+                                    scoreStyle: context.textTheme.titleMedium!,
+                                    extraCarText: context.l10n.extraCar,
+                                    extraLifeText: context.l10n.extraLife,
+                                    trapText: context.l10n.trap,
+                                    shieldText: context.l10n.shieldSaved,
+                                    now: cubit.game.time,
+                                    lastFlip: cubit.lastFlip,
+                                    carFlash: cubit.carFlash,
+                                    served: cubit.served,
+                                    hurtAt: cubit.hurtAt,
+                                    repaint: _frame,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            top: 0,
+                            child: GameHud(
+                              score: state.score,
+                              multiplier: state.multiplier,
+                              comboSeg: state.comboSeg,
+                              comboEvery: cubit.game.cfg.comboEvery,
+                              comboMax: cubit.game.cfg.comboMax,
+                              comboUpId: state.comboUpId,
+                              comboLostId: state.comboLostId,
+                              lives: state.lives,
+                              maxLives: state.maxLives,
+                              level: state.stageIdx + 1,
+                              levels: levels.length,
+                              onPause: cubit.pause,
+                            ),
+                          ),
+                          Positioned(
+                            right: 16,
+                            top: 64,
+                            child: Speedometer(
+                              kmh: state.kmh,
+                              max: cubit.game.cfg.speed.limit.round(),
+                              canBoost: state.canBoost,
+                              onTap: cubit.boost,
+                            ),
+                          ),
+                          Positioned(left: 0, right: 0, top: 74, child: EffectChips(effects: state.effects)),
+                          Positioned(
+                            // next to the stash, never under it
+                            left: state.stash.isEmpty ? 0 : 200,
+                            right: state.stash.isEmpty ? 0 : 120,
+                            bottom: 12,
+                            child: HintLine(text: context.l10n.rideHint, visible: state.showHint),
+                          ),
+                          if (state.stash.isNotEmpty && !state.over && !state.offer)
+                            Positioned(
+                              left: 14,
+                              bottom: 14,
+                              child: StashBar(slots: state.stash, onUse: cubit.useStash),
+                            ),
+                          if (state.missionNote != null && !state.over)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: 108,
+                              child: MissionNote(key: ValueKey(state.missionNoteId), progress: state.missionNote!),
+                            ),
+                          if (state.banner != null || state.bannerCombo > 0)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: 168,
+                              child: BannerPop(
+                                key: ValueKey(state.bannerId),
+                                text: state.bannerCombo > 0
+                                    ? context.l10n.comboBanner(state.bannerCombo)
+                                    : context.l10n.bannerText(state.banner!),
+                              ),
+                            ),
+                          if (state.tip != null)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: 128,
+                              child: TipLine(key: ValueKey(state.tipId), text: _tipText(context, state.tip!)),
+                            ),
+                          if (state.tutorialStep > 0 && !state.paused && !state.over)
+                            Positioned.fill(
+                              child: TutorialLayer(
+                                step: state.tutorialStep,
+                                ring: cubit.tutorialRing(),
+                                finger: cubit.tutorialFinger(),
+                                gift: cubit.tutorialGift(),
+                                onSkip: cubit.skipTutorial,
+                              ),
+                            ),
+                          if (state.offer)
+                            Positioned.fill(
+                              child: ContinueOffer(
+                                time: cubit.continueOffer,
+                                onYes: cubit.acceptContinue,
+                                onNo: cubit.declineContinue,
+                              ),
+                            ),
+                          if (state.over && state.isRecord)
+                            Positioned.fill(
+                              child: RecordOverlay(
+                                score: state.score,
+                                prevBest: state.prevBest,
+                                topKmh: state.maxKmh,
+                                bestStreak: state.bestStreak,
+                                rank: state.rank,
+                                extra: state.missionsAfter.isEmpty
+                                    ? null
+                                    : MissionBars(
+                                        missions: state.missionsAfter,
+                                        before: state.missionsBefore,
+                                        bonus: state.missionBonus,
+                                        row: true,
+                                      ),
+                                action: _giftAction(state, cubit),
+                                onAgain: () => cubit.leave(cubit.restart),
+                                onShare: () => cubit.share(context.l10n.shareText(state.score, state.maxKmh)),
+                                onMenu: () => cubit.leave(Navigator.of(context).pop),
+                              ),
+                            ),
+                          if (state.over && !state.isRecord)
+                            Positioned.fill(
+                              child: GameOverOverlay(
+                                title: context.l10n.outOfLivesTitle,
+                                text: _lossText(context, state.loss),
+                                score: state.score,
+                                countLabel: context.l10n.statJunctions,
+                                count: state.junctions,
+                                best: state.best,
+                                isRecord: state.isRecord,
+                                note: _overNote(context, state),
+                                extra: state.missionsAfter.isEmpty
+                                    ? null
+                                    : MissionBars(
+                                        missions: state.missionsAfter,
+                                        before: state.missionsBefore,
+                                        bonus: state.missionBonus,
+                                        row: true,
+                                      ),
+                                action: _giftAction(state, cubit),
+                                onAgain: () => cubit.leave(cubit.restart),
+                                onMenu: () => cubit.leave(Navigator.of(context).pop),
+                              ),
+                            ),
+                          if (state.over && state.newLocos.isNotEmpty)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: 8,
+                              child: NewLocoCard(
+                                locos: state.newLocos,
+                                onSee: () =>
+                                    Navigator.of(context).pushNamed(AppRoutes.garage, arguments: state.newLocos.first),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              BlocSelector<RideCubit, RideState, String?>(
+                selector: (s) => s.over ? s.adBanner : null,
+                builder: (context, unit) => unit == null
+                    ? const SizedBox.shrink()
+                    : ColoredBox(
+                        color: context.colors.background,
+                        child: SafeArea(
+                          top: false,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 8, bottom: 4),
+                            child: AdBanner(
+                              key: ValueKey(unit),
+                              unitId: unit,
+                              adaptive: false,
+                              onPaid: cubit.bannerPaid,
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 0,
-                      child: GameHud(
-                        score: state.score,
-                        multiplier: state.multiplier,
-                        comboSeg: state.comboSeg,
-                        comboEvery: cubit.game.cfg.comboEvery,
-                        comboMax: cubit.game.cfg.comboMax,
-                        comboUpId: state.comboUpId,
-                        comboLostId: state.comboLostId,
-                        lives: state.lives,
-                        maxLives: state.maxLives,
-                        level: state.stageIdx + 1,
-                        levels: levels.length,
-                        onPause: cubit.pause,
-                      ),
-                    ),
-                    Positioned(
-                      right: 16,
-                      top: 64,
-                      child: Speedometer(
-                        kmh: state.kmh,
-                        max: cubit.game.cfg.speed.limit.round(),
-                        canBoost: state.canBoost,
-                        onTap: cubit.boost,
-                      ),
-                    ),
-                    Positioned(left: 0, right: 0, top: 74, child: EffectChips(effects: state.effects)),
-                    Positioned(
-                      // next to the stash, never under it
-                      left: state.stash.isEmpty ? 0 : 200,
-                      right: state.stash.isEmpty ? 0 : 120,
-                      bottom: 12,
-                      child: HintLine(text: context.l10n.rideHint, visible: state.showHint),
-                    ),
-                    if (state.stash.isNotEmpty && !state.over && !state.offer)
-                      Positioned(
-                        left: 14,
-                        bottom: 14,
-                        child: StashBar(slots: state.stash, onUse: cubit.useStash),
-                      ),
-                    if (state.missionNote != null && !state.over)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        top: 108,
-                        child: MissionNote(key: ValueKey(state.missionNoteId), progress: state.missionNote!),
-                      ),
-                    if (state.banner != null || state.bannerCombo > 0)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        top: 168,
-                        child: BannerPop(
-                          key: ValueKey(state.bannerId),
-                          text: state.bannerCombo > 0
-                              ? context.l10n.comboBanner(state.bannerCombo)
-                              : context.l10n.bannerText(state.banner!),
-                        ),
-                      ),
-                    if (state.tip != null)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        top: 128,
-                        child: TipLine(key: ValueKey(state.tipId), text: _tipText(context, state.tip!)),
-                      ),
-                    if (state.tutorialStep > 0 && !state.paused && !state.over)
-                      Positioned.fill(
-                        child: TutorialLayer(
-                          step: state.tutorialStep,
-                          ring: cubit.tutorialRing(),
-                          finger: cubit.tutorialFinger(),
-                          gift: cubit.tutorialGift(),
-                          onSkip: cubit.skipTutorial,
-                        ),
-                      ),
-                    if (state.offer)
-                      Positioned.fill(
-                        child: ContinueOffer(
-                          time: cubit.continueOffer,
-                          onYes: cubit.acceptContinue,
-                          onNo: cubit.declineContinue,
-                        ),
-                      ),
-                    if (state.over && state.isRecord)
-                      Positioned.fill(
-                        child: RecordOverlay(
-                          score: state.score,
-                          prevBest: state.prevBest,
-                          topKmh: state.maxKmh,
-                          bestStreak: state.bestStreak,
-                          rank: state.rank,
-                          extra: state.missionsAfter.isEmpty
-                              ? null
-                              : MissionBars(
-                                  missions: state.missionsAfter,
-                                  before: state.missionsBefore,
-                                  bonus: state.missionBonus,
-                                  row: true,
-                                ),
-                          onAgain: () => cubit.leave(cubit.restart),
-                          onShare: () => cubit.share(context.l10n.shareText(state.score, state.maxKmh)),
-                          onMenu: () => cubit.leave(Navigator.of(context).pop),
-                        ),
-                      ),
-                    if (state.over && !state.isRecord)
-                      Positioned.fill(
-                        child: GameOverOverlay(
-                          title: context.l10n.outOfLivesTitle,
-                          text: _lossText(context, state.loss),
-                          score: state.score,
-                          countLabel: context.l10n.statJunctions,
-                          count: state.junctions,
-                          best: state.best,
-                          isRecord: state.isRecord,
-                          note: _overNote(context, state),
-                          extra: state.missionsAfter.isEmpty
-                              ? null
-                              : MissionBars(
-                                  missions: state.missionsAfter,
-                                  before: state.missionsBefore,
-                                  bonus: state.missionBonus,
-                                  row: true,
-                                ),
-                          onAgain: () => cubit.leave(cubit.restart),
-                          onMenu: () => cubit.leave(Navigator.of(context).pop),
-                        ),
-                      ),
-                    if (state.over && state.newLocos.isNotEmpty)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        top: 8,
-                        child: NewLocoCard(
-                          locos: state.newLocos,
-                          onSee: () =>
-                              Navigator.of(context).pushNamed(AppRoutes.garage, arguments: state.newLocos.first),
-                        ),
-                      ),
-                  ],
-                ),
               ),
-            ),
+            ],
           ),
           BlocBuilder<RideCubit, RideState>(
             buildWhen: (a, b) =>

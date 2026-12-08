@@ -295,5 +295,7 @@
   "dailyChestBonus": "+{stars} Sterne und die goldene Lok",
   "stashLabel": "Dein Vorrat: Setz ihn während der Fahrt ein",
   "stashEmpty": "Dein Vorrat ist leer. Tagesbelohnungen und Aufgaben füllen ihn.",
-  "stashUse": "{name} einsetzen"
+  "stashUse": "{name} einsetzen",
+  "endGift": "Geschenk für den Vorrat",
+  "endGiftTaken": "+1 {item} im Vorrat"
 }

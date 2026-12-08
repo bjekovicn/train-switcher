@@ -295,5 +295,7 @@
   "dailyChestBonus": "+{stars} zvezdica i zlatna lokomotiva",
   "stashLabel": "Zaliha: koristi je tokom vožnje",
   "stashEmpty": "Zaliha je prazna. Pune je dnevne nagrade i zadaci.",
-  "stashUse": "Iskoristi: {name}"
+  "stashUse": "Iskoristi: {name}",
+  "endGift": "Poklon u zalihu",
+  "endGiftTaken": "+1 {item} u zalihi"
 }

@@ -4,15 +4,18 @@ import '/core/extensions/context_extensions.dart';
 
 /// A choice that plays a rewarded ad: green, with a play mark, so it never looks like the main action.
 class AdButton extends StatelessWidget {
-  const AdButton({required this.label, required this.onPressed, super.key});
+  const AdButton({required this.label, required this.onPressed, this.height = 56, super.key});
 
   final String label;
   final VoidCallback onPressed;
 
+  /// 56 in dialogs; smaller on the crowded end screen.
+  final double height;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 56,
+      height: height,
       width: double.infinity,
       child: Material(
         color: context.colors.success,

@@ -295,5 +295,7 @@
   "dailyChestBonus": "+{stars} 颗星和金色机车",
   "stashLabel": "储备：行驶中使用",
   "stashEmpty": "储备是空的。每日奖励和任务会把它装满。",
-  "stashUse": "使用{name}"
+  "stashUse": "使用{name}",
+  "endGift": "储备礼物",
+  "endGiftTaken": "储备 +1 {item}"
 }

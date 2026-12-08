@@ -295,5 +295,7 @@
   "dailyChestBonus": "+{stars} yıldız ve altın lokomotif",
   "stashLabel": "Deponu yolculuk sırasında kullan",
   "stashEmpty": "Depon boş. Günlük ödüller ve görevler onu doldurur.",
-  "stashUse": "{name} kullan"
+  "stashUse": "{name} kullan",
+  "endGift": "Depona hediye",
+  "endGiftTaken": "Deponda +1 {item}"
 }

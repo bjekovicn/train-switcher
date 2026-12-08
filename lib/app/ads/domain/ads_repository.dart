@@ -5,7 +5,8 @@ import '/core/error_handling/failure.dart';
 
 /// AdMob from version 1.1 (Nick, 3.12.): rewarded ads only when the player picks one (continue with
 /// 1 life, double the daily reward, start with a shield) and a full-screen ad between games now and then.
-/// Never during a ride, never in the tutorial, no banners.
+/// Never during a ride, never in the tutorial. From 8.12. also a banner on home and the end screen and a "gift for your
+/// stash" rewarded ad on the end screen (Nick).
 abstract interface class AdsRepository {
   /// Asks for consent (UMP) on every launch, then starts the Mobile Ads SDK when consent allows ads.
   Future<Either<Failure, Unit>> initialize();
@@ -36,6 +37,23 @@ abstract interface class AdsRepository {
   int get shieldsLeftToday;
 
   Future<void> shieldUsed();
+
+  /// "Gift for your stash" rewarded ads left today on the end screen.
+  int get endGiftsLeftToday;
+
+  Future<void> endGiftUsed();
+
+  /// The banner ad unit to show on home and the end screen, or null when there are no banners (no consent, no SDK,
+  /// or switched off in Remote Config).
+  String? get bannerUnit;
+
+  /// Revenue of one banner impression at [place] (`home`, `ride_end`), for Analytics.
+  void bannerPaid({
+    required String place,
+    required int valueMicros,
+    required String currency,
+    required String precision,
+  });
 
   /// The settings screen shows "Ad privacy" (EEA/UK).
   bool get privacyOptionsRequired;

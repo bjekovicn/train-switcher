@@ -19,6 +19,7 @@ class RecordOverlay extends StatefulWidget {
     required this.onShare,
     required this.onMenu,
     this.extra,
+    this.action,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class RecordOverlay extends StatefulWidget {
 
   /// Under the leaderboard place (today's missions).
   final Widget? extra;
+
+  /// Just above the buttons (the ride's "Gift for your stash").
+  final Widget? action;
 
   @override
   State<RecordOverlay> createState() => _RecordOverlayState();
@@ -100,6 +104,7 @@ class _RecordOverlayState extends State<RecordOverlay> {
                 RankLine(rank: widget.rank),
                 if (widget.extra != null) ...[const SizedBox(height: 10), widget.extra!],
                 const Spacer(),
+                if (widget.action != null) ...[widget.action!, const SizedBox(height: 8)],
                 Row(
                   children: [
                     Expanded(
