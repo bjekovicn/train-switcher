@@ -71,17 +71,28 @@ class RideConfig {
       base: 50,
       limit: 400,
       stages: [
-        SpeedStage(upTo: 200, step: 5),
-        SpeedStage(upTo: 300, step: 3),
-        SpeedStage(upTo: 350, step: 2),
-        SpeedStage(upTo: 400, step: 1),
+        SpeedStage(upTo: 150, step: 4),
+        SpeedStage(upTo: 200, step: 2.5),
+        SpeedStage(upTo: 250, step: 1.6),
+        SpeedStage(upTo: 300, step: 1.1),
+        SpeedStage(upTo: 350, step: 0.75),
+        SpeedStage(upTo: 400, step: 0.5),
       ],
     ),
     this.tapStep = 10,
     this.tapMax = 100,
     this.speedHeadroom = 30,
-    this.pxBase = 78,
-    this.pxPerKmh = 0.875,
+    this.scale = const SpeedScale([
+      (0, 90),
+      (50, 140),
+      (100, 190),
+      (150, 251),
+      (200, 329),
+      (250, 404),
+      (300, 478),
+      (350, 553),
+      (400, 629),
+    ]),
     this.gapTime = const DifficultyCurve(base: 1.6, step: -0.02, limit: 0.3),
     this.react = const DifficultyCurve(base: 1.7, step: -0.012, limit: 1.0),
     this.tapLead = 0.15,
@@ -110,7 +121,7 @@ class RideConfig {
     this.fullLifePoints = 50,
     this.rocketSpeedMul = 3,
     this.rocketDuration = 5,
-    this.rocketMaxSpeed = 750,
+    this.rocketMaxSpeed = 950,
     this.shieldDuration = 8,
     this.slowSpeedMul = 0.5,
     this.slowDuration = 8,
@@ -167,7 +178,8 @@ class RideConfig {
   final double barrierAt;
 
   /// Speed in km/h on the speedometer: it starts at 50 and climbs per junction up to 400, ever slower the faster it is
-  /// (5 km/h per junction up to 200, then 3 up to 300, 2 up to 350 and 1 up to 400).
+  /// (Nick, 9.12.: 4 km/h per junction up to 150, 2.5 up to 200, 1.6 up to 250, 1.1 up to 300, 0.75 up to 350 and 0.5
+  /// up to 400; about 280 junctions to 400 after taps to 100).
   final SpeedCurve speed;
 
   /// Every tap on the speedometer adds [tapStep] km/h, up to [tapMax].
@@ -178,9 +190,9 @@ class RideConfig {
   /// goes faster than the junction ahead was built for, so a tap never takes time away.
   final double speedHeadroom;
 
-  /// On the track: px/s = [pxBase] + [pxPerKmh] × km/h (50 km/h = 122 px/s, 200 km/h is fast, 400 km/h very fast).
-  final double pxBase;
-  final double pxPerKmh;
+  /// px/s on the track for a km/h value (Nick, 9.12.): against the old straight line 78 + 0.875 × km/h it is
+  /// 15% faster at 50 and 100 km/h, 20% at 150, 30% at 200 and 47% at 400 (629 px/s).
+  final SpeedScale scale;
 
   /// Difficulty grows with the junction number.
   final DifficultyCurve gapTime;

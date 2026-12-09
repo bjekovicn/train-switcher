@@ -14,7 +14,7 @@ abstract final class AchievementIds {
     RideAchievement.mole: 'CgkIpP_Bq4MCEAIQEw',
     RideAchievement.giftHunter: 'CgkIpP_Bq4MCEAIQDQ',
     RideAchievement.notFooled: 'CgkIpP_Bq4MCEAIQCw',
-    RideAchievement.passengers1000: 'CgkIpP_Bq4MCEAIQBA',
+    RideAchievement.passengers5000: 'CgkIpP_Bq4MCEAIQBA',
     RideAchievement.nationalLine: 'CgkIpP_Bq4MCEAIQEA',
     RideAchievement.fourDigits: 'CgkIpP_Bq4MCEAIQDw',
     RideAchievement.bigLeague: 'CgkIpP_Bq4MCEAIQAw',
