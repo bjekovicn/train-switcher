@@ -127,6 +127,9 @@ class RideCubit extends Cubit<RideState> {
 
   /// Game time of the next horn (every 18–35 s of play).
   double _hornAt = 0;
+
+  /// Game time of the electric locomotive's next "bzzz bzz" from the overhead line (every 9–20 s of play).
+  double _zapAt = 0;
   final math.Random _rnd = math.Random();
 
   void _start() {
@@ -168,6 +171,7 @@ class RideCubit extends Cubit<RideState> {
     _fxLeft.clear();
     _overAt = -1;
     _hornAt = 8 + _rnd.nextDouble() * 10;
+    _zapAt = 4 + _rnd.nextDouble() * 6;
     emit(
       RideState(
         lives: game.lives,
@@ -396,6 +400,10 @@ class RideCubit extends Cubit<RideState> {
     if (!game.over && game.time >= _hornAt) {
       _sounds.play(loco.horn);
       _hornAt = game.time + 18 + _rnd.nextDouble() * 17;
+    }
+    if (!game.over && loco == Locomotive.electric && game.time >= _zapAt) {
+      _sounds.play(GameSound.zap);
+      _zapAt = game.time + 9 + _rnd.nextDouble() * 11;
     }
     final double? at = _announceAt;
     if (!game.over && at != null && game.time >= at) {

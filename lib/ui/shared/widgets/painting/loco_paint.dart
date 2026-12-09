@@ -92,15 +92,16 @@ void paintLocoShadow(
     ..restore();
 }
 
-/// The thin trim a passenger car gets in the locomotive's style (null = none).
-Color? locoTrim(LocoColors c, Locomotive id) => switch (id) {
+/// The thin trim passenger car [car] (0 = right behind the locomotive) gets in the locomotive's style (null = none).
+/// Soko's cars go red, blue, white like the flag.
+Color? locoTrim(LocoColors c, Locomotive id, int car) => switch (id) {
   Locomotive.classic => null,
   Locomotive.steam || Locomotive.usa => c.steelDark,
   Locomotive.diesel => c.dieselCab,
   Locomotive.electric => c.electricTrim,
   Locomotive.night => c.nightGold,
   Locomotive.gold => c.goldTrim,
-  Locomotive.soko => c.sokoBlue,
+  Locomotive.soko => [c.sokoRed, c.sokoBlue, c.sokoWhite][car % 3],
   Locomotive.streamliner => c.streamlinerBlue,
   Locomotive.swiss => c.swissRed,
   Locomotive.austrian => c.austrianGrey,
@@ -114,6 +115,9 @@ Color? locoTrim(LocoColors c, Locomotive id) => switch (id) {
   Locomotive.korea => c.koreaBlue,
   Locomotive.spain => c.spainRed,
 };
+
+/// Soko's flag borders are wide, so each colour shows on any car.
+bool locoBoldTrim(Locomotive id) => id == Locomotive.soko;
 
 class _Loco {
   _Loco(this.s, this.colors, this.c, this.l, this.w) : hl = l / 2, hw = w / 2;

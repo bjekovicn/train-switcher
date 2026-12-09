@@ -69,8 +69,10 @@ class LocoViewPainter extends CustomPainter {
     }
     // the whole train is centred
     canvas.translate(cars * _sp / 2, 0);
-    final List<Color> cols = [colors.trainRed, colors.trainBlue, colors.trainGreen];
-    final Color? trim = locoTrim(locoColors, loco);
+    // Soko's red, blue, white borders go on cars of other colours, so each one shows
+    final List<Color> cols = loco == Locomotive.soko
+        ? [colors.trainBlue, colors.trainGreen, colors.trainRed]
+        : [colors.trainRed, colors.trainBlue, colors.trainGreen];
     for (int i = cars; i >= 1; i--) {
       final double x = -i * _sp;
       canvas.drawRect(Rect.fromLTWH(x + _l / 2 - 1, -1.5, _sp - _l + 2, 3), PaintKit.fill(colors.couplerSteel));
@@ -82,7 +84,8 @@ class LocoViewPainter extends CustomPainter {
         CarKind.passenger,
         length: _l,
         width: _w,
-        trim: trim,
+        trim: locoTrim(locoColors, loco, i - 1),
+        boldTrim: locoBoldTrim(loco),
       );
     }
     if (loco == Locomotive.classic) {

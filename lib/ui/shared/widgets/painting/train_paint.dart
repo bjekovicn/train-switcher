@@ -29,6 +29,7 @@ void paintCar(
   double flash = 0,
   Color? stripe,
   Color? trim,
+  bool boldTrim = false,
 }) {
   final double hl = length / 2;
   final double hw = width / 2;
@@ -161,7 +162,18 @@ void paintCar(
       );
     }
     // a thin trim in the style of the garage locomotive; the car keeps its passenger colour
-    if (trim != null && !PaintKit.isDark(base)) {
+    if (trim != null && boldTrim) {
+      // a wide border with a dark seam inside, so it shows even on a car of its own colour
+      canvas
+        ..drawRRect(
+          PaintKit.rr(-hl + 1.3, -hw + 1.3, length - 2.6, width - 2.6, r - 1),
+          PaintKit.stroke(trim, 2.6, alpha),
+        )
+        ..drawRRect(
+          PaintKit.rr(-hl + 3, -hw + 3, length - 6, width - 6, r - 2.5),
+          PaintKit.stroke(colors.shade, 0.8, 0.45 * alpha),
+        );
+    } else if (trim != null && !PaintKit.isDark(base)) {
       canvas.drawRRect(
         PaintKit.rr(-hl + 0.7, -hw + 0.7, length - 1.4, width - 1.4, r - 0.5),
         PaintKit.stroke(trim, 1.4, alpha),
