@@ -26,8 +26,8 @@ class ScoreRepositoryImpl implements ScoreRepository {
       }
       await _prefs.setInt(_key(mode), score);
       return right(true);
-    } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.storage));
+    } catch (e, st) {
+      return left(FailureMapper.fromException(e, stack: st, where: 'scores.submit', fallback: FailureType.storage));
     }
   }
 }

@@ -136,6 +136,7 @@ class RideConfig {
     this.tunnelExitLead = 0.15,
     this.tunnelReactMul = 0.95,
     this.tunnelSignGap = 30,
+    this.tunnelMinTime = 1.5,
     this.riverChance = 0.25,
     this.drawbridgesFrom = 20,
     this.drawbridgeChance = 0.45,
@@ -284,6 +285,10 @@ class RideConfig {
 
   /// The sign stands at least this far after the tunnel exit.
   final double tunnelSignGap;
+
+  /// A tunnel is always at least this many seconds of darkness at the speed it was built for. Without it a tunnel
+  /// at high speed shrank to a 40-unit stub and its darkness only flashed over the screen for a split second.
+  final double tunnelMinTime;
 
   /// Bridges. A river sometimes crosses the plain line before a junction ([riverChance], looks
   /// only). From [drawbridgesFrom], some roadworks are a drawbridge instead ([drawbridgeChance]): a

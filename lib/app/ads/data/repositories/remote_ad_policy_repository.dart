@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
-import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
 import '/app/ads/domain/ad_policy.dart';
 import '/app/ads/domain/ad_policy_repository.dart';
 import '/core/config/app_behavior_config.dart';
+import '/core/diagnostics/diagnostics.dart';
 
 /// Ad and reminder timing from Firebase Remote Config (Nick, 7.12.), for A/B tests. The defaults are [AppBehaviorConfig]; a value
 /// outside its range (a mistake in the console) is moved to the nearest end.
@@ -90,11 +90,11 @@ class RemoteAdPolicyRepository implements AdPolicyRepository {
       _policy = _build((key) => rc.getInt(key));
       unawaited(
         rc.fetch().catchError((Object e) {
-          debugPrint('Remote Config fetch: $e');
+          Diagnostics.log('remote config', 'fetch: $e');
         }),
       );
-    } catch (e) {
-      debugPrint('Remote Config: $e');
+    } catch (e, st) {
+      Diagnostics.report(e, st, reason: 'caught: remote config');
     }
   }
 }

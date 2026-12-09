@@ -103,8 +103,8 @@ class AdsRepositoryImpl implements AdsRepository {
       _loadInterstitial();
       _changes.add(null);
       return right(unit);
-    } catch (e) {
-      return left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return left(FailureMapper.fromException(e, stack: st, where: 'ads.initialize'));
     }
   }
 
@@ -335,8 +335,8 @@ class AdsRepositoryImpl implements AdsRepository {
       await ConsentForm.showPrivacyOptionsForm((_) => closed.isCompleted ? null : closed.complete());
       await closed.future;
       return right(unit);
-    } catch (e) {
-      return left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return left(FailureMapper.fromException(e, stack: st, where: 'ads.showPrivacyOptions'));
     }
   }
 }

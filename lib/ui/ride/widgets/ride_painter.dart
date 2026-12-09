@@ -856,7 +856,13 @@ class RidePainter extends CustomPainter {
     if (t == null) {
       return;
     }
-    final double a = [1.0, (game.headX - t.$1 + 10) / 50, (t.$2 + 40 - game.headX) / 50].reduce(math.min).clamp(0, 1);
+    // it gets dark and light again over a fifth of a second at any speed (at least 50 units)
+    final double fade = math.max(50, game.speed * 0.2);
+    final double a = [
+      1.0,
+      (game.headX - t.$1 + 10) / fade,
+      (t.$2 + 40 - game.headX) / fade,
+    ].reduce(math.min).clamp(0, 1);
     final Offset c = Offset(game.headX - camX + 40, cfg.trackY);
     final double r = cfg.tunnelLight + 30;
     final Paint p = Paint()

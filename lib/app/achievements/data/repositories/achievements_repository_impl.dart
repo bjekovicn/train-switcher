@@ -14,6 +14,7 @@ import '/app/ride/domain/ride_summary.dart';
 import '/app/stats/domain/player_stats.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
+import '/core/diagnostics/diagnostics.dart';
 
 @LazySingleton(as: AchievementsRepository)
 class AchievementsRepositoryImpl implements AchievementsRepository {
@@ -60,7 +61,7 @@ class AchievementsRepositoryImpl implements AchievementsRepository {
         }
         await _prefs.setInt('$_prefix${a.name}.sent.$id', now);
       } catch (e) {
-        debugPrint('Achievement ${a.name} not sent: $e');
+        Diagnostics.log('achievements', '${a.name} not sent: $e');
       }
     }
     return unlocked;
@@ -77,8 +78,10 @@ class AchievementsRepositoryImpl implements AchievementsRepository {
       }
       await GamesServices.showAchievements();
       return right(unit);
-    } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.serviceUnavailable));
+    } catch (e, st) {
+      return left(
+        FailureMapper.fromException(e, stack: st, where: 'achievements.show', fallback: FailureType.serviceUnavailable),
+      );
     }
   }
 }

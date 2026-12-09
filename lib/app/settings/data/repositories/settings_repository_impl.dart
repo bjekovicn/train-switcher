@@ -62,8 +62,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
     try {
       await write();
       return right(unit);
-    } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.storage));
+    } catch (e, st) {
+      return left(FailureMapper.fromException(e, stack: st, where: 'settings._save', fallback: FailureType.storage));
     }
   }
 }

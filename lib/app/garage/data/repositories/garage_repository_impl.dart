@@ -6,6 +6,7 @@ import '/app/garage/domain/garage_repository.dart';
 import '/app/garage/domain/locomotive.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
+import '/core/diagnostics/diagnostics.dart';
 
 @LazySingleton(as: GarageRepository)
 class GarageRepositoryImpl implements GarageRepository {
@@ -47,8 +48,8 @@ class GarageRepositoryImpl implements GarageRepository {
     try {
       await _prefs.setString(_selected, loco.name);
       return right(unit);
-    } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.storage));
+    } catch (e, st) {
+      return left(FailureMapper.fromException(e, stack: st, where: 'garage.select', fallback: FailureType.storage));
     }
   }
 
@@ -64,8 +65,9 @@ class GarageRepositoryImpl implements GarageRepository {
         _write(_owned, {...have, ...fresh}),
         _write(_unseen, {...unseen, ...fresh}),
       ]);
-    } catch (_) {
+    } catch (e, st) {
       // Not saved: the same milestone unlocks it again after the next game.
+      Diagnostics.report(e, st, reason: 'caught: garage.unlock (storage)');
     }
     return fresh;
   }
@@ -76,8 +78,9 @@ class GarageRepositoryImpl implements GarageRepository {
     if (u.remove(loco)) {
       try {
         await _write(_unseen, u);
-      } catch (_) {
+      } catch (e, st) {
         // Only the dot stays.
+        Diagnostics.report(e, st, reason: 'caught: garage.seen (storage)');
       }
     }
   }

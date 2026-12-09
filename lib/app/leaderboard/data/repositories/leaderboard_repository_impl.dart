@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:fpdart/fpdart.dart';
@@ -16,6 +14,7 @@ import '/app/garage/domain/locomotive.dart';
 import '/app/leaderboard/domain/leaderboard_entry.dart';
 import '/app/leaderboard/domain/leaderboard_repository.dart';
 import '/app/leaderboard/domain/leaderboard_top.dart';
+import '/core/diagnostics/diagnostics.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
 
@@ -48,8 +47,7 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
   /// Only a real connection problem is reported as "no internet". Any other error (the games service
   /// refusing the app, for example a signing key that is not registered) is "service unavailable", and
   /// its details are logged, so a wrong setup never looks like a missing connection.
-  Failure _failureOf(Object e) {
-    debugPrint('Leaderboard error: $e');
+  Failure _failureOf(Object e, StackTrace stack, String where) {
     final String text = e.toString().toLowerCase();
     final bool offline =
         e is SocketException ||
@@ -60,11 +58,11 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
         text.contains('timed out');
     final FailureType type = offline ? FailureType.network : FailureType.serviceUnavailable;
     // Play Games' error code (for example "26502: ...") goes to Crashlytics, so a setup problem on a
-    // player's phone can be read in the Firebase console.
-    if (!offline && Firebase.apps.isNotEmpty) {
-      unawaited(FirebaseCrashlytics.instance.recordError(e, null, reason: 'leaderboard'));
+    // player's phone can be read in the Firebase console; offline is only a breadcrumb.
+    if (!offline) {
+      unawaited(Diagnostics.report(e, stack, reason: 'leaderboard: $where'));
     }
-    return FailureMapper.fromException(e, fallback: type);
+    return FailureMapper.fromException(e, stack: stack, where: 'leaderboard.$where', fallback: type);
   }
 
   @override
@@ -93,20 +91,20 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
       if (!await _signedIn()) {
         return left(const Failure(FailureType.notSignedIn));
       }
-    } catch (e) {
-      return left(_failureOf(e));
+    } catch (e, st) {
+      return left(_failureOf(e, st, 'signIn'));
     }
     // Neither of these may keep the leaderboard from loading: without the ID the player's row is still
     // found by [_me], and an unsent score stays pending for the next try.
     try {
       _playerId = await _currentPlayerId().timeout(_timeout);
     } catch (e) {
-      debugPrint('Leaderboard player ID: $e');
+      Diagnostics.log('leaderboard', 'player ID: $e');
     }
     try {
       await _sendPending().timeout(_timeout);
     } catch (e) {
-      debugPrint('Leaderboard pending score: $e');
+      Diagnostics.log('leaderboard', 'pending score: $e');
     }
     return right(unit);
   }
@@ -138,8 +136,8 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
         for (final LeaderboardEntry e in entries) me != null && e.rank == me.rank && e.score == me.score ? me : e,
       ];
       return right(_kept(LeaderboardTop(entries: marked, me: me)));
-    } catch (e) {
-      return left(_failureOf(e));
+    } catch (e, st) {
+      return left(_failureOf(e, st, 'top'));
     }
   }
 
@@ -189,7 +187,7 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
       ).timeout(_timeout);
       return r == null || r.rawScore <= 0 ? null : _entry(r, isMe: true);
     } catch (e) {
-      debugPrint('Leaderboard own score: $e');
+      Diagnostics.log('leaderboard', 'own score: $e');
       return null;
     }
   }
@@ -228,8 +226,8 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
       }
       await _sendPending().timeout(_timeout);
       return right(unit);
-    } catch (e) {
-      return left(_failureOf(e));
+    } catch (e, st) {
+      return left(_failureOf(e, st, 'submit'));
     }
   }
 

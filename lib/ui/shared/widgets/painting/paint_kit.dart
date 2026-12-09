@@ -46,7 +46,8 @@ abstract final class PaintKit {
     return p;
   }
 
-  /// Sleepers every [step] along a polyline.
+  /// Sleepers every [step] along a polyline, drawn as one path: one draw call instead of five canvas calls per
+  /// sleeper (a ride screen has about 200 of them, which made them most of the work of every frame).
   static void sleepers(
     Canvas canvas,
     List<Offset> pts,
@@ -56,24 +57,26 @@ abstract final class PaintKit {
     double step, [
     double start = 0,
   ]) {
+    final Path path = Path();
     double acc = start;
     for (int i = 1; i < pts.length; i++) {
       final Offset a = pts[i - 1];
       final Offset b = pts[i];
       final double l = (b - a).distance;
-      final double ang = math.atan2(b.dy - a.dy, b.dx - a.dx);
+      if (l == 0) {
+        continue;
+      }
+      // along the track (u) and across it (v), scaled to half the sleeper's width and length
+      final Offset u = (b - a) / l * (width / 2);
+      final Offset v = Offset(-u.dy, u.dx) / (width / 2) * half;
       while (acc < l) {
         final Offset c = Offset.lerp(a, b, acc / l)!;
-        canvas
-          ..save()
-          ..translate(c.dx, c.dy)
-          ..rotate(ang)
-          ..drawRect(Rect.fromLTWH(-width / 2, -half, width, half * 2), paint)
-          ..restore();
+        path.addPolygon([c - u - v, c + u - v, c + u + v, c - u + v], true);
         acc += step;
       }
       acc -= l;
     }
+    canvas.drawPath(path, paint);
   }
 
   /// Two rails, inactive ones dim.

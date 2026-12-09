@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '/app/sharing/domain/sharing_repository.dart';
+import '/core/diagnostics/diagnostics.dart';
 
 @LazySingleton(as: SharingRepository)
 class SharingRepositoryImpl implements SharingRepository {
@@ -17,8 +18,9 @@ class SharingRepositoryImpl implements SharingRepository {
   Future<void> share(String text) async {
     try {
       await SharePlus.instance.share(ShareParams(text: text));
-    } catch (_) {
+    } catch (e) {
       // nothing to do when the phone has no share sheet
+      Diagnostics.log('sharing', 'share: $e');
     }
   }
 
@@ -34,8 +36,9 @@ class SharingRepositoryImpl implements SharingRepository {
         await _prefs.setInt(_askedKey, DateTime.now().millisecondsSinceEpoch);
         await review.requestReview();
       }
-    } catch (_) {
+    } catch (e) {
       // the rating window is optional
+      Diagnostics.log('sharing', 'review: $e');
     }
   }
 }

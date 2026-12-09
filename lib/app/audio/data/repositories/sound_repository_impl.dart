@@ -2,8 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:injectable/injectable.dart';
@@ -12,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import '/app/audio/data/sources/sound_synth.dart';
 import '/app/audio/domain/game_sound.dart';
 import '/app/audio/domain/sound_repository.dart';
+import '/core/diagnostics/diagnostics.dart';
 
 /// Every sound is synthesized once at start and kept in two players, so the same sound can
 /// overlap itself (two quick lever taps).
@@ -172,27 +171,12 @@ class SoundRepositoryImpl implements SoundRepository {
     return p;
   }
 
-  static bool get _crashlytics => !kIsWeb && Firebase.apps.isNotEmpty;
-
   /// A breadcrumb in the next Crashlytics report.
-  static void _log(String message) {
-    if (_crashlytics) {
-      unawaited(FirebaseCrashlytics.instance.log('audio: $message').catchError((Object _) {}));
-    } else {
-      debugPrint('audio: $message');
-    }
-  }
+  static void _log(String message) => Diagnostics.log('audio', message);
 
   /// A non-fatal in Crashlytics; the game goes on without that sound.
-  static void _report(Object e, StackTrace? st, String where) {
-    if (_crashlytics) {
-      unawaited(
-        FirebaseCrashlytics.instance.recordError(e, st, reason: 'audio: $where').catchError((Object _) {}),
-      );
-    } else {
-      debugPrint('audio error ($where): $e');
-    }
-  }
+  static void _report(Object e, StackTrace? st, String where) =>
+      unawaited(Diagnostics.report(e, st, reason: 'audio: $where'));
 
   Future<String> _write(Directory dir, String name, Uint8List wav) async {
     final File f = File('${dir.path}/ts_$name.wav');
@@ -223,8 +207,9 @@ class SoundRepositoryImpl implements SoundRepository {
       await tts.setVolume(0.85);
       await tts.stop();
       await tts.speak(text);
-    } catch (_) {
+    } catch (e) {
       // No voice: the chime alone is fine.
+      _log('announcement: $e');
     }
   }
 

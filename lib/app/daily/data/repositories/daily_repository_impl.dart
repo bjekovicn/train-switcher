@@ -90,8 +90,8 @@ class DailyRepositoryImpl implements DailyRepository {
     try {
       await Future.wait([_prefs.setInt(_lastClaim, _today - 1), _prefs.setInt(_savedOn, _today)]);
       return right(unit);
-    } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.storage));
+    } catch (e, st) {
+      return left(FailureMapper.fromException(e, stack: st, where: 'daily.saveStreak', fallback: FailureType.storage));
     }
   }
 
@@ -116,8 +116,8 @@ class DailyRepositoryImpl implements DailyRepository {
         ],
       ]);
       return right(unit);
-    } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.storage));
+    } catch (e, st) {
+      return left(FailureMapper.fromException(e, stack: st, where: 'daily.claimReward', fallback: FailureType.storage));
     }
   }
 
@@ -230,8 +230,8 @@ class DailyRepositoryImpl implements DailyRepository {
         _prefs.remove('$_missionPrefix${old.mission.name}'),
       ]);
       return right(unit);
-    } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.storage));
+    } catch (e, st) {
+      return left(FailureMapper.fromException(e, stack: st, where: 'daily.swapMission', fallback: FailureType.storage));
     }
   }
 

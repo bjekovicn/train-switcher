@@ -57,8 +57,8 @@ class StatsRepositoryImpl implements StatsRepository {
         _prefs.setInt('${_prefix}farthestJunction', s.farthestJunction),
       ]);
       return right(unit);
-    } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.storage));
+    } catch (e, st) {
+      return left(FailureMapper.fromException(e, stack: st, where: 'stats.record', fallback: FailureType.storage));
     }
   }
 }

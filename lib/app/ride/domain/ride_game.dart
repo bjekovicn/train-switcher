@@ -436,8 +436,9 @@ class RideGame {
       signLead + cfg.tunnelSignGap,
       v * (tunnelReact + cfg.tapLead + cfg.tunnelExitLead),
     );
-    // the sign must be off screen (it counts as seen at visibleAhead + 30) when the head goes in
-    final double tunnelLength = visibleAhead + 30 + 40 - (exitBefore - signLead);
+    // the sign must be off screen (it counts as seen at visibleAhead + 30) when the head goes in, and the tunnel is
+    // always a long dark stretch, also at high speed (there the first rule alone left a stub that only flashed)
+    final double tunnelLength = math.max(visibleAhead + 30 + 40 - (exitBefore - signLead), v * cfg.tunnelMinTime);
     if (hasTunnel) {
       gap = math.max(gap, 30 + tunnelLength + exitBefore);
     }
