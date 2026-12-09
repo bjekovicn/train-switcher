@@ -115,7 +115,7 @@ Color? locoTrim(LocoColors c, Locomotive id) => switch (id) {
   Locomotive.spain => c.spainRed,
 };
 
-/// A border of several bands (outside in) that replaces the thin trim: Soko's cars are red, blue, white like the flag.
+/// A border split along the car into sections (front to back) that replaces the thin trim: Soko's cars are red, blue, white like the flag.
 List<Color>? locoTrimBands(LocoColors c, Locomotive id) =>
     id == Locomotive.soko ? [c.sokoRed, c.sokoBlue, c.sokoWhite] : null;
 
