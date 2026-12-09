@@ -157,7 +157,15 @@
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Provjeriti prvu objavu sa novim workflowom (zaštita grane, tag, sažetak)</span>
-        <span class="why">Zaštita grane (closed/open/production samo sa develop ili main), red objava, sažetak sa otvorenim <code>high</code> stavkama i automatski tag + GitHub Release sa .aab dodani su u <code>android-release.yml</code>, ali su provjereni samo kao YAML i lokalno. Poslije prve stvarne objave pogledati da li se pojavio tag <code>v&lt;verzija&gt;+&lt;build&gt;</code> i Release. Workflow je 7.12. prebačen na šablon iz <code>guidelines/templates/ci</code> (ulaz <code>track</code> umjesto <code>deploy_to_play</code>, staged rollout, rani pad na pogrešnom ulazu ili secretu), pa provjeriti i to.</span>
+        <span class="why">Zaštita grane (closed/open/production samo sa develop ili main), red objava, sažetak sa otvorenim <code>high</code> stavkama i automatski tag + GitHub Release sa .aab dodani su u <code>android-release.yml</code>, ali su provjereni samo kao YAML i lokalno. Poslije prve stvarne objave pogledati da li se pojavio tag <code>v&lt;verzija&gt;+&lt;build&gt;</code> i Release. Workflow je 7.12. prebačen na šablon iz <code>guidelines/templates/ci</code> (ulaz <code>track</code> umjesto <code>deploy_to_play</code>, staged rollout, rani pad na pogrešnom ulazu ili secretu), pa provjeriti i to. Od 9.12. objava ide preko <code>guidelines/tool/play_upload.py</code> (umjesto r0adkll), a nova staza <code>internal+closed-testing</code> jednim buildom puni obje staze: na prvoj takvoj objavi provjeriti da je ista verzija na internal i closed testing, sa napomenama iz <code>whatsnew/</code>.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Podsjetnik po novom pravilu iz guidelines: rastući razmak bez kraja umjesto 3, 7 i 14 dana pa stop</span>
+        <span class="why"><code>guidelines/docs/monetization.md</code> (sekcija 7) od 9.12. traži 3, 7, 14, 20, 28 … dana (faktor 1,4, Remote Config <code>reminder_growth_pct</code>, bez <code>reminder_count</code>), a igra i <code>DECISIONS.html</code> još imaju tri podsjetnika pa kraj. Nick treba da potvrdi promjenu za ovu igru prije izmjene koda.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Release build: R8 je oko polovine vremena i ne može iz Gradle keša</span>
+        <span class="why">Izmjereno 9.12.: od ~5–8 min Gradlea R8 je 1,5–5 min (besplatni runner za privatni repo ima 2 jezgra, pa vrijeme jako varira). R8 ulazi u ključ keša preko broja builda (i bez smanjivanja resursa), pa se svaki put radi iznova. Besplatno ubrzanje bi bio javni repo (runner sa 4 jezgra), ali to otvara kod; isključiti R8 bi povećalo aplikaciju. Ostaje dok se ne odluči drugačije.</span>
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Provjeriti R8 mapping i debug simbole za Play i Crashlytics</span>
