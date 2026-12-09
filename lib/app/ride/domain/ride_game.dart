@@ -258,6 +258,9 @@ class RideGame {
   int tunnels = 0;
   int signBeforeTunnel = 0;
   int rockets = 0;
+
+  /// Rocket gifts taken while a rocket already ran (must stay 0: never a rocket into a rocket).
+  int rocketsInRocket = 0;
   int shieldSaves = 0;
   int extraCars = 0;
   int extraDelivered = 0;
@@ -562,7 +565,8 @@ class RideGame {
   };
 
   // A gift that would do nothing is never chosen: no slow motion while the train is slower than
-  // [RideConfig.slowMinKmh], no extra car when none can be promised and no life when the lives are full.
+  // [RideConfig.slowMinKmh], no extra car when none can be promised, no life when the lives are full and no rocket
+  // while a rocket runs or another one waits ahead.
   GiftKind _giftKind(Junction j, bool carFits) {
     // lives only go up through life gifts, so a life gift is worth it while the lives and the life gifts still
     // waiting on the track (a bait one turns real under a rocket or an extra car) do not fill them
@@ -571,10 +575,18 @@ class RideGame {
       return g != null && g.kind == GiftKind.life && !g.taken && headX <= k.join;
     }).length;
     final bool lifeFits = lives + waitingLives < cfg.lives;
+    // never a rocket into a rocket (Nick, 9.12.): none while one runs or while one still waits on the track ahead
+    final bool rocketFits =
+        !rocket &&
+        !junctions.any((k) {
+          final Gift? g = k.gift;
+          return g != null && g.kind == GiftKind.rocket && !g.taken && headX <= k.join;
+        });
     final Map<GiftKind, double> kinds = {
       for (final MapEntry<GiftKind, double> e in cfg.giftKinds.entries)
         if (!(e.key == GiftKind.car && !carFits) &&
             !(e.key == GiftKind.life && !lifeFits) &&
+            !(e.key == GiftKind.rocket && !rocketFits) &&
             !(e.key == GiftKind.slow && kmhFor(j.index, boost) < cfg.slowMinKmh))
           e.key: e.value,
     };
@@ -1016,7 +1028,9 @@ class RideGame {
       }
     } else if (g.kind == GiftKind.rocket) {
       rockets++;
-      if (!rocket) {
+      if (rocket) {
+        rocketsInRocket++;
+      } else {
         rocketFrom = time;
       }
       rocketUntil = math.max(rocketUntil ?? 0, time + cfg.rocketDuration);

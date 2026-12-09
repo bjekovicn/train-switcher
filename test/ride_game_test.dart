@@ -21,6 +21,7 @@ class RideResult {
   int roadworks = 0;
   int gifts = 0;
   int rockets = 0;
+  int rocketsInRocket = 0;
   int magnetPulls = 0;
   int traps = 0;
   int livesLostInRocket = 0;
@@ -80,6 +81,7 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
     res.wrongSigns += g.wrongSigns;
     res.builtOnScreen += g.builtOnScreen;
     res.rockets += g.rockets;
+    res.rocketsInRocket += g.rocketsInRocket;
     res.magnetPulls += g.magnetPulls;
     res.livesLostInRocket += g.livesLostInRocket;
     res.tunnels += g.tunnels;
@@ -91,7 +93,7 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
 }
 
 void main() {
-  test('perfect player: every level reached, no life lost, always enough time', () {
+  test('perfect player: every level reached, no life lost, always enough time, never a rocket into a rocket', () {
     final RideResult r = ride(const RideConfig(), 'perfect', 20, 900);
     expect(r.junctions, greaterThan(1500));
     expect(r.livesLost, 0);
@@ -102,6 +104,7 @@ void main() {
     expect(r.armCounts, containsAll(<int>[2, 3, 4]));
     expect(r.rockets, greaterThan(0));
     expect(r.gifts, greaterThan(r.rockets));
+    expect(r.rocketsInRocket, 0);
     expect(r.traps, 0);
     expect(r.tunnels, greaterThan(0));
     expect(r.signBeforeTunnel, 0);
@@ -114,7 +117,7 @@ void main() {
     final RideResult r = ride(const RideConfig(), 'booster', 12, 900);
     expect(r.livesLost, 0);
     expect(r.unfair, 0);
-    expect(r.wrongSigns + r.builtOnScreen + r.signBeforeTunnel + r.worksOnSingle, 0);
+    expect(r.wrongSigns + r.builtOnScreen + r.signBeforeTunnel + r.worksOnSingle + r.rocketsInRocket, 0);
     expect(r.maxKmh, greaterThan(100));
     expect(r.maxKmh, lessThanOrEqualTo(400));
   });
@@ -168,10 +171,15 @@ void main() {
       final RideResult perfect = ride(hard, 'perfect', 8, 300, startStage: st);
       expect(perfect.livesLost, 0, reason: 'stage $st');
       expect(perfect.unfair, 0, reason: 'stage $st');
-      expect(perfect.wrongSigns + perfect.builtOnScreen, 0, reason: 'stage $st');
+      expect(perfect.wrongSigns + perfect.builtOnScreen + perfect.rocketsInRocket, 0, reason: 'stage $st');
       final RideResult random = ride(hard, 'random', 8, 300, startStage: st);
       expect(
-        random.unfair + random.wrongSigns + random.builtOnScreen + random.livesLostInRocket + random.signBeforeTunnel,
+        random.unfair +
+            random.wrongSigns +
+            random.builtOnScreen +
+            random.livesLostInRocket +
+            random.signBeforeTunnel +
+            random.rocketsInRocket,
         0,
         reason: 'stage $st random',
       );
