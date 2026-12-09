@@ -1,6 +1,10 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:injectable/injectable.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '/app/audio/data/sources/sound_synth.dart';
 import '/app/audio/domain/game_sound.dart';
@@ -8,6 +12,12 @@ import '/app/audio/domain/sound_repository.dart';
 
 /// Every sound is synthesized once at start and kept in two players, so the same sound can
 /// overlap itself (two quick lever taps).
+///
+/// Sound effects play in `PlayerMode.lowLatency` (Android SoundPool), not through MediaPlayer. MediaPlayer crashed
+/// the app on some phones when an effect ended (`IllegalStateException` in `prepareAsync` called from
+/// `onCompletion`, native and not catchable from Dart). SoundPool cannot play bytes, so every synthesized sound is
+/// written once to a WAV file in the temporary folder. Music and the hum loop, so they never complete; they stay
+/// on MediaPlayer, but also from a file (a file has a known length, bytes looked like a live stream).
 @LazySingleton(as: SoundRepository)
 class SoundRepositoryImpl implements SoundRepository {
   final Map<GameSound, List<AudioPlayer>> _players = {};
@@ -86,16 +96,25 @@ class SoundRepositoryImpl implements SoundRepository {
     } catch (_) {
       // The default context only means the old behaviour.
     }
+    final Directory dir;
+    try {
+      dir = await getTemporaryDirectory();
+    } catch (_) {
+      // No folder for the sounds: the game runs silent.
+      return;
+    }
     final SoundSynth synth = SoundSynth();
     for (final GameSound s in GameSound.values) {
       try {
+        final String path = await _write(dir, 'sfx_${s.name}', synth.build(s));
         final List<AudioPlayer> list = [];
         // a locomotive's horn and the chime never overlap themselves: one player is enough
         final int players = s.index >= GameSound.hornSteam.index ? 1 : 2;
         for (int i = 0; i < players; i++) {
           final AudioPlayer p = AudioPlayer();
+          await p.setPlayerMode(PlayerMode.lowLatency);
           await p.setReleaseMode(ReleaseMode.stop);
-          await p.setSource(BytesSource(synth.build(s), mimeType: 'audio/wav'));
+          await p.setSource(DeviceFileSource(path, mimeType: 'audio/wav'));
           list.add(p);
         }
         _players[s] = list;
@@ -107,7 +126,7 @@ class SoundRepositoryImpl implements SoundRepository {
       final AudioPlayer m = AudioPlayer();
       await m.setReleaseMode(ReleaseMode.loop);
       await m.setVolume(0.35);
-      await m.setSource(BytesSource(synth.buildMusic(), mimeType: 'audio/wav'));
+      await m.setSource(DeviceFileSource(await _write(dir, 'music', synth.buildMusic()), mimeType: 'audio/wav'));
       _music = m;
       _applyMusic();
     } catch (_) {
@@ -117,12 +136,18 @@ class SoundRepositoryImpl implements SoundRepository {
       final AudioPlayer h = AudioPlayer();
       await h.setReleaseMode(ReleaseMode.loop);
       await h.setVolume(0.3);
-      await h.setSource(BytesSource(synth.buildHum(), mimeType: 'audio/wav'));
+      await h.setSource(DeviceFileSource(await _write(dir, 'hum', synth.buildHum()), mimeType: 'audio/wav'));
       _hum = h;
       _applyHum();
     } catch (_) {
       // No hum is fine.
     }
+  }
+
+  Future<String> _write(Directory dir, String name, Uint8List wav) async {
+    final File f = File('${dir.path}/ts_$name.wav');
+    await f.writeAsBytes(wav, flush: true);
+    return f.path;
   }
 
   FlutterTts? _tts;
@@ -188,6 +213,8 @@ class SoundRepositoryImpl implements SoundRepository {
     final int k = (_turn[sound] ?? 0) % list.length;
     _turn[sound] = k + 1;
     final AudioPlayer p = list[k];
-    p.seek(Duration.zero).then((_) => p.resume()).catchError((Object _) {});
+    // SoundPool never reports the end of a sound, so the player still counts as playing: stop first (back to the
+    // start), then resume starts a new stream.
+    p.stop().then((_) => p.resume()).catchError((Object _) {});
   }
 }
