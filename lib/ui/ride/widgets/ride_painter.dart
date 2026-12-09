@@ -1015,8 +1015,8 @@ class RidePainter extends CustomPainter {
         alpha: blink,
         flash: f == null ? 0 : math.max(0, 1 - (now - f) / 0.6),
         stripe: head ? colors.accent : null,
-        trim: head ? null : locoTrim(locoColors, loco, i - 1),
-        boldTrim: locoBoldTrim(loco),
+        trim: head ? null : locoTrim(locoColors, loco),
+        trimBands: locoTrimBands(locoColors, loco),
       );
     }
     // smoke over the cars it blows back onto

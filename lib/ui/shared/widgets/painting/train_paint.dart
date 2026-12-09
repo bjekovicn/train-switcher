@@ -29,7 +29,7 @@ void paintCar(
   double flash = 0,
   Color? stripe,
   Color? trim,
-  bool boldTrim = false,
+  List<Color>? trimBands,
 }) {
   final double hl = length / 2;
   final double hw = width / 2;
@@ -162,17 +162,22 @@ void paintCar(
       );
     }
     // a thin trim in the style of the garage locomotive; the car keeps its passenger colour
-    if (trim != null && boldTrim) {
-      // a wide border with a dark seam inside, so it shows even on a car of its own colour
-      canvas
-        ..drawRRect(
-          PaintKit.rr(-hl + 1.3, -hw + 1.3, length - 2.6, width - 2.6, r - 1),
-          PaintKit.stroke(trim, 2.6, alpha),
-        )
-        ..drawRRect(
-          PaintKit.rr(-hl + 3, -hw + 3, length - 6, width - 6, r - 2.5),
-          PaintKit.stroke(colors.shade, 0.8, 0.45 * alpha),
+    if (trimBands != null) {
+      // a border of several bands from the outside in (Soko: red, blue, white like the flag), with a dark seam
+      // inside, so it shows on a car of any colour
+      const double band = 1.6;
+      for (int k = 0; k < trimBands.length; k++) {
+        final double inset = 0.4 + band * (k + 0.5);
+        canvas.drawRRect(
+          PaintKit.rr(-hl + inset, -hw + inset, length - 2 * inset, width - 2 * inset, math.max(1, r - inset)),
+          PaintKit.stroke(trimBands[k], band, alpha),
         );
+      }
+      final double seam = 0.4 + band * trimBands.length + 0.4;
+      canvas.drawRRect(
+        PaintKit.rr(-hl + seam, -hw + seam, length - 2 * seam, width - 2 * seam, math.max(1, r - seam)),
+        PaintKit.stroke(colors.shade, 0.8, 0.45 * alpha),
+      );
     } else if (trim != null && !PaintKit.isDark(base)) {
       canvas.drawRRect(
         PaintKit.rr(-hl + 0.7, -hw + 0.7, length - 1.4, width - 1.4, r - 0.5),
