@@ -5,21 +5,23 @@ import '/app/stats/domain/player_stats.dart';
 /// live in Play Console; the game only knows the goal and how far the player is. Incremental ones send
 /// the total from the statistics, so nothing is counted twice and earlier games count too.
 enum RideAchievement {
+  // goals grow step by step (Nick, 9.12.): some come on the first day, some in about 3, 5 and 10 days, a month, two
+  // months (about 5 games a day); the two hidden ones are luck
   firstRide(1),
-  switchman(25),
-  fullCombo(20),
-  flawless(50),
+  switchman(40),
+  fullCombo(30),
+  flawless(100),
   express(200),
   lightning(300),
   railRocket(400),
-  mole(10, incremental: true),
-  giftHunter(50, incremental: true),
-  notFooled(10, incremental: true),
-  passengers1000(1000, incremental: true),
-  nationalLine(10000, incremental: true),
-  fourDigits(1000),
-  bigLeague(10000),
-  fourTracks(45),
+  mole(30, incremental: true),
+  giftHunter(300, incremental: true),
+  notFooled(50, incremental: true),
+  passengers5000(5000, incremental: true),
+  nationalLine(30000, incremental: true),
+  fourDigits(3000),
+  bigLeague(15000),
+  fourTracks(75),
   luckyOne(3),
   packedPlatform(10);
 
@@ -38,7 +40,7 @@ enum RideAchievement {
     mole => totals.tunnels,
     giftHunter => totals.gifts,
     notFooled => totals.baitsAvoided,
-    passengers1000 || nationalLine => totals.passengers,
+    passengers5000 || nationalLine => totals.passengers,
     fourDigits || bigLeague => game.score,
     fourTracks => game.junction,
     luckyOne => game.shieldSaves,

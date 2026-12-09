@@ -273,7 +273,7 @@ class RideGame {
 
   /// Speedometer km/h at junction [j] with a given [floor] raised by taps.
   double kmhFor(int j, double floor) => cfg.speed.after(floor, j);
-  double _px(double kmh) => cfg.pxBase + cfg.pxPerKmh * kmh;
+  double _px(double kmh) => cfg.scale.px(kmh);
   double speedFor(int j) => _px(kmhFor(j, boost));
 
   /// Built for the speed now plus headroom, and never below what taps can reach (a tap adds speed at once).
@@ -281,7 +281,7 @@ class RideGame {
       _px(math.min(cfg.speed.limit, math.max(kmhFor(j, boost) + cfg.speedHeadroom, kmhFor(j, cfg.tapMax))));
 
   /// What the speedometer shows: the real speed (slow motion lowers it, a rocket tops out at the max).
-  int get kmh => ((speed - cfg.pxBase) / cfg.pxPerKmh).clamp(0.0, cfg.speed.limit).round();
+  int get kmh => cfg.scale.kmh(speed).clamp(0.0, cfg.speed.limit).round();
 
   bool get canBoost => !over && boost < cfg.tapMax && kmhFor(passed, boost) < cfg.speed.limit;
 
@@ -438,7 +438,14 @@ class RideGame {
     if (hasTunnel) {
       gap = math.max(gap, 30 + tunnelLength + exitBefore);
     }
-    final double split = i == first ? cfg.firstSplitAt : prevJoin + gap;
+    // the first split: further away when a game starts fast, so its sign is built off screen and gives the full time
+    final double split = i == first
+        ? [
+            cfg.firstSplitAt,
+            signLead + 40 + visibleAhead + 30,
+            v * (needTime(react, arms) + cfg.tapLead + 0.15),
+          ].reduce(math.max)
+        : prevJoin + gap;
     final Junction j =
         Junction(
             index: i,

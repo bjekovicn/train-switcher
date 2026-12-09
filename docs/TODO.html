@@ -61,6 +61,10 @@
     <p class="intro">Bez ovoga igra nije spremna za sve igrače.</p>
     <ul class="items">
       <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Uskladiti 17 dostignuća u Play Consoleu sa novim ciljevima (9.12.)</span>
+        <span class="why">Igra od 9.12. traži više (npr. 30 tunela, 5.000 putnika). Postepenim dostignućima broj koraka u Play Consoleu mora biti isti kao u <code>ride_achievement.dart</code>, inače se otključaju prerano; i nazivi i opisi moraju odgovarati. Uputstvo i fajlovi: project files <code>play-store/dostignuca/</code>.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
         <span class="what"><span class="tag">high</span>Objaviti Play Games konfiguraciju (sada je Draft)</span>
         <span class="why">Dok je Draft, rang lista radi samo za naloge sa liste „Play Games Services testers“. Review and publish u Play Consoleu; objavu radi vlasnik.</span>
       </li>
@@ -97,7 +101,7 @@
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Provjeriti novu skalu brzine igranjem</span>
-        <span class="why">Ubrzanje je 5/3/2/1 km/h po raskrsnici do 200/300/350/400 (oko 138 raskrsnica do 400). Izmjereno samo simulacijom; treba osjetiti da li je prosječan igrač zadovoljan, pa podesiti u <code>ride_config.dart</code>.</span>
+        <span class="why">Od 9.12. ubrzanje je 4/2,5/1,6/1,1/0,75/0,5 km/h po raskrsnici do 150/200/250/300/350/400 (oko 280 raskrsnica do 400), a skala px/s je do 47% brža (629 px/s na 400). Izmjereno samo simulacijom; treba osjetiti da li je prosječan igrač zadovoljan, pa podesiti u <code>ride_config.dart</code>.</span>
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Odlučiti da li poklon vagona treba biti češći</span>

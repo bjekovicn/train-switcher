@@ -44,7 +44,8 @@ class AchievementsRepositoryImpl implements AchievementsRepository {
       }
       // what Play Games has not got yet (a failed send, for example offline, is sent after the next game)
       final String id = _id(a);
-      final int sent = _prefs.getInt('$_prefix${a.name}.sent') ?? 0;
+      // kept per ID: after new IDs from Play Console (achievements imported again) everything is sent again
+      final int sent = _prefs.getInt('$_prefix${a.name}.sent.$id') ?? 0;
       final bool due = a.incremental ? now > sent : now >= a.goal && sent < a.goal;
       if (id.isEmpty || !due) {
         continue;
@@ -57,7 +58,7 @@ class AchievementsRepositoryImpl implements AchievementsRepository {
         } else {
           await GamesServices.unlock(achievement: Achievement(androidID: id));
         }
-        await _prefs.setInt('$_prefix${a.name}.sent', now);
+        await _prefs.setInt('$_prefix${a.name}.sent.$id', now);
       } catch (e) {
         debugPrint('Achievement ${a.name} not sent: $e');
       }
