@@ -2,7 +2,7 @@
 // nothing is built on screen, a perfect player never loses a life, and lives are lost only for a
 // wrong station or a closed track. Gifts: nothing costs a life in a rocket, and the junction after a
 // rocket still gets its full time. Roadworks only at a junction with two right tracks; tapping the
-// speedometer, a garage locomotive's faster start or a stash item never makes the game unfair. Tunnels: the sign is never seen before the train goes in, yet the player still gets enough time.
+// speedometer, a garage locomotive's faster start or a stash item never makes the game unfair. Tunnels: the sign is never seen before the train goes in, yet the player still gets enough time, and a tunnel stays a long dark stretch at any speed.
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +27,7 @@ class RideResult {
   int livesLostInRocket = 0;
   int tunnels = 0;
   int signBeforeTunnel = 0;
+  int shortTunnels = 0;
   int extraCars = 0;
   int worksOnSingle = 0;
   int maxKmh = 0;
@@ -73,6 +74,11 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
         if (j.closed != null && j.needs0.length < 2) {
           res.worksOnSingle++;
         }
+        // a tunnel is a long dark stretch at any speed, never a stub whose darkness only flashes
+        final (double, double)? t = j.tunnel;
+        if (t != null && t.$2 - t.$1 < j.builtSpeed * cfg.tunnelMinTime - 1) {
+          res.shortTunnels++;
+        }
       }
     }
     res.junctions += g.passed - g.first;
@@ -108,6 +114,7 @@ void main() {
     expect(r.traps, 0);
     expect(r.tunnels, greaterThan(0));
     expect(r.signBeforeTunnel, 0);
+    expect(r.shortTunnels, 0);
     expect(r.extraCars, greaterThan(0));
     expect(r.worksOnSingle, 0);
     expect(r.magnetPulls, greaterThan(0));

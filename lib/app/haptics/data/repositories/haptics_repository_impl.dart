@@ -2,6 +2,7 @@ import 'package:injectable/injectable.dart';
 import 'package:vibration/vibration.dart';
 
 import '/app/haptics/domain/haptics_repository.dart';
+import '/core/diagnostics/diagnostics.dart';
 
 @LazySingleton(as: HapticsRepository)
 class HapticsRepositoryImpl implements HapticsRepository {
@@ -9,6 +10,7 @@ class HapticsRepositoryImpl implements HapticsRepository {
   bool on = true;
 
   bool? _has;
+  bool _failed = false;
 
   @override
   void play(Haptic h) {
@@ -32,8 +34,12 @@ class HapticsRepositoryImpl implements HapticsRepository {
         Haptic.shieldSaved => Vibration.vibrate(pattern: [0, 20, 40, 20]),
         Haptic.combo => Vibration.vibrate(duration: 12),
       };
-    } catch (_) {
-      // a phone that cannot vibrate is no error
+    } catch (e) {
+      // a phone that cannot vibrate is no error; one breadcrumb is enough
+      if (!_failed) {
+        _failed = true;
+        Diagnostics.log('haptics', '$e');
+      }
     }
   }
 }

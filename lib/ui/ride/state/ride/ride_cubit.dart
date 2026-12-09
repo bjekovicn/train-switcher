@@ -29,6 +29,8 @@ import '/app/settings/domain/settings_repository.dart';
 import '/app/sharing/domain/sharing_repository.dart';
 import '/app/stats/domain/player_stats.dart';
 import '/app/stats/domain/stats_repository.dart';
+import '/core/diagnostics/diagnostics.dart';
+import '/core/diagnostics/frame_watch.dart';
 import '/core/error_handling/failure.dart';
 import '/ui/ride/state/ride/ride_rank.dart';
 import '/ui/ride/state/ride/ride_state.dart';
@@ -143,6 +145,9 @@ class RideCubit extends Cubit<RideState> {
     _giftOffered = false;
     loco = _garage.selected;
     game = RideGame(tutorial: tutorial, bonus: bonus, startKmh: loco.startKmh);
+    FrameWatch.section('ride');
+    Diagnostics.scene('ride', _scene);
+    Diagnostics.log('ride', 'start loco=${loco.name} kmh=${loco.startKmh} tutorial=$tutorial bonus=${bonus.length}');
     _analytics.log(
       AnalyticsEvent.rideStart(
         rideN: _stats.stats.games + 1,
@@ -177,6 +182,28 @@ class RideCubit extends Cubit<RideState> {
       ),
     );
   }
+
+  /// What the ride is doing right now, for crash and performance reports (read only when one is sent).
+  Map<String, Object> _scene() => {
+    'kmh': game.kmh,
+    'px_s': game.speed.round(),
+    'score': game.score,
+    'junction': game.passed,
+    'lives': game.lives,
+    'time_s': game.time.round(),
+    'x': game.headX.round(),
+    'junctions_alive': game.junctions.length,
+    'effects': [
+      if (game.rocket) 'rocket',
+      if (game.shield) 'shield',
+      if (game.slow) 'slow',
+      if (game.magnet) 'magnet',
+      if (game.extra != null) 'car',
+      if (game.tunnelAt(game.headX) != null) 'tunnel',
+    ].join(','),
+    'state': state.over ? 'over' : (state.paused ? 'paused' : (state.intro ? 'intro' : 'riding')),
+    'loco': loco.name,
+  };
 
   // Our chime, then the line in the country's language (a moment later, when the chime has rung out).
   void _announce() {
@@ -270,6 +297,7 @@ class RideCubit extends Cubit<RideState> {
 
   void pause() {
     if (!state.over && !state.offer && !state.intro) {
+      Diagnostics.log('ride', 'pause at junction ${game.passed}');
       emit(state.copyWith(paused: true, missions: game.tutorial ? const [] : _daily.preview(game.summary)));
     }
   }
@@ -316,7 +344,10 @@ class RideCubit extends Cubit<RideState> {
     return s;
   }
 
-  void resume() => emit(state.copyWith(paused: false));
+  void resume() {
+    Diagnostics.log('ride', 'resume');
+    emit(state.copyWith(paused: false));
+  }
 
   /// Next track down (wrapping), or a given track ([arm], keyboard arrows).
   void tap([int? arm]) {
@@ -335,7 +366,15 @@ class RideCubit extends Cubit<RideState> {
   }
 
   /// A tap on a track or a sign row picks that track; anywhere else moves the lever to the next one.
-  void tapAt(double x, double y) => tap(game.armAt(x, y));
+  void tapAt(double x, double y) {
+    final int? arm = game.armAt(x, y);
+    // every tap in the breadcrumbs, so a glitch right after one can be matched to it
+    Diagnostics.log(
+      'tap',
+      '${x.round()},${y.round()} → ${arm ?? 'next'} (junction ${game.active?.index}, ${game.kmh} km/h)',
+    );
+    tap(arm);
+  }
 
   /// Up/down arrow keys: one track up or down.
   void step(int delta) {
@@ -373,6 +412,9 @@ class RideCubit extends Cubit<RideState> {
           _sounds.play(GameSound.values[GameSound.ding1.index + multiplier.clamp(1, 5) - 1]);
           carFlash[car] = game.time;
           served[junction] = game.time;
+          if (junction % 10 == 0) {
+            Diagnostics.log('ride', 'junction $junction, ${game.kmh} km/h, score ${game.score}');
+          }
           // now and then the next station is announced (at most once in 40 s)
           if (loco.chimes && ++_delivered % 12 == 0 && game.time - _announcedAt >= 40) {
             _announceAt = game.time + 0.7;
@@ -394,6 +436,7 @@ class RideCubit extends Cubit<RideState> {
             GiftKind.car => GameSound.carJoin,
           });
           _haptics.play(Haptic.gift);
+          Diagnostics.log('ride', 'gift ${kind.name} at junction ${game.passed}, ${game.kmh} km/h');
         case ShieldSaved():
           _sounds.play(GameSound.shieldPop);
           _haptics.play(Haptic.shieldSaved);
@@ -407,6 +450,7 @@ class RideCubit extends Cubit<RideState> {
         case RideLifeLost(:final RideLifeReason reason):
           _sounds.play(reason == RideLifeReason.wrongStation ? GameSound.wrong : GameSound.crash);
           _haptics.play(Haptic.lifeLost);
+          Diagnostics.log('ride', 'life lost (${reason.name}) at junction ${game.passed}, ${game.kmh} km/h');
           hurtAt = game.time;
         case ComboUp(:final int multiplier):
           _sounds.play(GameSound.values[GameSound.combo2.index + multiplier.clamp(2, 5) - 2]);
@@ -422,6 +466,9 @@ class RideCubit extends Cubit<RideState> {
           _sounds.play(GameSound.wrong);
           next = _tip(next, RideTip.tutorialMiss, always: true);
         case SignSeen(:final Set<RideSight> sights):
+          if (sights.contains(RideSight.tunnel)) {
+            Diagnostics.log('ride', 'tunnel at junction ${game.passed}, ${game.kmh} km/h');
+          }
           for (final RideSight sight in sights) {
             next = _tip(next, switch (sight) {
               RideSight.gift => RideTip.gift,
@@ -436,8 +483,11 @@ class RideCubit extends Cubit<RideState> {
           next = next.copyWith(banner: banner, bannerCombo: 0, bannerId: next.bannerId + 1);
         case RideGameOver():
           _haptics.play(Haptic.gameOver);
+          Diagnostics.log('ride', 'over: score ${game.score}, junction ${game.passed}, ${game.kmh} km/h');
+          Diagnostics.log('perf', FrameWatch.summary());
           _overAt = wallClock;
         case RideRevived():
+          Diagnostics.log('ride', 'revived');
           _overAt = -1;
           _sounds.play(GameSound.gift);
       }
@@ -599,6 +649,9 @@ class RideCubit extends Cubit<RideState> {
 
   @override
   Future<void> close() {
+    Diagnostics.log('perf', FrameWatch.summary());
+    Diagnostics.scene('ride', null);
+    FrameWatch.section('app');
     _adsChanged.cancel();
     _sounds
       ..music(on: false)

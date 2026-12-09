@@ -7,6 +7,7 @@ import 'package:injectable/injectable.dart';
 
 import '/app/analytics/domain/analytics_event.dart';
 import '/app/analytics/domain/analytics_repository.dart';
+import '/core/diagnostics/diagnostics.dart';
 
 @LazySingleton(as: AnalyticsRepository)
 class AnalyticsRepositoryImpl implements AnalyticsRepository {
@@ -35,7 +36,7 @@ class AnalyticsRepositoryImpl implements AnalyticsRepository {
     }
     unawaited(
       fa.logEvent(name: event.name, parameters: params).catchError((Object e) {
-        debugPrint('Analytics: $e');
+        Diagnostics.log('analytics', '${event.name}: $e');
       }),
     );
   }

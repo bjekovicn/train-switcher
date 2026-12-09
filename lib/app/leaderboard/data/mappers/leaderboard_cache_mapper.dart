@@ -3,6 +3,7 @@ import 'dart:convert';
 import '/app/garage/domain/locomotive.dart';
 import '/app/leaderboard/domain/leaderboard_entry.dart';
 import '/app/leaderboard/domain/leaderboard_top.dart';
+import '/core/diagnostics/diagnostics.dart';
 
 /// The cached leaderboard as JSON text for shared_preferences, and back.
 abstract final class LeaderboardCacheMapper {
@@ -22,7 +23,9 @@ abstract final class LeaderboardCacheMapper {
         entries: [for (final Object? e in m['entries']! as List<Object?>) _fromMap(e! as Map<String, Object?>)],
         me: m['me'] == null ? null : _fromMap(m['me']! as Map<String, Object?>),
       );
-    } catch (_) {
+    } catch (e, st) {
+      // a broken cache is only refetched, but it should never happen
+      Diagnostics.report(e, st, reason: 'caught: leaderboard cache');
       return null;
     }
   }

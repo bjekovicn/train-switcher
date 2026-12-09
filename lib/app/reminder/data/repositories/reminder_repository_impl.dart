@@ -13,6 +13,7 @@ import '/app/analytics/domain/analytics_repository.dart';
 import '/app/reminder/domain/reminder_repository.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
+import '/core/diagnostics/diagnostics.dart';
 
 @LazySingleton(as: ReminderRepository)
 class ReminderRepositoryImpl implements ReminderRepository {
@@ -54,8 +55,9 @@ class ReminderRepositoryImpl implements ReminderRepository {
       await _init();
       final NotificationAppLaunchDetails? launch = await _plugin.getNotificationAppLaunchDetails();
       _analytics.log(AnalyticsEvent.appOpenSource(reminder: launch?.didNotificationLaunchApp ?? false));
-    } catch (_) {
+    } catch (e, st) {
       // measuring must never stop the game
+      Diagnostics.report(e, st, reason: 'caught: reminder.logLaunch');
     }
   }
 
@@ -66,8 +68,8 @@ class ReminderRepositoryImpl implements ReminderRepository {
   Future<Either<Failure, Unit>> setOn(bool on, ReminderText text) async {
     try {
       await _prefs.setBool(_onKey, on);
-    } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.storage));
+    } catch (e, st) {
+      return left(FailureMapper.fromException(e, stack: st, where: 'reminder.setOn', fallback: FailureType.storage));
     }
     return plan(text, afterDays: _lastDays, askPermission: on);
   }
@@ -110,8 +112,8 @@ class ReminderRepositoryImpl implements ReminderRepository {
         );
       }
       return right(unit);
-    } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.unexpected));
+    } catch (e, st) {
+      return left(FailureMapper.fromException(e, stack: st, where: 'reminder.plan', fallback: FailureType.unexpected));
     }
   }
 }

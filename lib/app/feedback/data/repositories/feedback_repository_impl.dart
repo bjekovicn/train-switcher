@@ -21,8 +21,10 @@ class FeedbackRepositoryImpl implements FeedbackRepository {
           .sendSuggestion(text: text.trim(), language: language, platform: Platform.operatingSystem)
           .timeout(const Duration(seconds: 15));
       return right(unit);
-    } catch (e) {
-      return left(FailureMapper.fromException(e, fallback: FailureType.network));
+    } catch (e, st) {
+      return left(
+        FailureMapper.fromException(e, stack: st, where: 'feedback.sendSuggestion', fallback: FailureType.network),
+      );
     }
   }
 }
