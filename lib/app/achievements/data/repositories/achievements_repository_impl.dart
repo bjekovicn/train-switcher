@@ -53,7 +53,7 @@ class AchievementsRepositoryImpl implements AchievementsRepository {
       try {
         if (a.incremental) {
           await GamesServices.setSteps(
-            achievement: Achievement(androidID: id, steps: now),
+            achievement: Achievement(androidID: id, steps: a.stepsFor(now)),
           );
         } else {
           await GamesServices.unlock(achievement: Achievement(androidID: id));
