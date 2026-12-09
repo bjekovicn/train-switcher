@@ -77,7 +77,4 @@ enum GameSound {
 
   /// Our own three-note station chime before an announcement.
   stationChime,
-
-  /// The electric locomotive's overhead line now and then: a crackling "bzzz bzz".
-  zap,
 }

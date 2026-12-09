@@ -115,10 +115,6 @@ Color? locoTrim(LocoColors c, Locomotive id) => switch (id) {
   Locomotive.spain => c.spainRed,
 };
 
-/// A border split along the car into sections (front to back) that replaces the thin trim: Soko's cars are red, blue, white like the flag.
-List<Color>? locoTrimBands(LocoColors c, Locomotive id) =>
-    id == Locomotive.soko ? [c.sokoRed, c.sokoBlue, c.sokoWhite] : null;
-
 class _Loco {
   _Loco(this.s, this.colors, this.c, this.l, this.w) : hl = l / 2, hw = w / 2;
 

@@ -179,35 +179,8 @@ class SoundSynth {
           _tone(buf, c.$2, c.$1, 0.6, _Wave.sine, 0.09);
           _tone(buf, c.$2, c.$1 * 2, 0.4, _Wave.sine, 0.025);
         }
-      case GameSound.zap:
-        _buzz(buf, 0, 0.34);
-        _buzz(buf, 0.44, 0.18);
     }
     return _wav(buf);
-  }
-
-  // An electric buzz: a 100 Hz mains-like rasp, a harsh fifth above it and crackle, flickering on and off a little
-  // the way a spark at the overhead line does.
-  void _buzz(List<double> buf, double start, double d) {
-    final int s0 = (start * rate).round();
-    final int n = (d * rate).round();
-    double phase = 0;
-    double gate = 1;
-    for (int i = 0; i < n && s0 + i < buf.length; i++) {
-      final double tt = i / rate;
-      phase += 100 / rate;
-      final double p = phase - phase.floorToDouble();
-      // every 20 ms the spark may briefly falter
-      if (i % (rate ~/ 50) == 0) {
-        gate = _rnd.nextDouble() < 0.18 ? 0.35 : 1;
-      }
-      final double saw = 2 * p - 1;
-      final double sq = p < 0.5 ? 1 : -1;
-      final double p3 = (p * 3) - (p * 3).floorToDouble();
-      final double v = 0.45 * saw + 0.25 * sq + 0.15 * (2 * p3 - 1) + 0.3 * (_rnd.nextDouble() * 2 - 1);
-      final double env = math.min(1, math.min(tt / 0.015, (d - tt) / 0.05));
-      buf[s0 + i] += v * 0.14 * gate * env;
-    }
   }
 
   double _length(GameSound s) => switch (s) {
@@ -236,7 +209,6 @@ class SoundSynth {
     GameSound.hornMaglev => 1.0,
     GameSound.hornGold => 1.1,
     GameSound.stationChime => 1.3,
-    GameSound.zap => 0.65,
     _ => 0.4,
   };
 
