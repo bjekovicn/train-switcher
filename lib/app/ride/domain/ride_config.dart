@@ -70,14 +70,7 @@ class RideConfig {
     this.speed = const SpeedCurve(
       base: 50,
       limit: 400,
-      stages: [
-        SpeedStage(upTo: 150, step: 4),
-        SpeedStage(upTo: 200, step: 2.5),
-        SpeedStage(upTo: 250, step: 1.6),
-        SpeedStage(upTo: 300, step: 1.1),
-        SpeedStage(upTo: 350, step: 0.75),
-        SpeedStage(upTo: 400, step: 0.5),
-      ],
+      steps: [(50, 4), (100, 3.3), (150, 2.5), (200, 1.7), (250, 1.12), (300, 0.75), (350, 0.5), (400, 0.34)],
     ),
     this.tapStep = 10,
     this.tapMax = 100,
@@ -179,8 +172,8 @@ class RideConfig {
   final double barrierAt;
 
   /// Speed in km/h on the speedometer: it starts at 50 and climbs per junction up to 400, ever slower the faster it is
-  /// (Nick, 9.12.: 4 km/h per junction up to 150, 2.5 up to 200, 1.6 up to 250, 1.1 up to 300, 0.75 up to 350 and 0.5
-  /// up to 400; about 280 junctions to 400 after taps to 100).
+  /// (Nick, 9.12.: every stretch 20% longer than before and no jumps in the pace; the step slides from 4 km/h per
+  /// junction at 50 to 0.34 at 400, about 330 junctions to 400 after taps to 100).
   final SpeedCurve speed;
 
   /// Every tap on the speedometer adds [tapStep] km/h, up to [tapMax].

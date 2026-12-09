@@ -1,38 +1,41 @@
 import 'dart:math' as math;
 
-/// One stretch of the speed climb: up to [upTo] km/h the speed grows by [step] km/h per junction.
-class SpeedStage {
-  const SpeedStage({required this.upTo, required this.step});
-
-  final double upTo;
-  final double step;
-}
-
-/// The speedometer climb: the faster the train is, the slower it speeds up. The stages are sorted by [SpeedStage.upTo];
-/// the last one ends at [limit].
+/// The speedometer climb: the faster the train is, the slower it speeds up. [steps] are (km/h, km/h per junction)
+/// points sorted by km/h, from [base] to [limit]; between two points the step changes smoothly (in a straight line),
+/// so the climb never jumps from one pace to another.
 class SpeedCurve {
-  const SpeedCurve({required this.base, required this.limit, required this.stages});
+  const SpeedCurve({required this.base, required this.limit, required this.steps});
 
   /// A constant speed (no climb), for tests.
-  const SpeedCurve.flat(double kmh) : base = kmh, limit = kmh, stages = const [];
+  const SpeedCurve.flat(double kmh) : base = kmh, limit = kmh, steps = const [];
 
   final double base;
   final double limit;
-  final List<SpeedStage> stages;
+  final List<(double, double)> steps;
 
   /// The speed in km/h after [junctions] junctions, starting at [from] km/h (never below [base], never above [limit]).
   double after(double from, num junctions) {
     double v = math.min(limit, math.max(base, from));
     double left = junctions.toDouble();
-    for (final SpeedStage s in stages) {
-      if (v >= s.upTo || s.step <= 0) {
+    for (int i = 1; i < steps.length && left > 0; i++) {
+      final (double v0, double s0) = steps[i - 1];
+      final (double v1, double s1) = steps[i];
+      if (v >= v1) {
         continue;
       }
-      final double room = (s.upTo - v) / s.step;
-      if (left <= room) {
-        return math.min(limit, v + s.step * left);
+      // the step grows in a straight line with the speed: s(v) = s + k (v - from), so after n junctions
+      // s(n) = s · e^(k n), and the speed is from + (s(n) - s) / k
+      final double k = (s1 - s0) / (v1 - v0);
+      final double s = s0 + k * (v - v0);
+      if (s <= 0) {
+        break;
       }
-      v = s.upTo;
+      final double room = k.abs() < 1e-9 ? (v1 - v) / s : math.log(s1 / s) / k;
+      if (left <= room) {
+        final double up = k.abs() < 1e-9 ? s * left : s * (math.exp(k * left) - 1) / k;
+        return math.min(limit, v + up);
+      }
+      v = v1;
       left -= room;
     }
     return math.min(limit, v);
