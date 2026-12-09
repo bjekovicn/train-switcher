@@ -136,7 +136,7 @@ class RideConfig {
     this.tunnelExitLead = 0.15,
     this.tunnelReactMul = 0.95,
     this.tunnelSignGap = 30,
-    this.tunnelMinTime = 1.5,
+    this.tunnelMinTime = 2.5,
     this.riverChance = 0.25,
     this.drawbridgesFrom = 20,
     this.drawbridgeChance = 0.45,

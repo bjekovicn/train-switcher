@@ -240,6 +240,10 @@
         <span class="what"><span class="tag">low</span>Firebase Performance Monitoring nije dodat</span>
         <span class="why">Besplatan je, ali traži Gradle plugin koji usporava build, a za Flutter igru sa jednim ekranom daje malo više od <code>FrameWatch</code> (spori i zamrznuti frejmovi, zastoji). Odlučiti ako zatreba mjerenje pokretanja aplikacije ili mreže.</span>
       </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Bljesak dijela ekrana odmah poslije tapa na desnoj strani</span>
+        <span class="why">Nick 9.12.: poslije tapa za skretnicu desno dio ekrana na trenutak promijeni boju. Crtež igre je provjeren (slike prije i poslije tapa: mijenjaju se samo šine izabrane pruge), pa je uzrok vjerovatno van crteža (sistemski gest ili panel uz ivicu, GPU na tom telefonu). Treba snimak ekrana sa telefona i model telefona; od #54 svaki tap i spori frejmovi su u Crashlytics logu.</span>
+      </li>
     </ul>
   </section>
 

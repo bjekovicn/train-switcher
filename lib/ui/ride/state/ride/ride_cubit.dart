@@ -366,7 +366,15 @@ class RideCubit extends Cubit<RideState> {
   }
 
   /// A tap on a track or a sign row picks that track; anywhere else moves the lever to the next one.
-  void tapAt(double x, double y) => tap(game.armAt(x, y));
+  void tapAt(double x, double y) {
+    final int? arm = game.armAt(x, y);
+    // every tap in the breadcrumbs, so a glitch right after one can be matched to it
+    Diagnostics.log(
+      'tap',
+      '${x.round()},${y.round()} → ${arm ?? 'next'} (junction ${game.active?.index}, ${game.kmh} km/h)',
+    );
+    tap(arm);
+  }
 
   /// Up/down arrow keys: one track up or down.
   void step(int delta) {
