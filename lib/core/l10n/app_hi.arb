@@ -297,5 +297,6 @@
   "stashEmpty": "भंडार खाली है। रोज़ के इनाम और मिशन इसे भरते हैं।",
   "stashUse": "{name} इस्तेमाल करो",
   "endGift": "भंडार के लिए तोहफ़ा",
-  "endGiftTaken": "भंडार में +1 {item}"
+  "endGiftTaken": "भंडार में +1 {item}",
+  "settingsTestMode": "Test mode: no lives lost, speed up to 400"
 }

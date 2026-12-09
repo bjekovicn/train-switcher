@@ -297,5 +297,6 @@
   "stashEmpty": "La tua scorta è vuota. Ricompense giornaliere e missioni la riempiono.",
   "stashUse": "Usa {name}",
   "endGift": "Regalo per la scorta",
-  "endGiftTaken": "+1 {item} nella scorta"
+  "endGiftTaken": "+1 {item} nella scorta",
+  "settingsTestMode": "Test mode: no lives lost, speed up to 400"
 }

@@ -23,6 +23,7 @@ class SettingsCubit extends Cubit<SettingsState> {
           reminderOn: _reminder.on,
           languageCode: _settings.languageCode,
           adPrivacy: _ads.privacyOptionsRequired,
+          testMode: _settings.testMode,
         ),
       ) {
     _adsChanged = _ads.changes.listen((_) => emit(state.copyWith(adPrivacy: _ads.privacyOptionsRequired)));
@@ -69,6 +70,12 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   /// The next game starts with the guided junctions again.
   Future<void> replayTutorial() => _settings.setTutorialDone(false);
+
+  /// Test mode for testers (a long press on "Replay tutorial" turns it on; the switch that appears turns it off).
+  Future<void> setTestMode(bool on) async {
+    emit(state.copyWith(testMode: on));
+    await _settings.setTestMode(on);
+  }
 
   /// The consent form again, to change the ad choices.
   Future<void> showAdPrivacy() => _ads.showPrivacyOptions();

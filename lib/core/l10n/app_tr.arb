@@ -297,5 +297,6 @@
   "stashEmpty": "Depon boş. Günlük ödüller ve görevler onu doldurur.",
   "stashUse": "{name} kullan",
   "endGift": "Depona hediye",
-  "endGiftTaken": "Deponda +1 {item}"
+  "endGiftTaken": "Deponda +1 {item}",
+  "settingsTestMode": "Test mode: no lives lost, speed up to 400"
 }

@@ -26,6 +26,12 @@ abstract interface class SettingsRepository {
 
   Future<Either<Failure, Unit>> setTutorialDone(bool done);
 
+  /// Test mode for testers (temporary, Nick 9.12.): no life is ever lost and the speedometer goes up to the top
+  /// speed; a test game is never recorded (no best score, statistics, missions, achievements or leaderboard).
+  bool get testMode;
+
+  Future<Either<Failure, Unit>> setTestMode(bool on);
+
   /// One-line tips the player has already seen (each shows once ever).
   bool tipSeen(String key);
 

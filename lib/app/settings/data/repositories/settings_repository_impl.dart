@@ -18,6 +18,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const String _vibrationKey = 'vibration';
   static const String _tutorialKey = 'tutorialDone';
   static const String _tipsKey = 'tipsSeen';
+  static const String _testKey = 'testMode';
   final SharedPreferences _prefs;
 
   @override
@@ -50,6 +51,12 @@ class SettingsRepositoryImpl implements SettingsRepository {
 
   @override
   Future<Either<Failure, Unit>> setTutorialDone(bool done) => _save(() => _prefs.setBool(_tutorialKey, done));
+
+  @override
+  bool get testMode => _prefs.getBool(_testKey) ?? false;
+
+  @override
+  Future<Either<Failure, Unit>> setTestMode(bool on) => _save(() => _prefs.setBool(_testKey, on));
 
   @override
   bool tipSeen(String key) => (_prefs.getStringList(_tipsKey) ?? const []).contains(key);

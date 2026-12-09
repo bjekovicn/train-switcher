@@ -297,5 +297,6 @@
   "stashEmpty": "Zaliha je prazna. Pune je dnevne nagrade i zadaci.",
   "stashUse": "Iskoristi: {name}",
   "endGift": "Poklon u zalihu",
-  "endGiftTaken": "+1 {item} u zalihi"
+  "endGiftTaken": "+1 {item} u zalihi",
+  "settingsTestMode": "Test mode: no lives lost, speed up to 400"
 }

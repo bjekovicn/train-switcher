@@ -297,5 +297,6 @@
   "stashEmpty": "ストックは空です。デイリー報酬とミッションでたまります。",
   "stashUse": "{name}を使う",
   "endGift": "ストックにプレゼント",
-  "endGiftTaken": "ストックに{item}+1"
+  "endGiftTaken": "ストックに{item}+1",
+  "settingsTestMode": "Test mode: no lives lost, speed up to 400"
 }

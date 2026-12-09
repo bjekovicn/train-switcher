@@ -8,6 +8,7 @@ class SettingsState extends Equatable {
     this.reminderOn = true,
     this.languageCode,
     this.adPrivacy = false,
+    this.testMode = false,
   });
 
   final bool musicOn;
@@ -23,6 +24,9 @@ class SettingsState extends Equatable {
   /// "Ad privacy" is shown (consent rules require it, EEA/UK).
   final bool adPrivacy;
 
+  /// Test mode for testers: no life lost, the speedometer up to the top speed, nothing recorded.
+  final bool testMode;
+
   SettingsState copyWith({
     bool? musicOn,
     bool? effectsOn,
@@ -30,6 +34,7 @@ class SettingsState extends Equatable {
     bool? reminderOn,
     String? Function()? languageCode,
     bool? adPrivacy,
+    bool? testMode,
   }) => SettingsState(
     musicOn: musicOn ?? this.musicOn,
     effectsOn: effectsOn ?? this.effectsOn,
@@ -37,8 +42,9 @@ class SettingsState extends Equatable {
     reminderOn: reminderOn ?? this.reminderOn,
     languageCode: languageCode == null ? this.languageCode : languageCode(),
     adPrivacy: adPrivacy ?? this.adPrivacy,
+    testMode: testMode ?? this.testMode,
   );
 
   @override
-  List<Object?> get props => [musicOn, effectsOn, vibrationOn, reminderOn, languageCode, adPrivacy];
+  List<Object?> get props => [musicOn, effectsOn, vibrationOn, reminderOn, languageCode, adPrivacy, testMode];
 }

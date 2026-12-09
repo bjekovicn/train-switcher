@@ -297,5 +297,6 @@
   "stashEmpty": "Tu reserva está vacía. Las recompensas diarias y las misiones la llenan.",
   "stashUse": "Usar {name}",
   "endGift": "Regalo para tu reserva",
-  "endGiftTaken": "+1 {item} en tu reserva"
+  "endGiftTaken": "+1 {item} en tu reserva",
+  "settingsTestMode": "Test mode: no lives lost, speed up to 400"
 }

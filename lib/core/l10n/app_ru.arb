@@ -297,5 +297,6 @@
   "stashEmpty": "Запас пуст. Его пополняют ежедневные награды и задания.",
   "stashUse": "Использовать: {name}",
   "endGift": "Подарок в запас",
-  "endGiftTaken": "+1 {item} в запас"
+  "endGiftTaken": "+1 {item} в запас",
+  "settingsTestMode": "Test mode: no lives lost, speed up to 400"
 }

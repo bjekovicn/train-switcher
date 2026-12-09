@@ -144,10 +144,13 @@ class RideCubit extends Cubit<RideState> {
     _leaving = false;
     _giftOffered = false;
     loco = _garage.selected;
-    game = RideGame(tutorial: tutorial, bonus: bonus, startKmh: loco.startKmh);
+    game = RideGame(tutorial: tutorial, bonus: bonus, startKmh: loco.startKmh, testMode: _settings.testMode);
     FrameWatch.section('ride');
     Diagnostics.scene('ride', _scene);
-    Diagnostics.log('ride', 'start loco=${loco.name} kmh=${loco.startKmh} tutorial=$tutorial bonus=${bonus.length}');
+    Diagnostics.log(
+      'ride',
+      'start loco=${loco.name} kmh=${loco.startKmh} tutorial=$tutorial bonus=${bonus.length} test=${game.testMode}',
+    );
     _analytics.log(
       AnalyticsEvent.rideStart(
         rideN: _stats.stats.games + 1,
@@ -661,6 +664,21 @@ class RideCubit extends Cubit<RideState> {
   }
 
   Future<void> _finish() async {
+    // a test game (testers only) is never recorded: no best score, statistics, missions, achievements or leaderboard
+    if (game.testMode) {
+      emit(
+        state.copyWith(
+          over: true,
+          paused: false,
+          loss: game.lastLoss,
+          isRecord: false,
+          bestStreak: game.bestStreak,
+          maxKmh: game.maxKmh,
+          missionsAfter: const [],
+        ),
+      );
+      return;
+    }
     final int prevBest = _scores.best(GameMode.ride);
     final bool record = (await _scores.submit(GameMode.ride, game.score)).getOrElse((_) => false);
     final RideSummary summary = game.summary;

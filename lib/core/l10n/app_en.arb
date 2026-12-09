@@ -711,5 +711,9 @@
         "type": "String"
       }
     }
+  },
+  "settingsTestMode": "Test mode: no lives lost, speed up to 400",
+  "@settingsTestMode": {
+    "description": "Temporary switch for testers (shown only after a long press on Replay tutorial); same English text in every language."
   }
 }

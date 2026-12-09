@@ -145,6 +145,7 @@ class RideGame {
     bool tutorial = false,
     List<RideBonus> bonus = const [],
     int startKmh = 0,
+    this.testMode = false,
   }) : _bonus = List.of(bonus),
        _rng = math.Random(seed ?? DateTime.now().microsecondsSinceEpoch) {
     this.tutorial = tutorial && !autopilot;
@@ -153,7 +154,7 @@ class RideGame {
     stageIdx = cfg.stageIndex(first);
     // a fast locomotive starts as if the player had tapped the speedometer a few times (never in the tutorial)
     if (startKmh > 0 && !this.tutorial) {
-      boost = startKmh.toDouble().clamp(cfg.speed.base, cfg.tapMax);
+      boost = startKmh.toDouble().clamp(cfg.speed.base, tapMax);
     }
     speed = speedFor(first);
     lives = cfg.lives;
@@ -168,6 +169,12 @@ class RideGame {
 
   final RideConfig cfg;
   final bool autopilot;
+
+  /// Test mode for testers: a mistake is shown but never costs a life, and the speedometer goes up to the top speed.
+  final bool testMode;
+
+  /// The highest speed a tap on the speedometer can reach.
+  double get tapMax => testMode ? cfg.speed.limit : cfg.tapMax;
   final math.Random _rng;
 
   late final int first;
@@ -281,19 +288,19 @@ class RideGame {
 
   /// Built for the speed now plus headroom, and never below what taps can reach (a tap adds speed at once).
   double _buildSpeed(int j) =>
-      _px(math.min(cfg.speed.limit, math.max(kmhFor(j, boost) + cfg.speedHeadroom, kmhFor(j, cfg.tapMax))));
+      _px(math.min(cfg.speed.limit, math.max(kmhFor(j, boost) + cfg.speedHeadroom, kmhFor(j, tapMax))));
 
   /// What the speedometer shows: the real speed (slow motion lowers it, a rocket tops out at the max).
   int get kmh => cfg.scale.kmh(speed).clamp(0.0, cfg.speed.limit).round();
 
-  bool get canBoost => !over && boost < cfg.tapMax && kmhFor(passed, boost) < cfg.speed.limit;
+  bool get canBoost => !over && boost < tapMax && kmhFor(passed, boost) < cfg.speed.limit;
 
   /// A tap on the speedometer.
   bool boostTap() {
     if (!canBoost) {
       return false;
     }
-    boost = math.min(cfg.tapMax, math.max(cfg.speed.base, boost) + cfg.tapStep);
+    boost = math.min(tapMax, math.max(cfg.speed.base, boost) + cfg.tapStep);
     // +10 km/h at once (Nick, 29.11.); slow motion and a rocket keep their own speed
     if (!rocket && !slow) {
       speed = math.max(speed, math.min(speedFor(passed), active?.builtSpeed ?? double.infinity));
@@ -835,7 +842,7 @@ class RideGame {
   }
 
   void _loseLife(RideLifeReason reason, TrainColor? station, double x, double y) {
-    if (_tutorialSafe) {
+    if (_tutorialSafe || testMode) {
       // tutorial: the mistake is shown, but costs nothing
       events.add(const TutorialMiss());
       effects.add(ScoreEffect(kind: ScoreEffectKind.miss, x: x, y: y, time: time, color: station));

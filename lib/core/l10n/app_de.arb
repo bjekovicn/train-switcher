@@ -297,5 +297,6 @@
   "stashEmpty": "Dein Vorrat ist leer. Tagesbelohnungen und Aufgaben füllen ihn.",
   "stashUse": "{name} einsetzen",
   "endGift": "Geschenk für den Vorrat",
-  "endGiftTaken": "+1 {item} im Vorrat"
+  "endGiftTaken": "+1 {item} im Vorrat",
+  "settingsTestMode": "Test mode: no lives lost, speed up to 400"
 }

@@ -71,7 +71,18 @@ class SettingsView extends StatelessWidget {
                     cubit.replayTutorial();
                     AppSnackBar.show(ScaffoldMessenger.of(context), context, context.l10n.settingsReplayTutorialDone);
                   },
+                  // hidden for testers: a long press turns test mode on
+                  onLongPress: () => cubit.setTestMode(true),
                 ),
+                if (s.testMode) ...[
+                  Divider(color: context.colors.line, height: 1),
+                  SettingsToggleRow(
+                    icon: Icons.bug_report_rounded,
+                    label: context.l10n.settingsTestMode,
+                    value: true,
+                    onChanged: cubit.setTestMode,
+                  ),
+                ],
                 if (s.adPrivacy) ...[
                   Divider(color: context.colors.line, height: 1),
                   SettingsActionRow(

@@ -297,5 +297,6 @@
   "stashEmpty": "储备是空的。每日奖励和任务会把它装满。",
   "stashUse": "使用{name}",
   "endGift": "储备礼物",
-  "endGiftTaken": "储备 +1 {item}"
+  "endGiftTaken": "储备 +1 {item}",
+  "settingsTestMode": "Test mode: no lives lost, speed up to 400"
 }
