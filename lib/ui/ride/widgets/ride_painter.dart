@@ -32,7 +32,6 @@ class RidePainter extends CustomPainter {
     required this.extraLifeText,
     required this.trapText,
     required this.shieldText,
-    required this.now,
     required this.lastFlip,
     required this.carFlash,
     required this.served,
@@ -53,14 +52,17 @@ class RidePainter extends CustomPainter {
   final String trapText;
   final String shieldText;
 
-  /// Game time used for every animation here.
-  final double now;
+  /// Game time used for every animation here, read when the frame is painted. It must never be a value passed in
+  /// when the painter was built: the painter lives until the next state change while the game runs on, so a stored
+  /// time lagged behind (seconds at a time), and an animation started after it ran backwards. A roadworks barrier
+  /// that appeared then was scaled by a huge negative factor and covered half the screen with red and white.
+  double get now => game.time;
 
   /// Junction index, game time and lever position before the last tap.
-  final (int, double, int)? lastFlip;
+  final (int, double, int)? Function() lastFlip;
   final Map<int, double> carFlash;
   final Map<int, double> served;
-  final double? hurtAt;
+  final double? Function() hurtAt;
 
   RideConfig get cfg => game.cfg;
 
@@ -97,9 +99,9 @@ class RidePainter extends CustomPainter {
       if (j.revealed && j.closed != null && !j.hit) {
         final double bx = game.barrierX(j);
         if (j.drawbridge) {
-          _lift(canvas, j, math.min(1, (now - j.revealT!) / 0.6));
+          _lift(canvas, j, ((now - j.revealT!) / 0.6).clamp(0.0, 1.0));
         } else {
-          _barrier(canvas, Offset(bx, game.armY(j, j.closed!, bx)), math.min(1, (now - j.revealT!) / 0.35));
+          _barrier(canvas, Offset(bx, game.armY(j, j.closed!, bx)), ((now - j.revealT!) / 0.35).clamp(0.0, 1.0));
         }
       }
     }
@@ -111,7 +113,8 @@ class RidePainter extends CustomPainter {
     _train(canvas);
     _extraCarRing(canvas);
     if (act != null && !inTunnel) {
-      final (int, double, int)? f = lastFlip != null && lastFlip!.$1 == act.index ? lastFlip : null;
+      final (int, double, int)? flip = lastFlip();
+      final (int, double, int)? f = flip != null && flip.$1 == act.index ? flip : null;
       final double? age = f == null ? null : now - f.$2;
       final double pulse = age == null ? 0 : math.max(0, 1 - age / 0.35);
       paintLever(canvas, colors, Offset(act.split - 34, cfg.trackY + 40), leverAngle(act.lever, act.arms, age, f?.$3));
@@ -259,7 +262,7 @@ class RidePainter extends CustomPainter {
       if (g == null) {
         continue;
       }
-      final double k = g.taken ? (now - g.takenT!) / 0.4 : 0;
+      final double k = g.taken ? math.max(0.0, (now - g.takenT!) / 0.4) : 0;
       if (k >= 1) {
         continue;
       }
@@ -959,7 +962,8 @@ class RidePainter extends CustomPainter {
 
   void _train(Canvas canvas) {
     final List<TrackPoint> pos = game.carPositions();
-    final double hurt = hurtAt == null ? 0 : math.max(0, 1 - (now - hurtAt!) / 1.2);
+    final double? hurtTime = hurtAt();
+    final double hurt = hurtTime == null ? 0 : math.max(0, 1 - (now - hurtTime) / 1.2);
     final double blink = hurt > 0 ? 0.45 + 0.55 * math.cos(now * 12).abs() : 1;
     // the night express's windows light up at night and in tunnels
     final double lights = math.max(

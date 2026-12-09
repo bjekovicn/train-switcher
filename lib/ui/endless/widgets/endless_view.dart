@@ -69,7 +69,7 @@ class _EndlessViewState extends State<EndlessView> {
                         game: cubit.game,
                         colors: context.colors,
                         scoreStyle: context.textTheme.titleMedium!,
-                        now: cubit.now,
+                        clock: () => cubit.now,
                         flips: cubit.flips,
                         repaint: _frame,
                       ),
