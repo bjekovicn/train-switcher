@@ -1,7 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path_provider/path_provider.dart';
@@ -18,6 +22,10 @@ import '/app/audio/domain/sound_repository.dart';
 /// `onCompletion`, native and not catchable from Dart). SoundPool cannot play bytes, so every synthesized sound is
 /// written once to a WAV file in the temporary folder. Music and the hum loop, so they never complete; they stay
 /// on MediaPlayer, but also from a file (a file has a known length, bytes looked like a live stream).
+///
+/// Logging: every audio error (Dart or reported by the native player) goes to Crashlytics as a non-fatal with
+/// reason `audio`, and loading, music, hum and every played effect leave a Crashlytics log line, so a crash
+/// report shows the last sounds before it.
 @LazySingleton(as: SoundRepository)
 class SoundRepositoryImpl implements SoundRepository {
   final Map<GameSound, List<AudioPlayer>> _players = {};
@@ -61,7 +69,8 @@ class SoundRepositoryImpl implements SoundRepository {
       return;
     }
     _humPlaying = play;
-    (play ? h.resume() : h.pause()).catchError((Object _) {});
+    _log('hum ${play ? 'on' : 'off'}');
+    (play ? h.resume() : h.pause()).catchError((Object e, StackTrace st) => _report(e, st, 'hum'));
   }
 
   @override
@@ -80,7 +89,8 @@ class SoundRepositoryImpl implements SoundRepository {
       return;
     }
     _musicPlaying = play;
-    (play ? m.resume() : m.pause()).catchError((Object _) {});
+    _log('music ${play ? 'on' : 'off'}');
+    (play ? m.resume() : m.pause()).catchError((Object e, StackTrace st) => _report(e, st, 'music'));
   }
 
   @override
@@ -93,14 +103,16 @@ class SoundRepositoryImpl implements SoundRepository {
       await AudioPlayer.global.setAudioContext(
         AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build(),
       );
-    } catch (_) {
+    } catch (e, st) {
       // The default context only means the old behaviour.
+      _report(e, st, 'audio context');
     }
     final Directory dir;
     try {
       dir = await getTemporaryDirectory();
-    } catch (_) {
+    } catch (e, st) {
       // No folder for the sounds: the game runs silent.
+      _report(e, st, 'temporary folder');
       return;
     }
     final SoundSynth synth = SoundSynth();
@@ -111,36 +123,69 @@ class SoundRepositoryImpl implements SoundRepository {
         // a locomotive's horn and the chime never overlap themselves: one player is enough
         final int players = s.index >= GameSound.hornSteam.index ? 1 : 2;
         for (int i = 0; i < players; i++) {
-          final AudioPlayer p = AudioPlayer();
+          final AudioPlayer p = _player('sfx ${s.name}');
           await p.setPlayerMode(PlayerMode.lowLatency);
           await p.setReleaseMode(ReleaseMode.stop);
           await p.setSource(DeviceFileSource(path, mimeType: 'audio/wav'));
           list.add(p);
         }
         _players[s] = list;
-      } catch (_) {
+      } catch (e, st) {
         // A missing sound never stops the game.
+        _report(e, st, 'load ${s.name}');
       }
     }
+    _log('sounds loaded: ${_players.length}/${GameSound.values.length} effects (lowLatency)');
     try {
-      final AudioPlayer m = AudioPlayer();
+      final AudioPlayer m = _player('music');
       await m.setReleaseMode(ReleaseMode.loop);
       await m.setVolume(0.35);
       await m.setSource(DeviceFileSource(await _write(dir, 'music', synth.buildMusic()), mimeType: 'audio/wav'));
       _music = m;
       _applyMusic();
-    } catch (_) {
+    } catch (e, st) {
       // No music is fine.
+      _report(e, st, 'load music');
     }
     try {
-      final AudioPlayer h = AudioPlayer();
+      final AudioPlayer h = _player('hum');
       await h.setReleaseMode(ReleaseMode.loop);
       await h.setVolume(0.3);
       await h.setSource(DeviceFileSource(await _write(dir, 'hum', synth.buildHum()), mimeType: 'audio/wav'));
       _hum = h;
       _applyHum();
-    } catch (_) {
+    } catch (e, st) {
       // No hum is fine.
+      _report(e, st, 'load hum');
+    }
+  }
+
+  /// A player whose native errors (MediaPlayer or SoundPool) are reported with its name.
+  AudioPlayer _player(String name) {
+    final AudioPlayer p = AudioPlayer();
+    p.eventStream.listen((_) {}, onError: (Object e, StackTrace? st) => _report(e, st, 'player $name'));
+    return p;
+  }
+
+  static bool get _crashlytics => !kIsWeb && Firebase.apps.isNotEmpty;
+
+  /// A breadcrumb in the next Crashlytics report.
+  static void _log(String message) {
+    if (_crashlytics) {
+      unawaited(FirebaseCrashlytics.instance.log('audio: $message').catchError((Object _) {}));
+    } else {
+      debugPrint('audio: $message');
+    }
+  }
+
+  /// A non-fatal in Crashlytics; the game goes on without that sound.
+  static void _report(Object e, StackTrace? st, String where) {
+    if (_crashlytics) {
+      unawaited(
+        FirebaseCrashlytics.instance.recordError(e, st, reason: 'audio: $where').catchError((Object _) {}),
+      );
+    } else {
+      debugPrint('audio error ($where): $e');
     }
   }
 
@@ -215,6 +260,7 @@ class SoundRepositoryImpl implements SoundRepository {
     final AudioPlayer p = list[k];
     // SoundPool never reports the end of a sound, so the player still counts as playing: stop first (back to the
     // start), then resume starts a new stream.
-    p.stop().then((_) => p.resume()).catchError((Object _) {});
+    _log('sfx ${sound.name}');
+    p.stop().then((_) => p.resume()).catchError((Object e, StackTrace st) => _report(e, st, 'play ${sound.name}'));
   }
 }
