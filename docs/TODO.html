@@ -68,6 +68,10 @@
         <span class="what"><span class="tag">high</span>Objaviti Play Games konfiguraciju (sada je Draft)</span>
         <span class="why">Dok je Draft, rang lista radi samo za naloge sa liste „Play Games Services testers“. Review and publish u Play Consoleu; objavu radi vlasnik.</span>
       </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Neposlat rekord vezati za Play Games nalog koji ga je napravio</span>
+        <span class="why">U <code>leaderboard_repository_impl.dart</code> neposlat rezultat (<code>leaderboard.pendingScore</code>) čuva se za cijeli telefon, pa se poslije promjene naloga može poslati na drugi nalog. Sačuvati i ID igrača uz rezultat i ne slati ga drugom nalogu (9.12., provjera rang liste sa više naloga).</span>
+      </li>
       <li class="item" data-status="open" data-prio="high">
         <span class="what"><span class="tag">high</span>Uskladiti Play Console izjavu o Advertising ID sa reklamama</span>
         <span class="why">U prvom izdanju je bila izjava „Ne“ (bez reklama). Od verzije 1.1 postoji AD_ID dozvola zbog reklama, pa izjava mora odgovarati. Provjeriti prije objave 1.1.</span>
