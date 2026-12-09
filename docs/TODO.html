@@ -244,6 +244,10 @@
         <span class="what"><span class="tag">high</span>Bljesak dijela ekrana odmah poslije tapa na desnoj strani</span>
         <span class="why">Nick 9.12.: poslije tapa za skretnicu desno dio ekrana na trenutak promijeni boju. Crtež igre je provjeren (slike prije i poslije tapa: mijenjaju se samo šine izabrane pruge), pa je uzrok vjerovatno van crteža (sistemski gest ili panel uz ivicu, GPU na tom telefonu). Treba snimak ekrana sa telefona i model telefona; od #54 svaki tap i spori frejmovi su u Crashlytics logu.</span>
       </li>
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">high</span>Ogromna crveno-bijela rampa preko pola ekrana poslije tapa; animacije sjeckaju</span>
+        <span class="why">Nick 9.12. (snimci): crtač vožnje je dobijao vrijeme igre samo kad se stanje promijeni, pa je kasnio i po nekoliko sekundi. Rampa radova koja se pojavi poslije tapa imala je negativno vrijeme animacije i skalirala se ogromno; sve animacije (dim, poluga, rijeke) skakale su. Popravljeno: crtač čita vrijeme igre pri svakom frejmu (i u beskonačnom modu).</span>
+      </li>
     </ul>
   </section>
 

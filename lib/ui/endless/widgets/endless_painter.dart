@@ -22,7 +22,7 @@ class EndlessPainter extends CustomPainter {
     required this.game,
     required this.colors,
     required this.scoreStyle,
-    required this.now,
+    required this.clock,
     required this.flips,
     required super.repaint,
   });
@@ -30,7 +30,10 @@ class EndlessPainter extends CustomPainter {
   final EndlessGame game;
   final AppColors colors;
   final TextStyle scoreStyle;
-  final double now;
+  final double Function() clock;
+
+  /// Read when the frame is painted, never stored: the painter outlives many frames.
+  double get now => clock();
 
   /// When each lever was last flipped (wall clock seconds) and from which side, for its swing.
   final Map<String, (double, int)> flips;
