@@ -18,18 +18,24 @@ enum RideAchievement {
   giftHunter(300, incremental: true),
   notFooled(50, incremental: true),
   passengers5000(5000, incremental: true),
-  nationalLine(30000, incremental: true),
+  nationalLine(30000, incremental: true, playSteps: 10000),
   fourDigits(3000),
   bigLeague(15000),
   fourTracks(75),
   luckyOne(3),
   packedPlatform(10);
 
-  const RideAchievement(this.goal, {this.incremental = false});
+  const RideAchievement(this.goal, {this.incremental = false, int? playSteps}) : playSteps = playSteps ?? goal;
 
   /// The value that unlocks it, and whether Play Games shows the steps (incremental).
   final int goal;
   final bool incremental;
+
+  /// Steps of an incremental one in Play Console, which allows at most 10,000: progress is scaled to them.
+  final int playSteps;
+
+  /// The steps Play Games gets for a [progress] in game units.
+  int stepsFor(int progress) => progress * playSteps ~/ goal;
 
   /// Progress after [game], with [totals] already including that game.
   int progress(RideSummary game, PlayerStats totals) => switch (this) {
