@@ -160,8 +160,14 @@ class SoundRepositoryImpl implements SoundRepository {
   }
 
   /// A player whose native errors (MediaPlayer or SoundPool) are reported with its name.
+  ///
+  /// It has no position updater. By default audioplayers asks the native player for its position on every frame
+  /// while it plays, and keeps asking until the sound completes. SoundPool never reports completion, so every
+  /// effect that was ever played kept a per-frame platform call (and a forced frame) running forever: with dozens
+  /// of players the main thread choked, the game stuttered, sounds were dropped and the end of a ride hung. The
+  /// game never reads positions, so nothing polls them.
   AudioPlayer _player(String name) {
-    final AudioPlayer p = AudioPlayer();
+    final AudioPlayer p = AudioPlayer()..positionUpdater = null;
     p.eventStream.listen((_) {}, onError: (Object e, StackTrace? st) => _report(e, st, 'player $name'));
     return p;
   }
