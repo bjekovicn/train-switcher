@@ -970,7 +970,6 @@ class RidePainter extends CustomPainter {
       (1 - (game.dayPhase - 0.5).abs() / 0.22).clamp(0.0, 1.0),
       game.tunnelAt(game.headX) != null ? 1.0 : 0.0,
     );
-    final Color? trim = locoTrim(locoColors, loco);
     _couplings(canvas, pos, blink);
     for (int i = 0; i < pos.length; i++) {
       final bool head = i == 0;
@@ -1016,7 +1015,8 @@ class RidePainter extends CustomPainter {
         alpha: blink,
         flash: f == null ? 0 : math.max(0, 1 - (now - f) / 0.6),
         stripe: head ? colors.accent : null,
-        trim: head ? null : trim,
+        trim: head ? null : locoTrim(locoColors, loco),
+        trimBands: locoTrimBands(locoColors, loco),
       );
     }
     // smoke over the cars it blows back onto
