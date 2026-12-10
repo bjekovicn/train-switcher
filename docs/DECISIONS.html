@@ -228,17 +228,21 @@
     <ul>
       <li>Gore desno ispod srca, mali (ne smije zaklanjati vagone).</li>
       <li>Voz kreće sa <b>50 km/h</b>. Svaki tap na brzinomjer dodaje 10 km/h, ručno najviše do 100 km/h (do prvog tapa svijetli i piše „TAP +“).</li>
-      <li>Sam ubrzava po raskrsnici, <b>sve sporije što je brži</b>, do <b>400 km/h</b> (Nick, 9.12.):
+      <li>Sam ubrzava po raskrsnici, <b>sve sporije što je brži</b>, do <b>400 km/h</b> (Nick, 9.12. kasno: svaki dio 20% duži nego prije, bez naglih prelaza). Ubrzanje po raskrsnici se <b>postepeno</b> smanjuje između tačaka (prava linija), nema stepenika na granici dijela:
         <table>
-          <tr><th>Brzina</th><th>Ubrzanje po raskrsnici</th><th>Raskrsnica za taj dio</th></tr>
-          <tr><td>50 – 150 km/h</td><td>+4 km/h</td><td>25</td></tr>
-          <tr><td>150 – 200 km/h</td><td>+2,5 km/h</td><td>20</td></tr>
-          <tr><td>200 – 250 km/h</td><td>+1,6 km/h</td><td>31</td></tr>
-          <tr><td>250 – 300 km/h</td><td>+1,1 km/h</td><td>45</td></tr>
-          <tr><td>300 – 350 km/h</td><td>+0,75 km/h</td><td>67</td></tr>
-          <tr><td>350 – 400 km/h</td><td>+0,5 km/h</td><td>100</td></tr>
+          <tr><th>km/h</th><td>50</td><td>100</td><td>150</td><td>200</td><td>250</td><td>300</td><td>350</td><td>400</td></tr>
+          <tr><th>+ km/h po raskrsnici</th><td>4</td><td>3,3</td><td>2,5</td><td>1,7</td><td>1,12</td><td>0,75</td><td>0,5</td><td>0,34</td></tr>
         </table>
-        Sa tapovima do 100 km/h savršen igrač stiže do 200 km/h za oko 1,6 min, do 300 za 3,7 min i do 400 za oko 8 min (oko 280 raskrsnica). Tap na brzinomjer preskače početak penjanja (npr. 100 km/h znači da se kreće od 100).</li>
+        <table>
+          <tr><th>Brzina</th><th>Raskrsnica za taj dio</th><th>Savršen igrač od 100 km/h stiže za oko</th></tr>
+          <tr><td>100 – 150 km/h</td><td>18</td><td>0:45 min</td></tr>
+          <tr><td>150 – 200 km/h</td><td>24</td><td>1:55 min</td></tr>
+          <tr><td>200 – 250 km/h</td><td>36</td><td>2:55 min</td></tr>
+          <tr><td>250 – 300 km/h</td><td>54</td><td>4:25 min</td></tr>
+          <tr><td>300 – 350 km/h</td><td>81</td><td>6:30 min</td></tr>
+          <tr><td>350 – 400 km/h</td><td>120</td><td>9:35 min</td></tr>
+        </table>
+        Ukupno oko 330 raskrsnica od 100 do 400 km/h. Tap na brzinomjer preskače početak penjanja (npr. 100 km/h znači da se kreće od 100).</li>
       <li>Skala (Nick, 9.12.): px/s raste brže od km/h, prave linije između tačaka. U odnosu na staru skalu <code>78 + 0,875 × km/h</code>: +15% na 50 i 100 km/h, +20% na 150, +30% na 200, +47% na 400.
         <table>
           <tr><th>km/h</th><td>50</td><td>100</td><td>150</td><td>200</td><td>250</td><td>300</td><td>350</td><td>400</td></tr>
@@ -372,6 +376,7 @@
       <li>Dok je poklon ispred, pri dnu piše jedan red o tom poklonu (isti tekst kao u „Kako se igra“: koji je poklon i šta radi).</li>
       <li>U tutorijalu se pokazuju svi pokloni koji mogu da djeluju, i usporavanje (iako je voz sporiji od 200 km/h) i vagon. Vagon uvijek može da se doda: za tutorijal je od početka rezervisana jedna boja koju nijedna vođena raskrsnica ne koristi.</li>
       <li>Poslije dvanaeste raskrsnice na red dolazi savjet o brzinomjeru („Tapni brzinomjer da ide brže“).</li>
+      <li><b>Pauza za čitanje (Nick, 9.12.):</b> kad se pojavi novi tekst (treća raskrsnica „Tvoj red“, svaki poklon, savjet o brzinomjeru), voz stoji 3 s da igrač pročita, pa nastavlja. Isti tekst poklona na mirnoj raskrsnici poslije njega ne zaustavlja ponovo.</li>
     </ul>
 
     <h3>Savjeti</h3>
