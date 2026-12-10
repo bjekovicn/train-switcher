@@ -1,5 +1,7 @@
 package com.nb.trainswitcher
 
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.games.PlayGames
@@ -9,6 +11,7 @@ import com.google.android.gms.games.leaderboard.LeaderboardVariant
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.security.MessageDigest
 
 /**
  * Reads the Play Games leaderboard without avatars. The games_services plugin loads every player's avatar
@@ -35,6 +38,32 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // The suggestion box talks to Firebase over plain HTTPS (no Firestore/Auth SDKs, which were megabytes of
+        // the app). Firebase's Android SDKs send the package and signing certificate with each request so an API key
+        // restricted to this app still accepts it; these are the same values.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "trainswitcher/app")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "identity" -> result.success(mapOf("package" to packageName, "cert" to certSha1()))
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    /** SHA-1 of the signing certificate as upper-case hex without colons (the X-Android-Cert header), or null. */
+    @Suppress("DEPRECATION")
+    private fun certSha1(): String? = try {
+        val cert = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val info = packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo
+            // The history lists rotated certificates oldest first; the current one is last.
+            if (info?.hasMultipleSigners() == true) info.apkContentsSigners?.firstOrNull()
+            else info?.signingCertificateHistory?.lastOrNull()
+        } else {
+            packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNATURES).signatures?.firstOrNull()
+        }
+        cert?.let { c -> MessageDigest.getInstance("SHA-1").digest(c.toByteArray()).joinToString("") { "%02X".format(it) } }
+    } catch (e: Exception) {
+        null
     }
 
     private fun isSignedIn(result: MethodChannel.Result) {

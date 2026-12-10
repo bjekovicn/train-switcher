@@ -62,7 +62,7 @@ Read `DECISIONS.html` before changing game rules, values or looks.
 | `scores` | shared_preferences | best score per mode |
 | `settings` | shared_preferences | music on/off, sound effects on/off, language |
 | `leaderboard` | Game Center / Play Games (games_services), shared_preferences | ride points, top speed as score tag; unsent best kept until online |
-| `feedback` | Firebase (Firestore, anonymous auth) | player suggestions |
+| `feedback` | Firestore and anonymous auth over their REST APIs (no SDKs: they were megabytes of the app) | player suggestions |
 
 Firebase Analytics and Crashlytics (Android only) start in `core/config/firebase_config.dart`.
 Diagnostics (`core/diagnostics/`): every uncaught error and every unexpected caught one (`FailureMapper` reports
