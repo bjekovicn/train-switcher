@@ -38,7 +38,9 @@ class FeedbackFirestoreSource {
 
   /// The package and signing certificate the Android SDKs send, so a key restricted to this app accepts the calls.
   Future<Map<String, String>> _appHeaders() => _identity ??= () async {
-    if (!Platform.isAndroid) return const <String, String>{};
+    if (!Platform.isAndroid) {
+      return const <String, String>{};
+    }
     try {
       final Map<Object?, Object?>? id = await _app.invokeMapMethod<Object?, Object?>('identity');
       return {
@@ -52,7 +54,9 @@ class FeedbackFirestoreSource {
 
   Future<_Session> _signedIn(FirebaseOptions options) async {
     final _Session? current = _session;
-    if (current != null && current.validUntil.isAfter(DateTime.now())) return current;
+    if (current != null && current.validUntil.isAfter(DateTime.now())) {
+      return current;
+    }
     // Callers at the same time share one sign-in, so they never make two anonymous users.
     return _pendingSession ??= _signIn(options).whenComplete(() => _pendingSession = null);
   }
@@ -69,13 +73,17 @@ class FeedbackFirestoreSource {
         return _keep(r.json['id_token'] as String, r.json['refresh_token'] as String, uid, r.json['expires_in']);
       }
       // A refused refresh token (account deleted or disabled) means a new anonymous user; anything else is an error.
-      if (r.status != 400) throw r.error('token refresh');
+      if (r.status != 400) {
+        throw r.error('token refresh');
+      }
     }
     final _Response r = await _post(
       Uri.https('identitytoolkit.googleapis.com', '/v1/accounts:signUp', {'key': options.apiKey}),
       {'returnSecureToken': true},
     );
-    if (!r.ok) throw r.error('anonymous sign-in');
+    if (!r.ok) {
+      throw r.error('anonymous sign-in');
+    }
     return _keep(
       r.json['idToken'] as String,
       r.json['refreshToken'] as String,
@@ -115,8 +123,12 @@ class FeedbackFirestoreSource {
         },
       ],
     }, bearer: session.idToken);
-    if (r.status == 401) _session = null;
-    if (!r.ok) throw r.error('suggestion write');
+    if (r.status == 401) {
+      _session = null;
+    }
+    if (!r.ok) {
+      throw r.error('suggestion write');
+    }
   }
 
   /// A 20-character document id like Firestore's own `add()`.
@@ -134,7 +146,9 @@ class FeedbackFirestoreSource {
           ? ContentType('application', 'x-www-form-urlencoded', charset: 'utf-8')
           : ContentType.json;
       (await _appHeaders()).forEach(request.headers.set);
-      if (bearer != null) request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $bearer');
+      if (bearer != null) {
+        request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $bearer');
+      }
       request.add(utf8.encode(form ? Uri(queryParameters: body.cast<String, String>()).query : jsonEncode(body)));
       final HttpClientResponse response = await request.close();
       final String text = await response.transform(utf8.decoder).join();
