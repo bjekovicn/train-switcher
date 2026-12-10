@@ -115,10 +115,6 @@ Color? locoTrim(LocoColors c, Locomotive id) => switch (id) {
   Locomotive.spain => c.spainRed,
 };
 
-/// A border split along the car into sections (front to back) that replaces the thin trim: Soko's cars are red, blue, white like the flag.
-List<Color>? locoTrimBands(LocoColors c, Locomotive id) =>
-    id == Locomotive.soko ? [c.sokoRed, c.sokoBlue, c.sokoWhite] : null;
-
 class _Loco {
   _Loco(this.s, this.colors, this.c, this.l, this.w) : hl = l / 2, hw = w / 2;
 
@@ -435,19 +431,18 @@ class _Loco {
   }
 
   void soko() {
-    body(hl, hw, 15, 0.8);
-    bodyFill(c.sokoWhite);
-    box(-hl + 2, -hw + 5.5, l - 17, w - 11, 3, c.sokoBlue);
-    s
-      ..strokeStyle = c.sokoRed
-      ..lineWidth = 2;
-    for (final double sd in const [-1, 1]) {
+    // three sections along the body like the flag (Nick, 9.12.): red at the nose, blue in the middle, white at the back
+    final double part = (l + 1.5) / 3;
+    final List<Color> flag = [c.sokoRed, c.sokoBlue, c.sokoWhite];
+    for (int k = 0; k < 3; k++) {
+      s.save();
       s
         ..beginPath()
-        ..moveTo(-hl + 2, sd * (hw - 2.4))
-        ..lineTo(hl - 15, sd * (hw - 2.4))
-        ..quadraticCurveTo(hl - 4, sd * (hw - 4), hl - 1, sd * 3.5)
-        ..stroke();
+        ..rect(hl + 1.5 - part * (k + 1), -hw - 1, part, w + 2)
+        ..clip();
+      body(hl, hw, 15, 0.8);
+      bodyFill(flag[k]);
+      s.restore();
     }
     roofBox(-hl + 4, -3.5, 9, 7, c.sokoBox);
     roofBox(-2, -3.5, 7, 7, c.sokoBox);
