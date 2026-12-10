@@ -18,6 +18,7 @@ import '/app/daily/domain/daily_mission.dart';
 import '/app/daily/domain/daily_repository.dart';
 import '/app/garage/domain/garage_repository.dart';
 import '/app/garage/domain/locomotive.dart';
+import '/app/junction/domain/junction_repository.dart';
 import '/app/haptics/domain/haptics_repository.dart';
 import '/app/leaderboard/domain/leaderboard_entry.dart';
 import '/app/leaderboard/domain/leaderboard_repository.dart';
@@ -51,6 +52,7 @@ class RideCubit extends Cubit<RideState> {
     this._achievements,
     this._ads,
     this._garage,
+    this._junction,
     this._analytics,
     @factoryParam List<RideBonus>? extra,
   ) : _extra = extra ?? const [],
@@ -75,6 +77,7 @@ class RideCubit extends Cubit<RideState> {
   final AchievementsRepository _achievements;
   final AdsRepository _ads;
   final GarageRepository _garage;
+  final JunctionRepository _junction;
   final AnalyticsRepository _analytics;
 
   /// The garage locomotive of this game.
@@ -695,7 +698,7 @@ class RideCubit extends Cubit<RideState> {
     _achievements.report(summary, _stats.stats);
     // new locomotives whose milestone this game reached
     final List<Locomotive> fresh = await _garage.unlock(
-      GarageProgress.of(_stats.stats, stars: _daily.stars, week: _daily.weekDone),
+      GarageProgress.of(_stats.stats, stars: _daily.stars, week: _daily.weekDone, junction: _junction.chaptersCleared),
     );
     _analytics
       ..log(

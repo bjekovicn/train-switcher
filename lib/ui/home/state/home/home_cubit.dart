@@ -14,6 +14,7 @@ import '/app/common/domain/game_mode.dart';
 import '/app/daily/domain/daily_repository.dart';
 import '/app/garage/domain/garage_repository.dart';
 import '/app/garage/domain/locomotive.dart';
+import '/app/junction/domain/junction_repository.dart';
 import '/app/leaderboard/domain/leaderboard_repository.dart';
 import '/app/leaderboard/domain/leaderboard_top.dart';
 import '/app/reminder/domain/reminder_repository.dart';
@@ -39,12 +40,13 @@ class HomeCubit extends Cubit<HomeState> {
     this._stats,
     this._ads,
     this._garage,
+    this._junction,
     this._analytics,
     this._policy,
     @factoryParam this._reminderText,
   ) : super(const HomeState()) {
     _adsChanged = _ads.changes.listen((_) => isClosed ? null : _loadAds());
-    emit(state.copyWith(best: _scores.best(GameMode.ride)));
+    emit(state.copyWith(best: _scores.best(GameMode.ride), junctionDaily: _dailyOpen));
     // a moment later, so the screen already listens when the daily reward comes up
     Future<void>.delayed(Duration.zero, () => isClosed ? null : _loadDaily());
     signIn();
@@ -59,6 +61,7 @@ class HomeCubit extends Cubit<HomeState> {
   final StatsRepository _stats;
   final AdsRepository _ads;
   final GarageRepository _garage;
+  final JunctionRepository _junction;
   final AnalyticsRepository _analytics;
   final AdPolicyRepository _policy;
   final ReminderText? _reminderText;
@@ -94,7 +97,7 @@ class HomeCubit extends Cubit<HomeState> {
   // Milestones reached before the garage came (or a day-7 reward just taken) unlock here too.
   Future<void> _loadGarage() async {
     final List<Locomotive> fresh = await _garage.unlock(
-      GarageProgress.of(_stats.stats, stars: _daily.stars, week: _daily.weekDone),
+      GarageProgress.of(_stats.stats, stars: _daily.stars, week: _daily.weekDone, junction: _junction.chaptersCleared),
     );
     for (final Locomotive l in fresh) {
       _analytics.log(AnalyticsEvent.locoUnlock(l.name));
@@ -103,6 +106,12 @@ class HomeCubit extends Cubit<HomeState> {
       emit(state.copyWith(loco: _garage.selected, garageDot: _garage.unseen.isNotEmpty));
     }
   }
+
+  bool get _dailyOpen => _junction.dailyStars(_junction.today) == null;
+
+  /// Back from Junction: a locomotive may have been unlocked, the daily level may be done.
+  void junctionClosed() =>
+      emit(state.copyWith(loco: _garage.selected, garageDot: _garage.unseen.isNotEmpty, junctionDaily: _dailyOpen));
 
   /// Back from the garage: the locomotive that drives now.
   void garageClosed() => emit(state.copyWith(loco: _garage.selected, garageDot: _garage.unseen.isNotEmpty));
@@ -200,7 +209,7 @@ class HomeCubit extends Cubit<HomeState> {
 
   /// After a game: the new best and fresh lists.
   Future<void> refresh() async {
-    emit(state.copyWith(best: _scores.best(GameMode.ride)));
+    emit(state.copyWith(best: _scores.best(GameMode.ride), junctionDaily: _dailyOpen));
     _loadDaily();
     if (state.status == LeaderboardStatus.ready) {
       await _load();

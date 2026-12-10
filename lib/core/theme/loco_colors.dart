@@ -136,6 +136,15 @@ class LocoColors extends ThemeExtension<LocoColors> {
     required this.goldLining,
     required this.goldFan,
     required this.goldTrim,
+    required this.shunterGreen,
+    required this.shunterHood,
+    required this.shunterCab,
+    required this.haulerOrange,
+    required this.haulerHood,
+    required this.haulerStripe,
+    required this.cometSilver,
+    required this.cometBlue,
+    required this.cometDark,
     required this.flagRsRed,
     required this.flagRsBlue,
     required this.flagUkBlue,
@@ -294,6 +303,15 @@ class LocoColors extends ThemeExtension<LocoColors> {
     goldLining: Color(0xFF7A2230),
     goldFan: Color(0xFFD9AE48),
     goldTrim: Color(0xFFE8C15A),
+    shunterGreen: Color(0xFF2E9E5B),
+    shunterHood: Color(0xFF24804A),
+    shunterCab: Color(0xFF1D5E39),
+    haulerOrange: Color(0xFFE8711C),
+    haulerHood: Color(0xFF3A3F47),
+    haulerStripe: Color(0xFFF5C542),
+    cometSilver: Color(0xFFC9D1DB),
+    cometBlue: Color(0xFF2F6FD6),
+    cometDark: Color(0xFF2A3440),
     flagRsRed: Color(0xFFC6363C),
     flagRsBlue: Color(0xFF0C4076),
     flagUkBlue: Color(0xFF012169),
@@ -476,6 +494,17 @@ class LocoColors extends ThemeExtension<LocoColors> {
   final Color goldLining;
   final Color goldFan;
   final Color goldTrim;
+
+  // Junction locomotives
+  final Color shunterGreen;
+  final Color shunterHood;
+  final Color shunterCab;
+  final Color haulerOrange;
+  final Color haulerHood;
+  final Color haulerStripe;
+  final Color cometSilver;
+  final Color cometBlue;
+  final Color cometDark;
 
   // Flags next to the names in the garage
   final Color flagRsRed;

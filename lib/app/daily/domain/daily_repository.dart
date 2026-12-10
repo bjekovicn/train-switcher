@@ -33,6 +33,9 @@ abstract interface class DailyRepository {
   /// screen).
   Future<GiftKind> giftToStash();
 
+  /// Puts [kinds] into the stash (gifts from a Junction level).
+  Future<void> addToStash(List<GiftKind> kinds);
+
   /// Takes one [kind] out of the stash; false when there is none.
   Future<bool> useStash(GiftKind kind);
 
