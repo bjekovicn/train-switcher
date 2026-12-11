@@ -343,10 +343,10 @@
   "junctionBonus": "星30個達成！ボーナスギフト3つ",
   "junctionExtraOpen": "追加路線オープン：レベルは終わりなし。",
   "junctionStash": "ストック",
-  "locoShunter": "入換機",
+  "locoShunter": "ヤモリ",
   "locoHauler": "貨物機",
   "locoComet": "コメット",
-  "factShunter": "小さくて働き者。どのジャンクションでも車両を仕分ける。",
+  "factShunter": "小さくて緑ですばしっこく、どの分岐でも貨車の間をすり抜ける。",
   "factHauler": "最長の貨物列車のために作られた。",
   "factComet": "大都会線の誇り。",
   "unlockJunction": "ジャンクション第{goal}章をクリア",
@@ -361,5 +361,6 @@
   "junctionMistake": "ミス！",
   "junctionContinueStar": "続ける（1 ★）",
   "junctionContinueNote": "短い広告を見るとレベルが続く。1レベルに1回。",
-  "junctionRetryStars": "3 ★ を目指して再挑戦"
+  "junctionRetryStars": "3 ★ を目指して再挑戦",
+  "junctionChangeShuffle": "チェンジ！駅がシャッフル"
 }

@@ -21,7 +21,10 @@ class StationChange {
   final List<TrainColor> to;
   final List<TrainColor> back;
 
-  /// The colour two stations took from [source] for a while; null for a swap of two stations.
+  /// More than two stations move at once (every free station takes another one's colour).
+  bool get shuffle => borrowed == null && ids.length > 2;
+
+  /// The colour two stations took from [source] for a while; null for a swap or a shuffle.
   final TrainColor? borrowed;
   final String? source;
 }
@@ -157,9 +160,20 @@ class JunctionGame {
     if (free.length < 2) {
       return null;
     }
+    final double roll = _rng.nextDouble();
+    // shuffle (Nick 11.12.): every free station takes another one's colour, none keeps its own
+    if (roll < 0.3 && free.length >= 3) {
+      final List<TrainColor> cs = [for (final String id in free) col(id)];
+      final int k = 1 + _rng.nextInt(free.length - 1);
+      return StationChange(
+        ids: List.of(free),
+        to: [for (int i = 0; i < free.length; i++) cs[(i + k) % free.length]],
+        back: const [],
+      );
+    }
     final String x = free.removeAt(_rng.nextInt(free.length));
     final String y = free.removeAt(_rng.nextInt(free.length));
-    if (_rng.nextDouble() < 0.55) {
+    if (roll < 0.75) {
       return StationChange(ids: [x, y], to: [col(y), col(x)], back: const []);
     }
     final List<String> src = st.where((id) => id != x && id != y).toList();
@@ -207,6 +221,7 @@ class JunctionGame {
       // bigger trains than the endless mode (Nick 10.12.), with gaps to match, so the planner's guarantees hold
       car: const CarConfig(length: 22, spacing: 26, width: 17, collisionDist: 17),
       planner: const PlannerConfig(marginPx: 40),
+      trainTypes: _trainTypes,
       stages: [
         EndlessStage(at: level.start, level: EndlessLevel.start, map: level.map, types: level.types, ease: ease),
       ],
@@ -216,6 +231,19 @@ class JunctionGame {
       maps: three ? {for (final e in base.maps.entries) e.key: _openTunnels(e.value)} : base.maps,
     );
   }
+
+  // the express must feel fast (Nick 11.12.); it is alone on the track, and the planner still gives it enough time
+  static final Map<TrainType, TrainTypeConfig> _trainTypes = {
+    ...EndlessConfig.defaultTrainTypes,
+    TrainType.fast: const TrainTypeConfig(
+      cars: 2,
+      speedMul: 2.4,
+      points: 15,
+      announce: 1.8,
+      quietBefore: 2.0,
+      exclusive: true,
+    ),
+  };
 
   static MapDef _openTunnels(MapDef m) => MapDef(
     nodes: [for (final NodeDef n in m.nodes) NodeDef(n.id, n.type, n.x, n.y, color: n.color)],

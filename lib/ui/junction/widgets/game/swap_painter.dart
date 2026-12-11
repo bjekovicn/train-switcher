@@ -32,7 +32,9 @@ class SwapPainter extends CustomPainter {
       return;
     }
     // dashed arcs: "these two trade places", or "this colour spreads to those two"
-    final List<(String, String)> arcs = ch.source == null
+    final List<(String, String)> arcs = ch.shuffle
+        ? const []
+        : ch.source == null
         ? [(ch.ids[0], ch.ids[1])]
         : [for (final String id in ch.ids) (ch.source!, id)];
     final Paint p = PaintKit.stroke(c, 3, 1);

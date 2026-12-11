@@ -764,10 +764,10 @@
   "junctionBonus": "All 30 stars! 3 bonus gifts",
   "junctionExtraOpen": "Extra lines are open: the levels never end.",
   "junctionStash": "Stash",
-  "locoShunter": "Shunter",
+  "locoShunter": "Gecko",
   "locoHauler": "Hauler",
   "locoComet": "Comet",
-  "factShunter": "Small and tireless, it sorts the wagons at every junction.",
+  "factShunter": "Small, green and quick, it darts between the wagons at every junction.",
   "factHauler": "Built for the longest freight trains.",
   "factComet": "The pride of the big city line.",
   "unlockJunction": "Clear Junction chapter {goal}",
@@ -784,5 +784,6 @@
   "junctionMistake": "One mistake!",
   "junctionContinueStar": "Continue (1 ★)",
   "junctionContinueNote": "Watch a short ad and the level goes on. Once per level.",
-  "junctionRetryStars": "Try again for 3 ★"
+  "junctionRetryStars": "Try again for 3 ★",
+  "junctionChangeShuffle": "CHANGE! Stations shuffle"
 }

@@ -343,10 +343,10 @@
   "junctionBonus": "Tutte le 30 stelle! 3 regali bonus",
   "junctionExtraOpen": "Linee extra aperte: i livelli non finiscono mai.",
   "junctionStash": "Scorta",
-  "locoShunter": "Manovra",
+  "locoShunter": "Geco",
   "locoHauler": "Merci",
   "locoComet": "Cometa",
-  "factShunter": "Piccola e instancabile, smista i vagoni a ogni snodo.",
+  "factShunter": "Piccolo, verde e svelto, sfreccia tra i vagoni a ogni snodo.",
   "factHauler": "Costruita per i treni merci più lunghi.",
   "factComet": "L'orgoglio della linea della grande città.",
   "unlockJunction": "Supera il capitolo {goal} di Snodo",
@@ -361,5 +361,6 @@
   "junctionMistake": "Un errore!",
   "junctionContinueStar": "Continua (1 ★)",
   "junctionContinueNote": "Guarda un breve annuncio e il livello continua. Una volta per livello.",
-  "junctionRetryStars": "Riprova per 3 ★"
+  "junctionRetryStars": "Riprova per 3 ★",
+  "junctionChangeShuffle": "CAMBIO! Le stazioni si mescolano"
 }

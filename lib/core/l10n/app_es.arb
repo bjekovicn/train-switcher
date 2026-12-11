@@ -343,10 +343,10 @@
   "junctionBonus": "¡Las 30 estrellas! 3 regalos extra",
   "junctionExtraOpen": "Líneas extra abiertas: los niveles no se acaban.",
   "junctionStash": "Reserva",
-  "locoShunter": "Maniobras",
+  "locoShunter": "Geco",
   "locoHauler": "Carguero",
   "locoComet": "Cometa",
-  "factShunter": "Pequeña e incansable, ordena los vagones en cada cruce.",
+  "factShunter": "Pequeño, verde y rápido, se cuela entre los vagones en cada cruce.",
   "factHauler": "Hecha para los trenes de carga más largos.",
   "factComet": "El orgullo de la línea de la gran ciudad.",
   "unlockJunction": "Supera el capítulo {goal} de Cruce",
@@ -361,5 +361,6 @@
   "junctionMistake": "¡Un error!",
   "junctionContinueStar": "Continuar (1 ★)",
   "junctionContinueNote": "Mira un anuncio corto y el nivel sigue. Una vez por nivel.",
-  "junctionRetryStars": "Reintentar por 3 ★"
+  "junctionRetryStars": "Reintentar por 3 ★",
+  "junctionChangeShuffle": "¡CAMBIO! Las estaciones se mezclan"
 }

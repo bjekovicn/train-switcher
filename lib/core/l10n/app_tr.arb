@@ -343,10 +343,10 @@
   "junctionBonus": "30 yıldızın hepsi! 3 bonus hediye",
   "junctionExtraOpen": "Ek hatlar açıldı: bölümler hiç bitmez.",
   "junctionStash": "Stok",
-  "locoShunter": "Manevra",
+  "locoShunter": "Kertenkele",
   "locoHauler": "Yük lokomotifi",
   "locoComet": "Kuyruklu Yıldız",
-  "factShunter": "Küçük ve yorulmaz, her kavşakta vagonları ayırır.",
+  "factShunter": "Küçük, yeşil ve çevik, her kavşakta vagonların arasından geçer.",
   "factHauler": "En uzun yük trenleri için yapıldı.",
   "factComet": "Büyük şehir hattının gururu.",
   "unlockJunction": "Kavşak'ta {goal}. bölümü bitir",
@@ -361,5 +361,6 @@
   "junctionMistake": "Bir hata!",
   "junctionContinueStar": "Devam et (1 ★)",
   "junctionContinueNote": "Kısa bir reklam izle, bölüm devam etsin. Bölüm başına bir kez.",
-  "junctionRetryStars": "3 ★ için tekrar dene"
+  "junctionRetryStars": "3 ★ için tekrar dene",
+  "junctionChangeShuffle": "DEĞİŞİM! İstasyonlar karışıyor"
 }

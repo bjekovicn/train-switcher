@@ -343,10 +343,10 @@
   "junctionBonus": "Alle 30 Sterne! 3 Bonusgeschenke",
   "junctionExtraOpen": "Zusatzstrecken offen: die Level enden nie.",
   "junctionStash": "Vorrat",
-  "locoShunter": "Rangierlok",
+  "locoShunter": "Gecko",
   "locoHauler": "Güterlok",
   "locoComet": "Komet",
-  "factShunter": "Klein und unermüdlich sortiert sie die Wagen an jedem Knoten.",
+  "factShunter": "Klein, grün und flink, er huscht an jedem Knotenpunkt zwischen den Wagen.",
   "factHauler": "Gebaut für die längsten Güterzüge.",
   "factComet": "Der Stolz der Großstadtstrecke.",
   "unlockJunction": "Schaffe Kapitel {goal} im Knotenpunkt",
@@ -361,5 +361,6 @@
   "junctionMistake": "Ein Fehler!",
   "junctionContinueStar": "Weiter (1 ★)",
   "junctionContinueNote": "Sieh dir eine kurze Werbung an und das Level geht weiter. Einmal pro Level.",
-  "junctionRetryStars": "Neu versuchen für 3 ★"
+  "junctionRetryStars": "Neu versuchen für 3 ★",
+  "junctionChangeShuffle": "WECHSEL! Bahnhöfe werden gemischt"
 }

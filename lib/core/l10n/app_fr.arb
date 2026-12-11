@@ -343,10 +343,10 @@
   "junctionBonus": "Les 30 étoiles ! 3 cadeaux bonus",
   "junctionExtraOpen": "Lignes bonus ouvertes : les niveaux sont sans fin.",
   "junctionStash": "Réserve",
-  "locoShunter": "Locotracteur",
+  "locoShunter": "Gecko",
   "locoHauler": "Tractrice fret",
   "locoComet": "Comète",
-  "factShunter": "Petit et infatigable, il trie les wagons à chaque aiguillage.",
+  "factShunter": "Petit, vert et vif, il file entre les wagons à chaque aiguillage.",
   "factHauler": "Conçue pour les trains de fret les plus longs.",
   "factComet": "La fierté de la ligne de la grande ville.",
   "unlockJunction": "Termine le chapitre {goal} d'Aiguillage",
@@ -361,5 +361,6 @@
   "junctionMistake": "Une erreur !",
   "junctionContinueStar": "Continuer (1 ★)",
   "junctionContinueNote": "Regarde une courte pub et le niveau continue. Une fois par niveau.",
-  "junctionRetryStars": "Réessayer pour 3 ★"
+  "junctionRetryStars": "Réessayer pour 3 ★",
+  "junctionChangeShuffle": "CHANGEMENT ! Les gares se mélangent"
 }

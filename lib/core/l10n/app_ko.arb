@@ -343,10 +343,10 @@
   "junctionBonus": "별 30개 달성! 보너스 선물 3개",
   "junctionExtraOpen": "추가 노선 개방: 레벨이 끝없이 이어져요.",
   "junctionStash": "보관함",
-  "locoShunter": "입환기",
+  "locoShunter": "도마뱀",
   "locoHauler": "화물 기관차",
   "locoComet": "혜성호",
-  "factShunter": "작지만 지치지 않고 분기점마다 화차를 정리해요.",
+  "factShunter": "작고 초록색에 날렵해서, 모든 분기점에서 객차 사이를 누빈다.",
   "factHauler": "가장 긴 화물열차를 위해 만들어졌어요.",
   "factComet": "대도시 노선의 자랑.",
   "unlockJunction": "분기점 {goal}장 클리어",
@@ -361,5 +361,6 @@
   "junctionMistake": "실수!",
   "junctionContinueStar": "계속 (1 ★)",
   "junctionContinueNote": "짧은 광고를 보면 레벨이 계속돼요. 레벨당 한 번.",
-  "junctionRetryStars": "3 ★ 위해 다시 하기"
+  "junctionRetryStars": "3 ★ 위해 다시 하기",
+  "junctionChangeShuffle": "변화! 역이 뒤섞입니다"
 }
