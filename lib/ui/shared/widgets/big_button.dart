@@ -28,8 +28,20 @@ class BigButton extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: busy ? null : onPressed,
+            // one centred line, shrunk to fit when a language is long (never wrapped, never left-aligned)
             child: Center(
-              child: Text(label, style: context.textTheme.titleMedium?.copyWith(color: fg)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: context.textTheme.titleMedium?.copyWith(color: fg),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
