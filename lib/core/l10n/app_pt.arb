@@ -343,10 +343,10 @@
   "junctionBonus": "Todas as 30 estrelas! 3 presentes extras",
   "junctionExtraOpen": "Linhas extras abertas: os níveis não acabam.",
   "junctionStash": "Estoque",
-  "locoShunter": "Manobra",
+  "locoShunter": "Lagartixa",
   "locoHauler": "Cargueira",
   "locoComet": "Cometa",
-  "factShunter": "Pequena e incansável, organiza os vagões em cada entroncamento.",
+  "factShunter": "Pequena, verde e rápida, passa entre os vagões em cada entroncamento.",
   "factHauler": "Feita para os trens de carga mais longos.",
   "factComet": "O orgulho da linha da cidade grande.",
   "unlockJunction": "Passe o capítulo {goal} do Entroncamento",
@@ -361,5 +361,6 @@
   "junctionMistake": "Um erro!",
   "junctionContinueStar": "Continuar (1 ★)",
   "junctionContinueNote": "Veja um anúncio curto e o nível continua. Uma vez por nível.",
-  "junctionRetryStars": "Tentar de novo por 3 ★"
+  "junctionRetryStars": "Tentar de novo por 3 ★",
+  "junctionChangeShuffle": "MUDANÇA! As estações se misturam"
 }

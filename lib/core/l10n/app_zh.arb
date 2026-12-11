@@ -343,10 +343,10 @@
   "junctionBonus": "集齐 30 星！额外 3 份礼物",
   "junctionExtraOpen": "额外线路已开放：关卡永无止境。",
   "junctionStash": "库存",
-  "locoShunter": "调车机车",
+  "locoShunter": "壁虎",
   "locoHauler": "重载机车",
   "locoComet": "彗星号",
-  "factShunter": "小巧不知疲倦，在每个枢纽编组车厢。",
+  "factShunter": "小巧、绿色又灵活，在每个枢纽的车厢间穿梭。",
   "factHauler": "为最长的货运列车而生。",
   "factComet": "大都市线路的骄傲。",
   "unlockJunction": "通关枢纽第 {goal} 章",
@@ -361,5 +361,6 @@
   "junctionMistake": "出错了！",
   "junctionContinueStar": "继续（1 ★）",
   "junctionContinueNote": "看一段短广告，关卡继续。每关一次。",
-  "junctionRetryStars": "重试拿 3 ★"
+  "junctionRetryStars": "重试拿 3 ★",
+  "junctionChangeShuffle": "变！车站大洗牌"
 }

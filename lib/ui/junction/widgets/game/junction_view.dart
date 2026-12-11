@@ -115,6 +115,8 @@ class _JunctionViewState extends State<JunctionView> {
                   text: state.swapId > 0
                       ? (state.swapBack
                             ? context.l10n.junctionChangeBack
+                            : state.swapShuffle
+                            ? context.l10n.junctionChangeShuffle
                             : (state.swapBorrow == null
                                   ? context.l10n.junctionChangeSwap
                                   : context.l10n.junctionChangeBorrow(context.l10n.colorName(state.swapBorrow!))))

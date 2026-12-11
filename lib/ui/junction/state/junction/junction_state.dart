@@ -16,6 +16,7 @@ class JunctionState extends Equatable {
     this.swapId = 0,
     this.swapBorrow,
     this.swapBack = false,
+    this.swapShuffle = false,
     this.paused = false,
     this.offer = false,
     this.over = false,
@@ -48,6 +49,9 @@ class JunctionState extends Equatable {
 
   /// The announced change takes the stations back.
   final bool swapBack;
+
+  /// The announced change moves every free station (more than two).
+  final bool swapShuffle;
   final bool paused;
 
   /// "Continue with 1 life" is on screen.
@@ -81,6 +85,7 @@ class JunctionState extends Equatable {
     int? swapId,
     TrainColor? Function()? swapBorrow,
     bool? swapBack,
+    bool? swapShuffle,
     bool? paused,
     bool? offer,
     bool? over,
@@ -103,6 +108,7 @@ class JunctionState extends Equatable {
     swapId: swapId ?? this.swapId,
     swapBorrow: swapBorrow != null ? swapBorrow() : this.swapBorrow,
     swapBack: swapBack ?? this.swapBack,
+    swapShuffle: swapShuffle ?? this.swapShuffle,
     paused: paused ?? this.paused,
     offer: offer ?? this.offer,
     over: over ?? this.over,
@@ -129,6 +135,7 @@ class JunctionState extends Equatable {
     swapId,
     swapBorrow,
     swapBack,
+    swapShuffle,
     paused,
     offer,
     over,

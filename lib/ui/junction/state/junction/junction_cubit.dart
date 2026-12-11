@@ -157,6 +157,7 @@ class JunctionCubit extends Cubit<JunctionState> {
       swapId: game.announcements,
       swapBorrow: announced ? () => game.change?.borrowed : null,
       swapBack: announced ? game.phase == ChangePhase.back : null,
+      swapShuffle: announced ? (game.change?.shuffle ?? false) : null,
     );
     if (next != state) {
       emit(next);

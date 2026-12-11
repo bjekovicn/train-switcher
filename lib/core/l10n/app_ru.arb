@@ -343,10 +343,10 @@
   "junctionBonus": "Все 30 звёзд! 3 бонусных подарка",
   "junctionExtraOpen": "Открыты доп. линии: уровни бесконечны.",
   "junctionStash": "Запас",
-  "locoShunter": "Маневровый",
+  "locoShunter": "Геккон",
   "locoHauler": "Грузовой",
   "locoComet": "Комета",
-  "factShunter": "Маленький и неутомимый, сортирует вагоны на каждом узле.",
+  "factShunter": "Маленький, зелёный и шустрый, снуёт между вагонами на каждом узле.",
   "factHauler": "Создан для самых длинных грузовых поездов.",
   "factComet": "Гордость линии большого города.",
   "unlockJunction": "Пройди главу {goal} в «Узле»",
@@ -361,5 +361,6 @@
   "junctionMistake": "Одна ошибка!",
   "junctionContinueStar": "Продолжить (1 ★)",
   "junctionContinueNote": "Посмотри короткую рекламу, и уровень продолжится. Один раз за уровень.",
-  "junctionRetryStars": "Ещё раз за 3 ★"
+  "junctionRetryStars": "Ещё раз за 3 ★",
+  "junctionChangeShuffle": "ПЕРЕМЕНА! Станции перемешиваются"
 }

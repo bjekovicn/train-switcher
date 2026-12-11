@@ -343,10 +343,10 @@
   "junctionBonus": "सभी 30 सितारे! 3 बोनस तोहफ़े",
   "junctionExtraOpen": "अतिरिक्त लाइनें खुलीं: लेवल कभी ख़त्म नहीं.",
   "junctionStash": "भंडार",
-  "locoShunter": "शंटर",
+  "locoShunter": "छिपकली",
   "locoHauler": "हॉलर",
   "locoComet": "धूमकेतु",
-  "factShunter": "छोटा और अथक, हर जंक्शन पर डिब्बे छाँटता है.",
+  "factShunter": "छोटी, हरी और फुर्तीली, हर जंक्शन पर डिब्बों के बीच से निकल जाती है।",
   "factHauler": "सबसे लंबी मालगाड़ियों के लिए बना.",
   "factComet": "बड़े शहर की लाइन की शान.",
   "unlockJunction": "जंक्शन का अध्याय {goal} पूरा करें",
@@ -361,5 +361,6 @@
   "junctionMistake": "एक गलती!",
   "junctionContinueStar": "जारी रखें (1 ★)",
   "junctionContinueNote": "एक छोटा विज्ञापन देखें और लेवल जारी रहेगा। हर लेवल में एक बार।",
-  "junctionRetryStars": "3 ★ के लिए फिर से"
+  "junctionRetryStars": "3 ★ के लिए फिर से",
+  "junctionChangeShuffle": "बदलाव! स्टेशन फेरबदल"
 }

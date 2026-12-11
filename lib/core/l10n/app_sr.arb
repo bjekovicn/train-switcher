@@ -343,10 +343,10 @@
   "junctionBonus": "Svih 30 zvezdica! 3 poklona",
   "junctionExtraOpen": "Otvorene su dodatne linije: nivoi nikad ne prestaju.",
   "junctionStash": "Zaliha",
-  "locoShunter": "Manevarka",
+  "locoShunter": "Gušter",
   "locoHauler": "Teretnjak",
   "locoComet": "Kometa",
-  "factShunter": "Mala i neumorna, ranžira vagone na svakom čvorištu.",
+  "factShunter": "Mali, zelen i brz, provlači se između vagona na svakom čvorištu.",
   "factHauler": "Napravljen za najduže teretne vozove.",
   "factComet": "Ponos velike gradske pruge.",
   "unlockJunction": "Pređi poglavlje {goal} u Čvorištu",
@@ -361,5 +361,6 @@
   "junctionMistake": "Jedna greška!",
   "junctionContinueStar": "Nastavi (1 ★)",
   "junctionContinueNote": "Pogledaj kratku reklamu i nivo ide dalje. Jednom po nivou.",
-  "junctionRetryStars": "Probaj ponovo za 3 ★"
+  "junctionRetryStars": "Probaj ponovo za 3 ★",
+  "junctionChangeShuffle": "PROMENA! Stanice se premeštaju"
 }
