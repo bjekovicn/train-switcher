@@ -357,5 +357,9 @@
   "junctionTagSwap": "Promene",
   "junctionChangeSwap": "PROMENA! Dve stanice se menjaju",
   "junctionChangeBorrow": "PROMENA! 3 × {color}",
-  "junctionChangeBack": "Stanice se vraćaju"
+  "junctionChangeBack": "Stanice se vraćaju",
+  "junctionMistake": "Jedna greška!",
+  "junctionContinueStar": "Nastavi (1 ★)",
+  "junctionContinueNote": "Pogledaj kratku reklamu i nivo ide dalje. Jednom po nivou.",
+  "junctionRetryStars": "Probaj ponovo za 3 ★"
 }

@@ -357,5 +357,9 @@
   "junctionTagSwap": "Değişim",
   "junctionChangeSwap": "DEĞİŞİM! İki istasyon yer değiştiriyor",
   "junctionChangeBorrow": "DEĞİŞİM! 3 × {color}",
-  "junctionChangeBack": "İstasyonlar eski haline dönüyor"
+  "junctionChangeBack": "İstasyonlar eski haline dönüyor",
+  "junctionMistake": "Bir hata!",
+  "junctionContinueStar": "Devam et (1 ★)",
+  "junctionContinueNote": "Kısa bir reklam izle, bölüm devam etsin. Bölüm başına bir kez.",
+  "junctionRetryStars": "3 ★ için tekrar dene"
 }

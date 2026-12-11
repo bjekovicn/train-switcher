@@ -200,6 +200,18 @@ class JunctionCubit extends Cubit<JunctionState> {
     }
   }
 
+  /// "Try again for 3 stars" on the continue offer: the fail is recorded, then the level starts over.
+  Future<void> retryInstead() async {
+    if (!state.offer) {
+      return;
+    }
+    emit(state.copyWith(offer: false));
+    await _finish(won: false);
+    if (!isClosed) {
+      await leave(restart);
+    }
+  }
+
   void declineContinue() {
     if (state.offer) {
       emit(state.copyWith(offer: false));

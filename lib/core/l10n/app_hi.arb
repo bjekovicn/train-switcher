@@ -357,5 +357,9 @@
   "junctionTagSwap": "बदलाव",
   "junctionChangeSwap": "बदलाव! दो स्टेशन अदला-बदली",
   "junctionChangeBorrow": "बदलाव! 3 × {color}",
-  "junctionChangeBack": "स्टेशन वापस पहले जैसे"
+  "junctionChangeBack": "स्टेशन वापस पहले जैसे",
+  "junctionMistake": "एक गलती!",
+  "junctionContinueStar": "जारी रखें (1 ★)",
+  "junctionContinueNote": "एक छोटा विज्ञापन देखें और लेवल जारी रहेगा। हर लेवल में एक बार।",
+  "junctionRetryStars": "3 ★ के लिए फिर से"
 }

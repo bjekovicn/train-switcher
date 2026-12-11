@@ -357,5 +357,9 @@
   "junctionTagSwap": "Changements",
   "junctionChangeSwap": "CHANGEMENT ! Deux gares échangent",
   "junctionChangeBorrow": "CHANGEMENT ! 3 × {color}",
-  "junctionChangeBack": "Les gares reviennent"
+  "junctionChangeBack": "Les gares reviennent",
+  "junctionMistake": "Une erreur !",
+  "junctionContinueStar": "Continuer (1 ★)",
+  "junctionContinueNote": "Regarde une courte pub et le niveau continue. Une fois par niveau.",
+  "junctionRetryStars": "Réessayer pour 3 ★"
 }

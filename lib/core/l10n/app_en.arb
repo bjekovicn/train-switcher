@@ -780,5 +780,9 @@
   "junctionChangeSwap": "CHANGE! Two stations swap",
   "junctionChangeBorrow": "CHANGE! 3 × {color}",
   "@junctionChangeBorrow": {"placeholders": {"color": {"type": "String"}}},
-  "junctionChangeBack": "Stations go back"
+  "junctionChangeBack": "Stations go back",
+  "junctionMistake": "One mistake!",
+  "junctionContinueStar": "Continue (1 ★)",
+  "junctionContinueNote": "Watch a short ad and the level goes on. Once per level.",
+  "junctionRetryStars": "Try again for 3 ★"
 }

@@ -357,5 +357,9 @@
   "junctionTagSwap": "Перемены",
   "junctionChangeSwap": "ПЕРЕМЕНА! Две станции меняются",
   "junctionChangeBorrow": "ПЕРЕМЕНА! 3 × {color}",
-  "junctionChangeBack": "Станции возвращаются"
+  "junctionChangeBack": "Станции возвращаются",
+  "junctionMistake": "Одна ошибка!",
+  "junctionContinueStar": "Продолжить (1 ★)",
+  "junctionContinueNote": "Посмотри короткую рекламу, и уровень продолжится. Один раз за уровень.",
+  "junctionRetryStars": "Ещё раз за 3 ★"
 }

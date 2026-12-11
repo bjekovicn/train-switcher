@@ -126,7 +126,11 @@ class _JunctionViewState extends State<JunctionView> {
                   child: ContinueOffer(
                     time: cubit.continueOffer,
                     onYes: cubit.acceptContinue,
-                    onNo: cubit.declineContinue,
+                    onNo: cubit.retryInstead,
+                    title: context.l10n.junctionMistake,
+                    yesLabel: context.l10n.junctionContinueStar,
+                    note: context.l10n.junctionContinueNote,
+                    noLabel: context.l10n.junctionRetryStars,
                   ),
                 ),
               if (state.paused)

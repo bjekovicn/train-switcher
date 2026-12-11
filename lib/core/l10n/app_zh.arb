@@ -357,5 +357,9 @@
   "junctionTagSwap": "变色",
   "junctionChangeSwap": "变！两个车站互换",
   "junctionChangeBorrow": "变！3 × {color}",
-  "junctionChangeBack": "车站恢复原样"
+  "junctionChangeBack": "车站恢复原样",
+  "junctionMistake": "出错了！",
+  "junctionContinueStar": "继续（1 ★）",
+  "junctionContinueNote": "看一段短广告，关卡继续。每关一次。",
+  "junctionRetryStars": "重试拿 3 ★"
 }

@@ -357,5 +357,9 @@
   "junctionTagSwap": "チェンジ",
   "junctionChangeSwap": "チェンジ！2つの駅が入れ替わる",
   "junctionChangeBorrow": "チェンジ！3 × {color}",
-  "junctionChangeBack": "駅が元に戻る"
+  "junctionChangeBack": "駅が元に戻る",
+  "junctionMistake": "ミス！",
+  "junctionContinueStar": "続ける（1 ★）",
+  "junctionContinueNote": "短い広告を見るとレベルが続く。1レベルに1回。",
+  "junctionRetryStars": "3 ★ を目指して再挑戦"
 }

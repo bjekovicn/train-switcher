@@ -357,5 +357,9 @@
   "junctionTagSwap": "변화",
   "junctionChangeSwap": "변화! 두 역이 바뀝니다",
   "junctionChangeBorrow": "변화! 3 × {color}",
-  "junctionChangeBack": "역이 원래대로"
+  "junctionChangeBack": "역이 원래대로",
+  "junctionMistake": "실수!",
+  "junctionContinueStar": "계속 (1 ★)",
+  "junctionContinueNote": "짧은 광고를 보면 레벨이 계속돼요. 레벨당 한 번.",
+  "junctionRetryStars": "3 ★ 위해 다시 하기"
 }

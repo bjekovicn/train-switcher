@@ -357,5 +357,9 @@
   "junctionTagSwap": "Wechsel",
   "junctionChangeSwap": "WECHSEL! Zwei Bahnhöfe tauschen",
   "junctionChangeBorrow": "WECHSEL! 3 × {color}",
-  "junctionChangeBack": "Bahnhöfe wechseln zurück"
+  "junctionChangeBack": "Bahnhöfe wechseln zurück",
+  "junctionMistake": "Ein Fehler!",
+  "junctionContinueStar": "Weiter (1 ★)",
+  "junctionContinueNote": "Sieh dir eine kurze Werbung an und das Level geht weiter. Einmal pro Level.",
+  "junctionRetryStars": "Neu versuchen für 3 ★"
 }
