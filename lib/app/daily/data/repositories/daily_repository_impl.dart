@@ -32,8 +32,11 @@ class DailyRepositoryImpl implements DailyRepository {
   static const String _playedOn = 'daily.playedOn';
   static const String _livery = 'daily.livery7';
 
-  /// The kinds that go into the stash.
-  static const List<GiftKind> stashKinds = [GiftKind.shield, GiftKind.magnet, GiftKind.car];
+  /// The kinds the stash holds; a life only comes from the rewarded "power-up for your stash" on home.
+  static const List<GiftKind> stashKinds = [GiftKind.shield, GiftKind.magnet, GiftKind.car, GiftKind.life];
+
+  /// The kinds a random stash gift (end screen, all missions) can be.
+  static const List<GiftKind> randomKinds = [GiftKind.shield, GiftKind.magnet, GiftKind.car];
   final SharedPreferences _prefs;
   final math.Random _rnd = math.Random();
 
@@ -138,7 +141,7 @@ class DailyRepositoryImpl implements DailyRepository {
 
   @override
   Future<GiftKind> giftToStash() async {
-    final GiftKind kind = stashKinds[_rnd.nextInt(stashKinds.length)];
+    final GiftKind kind = randomKinds[_rnd.nextInt(randomKinds.length)];
     await _addStash(kind);
     return kind;
   }
@@ -207,7 +210,7 @@ class DailyRepositoryImpl implements DailyRepository {
     await _prefs.setInt(_playedOn, _today);
     GiftKind? bonus;
     if (after.every((p) => p.done) && _prefs.getInt(_allDoneOn) != _today) {
-      bonus = stashKinds[_rnd.nextInt(stashKinds.length)];
+      bonus = randomKinds[_rnd.nextInt(randomKinds.length)];
       await _addStash(bonus);
       await _prefs.setInt(_allDoneOn, _today);
     }

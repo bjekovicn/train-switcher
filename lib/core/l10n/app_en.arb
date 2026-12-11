@@ -479,9 +479,10 @@
   "continueNote": "Watch a short ad. Your combo starts over. Once per game.",
   "noThanks": "No thanks",
   "dailyDouble": "Double the items",
-  "shieldStart": "Start with a shield",
-  "shieldAdsLeft": "{count} of 3 left today",
-  "@shieldAdsLeft": {
+  "stashAdLink": "Free power-up for your stash",
+  "stashAdsLeft": "{count} today",
+  "stashPickNote": "Pick one and watch a short ad. Turn it on during a ride, when it helps most.",
+  "@stashAdsLeft": {
     "placeholders": {
       "count": {
         "type": "int"

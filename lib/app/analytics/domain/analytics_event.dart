@@ -86,6 +86,15 @@ class AnalyticsEvent {
   factory AnalyticsEvent.rewardDone({required String place, required bool earned}) =>
       AnalyticsEvent('reward_done', {'place': place, 'earned': _flag(earned)});
 
+  /// "Free power-up for your stash" on home was tapped ([left]: ads left today).
+  factory AnalyticsEvent.stashPickOpen({required int left}) => AnalyticsEvent('stash_pick_open', {'left': left});
+
+  /// A power-up was picked in it (shield, magnet, car, life); the ad follows (reward_tap / reward_done, stash_power).
+  factory AnalyticsEvent.stashPick(String kind) => AnalyticsEvent('stash_pick', {'kind': kind});
+
+  /// It was closed without a pick.
+  factory AnalyticsEvent.stashPickSkip() => const AnalyticsEvent('stash_pick_skip');
+
   /// Leaving the end screen: what happened to the full-screen ad (shown, not_due, not_ready, off).
   factory AnalyticsEvent.interResult(String result) => AnalyticsEvent('inter_result', {'result': result});
 

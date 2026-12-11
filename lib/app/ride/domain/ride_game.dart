@@ -782,6 +782,7 @@ class RideGame {
     return switch (kind) {
       GiftKind.shield => !shield,
       GiftKind.magnet => !magnet,
+      GiftKind.life => lives < cfg.lives,
       GiftKind.car =>
         extra == null &&
             !junctions.any((k) => k.gift?.kind == GiftKind.car && !k.gift!.taken && headX <= k.join) &&
@@ -829,7 +830,11 @@ class RideGame {
           extra = ExtraCar(color: ex.color, from: ex.from, until: time + cfg.carDuration * t);
         }
       case GiftKind.life:
-        return;
+        if (lives >= cfg.lives) {
+          return;
+        }
+        lives++;
+        effects.add(ScoreEffect(kind: ScoreEffectKind.extraLife, x: headX, y: cfg.trackY - 40, time: time));
     }
     events.add(GiftTaken(kind));
   }

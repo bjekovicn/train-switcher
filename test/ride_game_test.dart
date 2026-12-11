@@ -292,7 +292,7 @@ void main() {
         final math.Random r = math.Random(seed * 7);
         final Set<GiftKind> done = {};
         while (g.time < 240 && !g.over) {
-          for (final GiftKind k in const [GiftKind.shield, GiftKind.magnet, GiftKind.car]) {
+          for (final GiftKind k in const [GiftKind.shield, GiftKind.magnet, GiftKind.car, GiftKind.life]) {
             if (!done.contains(k) && r.nextDouble() < 0.004) {
               if (g.useStash(k)) {
                 done.add(k);

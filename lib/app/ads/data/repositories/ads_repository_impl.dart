@@ -280,16 +280,16 @@ class AdsRepositoryImpl implements AdsRepository {
   Duration get continueOffer => _policy.continueOffer;
 
   @override
-  int get shieldsLeftToday {
+  int get stashAdsLeftToday {
     final int used = _prefs.getInt(_shieldDayKey) == _today ? _prefs.getInt(_shieldCountKey) ?? 0 : 0;
-    return (_policy.shieldAdsPerDay - used).clamp(0, _policy.shieldAdsPerDay);
+    return (_policy.stashAdsPerDay - used).clamp(0, _policy.stashAdsPerDay);
   }
 
   @override
-  Future<void> shieldUsed() async {
-    final int left = shieldsLeftToday;
+  Future<void> stashAdUsed() async {
+    final int left = stashAdsLeftToday;
     await _prefs.setInt(_shieldDayKey, _today);
-    await _prefs.setInt(_shieldCountKey, _policy.shieldAdsPerDay - left + 1);
+    await _prefs.setInt(_shieldCountKey, _policy.stashAdsPerDay - left + 1);
     _changes.add(null);
   }
 

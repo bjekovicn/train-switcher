@@ -117,11 +117,11 @@ class HomeCubit extends Cubit<HomeState> {
   void garageClosed() => emit(state.copyWith(loco: _garage.selected, garageDot: _garage.unseen.isNotEmpty));
 
   void _loadAds() {
-    final bool shield = _ads.enabled && _settings.tutorialDone;
+    final bool offer = _ads.enabled && _settings.tutorialDone;
     emit(
       state.copyWith(
         adsOn: _ads.enabled,
-        shieldAds: shield ? _ads.shieldsLeftToday : 0,
+        stashAds: offer ? _ads.stashAdsLeftToday : 0,
         banner: () => _settings.tutorialDone ? _ads.bannerUnit : null,
       ),
     );
@@ -166,13 +166,26 @@ class HomeCubit extends Cubit<HomeState> {
     return true;
   }
 
-  /// "Start with a shield": a rewarded ad; the bonus for the game that starts right after, or null.
-  Future<List<RideBonus>?> watchForShield() async {
-    if (_ads.shieldsLeftToday <= 0 || !await _ads.showRewarded(AdPlace.shieldStart)) {
-      return null;
+  /// The power-ups the player can pick for "Free power-up for your stash".
+  static const List<GiftKind> stashPicks = [GiftKind.shield, GiftKind.magnet, GiftKind.car, GiftKind.life];
+
+  /// "Free power-up for your stash" was tapped: the picker opens (Analytics, to see how many tap it at all).
+  void stashPickOpened() => _analytics.log(AnalyticsEvent.stashPickOpen(left: state.stashAds));
+
+  /// The picker closed without a pick.
+  void stashPickClosed() => _analytics.log(AnalyticsEvent.stashPickSkip());
+
+  /// The player picked [kind]: a rewarded ad, then one [kind] in the stash, used during a ride like the others.
+  /// False when no ad played to the end.
+  Future<bool> watchForStash(GiftKind kind) async {
+    _analytics.log(AnalyticsEvent.stashPick(kind.name));
+    if (_ads.stashAdsLeftToday <= 0 || !await _ads.showRewarded(AdPlace.stashPower)) {
+      return false;
     }
-    await _ads.shieldUsed();
-    return const [RideBonus(GiftKind.shield)];
+    await _ads.stashAdUsed();
+    await _daily.addToStash([kind]);
+    _loadDaily();
+    return true;
   }
 
   @override

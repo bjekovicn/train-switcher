@@ -17,7 +17,8 @@ class RemoteAdPolicyRepository implements AdPolicyRepository {
   static const String _every = 'inter_every_rides';
   static const String _gap = 'inter_min_gap_s';
   static const String _afterReward = 'inter_after_reward_s';
-  static const String _shields = 'shield_ads_per_day';
+  // the key keeps its first name (the offer was "start with a shield"), so the console needs no change
+  static const String _stashAds = 'shield_ads_per_day';
   static const String _continue = 'continue_offer_s';
   static const String _endGifts = 'end_gift_ads_per_day';
   static const String _skipAfter = 'inter_skip_after_rewards';
@@ -31,7 +32,7 @@ class RemoteAdPolicyRepository implements AdPolicyRepository {
     _every: (AppBehaviorConfig.gamesBetweenAds, 2, 5),
     _gap: (AppBehaviorConfig.adGap.inSeconds, 90, 600),
     _afterReward: (AppBehaviorConfig.adAfterRewarded.inSeconds, 60, 600),
-    _shields: (AppBehaviorConfig.shieldAdsPerDay, 1, 5),
+    _stashAds: (AppBehaviorConfig.stashAdsPerDay, 1, 5),
     _continue: (AppBehaviorConfig.continueOffer.inSeconds, 4, 8),
     _endGifts: (AppBehaviorConfig.endGiftAdsPerDay, 0, 5),
     _skipAfter: (AppBehaviorConfig.interSkipAfterRewards, 0, 10),
@@ -57,7 +58,7 @@ class RemoteAdPolicyRepository implements AdPolicyRepository {
       interEveryRides: v(_every),
       interMinGap: Duration(seconds: v(_gap)),
       interAfterReward: Duration(seconds: v(_afterReward)),
-      shieldAdsPerDay: v(_shields),
+      stashAdsPerDay: v(_stashAds),
       continueOffer: Duration(seconds: v(_continue)),
       endGiftAdsPerDay: v(_endGifts),
       interSkipAfterRewards: v(_skipAfter),
