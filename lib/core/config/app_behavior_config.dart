@@ -17,8 +17,8 @@ class AppBehaviorConfig {
   /// No full-screen ad this soon after a rewarded one.
   static const Duration adAfterRewarded = Duration(minutes: 1);
 
-  /// "Start with a shield" rewarded ads per day.
-  static const int shieldAdsPerDay = 3;
+  /// "Free power-up for your stash" rewarded ads per day.
+  static const int stashAdsPerDay = 3;
 
   /// How long "Continue with 1 life" stays on screen.
   static const Duration continueOffer = Duration(seconds: 5);

@@ -101,7 +101,7 @@ offline, Nick 10.12.; no own backend), coins, new game modes.
 
 Rewarded ads, only when the player picks one: continue with 1 life (once per game, a 5 s offer, never in the tutorial),
 double the daily reward, save the streak after one missed day (at most once a week), swap one daily mission a day,
-start with a shield (at most 3 a day), a gift for the stash on the end screen (at most 2 a day, Nick 8.12.); in
+a power-up of the player's choice for the stash on home (shield, magnet, car or life; at most 3 a day, Nick 11.12.), a gift for the stash on the end screen (at most 2 a day, Nick 8.12.); in
 Junction: continue after the mistake (once per level, then 1 star), double the gifts of a first clear, skip a level
 after 3 fails (Nick 10.12.). A banner
 at the bottom of home and under the end screen (Nick, 8.12.; `banners_on` in Remote Config). A full-screen ad only when leaving the end screen: at most every

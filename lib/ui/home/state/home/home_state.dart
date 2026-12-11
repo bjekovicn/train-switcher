@@ -22,7 +22,7 @@ class HomeState extends Equatable {
     this.missions = const [],
     this.stars = 0,
     this.adsOn = false,
-    this.shieldAds = 0,
+    this.stashAds = 0,
     this.loco = Locomotive.classic,
     this.garageDot = false,
     this.junctionDaily = false,
@@ -56,8 +56,8 @@ class HomeState extends Equatable {
   /// Ads can play (consent given, SDK running): "Double it" on the daily reward.
   final bool adsOn;
 
-  /// "Start with a shield" ads left today; 0 hides the link (no ads, or the tutorial ahead).
-  final int shieldAds;
+  /// "Free power-up for your stash" ads left today; 0 hides the link (no ads, or the tutorial ahead).
+  final int stashAds;
 
   /// The garage locomotive that drives, and whether a new one waits to be looked at (a red dot).
   final Locomotive loco;
@@ -83,7 +83,7 @@ class HomeState extends Equatable {
     List<MissionProgress>? missions,
     int? stars,
     bool? adsOn,
-    int? shieldAds,
+    int? stashAds,
     Locomotive? loco,
     bool? garageDot,
     bool? junctionDaily,
@@ -102,7 +102,7 @@ class HomeState extends Equatable {
     missions: missions ?? this.missions,
     stars: stars ?? this.stars,
     adsOn: adsOn ?? this.adsOn,
-    shieldAds: shieldAds ?? this.shieldAds,
+    stashAds: stashAds ?? this.stashAds,
     loco: loco ?? this.loco,
     garageDot: garageDot ?? this.garageDot,
     junctionDaily: junctionDaily ?? this.junctionDaily,
@@ -124,7 +124,7 @@ class HomeState extends Equatable {
     missions,
     stars,
     adsOn,
-    shieldAds,
+    stashAds,
     loco,
     garageDot,
     junctionDaily,

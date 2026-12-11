@@ -26,7 +26,7 @@ abstract interface class DailyRepository {
   /// Takes today's reward into the stash ([times] 2 when doubled with a rewarded ad). Day 7 also gives stars.
   Future<Either<Failure, Unit>> claimReward({int times = 1});
 
-  /// Items in the stash (shield, magnet, extra car), turned on by the player during a ride.
+  /// Items in the stash (shield, magnet, extra car, life), turned on by the player during a ride.
   Map<GiftKind, int> get stash;
 
   /// Puts one random stash item (shield, magnet or extra car) into the stash and returns it (a rewarded ad on the end

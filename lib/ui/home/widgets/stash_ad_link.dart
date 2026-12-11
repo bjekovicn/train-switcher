@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/ride/domain/ride_event.dart';
 import '/core/extensions/context_extensions.dart';
-import '/ui/shared/widgets/gift_icon.dart';
 
-/// "▶ Start with a shield · N of 3 left today": a rewarded ad, then a game that starts with a shield.
-class ShieldAdLink extends StatelessWidget {
-  const ShieldAdLink({required this.left, required this.onPressed, super.key});
+/// "▶ Free power-up for your stash · N today": opens the picker (shield, magnet, extra car or life), then a rewarded
+/// ad puts the pick into the stash.
+class StashAdLink extends StatelessWidget {
+  const StashAdLink({required this.left, required this.onPressed, super.key});
 
   final int left;
   final VoidCallback onPressed;
@@ -23,13 +22,12 @@ class ShieldAdLink extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Icon(Icons.play_circle_fill_rounded, size: 20, color: context.colors.success),
-            const GiftIcon(GiftKind.shield, size: 20),
             Text(
-              context.l10n.shieldStart,
+              context.l10n.stashAdLink,
               style: context.textTheme.titleSmall?.copyWith(color: context.colors.success),
             ),
             Text(
-              context.l10n.shieldAdsLeft(left),
+              context.l10n.stashAdsLeft(left),
               style: context.textTheme.bodySmall?.copyWith(color: context.colors.textMuted),
             ),
           ],

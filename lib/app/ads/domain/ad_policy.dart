@@ -5,7 +5,7 @@ class AdPolicy {
     required this.interEveryRides,
     required this.interMinGap,
     required this.interAfterReward,
-    required this.shieldAdsPerDay,
+    required this.stashAdsPerDay,
     required this.continueOffer,
     required this.endGiftAdsPerDay,
     required this.interSkipAfterRewards,
@@ -24,8 +24,8 @@ class AdPolicy {
   final Duration interMinGap;
   final Duration interAfterReward;
 
-  /// "Start with a shield" rewarded ads per day.
-  final int shieldAdsPerDay;
+  /// "Free power-up for your stash" rewarded ads per day.
+  final int stashAdsPerDay;
 
   /// How long "Continue with 1 life" stays on screen.
   final Duration continueOffer;

@@ -4,7 +4,7 @@ enum AdPlace {
   dailyDouble('daily_double'),
   streakSave('streak_save'),
   missionSwap('mission_swap'),
-  shieldStart('shield_start'),
+  stashPower('stash_power'),
   endGift('end_gift'),
   junctionContinue('junction_continue'),
   junctionDouble('junction_double'),

@@ -4,7 +4,7 @@ import '/app/ads/domain/ad_place.dart';
 import '/core/error_handling/failure.dart';
 
 /// AdMob from version 1.1 (Nick, 3.12.): rewarded ads only when the player picks one (continue with
-/// 1 life, double the daily reward, start with a shield) and a full-screen ad between games now and then.
+/// 1 life, double the daily reward, a power-up for the stash) and a full-screen ad between games now and then.
 /// Never during a ride, never in the tutorial. From 8.12. also a banner on home and the end screen and a "gift for your
 /// stash" rewarded ad on the end screen (Nick).
 abstract interface class AdsRepository {
@@ -33,10 +33,10 @@ abstract interface class AdsRepository {
   /// How long "Continue with 1 life" stays on screen.
   Duration get continueOffer;
 
-  /// "Start with a shield" rewarded ads left today.
-  int get shieldsLeftToday;
+  /// "Free power-up for your stash" rewarded ads left today.
+  int get stashAdsLeftToday;
 
-  Future<void> shieldUsed();
+  Future<void> stashAdUsed();
 
   /// "Gift for your stash" rewarded ads left today on the end screen.
   int get endGiftsLeftToday;
