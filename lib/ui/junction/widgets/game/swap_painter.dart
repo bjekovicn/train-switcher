@@ -23,9 +23,11 @@ class SwapPainter extends CustomPainter {
     }
     final double k = 0.5 + 0.5 * math.sin(g.sim.time * 10);
     final Color c = colors.accent.withValues(alpha: 0.35 + 0.6 * k);
+    final double scale = g.sim.map.def.stationScale;
+    // the hall is drawn right of its node (see EndlessPainter): ring its centre
+    Offset hall(TrackNode n) => Offset(n.x + 26 * scale, n.y + 4 * scale);
     for (final String id in blink) {
-      final TrackNode n = g.sim.map.nodes[id]!;
-      canvas.drawCircle(Offset(n.x, n.y), 30 + 4 * k, PaintKit.stroke(c, 4, 1));
+      canvas.drawCircle(hall(g.sim.map.nodes[id]!), (34 + 4 * k) * scale, PaintKit.stroke(c, 4, 1));
     }
     final StationChange? ch = g.change;
     if (g.phase != ChangePhase.announce || ch == null) {
@@ -39,11 +41,11 @@ class SwapPainter extends CustomPainter {
         : [for (final String id in ch.ids) (ch.source!, id)];
     final Paint p = PaintKit.stroke(c, 3, 1);
     for (final (String from, String to) in arcs) {
-      final TrackNode a = g.sim.map.nodes[from]!;
-      final TrackNode b = g.sim.map.nodes[to]!;
+      final Offset a = hall(g.sim.map.nodes[from]!) + Offset(38 * scale, 0);
+      final Offset b = hall(g.sim.map.nodes[to]!) + Offset(38 * scale, 0);
       final Path arc = Path()
-        ..moveTo(a.x + 34, a.y)
-        ..quadraticBezierTo(math.min(705, math.max(a.x, b.x) + 60), (a.y + b.y) / 2, b.x + 34, b.y);
+        ..moveTo(a.dx, a.dy)
+        ..quadraticBezierTo(math.min(712, math.max(a.dx, b.dx) + 30 * scale), (a.dy + b.dy) / 2, b.dx, b.dy);
       for (final m in arc.computeMetrics()) {
         for (double d = 0; d < m.length; d += 15) {
           canvas.drawPath(m.extractPath(d, math.min(d + 8, m.length)), p);
