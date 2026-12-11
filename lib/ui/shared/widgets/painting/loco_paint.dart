@@ -65,6 +65,12 @@ void paintLoco(
       d.china();
     case Locomotive.maglev:
       d.maglev(t);
+    case Locomotive.shunter:
+      d.shunter();
+    case Locomotive.hauler:
+      d.hauler();
+    case Locomotive.comet:
+      d.comet();
     case Locomotive.gold:
       d.gold(t);
   }
@@ -100,6 +106,9 @@ Color? locoTrim(LocoColors c, Locomotive id) => switch (id) {
   Locomotive.electric => c.electricTrim,
   Locomotive.night => c.nightGold,
   Locomotive.gold => c.goldTrim,
+  Locomotive.shunter => c.shunterCab,
+  Locomotive.hauler => c.haulerHood,
+  Locomotive.comet => c.cometBlue,
   Locomotive.soko => c.sokoBlue,
   Locomotive.streamliner => c.streamlinerBlue,
   Locomotive.swiss => c.swissRed,
@@ -873,6 +882,74 @@ class _Loco {
     tailLights();
     headlight(hl + 1, -hw + 7, 1.5, 8);
     headlight(hl + 1, hw - 7, 1.5, 8);
+  }
+
+  // Junction, chapter 1: a small green shunter with the cab in the middle and a low hood at each end
+  void shunter() {
+    s.roundRect(-hl, -hw, l + 1, w, 3);
+    bodyFill(c.shunterGreen);
+    box(-hl + 2, -hw + 3.5, l * 0.36, w - 7, 2, c.shunterHood);
+    grille(-hl + 4, -hw + 5, 8, w - 10, 5, c.dieselGrille);
+    box(hl - l * 0.3, -hw + 3.5, l * 0.3 - 2, w - 7, 2, c.shunterHood);
+    box(-4, -hw + 1.5, 10, w - 3, 2.5, c.shunterCab);
+    glass(3, -hw + 3.5, 2.4, w - 7, 1);
+    box(-l * 0.14 - 1, -2, 4, 4, 1, c.exhaust);
+    s
+      ..save()
+      ..beginPath()
+      ..rect(hl - 3, -hw, 4, w)
+      ..clip();
+    for (double y = -hw - 6; y < hw + 6; y += 6) {
+      s
+        ..fillStyle = (y / 6 + 0.5).floor().isOdd ? c.warningBlack : c.warningYellow
+        ..beginPath()
+        ..moveTo(hl - 3, y)
+        ..lineTo(hl + 2, y + 5)
+        ..lineTo(hl + 2, y + 8)
+        ..lineTo(hl - 3, y + 3)
+        ..fill();
+    }
+    s.restore();
+    tailLights();
+    headlight(hl, -hw + 4.5, 1.7, 7);
+    headlight(hl, hw - 4.5, 1.7, 7);
+  }
+
+  // Junction, chapter 2: a heavy freight hauler, orange with a dark long hood, two fans and a yellow stripe
+  void hauler() {
+    s.roundRect(-hl, -hw, l + 1, w, 3);
+    bodyFill(c.haulerOrange);
+    s
+      ..fillStyle = c.haulerStripe
+      ..fillRect(-hl + 2, -hw + 1, l - 3, 1.3)
+      ..fillRect(-hl + 2, hw - 2.3, l - 3, 1.3);
+    box(-hl + 2.5, -hw + 4, l - 18, w - 8, 2, c.haulerHood);
+    fan(-hl + 9, 0, 3.6, c.haulerHood);
+    fan(-hl + 19, 0, 3.6, c.haulerHood);
+    box(-hl + 26, -2, 4, 4, 1, c.exhaust);
+    box(hl - 15, -hw + 2.5, 12, w - 5, 2.5, c.haulerHood);
+    glass(hl - 5.5, -hw + 4.5, 2.6, w - 9, 1);
+    tailLights();
+    headlight(hl, -hw + 5, 2, 8);
+    headlight(hl, hw - 5, 2, 8);
+  }
+
+  // Junction, chapter 3: a silver express with a long pointed nose and a blue band
+  void comet() {
+    body(hl, hw, 22, 0.92);
+    bodyFill(c.cometSilver);
+    s
+      ..fillStyle = c.cometBlue
+      ..fillRect(-hl + 2, -hw + 1.4, l - 20, 2)
+      ..fillRect(-hl + 2, hw - 3.4, l - 20, 2);
+    box(-hl + 4, -hw + 6, l - 26, w - 12, 3, c.cometDark);
+    roofBox(-hl + 6, -3, 8, 6, c.cometBlue);
+    panto(-1, hw - 3, true);
+    windscreen(hl - 19, 6, hl - 4, 7, c.glass);
+    oval(hl - 13, -3, 3.5, 1.2, c.glassShineSoft);
+    tailLights();
+    headlight(hl, -hw + 7, 1.6, 8);
+    headlight(hl, hw - 7, 1.6, 8);
   }
 
   void gold(double t) {

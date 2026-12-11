@@ -6,6 +6,7 @@ import '/app/audio/domain/sound_repository.dart';
 import '/app/daily/domain/daily_repository.dart';
 import '/app/garage/domain/garage_repository.dart';
 import '/app/garage/domain/locomotive.dart';
+import '/app/junction/domain/junction_repository.dart';
 import '/app/stats/domain/stats_repository.dart';
 import '/ui/garage/state/garage/garage_state.dart';
 
@@ -13,14 +14,25 @@ import '/ui/garage/state/garage/garage_state.dart';
 /// Locomotives are never bought; each one unlocks at a milestone (Faza C, Nick 6.12.).
 @injectable
 class GarageCubit extends Cubit<GarageState> {
-  GarageCubit(this._garage, this._sounds, StatsRepository stats, DailyRepository daily, @factoryParam Locomotive? start)
-    : super(
+  GarageCubit(
+    this._garage,
+    this._sounds,
+    StatsRepository stats,
+    DailyRepository daily,
+    JunctionRepository junction,
+    @factoryParam Locomotive? start,
+  ) : super(
         GarageState(
           index: (start ?? _garage.selected).index,
           owned: _garage.owned,
           selected: _garage.selected,
           unseen: _garage.unseen,
-          progress: GarageProgress.of(stats.stats, stars: daily.stars, week: daily.weekDone),
+          progress: GarageProgress.of(
+            stats.stats,
+            stars: daily.stars,
+            week: daily.weekDone,
+            junction: junction.chaptersCleared,
+          ),
         ),
       ) {
     _seen();

@@ -28,10 +28,13 @@ class ExpressAnnounced extends EndlessEvent {
 }
 
 class TrainDelivered extends EndlessEvent {
-  const TrainDelivered({required this.points, required this.multiplier});
+  const TrainDelivered({required this.points, required this.multiplier, required this.station});
 
   final int points;
   final int multiplier;
+
+  /// The colour of the station the train reached.
+  final TrainColor station;
 }
 
 class EndlessLifeLost extends EndlessEvent {

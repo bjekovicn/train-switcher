@@ -18,7 +18,10 @@ class TrackNode {
   NodeType get type => def.type;
   double get x => def.x;
   double get y => def.y;
-  TrainColor? get color => def.color;
+  TrainColor? get color => swapped ?? def.color;
+
+  /// A station's colour after a Junction swap (null: its own colour).
+  TrainColor? swapped;
   bool get rush => def.rush;
 }
 
@@ -103,6 +106,12 @@ class TrackMap {
 
   /// Every tunnel → station route, by tunnel id.
   final Map<String, List<Route>> paths;
+
+  /// Station [id] takes colour [c] (a Junction change, only when no train on the track carries either colour).
+  void recolor(String id, TrainColor c) {
+    nodes[id]!.swapped = c;
+    paths.updateAll((_, list) => [for (final Route r in list) Route(r.station, nodes[r.station]!.color!, r.edges)]);
+  }
 
   static List<Vec> _bezier(Vec p0, Vec p1, Vec p2, Vec p3, int n) {
     final List<Vec> pts = [];

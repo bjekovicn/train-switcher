@@ -2,8 +2,9 @@
 
 # Train Switcher: Rail Rush (formerly Switchman, Serbian: Skretničar)
 
-An offline mobile game about trains and switches, played in landscape. One app with two modes; for the
-first release only Ride is shown (Endless stays in the code, its route is commented out).
+An offline mobile game about trains and switches, played in landscape. Ride is the main mode; Junction (from 1.1,
+Nick 10.12.) is a second, non-competitive mode of levels with gifts built on the Endless engine (Endless itself stays
+hidden, its route is commented out).
 Every agreed game and business decision is in [`docs/DECISIONS.html`](docs/DECISIONS.html), grouped by topic and
 only the current state. It is the single source of truth: when a decision changes, change that file and the code
 together. Technical rules are not there; they live in `guidelines/` (shared subrepo).
@@ -51,12 +52,19 @@ Read `DECISIONS.html` before changing game rules, values or looks.
   pulls in everyone waiting at the other platforms) or an extra car (a car in a missing colour joins for a while); sometimes two tracks are right and one has a
   gift, sometimes a gift on a wrong track is bait. Roadworks and a raised bridge come only where two tracks
   are right. A tap on the speedometer adds speed (up to 100 km/h); the train speeds up on its own to 400.
+- **Junction**: levels on the Endless map (same planner and guarantees): deliver N trains, 1–3 stars by lives left,
+  no score or leaderboard. 30 fixed levels in 3 chapters (every 5th a boss), endless generated "extra lines" after
+  30, and an offline daily level (the same for everyone by date). Twists: colour task, flawless, night, dusk, express
+  only, three tunnels, stations that change colour (only colours no train on the track carries; nothing leaves
+  during the announcement). First clear: a stash gift (shield, magnet or car, never a rocket); each chapter unlocks a
+  locomotive found only there. The tunnel glows neutral before a train leaves.
 
 ## Features in `app/`
 
 | Feature | Storage | Notes |
 |---------|---------|-------|
 | `endless` | none | pure Dart simulation, config in `endless_config.dart` |
+| `junction` | shared_preferences | levels on the endless simulation (`junction_levels.dart`), stars, gifts, daily level |
 | `ride` | none | pure Dart simulation, config in `ride_config.dart` |
 | `common` | none | shared domain types (colours, banners, curves) |
 | `scores` | shared_preferences | best score per mode |
@@ -86,15 +94,18 @@ that change every frame; they are not entities. Their config classes are immutab
 The game is offline. The only exceptions (Nick, 29.11.): the ride leaderboard on Game Center and Google
 Play Games (one list, points only, all time only: top 20 and the player's own place, Nick 3.12.) sending suggestions to Firestore, Firebase Analytics and Crashlytics (Nick, 3.12.),
 Play Games achievements and AdMob ads (Nick, 3.12., from 1.1), Firebase Remote Config and A/B Testing for ad timing only (Nick, 7.12.). Every ad format is allowed (Nick, 6.12.) within AdMob and Google Play rules; banners on menus
-from 8.12. Do not add without agreement: anything else online (no daily challenge, no own backend), coins, new game modes.
+from 8.12. Do not add without agreement: anything else online (no online daily challenge; Junction's daily level is
+offline, Nick 10.12.; no own backend), coins, new game modes.
 
 ## Rewarded ads and statistics
 
 Rewarded ads, only when the player picks one: continue with 1 life (once per game, a 5 s offer, never in the tutorial),
 double the daily reward, save the streak after one missed day (at most once a week), swap one daily mission a day,
-start with a shield (at most 3 a day), a gift for the stash on the end screen (at most 2 a day, Nick 8.12.). A banner
+start with a shield (at most 3 a day), a gift for the stash on the end screen (at most 2 a day, Nick 8.12.); in
+Junction: continue with 1 life (once per level, then at most 1 star), double the gifts of a first clear, skip a level
+after 3 fails (Nick 10.12.). A banner
 at the bottom of home and under the end screen (Nick, 8.12.; `banners_on` in Remote Config). A full-screen ad only when leaving the end screen: at most every
-3rd game, 3 minutes apart, never in the first 5 games or within a minute of a rewarded ad (`AppBehaviorConfig`, the defaults; Remote Config may change them within the ranges in `DECISIONS.html`). Never during a ride.
+3rd game (rides and Junction levels counted together), 3 minutes apart, never in the first 5 games or within a minute of a rewarded ad (`AppBehaviorConfig`, the defaults; Remote Config may change them within the ranges in `DECISIONS.html`). Never during a ride.
 
 A game is recorded when it ends: best score on the device, statistics, daily missions, achievements, and the leaderboard
 (points, top speed).
@@ -109,7 +120,7 @@ A game is recorded when it ends: best score on the device, statistics, daily mis
 
 No unit tests and nothing that slows down the build. Only tests of the main game functionality
 (`test/endless_game_test.dart`, `test/ride_game_test.dart`): no collisions, perfect play never
-loses a life, the ride sign never lies, the player always has enough time (also when tapping the
+loses a life (also on every Junction level and daily level), the ride sign never lies, the player always has enough time (also when tapping the
 speedometer), roadworks only where two tracks are right. Run `flutter test`
 before committing.
 

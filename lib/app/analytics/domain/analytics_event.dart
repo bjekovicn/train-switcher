@@ -43,6 +43,23 @@ class AnalyticsEvent {
   });
 
   /// Where the app was opened from: `reminder` (a tap on the daily reminder) or `icon` (anything else).
+  /// A Junction level ended ([level] 0 = the daily level).
+  factory AnalyticsEvent.junctionEnd({
+    required int level,
+    required bool won,
+    required int stars,
+    required int seconds,
+    required bool continued,
+    required String twist,
+  }) => AnalyticsEvent('junction_end', {
+    'level': level,
+    'won': _flag(won),
+    'stars': stars,
+    'duration_s': seconds,
+    'continued': _flag(continued),
+    'twist': twist,
+  });
+
   factory AnalyticsEvent.appOpenSource({required bool reminder}) =>
       AnalyticsEvent('app_open_source', {'source': reminder ? 'reminder' : 'icon'});
 

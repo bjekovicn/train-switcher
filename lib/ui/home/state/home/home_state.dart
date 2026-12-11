@@ -25,6 +25,7 @@ class HomeState extends Equatable {
     this.shieldAds = 0,
     this.loco = Locomotive.classic,
     this.garageDot = false,
+    this.junctionDaily = false,
     this.banner,
   });
 
@@ -62,6 +63,9 @@ class HomeState extends Equatable {
   final Locomotive loco;
   final bool garageDot;
 
+  /// Today's Junction daily level is not cleared yet (a hint on the Junction button).
+  final bool junctionDaily;
+
   /// The banner ad unit at the bottom (after the tutorial game), or null for none.
   final String? banner;
 
@@ -82,6 +86,7 @@ class HomeState extends Equatable {
     int? shieldAds,
     Locomotive? loco,
     bool? garageDot,
+    bool? junctionDaily,
     String? Function()? banner,
   }) => HomeState(
     best: best ?? this.best,
@@ -100,6 +105,7 @@ class HomeState extends Equatable {
     shieldAds: shieldAds ?? this.shieldAds,
     loco: loco ?? this.loco,
     garageDot: garageDot ?? this.garageDot,
+    junctionDaily: junctionDaily ?? this.junctionDaily,
     banner: banner == null ? this.banner : banner(),
   );
 
@@ -121,6 +127,7 @@ class HomeState extends Equatable {
     shieldAds,
     loco,
     garageDot,
+    junctionDaily,
     banner,
   ];
 }

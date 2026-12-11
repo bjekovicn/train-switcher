@@ -23,6 +23,9 @@ enum UnlockKind {
 
   /// Every other locomotive with a milestone is unlocked.
   others,
+
+  /// Junction chapters with every level cleared.
+  junction,
 }
 
 class UnlockWay {
@@ -177,6 +180,10 @@ enum Locomotive {
     unlock: [UnlockWay(UnlockKind.topKmh, 400)],
     announcement: Announcement('ja-JP', 'リニア列車、まもなく発車いたします。', 'まもなく、次の駅に到着します。'),
   ),
+  // Junction (Nick 10.12.): one for each chapter cleared, only from there
+  shunter(GameSound.hornDiesel, unlock: [UnlockWay(UnlockKind.junction, 1)]),
+  hauler(GameSound.hornUsa, unlock: [UnlockWay(UnlockKind.junction, 2)]),
+  comet(GameSound.hornStreamliner, unlock: [UnlockWay(UnlockKind.junction, 3)]),
   gold(GameSound.hornGold, unlock: [UnlockWay(UnlockKind.others, 18), UnlockWay(UnlockKind.week, 1)]);
 
   const Locomotive(this.horn, {this.country, this.startKmh = 0, this.unlock = const [], this.announcement});
@@ -200,6 +207,9 @@ enum Locomotive {
 
   /// Smoke comes out of its chimney or exhaust.
   bool get smokes => this == steam || this == diesel || this == streamliner || this == usa;
+
+  /// Unlocked in Junction, not by a ride milestone (Gold does not wait for these).
+  bool get fromJunction => unlock.any((w) => w.kind == UnlockKind.junction);
 }
 
 /// Everything the milestones are measured on, gathered from the statistics and the daily missions.
@@ -211,17 +221,20 @@ class GarageProgress {
     this.tunnels = 0,
     this.stars = 0,
     this.week = false,
+    this.junction = 0,
   });
 
   /// The lifetime statistics, the stars of the daily missions and whether day 7 of the daily reward was taken.
-  factory GarageProgress.of(PlayerStats stats, {required int stars, required bool week}) => GarageProgress(
-    passengers: stats.passengers,
-    games: stats.games,
-    topKmh: stats.topKmh,
-    tunnels: stats.tunnels,
-    stars: stars,
-    week: week,
-  );
+  factory GarageProgress.of(PlayerStats stats, {required int stars, required bool week, int junction = 0}) =>
+      GarageProgress(
+        passengers: stats.passengers,
+        games: stats.games,
+        topKmh: stats.topKmh,
+        tunnels: stats.tunnels,
+        stars: stars,
+        week: week,
+        junction: junction,
+      );
 
   final int passengers;
   final int games;
@@ -229,6 +242,9 @@ class GarageProgress {
   final int tunnels;
   final int stars;
   final bool week;
+
+  /// Junction chapters cleared.
+  final int junction;
 
   /// Progress towards [kind]; [owned] counts for [UnlockKind.others].
   int value(UnlockKind kind, Set<Locomotive> owned) => switch (kind) {
@@ -238,7 +254,8 @@ class GarageProgress {
     UnlockKind.tunnels => tunnels,
     UnlockKind.stars => stars,
     UnlockKind.week => week ? 1 : 0,
-    UnlockKind.others => owned.where((l) => l.unlock.isNotEmpty && l != Locomotive.gold).length,
+    UnlockKind.others => owned.where((l) => l.unlock.isNotEmpty && l != Locomotive.gold && !l.fromJunction).length,
+    UnlockKind.junction => junction,
   };
 
   /// The way of [loco] closest to done, with its progress (capped at the goal).

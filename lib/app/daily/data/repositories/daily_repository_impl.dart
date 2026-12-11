@@ -143,6 +143,13 @@ class DailyRepositoryImpl implements DailyRepository {
     return kind;
   }
 
+  @override
+  Future<void> addToStash(List<GiftKind> kinds) async {
+    for (final GiftKind k in kinds) {
+      await _addStash(k);
+    }
+  }
+
   Future<void> _addStash(GiftKind kind) =>
       _prefs.setInt('$_stashPrefix${kind.name}', (_prefs.getInt('$_stashPrefix${kind.name}') ?? 0) + 1);
 

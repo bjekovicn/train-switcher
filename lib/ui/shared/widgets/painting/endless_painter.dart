@@ -25,7 +25,11 @@ class EndlessPainter extends CustomPainter {
     required this.clock,
     required this.flips,
     required super.repaint,
+    this.neutralTunnels = false,
   });
+
+  /// Junction (Nick 10.12.): the tunnel glows neutral before a train leaves, so its colour is seen only once it is out.
+  final bool neutralTunnels;
 
   final EndlessGame game;
   final AppColors colors;
@@ -143,9 +147,14 @@ class EndlessPainter extends CustomPainter {
     Color? glow;
     if (game.expressWaiting(n.id)) {
       glow = (game.time * 7).floor().isOdd ? colors.text : null;
-    } else if (game.mode == EndlessMode.play && game.next.tunnel == n.id && game.nextSpawnAt - game.time < 1.4) {
+    } else if (game.mode == EndlessMode.play &&
+        !game.holdSpawns &&
+        game.next.tunnel == n.id &&
+        game.nextSpawnAt - game.time < 1.4) {
       final NextTrain nx = game.next;
-      glow = nx.type == TrainType.fast ? null : (nx.rainbow ? colors.light : colors.train(nx.colors.first));
+      glow = nx.type == TrainType.fast
+          ? null
+          : (neutralTunnels ? colors.text : (nx.rainbow ? colors.light : colors.train(nx.colors.first)));
     }
     canvas
       ..save()

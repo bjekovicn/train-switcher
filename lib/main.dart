@@ -11,6 +11,8 @@ import '/core/gen/l10n/app_localizations.dart';
 import '/core/theme/app_theme.dart';
 import '/ui/garage/screens/garage_screen.dart';
 import '/ui/home/screens/home_screen.dart';
+import '/ui/junction/screens/junction_menu_screen.dart';
+import '/ui/junction/screens/junction_screen.dart';
 import '/ui/info/screens/info_screen.dart';
 import '/ui/ride/screens/ride_screen.dart';
 import '/ui/settings/screens/settings_screen.dart';
@@ -63,6 +65,8 @@ class TrainSwitcherApp extends StatelessWidget {
             AppRoutes.stats: (_) => const StatsScreen(),
             // portrait also when it opens from the end of a ride
             AppRoutes.garage: (_) => const OrientationLock(landscape: false, child: GarageScreen()),
+            AppRoutes.junction: (_) => const OrientationLock(landscape: false, child: JunctionMenuScreen()),
+            AppRoutes.junctionPlay: (_) => const OrientationLock(landscape: true, child: JunctionScreen()),
             // The endless mode is hidden for the first release; its code stays in the repo.
             // AppRoutes.endless: (_) => const OrientationLock(landscape: true, child: EndlessScreen()),
           },

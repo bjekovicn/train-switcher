@@ -5,7 +5,10 @@ enum AdPlace {
   streakSave('streak_save'),
   missionSwap('mission_swap'),
   shieldStart('shield_start'),
-  endGift('end_gift');
+  endGift('end_gift'),
+  junctionContinue('junction_continue'),
+  junctionDouble('junction_double'),
+  junctionSkip('junction_skip');
 
   const AdPlace(this.key);
 

@@ -1,5 +1,7 @@
 // Main functionality of the endless mode: trains never collide whatever the player does, a perfect
-// player never loses a life, and an express is never the colour of the train before it.
+// player never loses a life, and an express is never the colour of the train before it. Junction (the levels on top
+// of it): perfect play wins every level without losing a life (also while stations change colour), nobody collides,
+// and the levels stay the same.
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +10,9 @@ import 'package:switchman/app/endless/domain/endless_config.dart';
 import 'package:switchman/app/endless/domain/endless_event.dart';
 import 'package:switchman/app/endless/domain/endless_game.dart';
 import 'package:switchman/app/endless/domain/track_map.dart';
+import 'package:switchman/app/junction/domain/junction_game.dart';
+import 'package:switchman/app/junction/domain/junction_level.dart';
+import 'package:switchman/app/junction/domain/junction_levels.dart';
 
 class RunResult {
   int collisions = 0;
@@ -93,6 +98,51 @@ void main() {
       expect(perfect.collisions, 0, reason: 'stage $st perfect');
       expect(perfect.livesLost, 0, reason: 'stage $st perfect');
       expect(play(hard, 'random', 8, 300, startStage: st).collisions, 0, reason: 'stage $st random');
+    }
+  });
+
+  test('Junction: perfect play wins every level and every daily level, nobody collides', () {
+    final List<JunctionLevel> levels = [
+      for (int n = 1; n <= 70; n++) JunctionLevels.byNumber(n),
+      for (int d = 1; d <= 20; d++) JunctionLevels.daily('2026-12-${d.toString().padLeft(2, '0')}'),
+    ];
+    for (final JunctionLevel lv in levels) {
+      final String name = lv.daily ? 'daily ${lv.day}' : 'level ${lv.number}';
+      for (int seed = 1; seed <= 4; seed++) {
+        final JunctionGame g = JunctionGame(lv, seed: seed, autopilot: true);
+        while (g.sim.time < 900 && !g.won && !g.lost) {
+          g.update(1 / 30);
+          g.sim.events.clear();
+        }
+        expect(g.won, isTrue, reason: name);
+        if (lv.has(JunctionTwist.swap)) {
+          expect(g.announcements, greaterThan(0), reason: '$name: the stations change');
+        }
+        expect(g.sim.lives, lv.lives, reason: name);
+        expect(g.sim.collisions, 0, reason: name);
+        final JunctionGame r = JunctionGame(lv, seed: seed);
+        final math.Random rnd = math.Random(seed);
+        while (r.sim.time < 200 && !r.won && !r.lost) {
+          if (rnd.nextDouble() < 0.06) {
+            final List<String> sw = r.sim.switches.keys.toList();
+            r.sim.tap(sw[rnd.nextInt(sw.length)]);
+          }
+          r.update(1 / 30);
+          r.sim.events.clear();
+        }
+        expect(r.sim.collisions, 0, reason: '$name random');
+      }
+    }
+  });
+
+  test('Junction: a level is the same on every phone, a colour task is on the map', () {
+    for (int n = 1; n <= 200; n++) {
+      final JunctionLevel a = JunctionLevels.byNumber(n), b = JunctionLevels.byNumber(n);
+      expect([a.goal, a.map, a.twists, a.color, a.boss], [b.goal, b.map, b.twists, b.color, b.boss]);
+      expect(a.boss, n % 5 == 0, reason: 'level $n');
+      if (a.color != null) {
+        expect(EndlessConfig.defaultMaps[a.map]!.nodes.any((x) => x.color == a.color), isTrue, reason: 'level $n');
+      }
     }
   });
 }

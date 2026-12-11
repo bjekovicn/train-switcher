@@ -81,11 +81,17 @@ class _RushTunnel {
 /// Pure logic, no drawing. Guarantees (tested): trains never collide, whatever the player does,
 /// and a perfect player never loses a life.
 class EndlessGame {
-  EndlessGame({this.cfg = const EndlessConfig(), int? seed, this.autopilot = false, int startStage = 0})
-    : _rng = math.Random(seed ?? DateTime.now().microsecondsSinceEpoch) {
+  EndlessGame({
+    this.cfg = const EndlessConfig(),
+    int? seed,
+    this.autopilot = false,
+    int startStage = 0,
+    int? startDelivered,
+    this.favourColor,
+  }) : _rng = math.Random(seed ?? DateTime.now().microsecondsSinceEpoch) {
     final int st = startStage.clamp(0, cfg.stages.length - 1);
     stageIdx = st;
-    delivered = cfg.stages[st].at;
+    delivered = startDelivered ?? cfg.stages[st].at;
     lives = cfg.lives;
     _nextRushAt = cfg.rush.firstAt + delivered;
     _setMap(cfg.stages[st].map);
@@ -95,6 +101,12 @@ class EndlessGame {
 
   final EndlessConfig cfg;
   final bool autopilot;
+
+  /// Junction colour task: about every third normal train takes this colour, so the level does not drag.
+  final TrainColor? favourColor;
+
+  /// No new train leaves while this is on (a Junction level reached its goal and the track empties).
+  bool holdSpawns = false;
   final math.Random _rng;
 
   double time = 0;
@@ -256,18 +268,43 @@ class EndlessGame {
     }
     final int want = cfg.trainTypes[type]!.colors;
     final List<TrainColor> colors;
+    // two Junction stations can share a colour for a while: a train still gets different colours
+    final int distinct = opts.toSet().length;
     if (want == 0) {
-      colors = List.of(opts);
+      colors = opts.toSet().toList();
     } else {
       final List<TrainColor> pool = List.of(opts);
       final List<TrainColor> picked = [];
-      while (picked.length < math.min(want, opts.length)) {
-        picked.add(pool.removeAt(_rng.nextInt(pool.length)));
+      while (picked.length < math.min(want, distinct)) {
+        final TrainColor c = pool.removeAt(_rng.nextInt(pool.length));
+        if (!picked.contains(c)) {
+          picked.add(c);
+        }
       }
       picked.sort((a, b) => opts.indexOf(a).compareTo(opts.indexOf(b)));
       colors = picked;
     }
+    final TrainColor? fav = favourColor;
+    if (fav != null &&
+        type == TrainType.normal &&
+        colors.first != fav &&
+        opts.contains(fav) &&
+        _rng.nextDouble() < 0.3) {
+      next = NextTrain(tunnel: tunnel, type: type, colors: [fav], rainbow: false);
+      return;
+    }
     next = NextTrain(tunnel: tunnel, type: type, colors: colors, rainbow: want == 0);
+  }
+
+  /// After Junction stations changed colour: picks the waiting train again when one of its colours has no station.
+  void repickIfGone() {
+    final Set<TrainColor> have = {
+      for (final TrackNode n in map.nodes.values)
+        if (n.type == NodeType.station) n.color!,
+    };
+    if (!next.colors.every(have.contains)) {
+      _pickNext();
+    }
   }
 
   /// Can the waiting train leave the tunnel now (planner guarantees)?
@@ -405,7 +442,7 @@ class EndlessGame {
       return;
     }
 
-    if (mode == EndlessMode.play && time >= _nextSpawnAt) {
+    if (mode == EndlessMode.play && !holdSpawns && time >= _nextSpawnAt) {
       final double qb = cfg.trainTypes[next.type]!.quietBefore;
       final bool exclusiveOnTrack = trains.any((t) => cfg.trainTypes[t.type]!.exclusive && t.state == TrainState.run);
       if (exclusiveOnTrack) {
@@ -461,7 +498,7 @@ class EndlessGame {
       final int pts = cfg.trainTypes[t.type]!.points * mult;
       score += pts;
       delivered++;
-      events.add(TrainDelivered(points: pts, multiplier: mult));
+      events.add(TrainDelivered(points: pts, multiplier: mult, station: node.color!));
       effects.add(
         ScoreEffect(
           kind: ScoreEffectKind.points,
@@ -531,6 +568,17 @@ class EndlessGame {
         _pickNext();
       }
     }
+  }
+
+  /// A rewarded ad after the last life: the game goes on with 1 life. False when the game is not over.
+  bool revive() {
+    if (mode != EndlessMode.over) {
+      return false;
+    }
+    lives = 1;
+    mode = EndlessMode.play;
+    _nextSpawnAt = math.max(_nextSpawnAt, time + 1);
+    return true;
   }
 
   /// Perfect-player autopilot: runs the planner's tap schedule (tests and demo).

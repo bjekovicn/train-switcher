@@ -23,6 +23,9 @@ extension LocomotiveTexts on Locomotive {
     Locomotive.bullet => l.locoBullet,
     Locomotive.china => l.locoChina,
     Locomotive.maglev => l.locoMaglev,
+    Locomotive.shunter => l.locoShunter,
+    Locomotive.hauler => l.locoHauler,
+    Locomotive.comet => l.locoComet,
     Locomotive.gold => l.locoGold,
   };
 
@@ -45,6 +48,9 @@ extension LocomotiveTexts on Locomotive {
     Locomotive.bullet => l.hornHighAir,
     Locomotive.china => l.hornLong,
     Locomotive.maglev => l.hornElectronic,
+    Locomotive.shunter => l.hornDiesel,
+    Locomotive.hauler => l.hornChimeBell,
+    Locomotive.comet => l.hornThreeChime,
     Locomotive.gold => l.hornFanfare,
   };
 
@@ -68,6 +74,9 @@ extension LocomotiveTexts on Locomotive {
     Locomotive.bullet => l.factBullet,
     Locomotive.china => l.factChina,
     Locomotive.maglev => l.factMaglev,
+    Locomotive.shunter => l.factShunter,
+    Locomotive.hauler => l.factHauler,
+    Locomotive.comet => l.factComet,
     Locomotive.gold => l.factGold,
   };
 }
@@ -82,5 +91,6 @@ extension UnlockWayTexts on UnlockWay {
     UnlockKind.stars => l.unlockStars(goal),
     UnlockKind.week => l.unlockWeek,
     UnlockKind.others => l.unlockOthers,
+    UnlockKind.junction => l.unlockJunction(goal),
   };
 }

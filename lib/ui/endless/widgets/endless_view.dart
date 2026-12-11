@@ -6,7 +6,7 @@ import '/app/endless/domain/endless_event.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/endless/state/endless/endless_cubit.dart';
 import '/ui/endless/state/endless/endless_state.dart';
-import '/ui/endless/widgets/endless_painter.dart';
+import '/ui/shared/widgets/painting/endless_painter.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/banner_pop.dart';
 import '/ui/shared/widgets/game_hud.dart';

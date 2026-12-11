@@ -8,7 +8,7 @@ import '/ui/home/state/home/home_state.dart';
 import '/ui/home/widgets/missions_button.dart';
 import '/ui/home/widgets/missions_dialog.dart';
 import '/ui/home/widgets/shield_ad_link.dart';
-import '/ui/home/widgets/stash_row.dart';
+import '/ui/shared/widgets/stash_row.dart';
 import '/ui/home/widgets/streak_badge.dart';
 
 /// Under the Play button: the streak of days, today's missions, the stash, and "Start with a shield" for a rewarded

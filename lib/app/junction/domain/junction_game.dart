@@ -1,0 +1,225 @@
+import 'dart:math' as math;
+
+import '/app/common/domain/score_effect.dart';
+import '/app/common/domain/train_color.dart';
+import '/app/endless/domain/endless_config.dart';
+import '/app/endless/domain/endless_event.dart';
+import '/app/endless/domain/endless_game.dart';
+import '/app/endless/domain/track_map.dart';
+import '/app/junction/domain/junction_level.dart';
+
+/// One Junction level on top of the endless simulation (same planner, so the same guarantees: no collisions, a
+/// perfect player never loses a life). Counts the trains that meet the goal; after the goal no new train leaves, and
+/// the level is won when the track is empty.
+enum ChangePhase { announce, show, borrowed, back }
+
+/// A change of a swap level: [ids] take the colours [to] (and later [back], when they [borrowed] a colour).
+class StationChange {
+  const StationChange({required this.ids, required this.to, required this.back, this.borrowed, this.source});
+
+  final List<String> ids;
+  final List<TrainColor> to;
+  final List<TrainColor> back;
+
+  /// The colour two stations took from [source] for a while; null for a swap of two stations.
+  final TrainColor? borrowed;
+  final String? source;
+}
+
+class JunctionGame {
+  JunctionGame(this.level, {int? seed, bool autopilot = false})
+    : sim = EndlessGame(
+        cfg: configFor(level),
+        seed: seed,
+        autopilot: autopilot,
+        startDelivered: level.start,
+        favourColor: level.color,
+      ),
+      _rng = math.Random(seed ?? DateTime.now().microsecondsSinceEpoch) {
+    _swapAt = level.has(JunctionTwist.swap) ? 14 : double.infinity;
+  }
+
+  final JunctionLevel level;
+  final EndlessGame sim;
+
+  /// Trains that count toward the goal so far.
+  int counted = 0;
+
+  /// Lives went to 0 once and a rewarded ad brought one back (then at most 1 star).
+  bool revived = false;
+  bool won = false;
+
+  final math.Random _rng;
+  double _swapAt = double.infinity;
+  double _swapT = 0;
+
+  /// The change being announced or in effect (a swap level), null otherwise.
+  StationChange? change;
+  ChangePhase? phase;
+
+  /// The stations that blink: the ones about to change, and for a while the ones that just did.
+  List<String>? blinking;
+
+  /// Grows with every announcement, so the screen can pop its banner.
+  int announcements = 0;
+
+  bool get lost => sim.mode == EndlessMode.over;
+
+  /// Stars for a won level: lives left, 3 for a flawless level, 1 after a revive.
+  int get stars => revived ? 1 : (level.has(JunctionTwist.flawless) ? 3 : sim.lives);
+
+  /// Runs the simulation; the events stay in [EndlessGame.events] for the caller.
+  void update(double dt) {
+    if (won) {
+      return;
+    }
+    final int from = sim.events.length;
+    sim.update(dt);
+    for (int i = from; i < sim.events.length; i++) {
+      final EndlessEvent e = sim.events[i];
+      if (e is TrainDelivered && (level.color == null || e.station == level.color)) {
+        counted++;
+      }
+    }
+    // no points in Junction: only the poof of a wrong station stays
+    sim.effects.removeWhere((e) => e.kind == ScoreEffectKind.points);
+    _swapTick();
+    final bool goal = counted >= level.goal;
+    sim.holdSpawns = goal || _holding;
+    if (goal && sim.trains.isEmpty && sim.mode == EndlessMode.play) {
+      won = true;
+    }
+  }
+
+  // Swap levels (Nick 10.12.: sudden and often): every 10-15 s the stations change, announced 1.5 s ahead with the
+  // stations blinking. Either two stations trade colours, or two take a third one's colour for 10 s and then go back.
+  // Fair: a change only touches colours no train on the track carries, nothing new leaves during an announcement, and
+  // going back waits until no train of the borrowed colour is out.
+  void _swapTick() {
+    final double t = sim.time;
+    switch (phase) {
+      case null:
+        if (sim.mode == EndlessMode.play && t >= _swapAt) {
+          change = _plan();
+          if (change == null) {
+            _swapAt = t + 0.5;
+          } else {
+            phase = ChangePhase.announce;
+            _swapT = t;
+            blinking = change!.borrowed == null ? change!.ids : [change!.source!, ...change!.ids];
+            announcements++;
+          }
+        }
+      case ChangePhase.announce:
+        if (t - _swapT >= 1.5) {
+          _apply(change!.to);
+          phase = change!.borrowed == null ? ChangePhase.show : ChangePhase.borrowed;
+          _swapT = t;
+        }
+      case ChangePhase.show:
+        if (t - _swapT >= 1.5) {
+          phase = null;
+          change = null;
+          blinking = null;
+          _swapAt = t + 10 + _rng.nextDouble() * 5;
+        }
+      case ChangePhase.borrowed:
+        if (t - _swapT >= 1.5) {
+          blinking = null;
+        }
+        if (t - _swapT >= 10) {
+          phase = ChangePhase.back;
+          _swapT = t;
+          blinking = change!.ids;
+          announcements++;
+        }
+      case ChangePhase.back:
+        if (t - _swapT >= 1.5 && !_onTrack().contains(change!.borrowed)) {
+          _apply(change!.back);
+          phase = ChangePhase.show;
+          _swapT = t;
+        }
+    }
+  }
+
+  bool get _holding => phase == ChangePhase.announce || phase == ChangePhase.back;
+
+  Set<TrainColor> _onTrack() => {for (final Train tr in sim.trains) ...tr.colors};
+
+  StationChange? _plan() {
+    final Set<TrainColor> busy = _onTrack();
+    final List<String> st = [
+      for (final TrackNode n in sim.map.nodes.values)
+        if (n.type == NodeType.station) n.id,
+    ];
+    TrainColor col(String id) => sim.map.nodes[id]!.color!;
+    final List<String> free = st.where((id) => !busy.contains(col(id)) && col(id) != level.color).toList();
+    if (free.length < 2) {
+      return null;
+    }
+    final String x = free.removeAt(_rng.nextInt(free.length));
+    final String y = free.removeAt(_rng.nextInt(free.length));
+    if (_rng.nextDouble() < 0.55) {
+      return StationChange(ids: [x, y], to: [col(y), col(x)], back: const []);
+    }
+    final List<String> src = st.where((id) => id != x && id != y).toList();
+    final String from = src[_rng.nextInt(src.length)];
+    return StationChange(
+      ids: [x, y],
+      to: [col(from), col(from)],
+      back: [col(x), col(y)],
+      borrowed: col(from),
+      source: from,
+    );
+  }
+
+  void _apply(List<TrainColor> colors) {
+    for (int i = 0; i < colors.length; i++) {
+      sim.map.recolor(change!.ids[i], colors[i]);
+    }
+    sim.repickIfGone();
+  }
+
+  /// After a rewarded ad: on with 1 life.
+  bool revive() {
+    if (!sim.revive()) {
+      return false;
+    }
+    revived = true;
+    return true;
+  }
+
+  /// The endless config for [level]: one stage, its lives, its rush, the side tunnels open for three tunnels.
+  static EndlessConfig configFor(JunctionLevel level) {
+    const EndlessConfig base = EndlessConfig();
+    final bool three = level.has(JunctionTwist.threeTunnels);
+    final bool firstBig = level.map == 'Y8' && level.number == 21;
+    final StageEase? ease = three
+        ? const StageEase(speedMul: 0.85, gapMul: 1.15, reactMul: 1.1, over: 6)
+        : level.map != 'Y8'
+        ? null
+        : firstBig
+        ? const StageEase(speedMul: 0.65, gapMul: 1.6, reactMul: 1.3, over: 10)
+        : const StageEase(speedMul: 0.85, gapMul: 1.2, reactMul: 1.15, over: 8);
+    final int? rush = three ? null : level.rushFirst;
+    return EndlessConfig(
+      lives: level.lives,
+      // bigger trains than the endless mode (Nick 10.12.), with gaps to match, so the planner's guarantees hold
+      car: const CarConfig(length: 22, spacing: 26, width: 17, collisionDist: 17),
+      planner: const PlannerConfig(marginPx: 40),
+      stages: [
+        EndlessStage(at: level.start, level: EndlessLevel.start, map: level.map, types: level.types, ease: ease),
+      ],
+      rush: rush == null
+          ? const RushConfig(firstAt: 1 << 30)
+          : RushConfig(firstAt: rush, every: rush + 4, doubleFrom: 45),
+      maps: three ? {for (final e in base.maps.entries) e.key: _openTunnels(e.value)} : base.maps,
+    );
+  }
+
+  static MapDef _openTunnels(MapDef m) => MapDef(
+    nodes: [for (final NodeDef n in m.nodes) NodeDef(n.id, n.type, n.x, n.y, color: n.color)],
+    edges: m.edges,
+    stationScale: m.stationScale,
+  );
+}

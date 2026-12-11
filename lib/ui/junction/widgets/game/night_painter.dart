@@ -1,0 +1,72 @@
+import 'package:material_ui/material_ui.dart';
+
+import '/app/endless/domain/endless_config.dart';
+import '/app/endless/domain/endless_game.dart';
+import '/app/common/domain/vec.dart';
+import '/app/endless/domain/track_map.dart';
+import '/core/theme/app_colors.dart';
+
+/// Night ([amount] 1, or less while dusk falls or day breaks): the map goes dark, every train carries its own light (the loco a bigger one), and stations,
+/// levers and the main tunnel glow a little, so a train's colour and its way are always visible.
+class NightPainter extends CustomPainter {
+  NightPainter({required this.game, required this.colors, required this.amount, required super.repaint});
+
+  final EndlessGame game;
+
+  /// How dark it is now, 0 (day) to 1.
+  final double Function() amount;
+  final AppColors colors;
+
+  void _hole(Canvas canvas, double x, double y, double r) {
+    canvas.drawCircle(
+      Offset(x, y),
+      r,
+      Paint()
+        ..blendMode = BlendMode.dstOut
+        ..shader = RadialGradient(
+          colors: [colors.darkness, colors.darkness, colors.darkness.withValues(alpha: 0)],
+          stops: const [0, 0.35, 1],
+        ).createShader(Rect.fromCircle(center: Offset(x, y), radius: r)),
+    );
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double a = amount();
+    if (a <= 0) {
+      return;
+    }
+    canvas.saveLayer(Offset.zero & size, Paint()..color = colors.darkness.withValues(alpha: a));
+    canvas.saveLayer(Offset.zero & size, Paint());
+    canvas.drawRect(Offset.zero & size, Paint()..color = colors.darkness.withValues(alpha: 0.93));
+    for (final TrackNode n in game.map.nodes.values) {
+      switch (n.type) {
+        case NodeType.station:
+          _hole(canvas, n.x, n.y, 34);
+        case NodeType.switchNode:
+          _hole(canvas, n.x, n.y, 26);
+          _hole(canvas, n.x - 30, n.y + 34, 22);
+        case NodeType.tunnel:
+          if (!n.rush) {
+            _hole(canvas, n.x, n.y, 30);
+          }
+        case NodeType.merge:
+          break;
+      }
+    }
+    for (final Train t in game.trains) {
+      if (t.t0 > game.time) {
+        continue;
+      }
+      final List<TrackPoint> cars = game.carPositions(t);
+      for (int i = 0; i < cars.length; i++) {
+        _hole(canvas, cars[i].x, cars[i].y, i == 0 ? 70 : 40);
+      }
+    }
+    canvas.restore();
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(NightPainter oldDelegate) => false;
+}

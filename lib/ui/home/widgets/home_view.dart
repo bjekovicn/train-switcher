@@ -9,6 +9,7 @@ import '/ui/home/state/home/home_state.dart';
 import '/ui/home/widgets/daily_reward_dialog.dart';
 import '/ui/home/widgets/daily_row.dart';
 import '/ui/home/widgets/home_app_bar.dart';
+import '/ui/home/widgets/junction_button.dart';
 import '/ui/home/widgets/leaderboard_panel.dart';
 import '/ui/home/widgets/play_button.dart';
 import '/ui/shared/widgets/menu_stage.dart';
@@ -94,7 +95,9 @@ class HomeView extends StatelessWidget {
                   onPressed: () => _play(context),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
+              const JunctionButton(),
+              const SizedBox(height: 12),
               const DailyRow(),
               const SizedBox(height: 14),
               const Expanded(child: LeaderboardPanel()),
