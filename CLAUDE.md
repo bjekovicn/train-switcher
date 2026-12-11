@@ -52,9 +52,9 @@ Read `DECISIONS.html` before changing game rules, values or looks.
   pulls in everyone waiting at the other platforms) or an extra car (a car in a missing colour joins for a while); sometimes two tracks are right and one has a
   gift, sometimes a gift on a wrong track is bait. Roadworks and a raised bridge come only where two tracks
   are right. A tap on the speedometer adds speed (up to 100 km/h); the train speeds up on its own to 400.
-- **Junction**: levels on the Endless map (same planner and guarantees): deliver N trains, 1–3 stars by lives left,
+- **Junction**: levels on the Endless map (same planner and guarantees): deliver N trains with one life (one mistake ends the level, Nick 11.12.), 3 stars, 1 after a rewarded continue,
   no score or leaderboard. 30 fixed levels in 3 chapters (every 5th a boss), endless generated "extra lines" after
-  30, and an offline daily level (the same for everyone by date). Twists: colour task, flawless, night, dusk, express
+  30, and an offline daily level (the same for everyone by date). Twists: colour task, night, dusk, express
   only, three tunnels, stations that change colour (only colours no train on the track carries; nothing leaves
   during the announcement). First clear: a stash gift (shield, magnet or car, never a rocket); each chapter unlocks a
   locomotive found only there. The tunnel glows neutral before a train leaves.
@@ -102,7 +102,7 @@ offline, Nick 10.12.; no own backend), coins, new game modes.
 Rewarded ads, only when the player picks one: continue with 1 life (once per game, a 5 s offer, never in the tutorial),
 double the daily reward, save the streak after one missed day (at most once a week), swap one daily mission a day,
 start with a shield (at most 3 a day), a gift for the stash on the end screen (at most 2 a day, Nick 8.12.); in
-Junction: continue with 1 life (once per level, then at most 1 star), double the gifts of a first clear, skip a level
+Junction: continue after the mistake (once per level, then 1 star), double the gifts of a first clear, skip a level
 after 3 fails (Nick 10.12.). A banner
 at the bottom of home and under the end screen (Nick, 8.12.; `banners_on` in Remote Config). A full-screen ad only when leaving the end screen: at most every
 3rd game (rides and Junction levels counted together), 3 minutes apart, never in the first 5 games or within a minute of a rewarded ad (`AppBehaviorConfig`, the defaults; Remote Config may change them within the ranges in `DECISIONS.html`). Never during a ride.

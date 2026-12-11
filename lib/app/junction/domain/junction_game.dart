@@ -65,8 +65,8 @@ class JunctionGame {
 
   bool get lost => sim.mode == EndlessMode.over;
 
-  /// Stars for a won level: lives left, 3 for a flawless level, 1 after a revive.
-  int get stars => revived ? 1 : (level.has(JunctionTwist.flawless) ? 3 : sim.lives);
+  /// Stars for a won level: 3 without a mistake, 1 when a rewarded ad saved it.
+  int get stars => revived ? 1 : 3;
 
   /// Runs the simulation; the events stay in [EndlessGame.events] for the caller.
   void update(double dt) {

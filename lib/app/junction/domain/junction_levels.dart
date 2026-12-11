@@ -27,7 +27,6 @@ abstract final class JunctionLevels {
   static const Map<TrainType, double> _onlyExpress = {TrainType.fast: 1};
 
   static const Set<JunctionTwist> _color = {JunctionTwist.colorTask};
-  static const Set<JunctionTwist> _flawless = {JunctionTwist.flawless};
   static const Set<JunctionTwist> _night = {JunctionTwist.night};
   static const Set<JunctionTwist> _exp = {JunctionTwist.expressOnly};
   static const Set<JunctionTwist> _three = {JunctionTwist.threeTunnels};
@@ -45,7 +44,7 @@ abstract final class JunctionLevels {
     JunctionLevel(number: 3, chapter: 0, goal: 4, start: 4, types: _plain, twists: _color, color: TrainColor.red),
     JunctionLevel(number: 4, chapter: 0, goal: 10, start: 6, types: _duo),
     JunctionLevel(number: 5, chapter: 0, goal: 14, start: 8, types: _duo, rushFirst: 6, boss: true),
-    JunctionLevel(number: 6, chapter: 0, goal: 6, start: 10, types: _rainbow, twists: _flawless),
+    JunctionLevel(number: 6, chapter: 0, goal: 6, start: 10, types: _rainbow),
     JunctionLevel(number: 7, chapter: 0, goal: 12, start: 12, types: _rainbow, twists: _swap),
     JunctionLevel(number: 8, chapter: 0, goal: 12, start: 14, types: _express),
     JunctionLevel(number: 9, chapter: 0, goal: 10, start: 14, types: _rainbow, twists: _night),
@@ -58,7 +57,7 @@ abstract final class JunctionLevels {
     JunctionLevel(number: 15, chapter: 1, goal: 20, start: 30, types: _freight, rushFirst: 5, boss: true),
     JunctionLevel(number: 16, chapter: 1, goal: 6, start: 30, types: _onlyExpress, twists: _exp),
     JunctionLevel(number: 17, chapter: 1, goal: 16, start: 34, types: _freight, twists: _swap),
-    JunctionLevel(number: 18, chapter: 1, goal: 10, start: 38, types: _freight, twists: _flawless),
+    JunctionLevel(number: 18, chapter: 1, goal: 10, start: 38, types: _freight),
     JunctionLevel(
       number: 19,
       chapter: 1,
@@ -95,7 +94,7 @@ abstract final class JunctionLevels {
     JunctionLevel(number: 24, chapter: 2, goal: 12, start: 44, types: _express, map: 'Y8', twists: _night),
     JunctionLevel(number: 25, chapter: 2, goal: 16, start: 47, types: _freight, map: 'Y8', rushFirst: 7, boss: true),
     JunctionLevel(number: 26, chapter: 2, goal: 12, start: 50, types: _freight, map: 'Y8', twists: _three),
-    JunctionLevel(number: 27, chapter: 2, goal: 8, start: 52, types: _freight, map: 'Y8', twists: _flawless),
+    JunctionLevel(number: 27, chapter: 2, goal: 8, start: 52, types: _freight, map: 'Y8'),
     JunctionLevel(number: 28, chapter: 2, goal: 6, start: 54, types: _onlyExpress, map: 'Y8', twists: _exp),
     JunctionLevel(
       number: 29,
@@ -137,7 +136,6 @@ abstract final class JunctionLevels {
     null,
     JunctionTwist.colorTask,
     JunctionTwist.night,
-    JunctionTwist.flawless,
     JunctionTwist.threeTunnels,
     JunctionTwist.expressOnly,
     JunctionTwist.dusk,
@@ -200,15 +198,6 @@ abstract final class JunctionLevels {
         map: map,
         twists: _color,
         color: (map == 'Y8' ? _colors8 : _colors4)[r.nextInt(map == 'Y8' ? 8 : 4)],
-      ),
-      JunctionTwist.flawless => JunctionLevel(
-        number: number,
-        chapter: chapter,
-        goal: 8,
-        start: start,
-        types: _freight,
-        map: map,
-        twists: _flawless,
       ),
       JunctionTwist.expressOnly => JunctionLevel(
         number: number,

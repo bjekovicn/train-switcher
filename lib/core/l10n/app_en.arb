@@ -737,7 +737,6 @@
   "@junctionGoal": {"placeholders": {"count": {"type": "int"}}},
   "junctionGoalColor": "Deliver {count} trains of this colour: {color}",
   "@junctionGoalColor": {"placeholders": {"count": {"type": "int"}, "color": {"type": "String"}}},
-  "junctionTwistFlawless": "no mistakes (1 life)",
   "junctionTwistNight": "at night",
   "junctionTwistExpress": "express trains only",
   "junctionTwistThree": "three tunnels",
@@ -746,7 +745,6 @@
   "@junctionTagTrains": {"placeholders": {"count": {"type": "int"}}},
   "junctionTagColor": "{count} × {color}",
   "@junctionTagColor": {"placeholders": {"count": {"type": "int"}, "color": {"type": "String"}}},
-  "junctionTagFlawless": "No mistakes",
   "junctionTagNight": "Night",
   "junctionTagExpress": "Express",
   "junctionTagThree": "3 tunnels",
@@ -760,9 +758,8 @@
   "junctionDouble": "Double the gifts",
   "junctionSkip": "Skip this level",
   "junctionNext": "Next level",
-  "junctionReplay": "Replay for 3 stars",
+  "junctionReplay": "Replay for 3 ★",
   "junctionContinued": "Continued with an ad: 1 star.",
-  "junctionKeepLives": "Keep every life for 3 stars.",
   "junctionReplayNote": "Gifts come with the first clear only.",
   "junctionBonus": "All 30 stars! 3 bonus gifts",
   "junctionExtraOpen": "Extra lines are open: the levels never end.",
@@ -783,5 +780,9 @@
   "junctionChangeSwap": "CHANGE! Two stations swap",
   "junctionChangeBorrow": "CHANGE! 3 × {color}",
   "@junctionChangeBorrow": {"placeholders": {"color": {"type": "String"}}},
-  "junctionChangeBack": "Stations go back"
+  "junctionChangeBack": "Stations go back",
+  "junctionMistake": "One mistake!",
+  "junctionContinueStar": "Continue (1 ★)",
+  "junctionContinueNote": "Watch a short ad and the level goes on. Once per level.",
+  "junctionRetryStars": "Try again for 3 ★"
 }

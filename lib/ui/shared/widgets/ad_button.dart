@@ -29,10 +29,13 @@ class AdButton extends StatelessWidget {
               Icon(Icons.play_circle_fill_rounded, color: context.colors.onAccent, size: 26),
               const SizedBox(width: 8),
               Flexible(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.textTheme.titleMedium?.copyWith(color: context.colors.onAccent),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: context.textTheme.titleMedium?.copyWith(color: context.colors.onAccent),
+                  ),
                 ),
               ),
             ],

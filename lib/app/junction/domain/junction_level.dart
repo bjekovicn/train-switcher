@@ -7,9 +7,6 @@ enum JunctionTwist {
   /// Only trains of [JunctionLevel.color] count toward the goal.
   colorTask,
 
-  /// One life.
-  flawless,
-
   /// The map is dark; trains carry their own light, stations and levers glow a little.
   night,
 
@@ -27,7 +24,7 @@ enum JunctionTwist {
   swap,
 }
 
-/// One Junction level: deliver [goal] trains with 3 lives (1 when flawless). The endless difficulty curve starts at
+/// One Junction level: deliver [goal] trains with one life (Nick 11.12.: one mistake ends the level). The endless difficulty curve starts at
 /// [start] delivered trains. Levels 1–30 are fixed, the ones after that are generated from the number, and the daily
 /// level from the date, so every player gets the same level.
 class JunctionLevel {
@@ -73,7 +70,7 @@ class JunctionLevel {
   bool get daily => day != null;
   int get index => number - 1;
   bool has(JunctionTwist t) => twists.contains(t);
-  int get lives => has(JunctionTwist.flawless) ? 1 : 3;
+  int get lives => 1;
 
   /// How dark it is at game time [t] (0 day, 1 night). Only the look: the rules stay the same.
   double nightAt(double t) {

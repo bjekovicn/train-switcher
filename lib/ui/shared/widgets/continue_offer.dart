@@ -5,13 +5,28 @@ import '/ui/shared/widgets/ad_button.dart';
 
 /// Out of lives: "Continue with 1 life" for a rewarded ad, counting down a few seconds, then the end screen.
 class ContinueOffer extends StatefulWidget {
-  const ContinueOffer({required this.time, required this.onYes, required this.onNo, super.key});
+  const ContinueOffer({
+    required this.time,
+    required this.onYes,
+    required this.onNo,
+    this.title,
+    this.yesLabel,
+    this.note,
+    this.noLabel,
+    super.key,
+  });
 
   /// How long the offer stays (5 s unless Remote Config says otherwise).
   final Duration time;
 
   final VoidCallback onYes;
   final VoidCallback onNo;
+
+  /// Junction's own words (one life, stars) instead of the ride's.
+  final String? title;
+  final String? yesLabel;
+  final String? note;
+  final String? noLabel;
 
   @override
   State<ContinueOffer> createState() => _ContinueOfferState();
@@ -43,7 +58,7 @@ class _ContinueOfferState extends State<ContinueOffer> with SingleTickerProvider
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(context.l10n.outOfLivesTitle, style: context.textTheme.displaySmall),
+                Text(widget.title ?? context.l10n.outOfLivesTitle, style: context.textTheme.displaySmall),
                 const SizedBox(height: 14),
                 AnimatedBuilder(
                   animation: _c,
@@ -71,7 +86,7 @@ class _ContinueOfferState extends State<ContinueOffer> with SingleTickerProvider
                 ),
                 const SizedBox(height: 16),
                 AdButton(
-                  label: context.l10n.continueWithLife,
+                  label: widget.yesLabel ?? context.l10n.continueWithLife,
                   onPressed: () {
                     _c.stop();
                     widget.onYes();
@@ -79,7 +94,7 @@ class _ContinueOfferState extends State<ContinueOffer> with SingleTickerProvider
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  context.l10n.continueNote,
+                  widget.note ?? context.l10n.continueNote,
                   textAlign: TextAlign.center,
                   style: context.textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
                 ),
@@ -90,7 +105,7 @@ class _ContinueOfferState extends State<ContinueOffer> with SingleTickerProvider
                     widget.onNo();
                   },
                   child: Text(
-                    context.l10n.noThanks,
+                    widget.noLabel ?? context.l10n.noThanks,
                     style: context.textTheme.titleSmall?.copyWith(color: context.colors.textMuted),
                   ),
                 ),
