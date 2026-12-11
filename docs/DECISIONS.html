@@ -579,7 +579,7 @@
       <li><b>„Zameni“ zadatak:</b> jednom dnevno, zadatak koji nije urađen.</li>
       <li><b>„Kreni sa štitom“:</b> ispod „Igraj“ poslije tutorijala, najviše 3 dnevno. Štit važi samo za partiju koja odmah kreće (1,5 s poslije starta).</li>
       <li><b>„Poklon u zalihu“</b> (Nick, 8.12.): na kraju partije, iznad dugmadi, kad je reklama spremna; najviše 2 dnevno (Remote Config). Daje jedan nasumičan predmet u zalihu (štit, magnet ili vagon), pa piše „+1 … u zalihi“. Nikad poslije partije tutorijala.</li>
-      <li><b>Čvorište</b> (Nick, 10.12.): „Nastavi sa 1 životom“ jednom po nivou (onda najviše 1 zvjezdica), „Udvostruči poklone“ poslije prvog prelaska, „Preskoči nivo“ poslije 3 neuspjeha zaredom. Sekcija 17.</li>
+      <li><b>Čvorište</b> (Nick, 10.12.): „Nastavi“ poslije greške jednom po nivou (onda 1 zvjezdica), „Udvostruči poklone“ poslije prvog prelaska, „Preskoči nivo“ poslije 3 neuspjeha zaredom. Sekcija 17.</li>
     </ul>
 
     <h3>Preko cijelog ekrana</h3>
@@ -617,15 +617,15 @@
     <h3>Gdje i kako</h3>
     <ul>
       <li>Na početnom ekranu drugo dugme ispod „Igraj“ (EN „Junction“). Crvena tačka i „Dnevni nivo te čeka“ dok dnevni nivo nije pređen.</li>
-      <li>Nivo = dostavi N vozova. 3 života (1 na nivou „bez greške“). Bez bodova. Kad je cilj dostignut, novi vozovi ne izlaze, a nivo je pređen kad se pruga isprazni.</li>
-      <li>Zvjezdice: 3 bez izgubljenog života, 2 sa jednim, 1 sa dva; poslije nastavka reklamom najviše 1. Neuspjeh nema kaznu.</li>
+      <li>Nivo = dostavi N vozova. Jedan život (Nick 11.12.): jedna greška i nivo je gotov. Bez bodova. Kad je cilj dostignut, novi vozovi ne izlaze, a nivo je pređen kad se pruga isprazni.</li>
+      <li>Zvjezdice: 3 za nivo pređen bez greške, 1 kad ga spasi nastavak reklamom. Neuspjeh nema kaznu.</li>
       <li>Vozovi su veći nego u beskonačnom modu (vagon 22, razmak 26, Nick 10.12.).</li>
       <li>Tunel prije izlaska voza trepće neutralno bijelo, ne bojom voza: boja se vidi tek kad voz izađe (Nick 10.12.). Vrijeme za reakciju se i tako računa od izlaska.</li>
     </ul>
     <h3>Nivoi</h3>
     <ul>
       <li>30 fiksnih nivoa u 3 poglavlja: Seoska pruga (1–10), Teretna stanica (11–20), Veliki grad (21–30, 8 stanica). Svaki 5. je šef nivo (više vozova, rush, 2 poklona).</li>
-      <li>Zaokreti: zadatak u boji (broje se samo vozovi jedne boje), bez greške (1 život), noć (mapa tamna, vozovi nose svjetlo), sumrak (dan pa noć pa dan), samo brzi vozovi, tri tunela, promjene stanica.</li>
+      <li>Zaokreti: zadatak u boji (broje se samo vozovi jedne boje), noć (mapa tamna, vozovi nose svjetlo), sumrak (dan pa noć pa dan), samo brzi vozovi, tri tunela, promjene stanica.</li>
       <li><b>Promjene stanica</b> (Nick 10.12., „iznenada, često“): svakih 10–15 s, uz natpis „PROMENA!“ i treptanje 1,5 s, ili dvije stanice zamijene boje, ili dvije uzmu boju treće (npr. 3 crvene) na 10 s pa se vrate. Fer: mijenjaju se samo boje koje nijedan voz na pruzi ne nosi, tokom najave ne izlazi novi voz, a vraćanje čeka da nijedan voz pozajmljene boje nije na pruzi. Nivoi 7, 17, 20, 21, 30 i dio dodatnih linija.</li>
       <li>Magla je probana i izbačena (Nick 10.12.).</li>
       <li>Poslije 30: „Dodatne linije“ bez kraja, nivoi se prave iz broja nivoa (isti za sve), svaki 5. šef.</li>
@@ -639,7 +639,7 @@
     </ul>
     <h3>Reklame</h3>
     <ul>
-      <li>Nagradne: nastavak sa 1 životom (jednom po nivou), udvostruči poklone, preskoči nivo poslije 3 neuspjeha. Iste jedinice kao vožnja (mjesta <code>junction_continue</code>, <code>junction_double</code>, <code>junction_skip</code>).</li>
+      <li>Nagradne: nastavak poslije greške (jednom po nivou, onda 1 zvjezdica), udvostruči poklone, preskoči nivo poslije 3 neuspjeha. Iste jedinice kao vožnja (mjesta <code>junction_continue</code>, <code>junction_double</code>, <code>junction_skip</code>).</li>
       <li>Preko cijelog ekrana: samo pri napuštanju kraja nivoa, po pravilima vožnje i sa zajedničkim brojačem. Baner na meniju Čvorišta. Nikad tokom nivoa.</li>
       <li>Remote Config ne mijenja nivoe ni zaokrete (pravilo iz guidelines: samo vrijeme reklama).</li>
     </ul>

@@ -68,7 +68,7 @@ class _JunctionEndOverlayState extends State<JunctionEndOverlay> {
               : (s.level.boss ? l10n.junctionBossBeaten : l10n.junctionComplete));
     final String? note = !s.won
         ? '${widget.lossText} ${l10n.junctionNoPenalty}'.trim()
-        : (s.continued ? l10n.junctionContinued : (s.stars < 3 ? l10n.junctionKeepLives : null));
+        : (s.continued ? l10n.junctionContinued : null);
     final bool next = s.won && s.next != null;
     return ColoredBox(
       color: context.colors.background,

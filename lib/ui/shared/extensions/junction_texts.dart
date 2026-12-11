@@ -11,7 +11,6 @@ extension JunctionTexts on AppLocalizations {
     return [
       if (l.boss) junctionBoss,
       if (l.color case final c?) junctionGoalColor(l.goal, colorName(c)) else junctionGoal(l.goal),
-      if (l.has(JunctionTwist.flawless)) junctionTwistFlawless,
       if (l.has(JunctionTwist.night)) junctionTwistNight,
       if (l.has(JunctionTwist.expressOnly)) junctionTwistExpress,
       if (l.has(JunctionTwist.threeTunnels)) junctionTwistThree,
@@ -26,9 +25,6 @@ extension JunctionTexts on AppLocalizations {
     }
     if (l.color != null) {
       return junctionTagColor(l.goal, colorName(l.color!));
-    }
-    if (l.has(JunctionTwist.flawless)) {
-      return junctionTagFlawless;
     }
     if (l.has(JunctionTwist.night)) {
       return junctionTagNight;
