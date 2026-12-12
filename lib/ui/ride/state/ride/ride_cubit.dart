@@ -128,14 +128,6 @@ class RideCubit extends Cubit<RideState> {
   /// A timed gift blinks and ticks once a second in its last this many seconds.
   static const double endingSeconds = 2;
 
-  /// Tutorial: a new text (the "your turn" step, a gift, the speedometer) stops the ride this many seconds, so the
-  /// player can read it before the train moves on (Nick, 9.12.).
-  static const double readSeconds = 3;
-
-  /// Seconds the ride still stands for reading, and the tutorial text it stood for (step and gift).
-  double _readLeft = 0;
-  int _readKey = 0;
-
   /// Game time of the next horn (every 18–35 s of play).
   double _hornAt = 0;
   final math.Random _rnd = math.Random();
@@ -179,8 +171,6 @@ class RideCubit extends Cubit<RideState> {
     _fxLeft.clear();
     _overAt = -1;
     _hornAt = 8 + _rnd.nextDouble() * 10;
-    _readLeft = 0;
-    _readKey = 0;
     emit(
       RideState(
         lives: game.lives,
@@ -241,7 +231,6 @@ class RideCubit extends Cubit<RideState> {
   void skipTutorial() {
     game.tutorial = false;
     game.holding = null;
-    _readLeft = 0;
     _settings.setTutorialDone(true);
     _analytics.log(AnalyticsEvent.tutorialComplete());
     emit(state.copyWith(tutorialStep: 0));
@@ -406,11 +395,6 @@ class RideCubit extends Cubit<RideState> {
     if (state.paused || state.over || state.intro) {
       return;
     }
-    // tutorial: the ride stands while the player reads a new text
-    if (_readLeft > 0) {
-      _readLeft -= dt;
-      return;
-    }
     game.update(dt);
     if (!game.over && game.time >= _hornAt) {
       _sounds.play(loco.horn);
@@ -535,13 +519,6 @@ class RideCubit extends Cubit<RideState> {
       junctions: game.passed - game.first,
       showHint: !game.tutorial && game.time < 9 && game.delivered == 0,
     );
-    // a new tutorial text from the "your turn" step on (steps 1 and 2 already wait for the lever) stops the ride;
-    // the same gift text again on the plain junction after its gift does not
-    final int read = next.tutorialStep >= 3 ? next.tutorialStep * 10 + (tutorialGift()?.index ?? -1) + 1 : 0;
-    if (read > 0 && read != _readKey) {
-      _readKey = read;
-      _readLeft = readSeconds;
-    }
     if (next != state) {
       emit(next);
     }
