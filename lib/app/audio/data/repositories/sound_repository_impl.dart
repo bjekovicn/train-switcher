@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
@@ -137,8 +138,10 @@ class SoundRepositoryImpl implements SoundRepository {
     try {
       final AudioPlayer m = _player('music');
       await m.setReleaseMode(ReleaseMode.loop);
-      await m.setVolume(0.35);
-      await m.setSource(DeviceFileSource(await _write(dir, 'music', synth.buildMusic()), mimeType: 'audio/wav'));
+      await m.setVolume(0.25);
+      // the minute-long loop is built off the main thread (soft waves only, so 22 kHz is enough)
+      final Uint8List music = await Isolate.run(() => SoundSynth(rate: 22050).buildMusic());
+      await m.setSource(DeviceFileSource(await _write(dir, 'music', music), mimeType: 'audio/wav'));
       _music = m;
       _applyMusic();
     } catch (e, st) {

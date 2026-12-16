@@ -212,40 +212,145 @@ class SoundSynth {
     _ => 0.4,
   };
 
-  /// Background music, one seamless loop: C – G – Am – F, 104 bpm, bass on the beats, a soft arpeggio
-  /// in eighths, a quiet shaker, and a short tune on the second round (same as the prototype).
+  /// Background music, one seamless loop of about a minute (testers found the old 18 s loop tiring): 92 bpm, three
+  /// 8-bar parts so it does not repeat every few seconds. A: C – G – Am – F with a soft pad, bass and a slow
+  /// arpeggio; B: the same chords with a tune; C: Am – F – C – G with a second tune, thinning out into the loop.
+  /// Only soft waves (sine, a little triangle), no shaker, gentle attacks, and a low-pass over the whole mix, so it
+  /// stays in the background. Tails past the end wrap to the start, so the loop has no seam.
   Uint8List buildMusic() {
-    const double e = 60 / 104 / 2;
-    const List<List<int>> chords = [
+    const double e = 60 / 92 / 2;
+    const List<List<int>> major = [
       [48, 52, 55],
       [43, 47, 50],
       [45, 48, 52],
       [41, 45, 48],
     ];
-    const List<int> arp = [0, 1, 2, 1, 0, 2, 1, 2];
-    const List<int> tune = [72, 74, 76, 79, 76, 74, 72, 67];
+    const List<List<int>> minor = [
+      [45, 48, 52],
+      [41, 45, 48],
+      [48, 52, 55],
+      [43, 47, 50],
+    ];
+    // (eighth in the 4-bar phrase, MIDI note, length in eighths)
+    const List<List<(int, int, int)>> tunes = [
+      [
+        (0, 76, 3),
+        (3, 74, 1),
+        (4, 72, 4),
+        (8, 74, 3),
+        (11, 71, 1),
+        (12, 67, 4),
+        (16, 72, 3),
+        (19, 71, 1),
+        (20, 69, 4),
+        (24, 69, 2),
+        (26, 72, 2),
+        (28, 74, 4),
+      ],
+      [
+        (0, 76, 3),
+        (3, 77, 1),
+        (4, 79, 4),
+        (8, 79, 2),
+        (10, 77, 2),
+        (12, 74, 4),
+        (16, 76, 3),
+        (19, 74, 1),
+        (20, 72, 4),
+        (24, 72, 2),
+        (26, 69, 2),
+        (28, 72, 4),
+      ],
+      [(0, 69, 4), (4, 72, 4), (8, 77, 4), (12, 76, 2), (14, 74, 2), (16, 76, 6), (22, 72, 2), (24, 74, 8)],
+      [
+        (0, 72, 4),
+        (4, 76, 4),
+        (8, 77, 3),
+        (11, 76, 1),
+        (12, 72, 4),
+        (16, 79, 4),
+        (20, 76, 4),
+        (24, 74, 4),
+        (28, 71, 4),
+      ],
+    ];
+    const List<int> arp = [0, 1, 2, 1];
     double hz(int m) => 440 * math.pow(2, (m - 69) / 12).toDouble();
-    final List<double> buf = List<double>.filled((rate * e * 64).round(), 0);
-    for (int step = 0; step < 64; step++) {
-      final int bar = (step ~/ 8) % 4;
-      final int k = step % 8;
-      final List<int> ch = chords[bar];
-      final double t = step * e;
-      if (k % 4 == 0) {
-        _tone(buf, t, hz(ch[0] - 12), e * 3.6, _Wave.triangle, 0.16);
+    const int bars = 24;
+    final int len = (rate * e * 8 * bars).round();
+    // two extra seconds for the tails, added back onto the start at the end
+    final List<double> buf = List<double>.filled(len + rate * 2, 0);
+    for (int bar = 0; bar < bars; bar++) {
+      final int part = bar ~/ 8;
+      final List<int> ch = (part == 2 ? minor : major)[bar % 4];
+      final double t0 = bar * 8 * e;
+      final bool lastBar = bar == bars - 1;
+      // pad: the chord held through the bar, fading in and out
+      for (final int m in ch) {
+        _pad(buf, t0, 8 * e, hz(m + 12), 0.028);
       }
-      if (k == 6) {
-        _tone(buf, t, hz(ch[0] - 5), e * 1.6, _Wave.triangle, 0.1);
+      // bass on beats 1 and 3 (only beat 1 in the last bar, so the loop breathes)
+      for (final int beat in lastBar ? const [0] : const [0, 4]) {
+        _pluck(buf, t0 + beat * e, hz(ch[0] - 12), e * 4, 0.13, harmonic: 0.15);
       }
-      _tone(buf, t, hz(ch[arp[k]] + 12), e * 0.9, _Wave.triangle, 0.07);
-      if (k.isOdd) {
-        _noise(buf, t, 0.05, _Filter.bandpass, 6000, 0.8, 0.05);
+      // arpeggio: quarter notes in A and C, eighths in B
+      final int every = part == 1 ? 1 : 2;
+      for (int k = 0; k < 8; k += every) {
+        if (lastBar && k >= 4) {
+          break;
+        }
+        _pluck(buf, t0 + k * e, hz(ch[arp[(k ~/ every) % 4]] + 24), e * 2.5, part == 1 ? 0.035 : 0.045);
       }
-      if (step >= 32 && k.isEven) {
-        _tone(buf, t, hz(tune[(bar * 2 + k ~/ 2) % 8]), e * 1.8, _Wave.sine, 0.08);
+      // the tunes: first tune in B, second in C (the A part has none)
+      if (part > 0) {
+        final List<(int, int, int)> tune = tunes[(part - 1) * 2 + (bar % 8) ~/ 4];
+        final int phraseStep = (bar % 4) * 8;
+        for (final (int, int, int) n in tune) {
+          if (n.$1 >= phraseStep && n.$1 < phraseStep + 8) {
+            _pluck(buf, t0 + (n.$1 - phraseStep) * e, hz(n.$2), e * (n.$3 + 1.5), 0.075, harmonic: 0.25);
+          }
+        }
       }
     }
-    return _wav(buf);
+    for (int i = len; i < buf.length; i++) {
+      buf[i - len] += buf[i];
+    }
+    // a gentle low-pass (about 2.4 kHz) over the whole mix, run twice so it settles across the loop point
+    final double a = 1 - math.exp(-2 * math.pi * 2400 / rate);
+    double y = 0;
+    final List<double> out = List<double>.filled(len, 0);
+    for (int pass = 0; pass < 2; pass++) {
+      for (int i = 0; i < len; i++) {
+        y += a * (buf[i] - y);
+        out[i] = y;
+      }
+    }
+    return _wav(out);
+  }
+
+  // A soft plucked note: sine (plus a little octave) with a 12 ms attack and an exponential fade.
+  void _pluck(List<double> buf, double start, double f, double d, double vol, {double harmonic = 0}) {
+    final int s0 = (start * rate).round();
+    final int n = (d * rate).round();
+    final double fade = math.log(0.001) / n;
+    for (int i = 0; i < n && s0 + i < buf.length; i++) {
+      final double tt = i / rate;
+      final double w = 2 * math.pi * f * tt;
+      final double v = math.sin(w) + harmonic * math.sin(2 * w);
+      buf[s0 + i] += v * vol * math.min(1, tt / 0.012) * math.exp(fade * i);
+    }
+  }
+
+  // A held pad note: a sine with a slow swell in and out over [d], a touch of triangle for warmth.
+  void _pad(List<double> buf, double start, double d, double f, double vol) {
+    final int s0 = (start * rate).round();
+    final int n = (d * rate).round();
+    for (int i = 0; i < n && s0 + i < buf.length; i++) {
+      final double p = f * i / rate;
+      final double frac = p - p.floorToDouble();
+      final double v = 0.8 * math.sin(2 * math.pi * p) + 0.2 * (1 - 4 * (frac - 0.5).abs());
+      buf[s0 + i] += v * vol * math.sin(math.pi * i / n);
+    }
   }
 
   /// The maglev's electric hum while it rides, one seamless 2 s loop: a soft low buzz (98 Hz), its fifth and a high

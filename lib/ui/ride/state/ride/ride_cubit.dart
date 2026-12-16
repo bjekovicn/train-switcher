@@ -254,7 +254,8 @@ class RideCubit extends Cubit<RideState> {
   Offset? tutorialFinger() => switch (state.tutorialStep) {
     1 => tutorialRing()?.centerRight.translate(-6, 0),
     2 => const Offset(80, 300),
-    4 => const Offset(650, 100),
+    // the speedometer's middle, in the bigger HUD layer (HudLayer.scale)
+    4 => const Offset(650, 116),
     _ => null,
   };
 

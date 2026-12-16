@@ -31,6 +31,7 @@ import '/ui/shared/widgets/game_loop.dart';
 import '/ui/shared/widgets/game_over_overlay.dart';
 import '/ui/shared/widgets/game_stage.dart';
 import '/ui/shared/widgets/hint_line.dart';
+import '/ui/shared/widgets/hud_layer.dart';
 import '/ui/shared/widgets/pause_overlay.dart';
 
 class RideView extends StatefulWidget {
@@ -156,49 +157,54 @@ class _RideViewState extends State<RideView> {
                               ),
                             ),
                           ),
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            top: 0,
-                            child: GameHud(
-                              score: state.score,
-                              multiplier: state.multiplier,
-                              comboSeg: state.comboSeg,
-                              comboEvery: cubit.game.cfg.comboEvery,
-                              comboMax: cubit.game.cfg.comboMax,
-                              comboUpId: state.comboUpId,
-                              comboLostId: state.comboLostId,
-                              lives: state.lives,
-                              maxLives: state.maxLives,
-                              level: state.stageIdx + 1,
-                              levels: levels.length,
-                              onPause: cubit.pause,
-                            ),
+                          // bigger than the scene, so they are easy to read and hit on a small phone
+                          HudLayer(
+                            children: [
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                top: 0,
+                                child: GameHud(
+                                  score: state.score,
+                                  multiplier: state.multiplier,
+                                  comboSeg: state.comboSeg,
+                                  comboEvery: cubit.game.cfg.comboEvery,
+                                  comboMax: cubit.game.cfg.comboMax,
+                                  comboUpId: state.comboUpId,
+                                  comboLostId: state.comboLostId,
+                                  lives: state.lives,
+                                  maxLives: state.maxLives,
+                                  level: state.stageIdx + 1,
+                                  levels: levels.length,
+                                  onPause: cubit.pause,
+                                ),
+                              ),
+                              Positioned(
+                                right: 16,
+                                top: 64,
+                                child: Speedometer(
+                                  kmh: state.kmh,
+                                  max: cubit.game.cfg.speed.limit.round(),
+                                  canBoost: state.canBoost,
+                                  onTap: cubit.boost,
+                                ),
+                              ),
+                              Positioned(left: 0, right: 0, top: 74, child: EffectChips(effects: state.effects)),
+                              Positioned(
+                                // next to the stash, never under it
+                                left: state.stash.isEmpty ? 0 : 200,
+                                right: state.stash.isEmpty ? 0 : 120,
+                                bottom: 12,
+                                child: HintLine(text: context.l10n.rideHint, visible: state.showHint),
+                              ),
+                              if (state.stash.isNotEmpty && !state.over && !state.offer)
+                                Positioned(
+                                  left: 14,
+                                  bottom: 14,
+                                  child: StashBar(slots: state.stash, onUse: cubit.useStash),
+                                ),
+                            ],
                           ),
-                          Positioned(
-                            right: 16,
-                            top: 64,
-                            child: Speedometer(
-                              kmh: state.kmh,
-                              max: cubit.game.cfg.speed.limit.round(),
-                              canBoost: state.canBoost,
-                              onTap: cubit.boost,
-                            ),
-                          ),
-                          Positioned(left: 0, right: 0, top: 74, child: EffectChips(effects: state.effects)),
-                          Positioned(
-                            // next to the stash, never under it
-                            left: state.stash.isEmpty ? 0 : 200,
-                            right: state.stash.isEmpty ? 0 : 120,
-                            bottom: 12,
-                            child: HintLine(text: context.l10n.rideHint, visible: state.showHint),
-                          ),
-                          if (state.stash.isNotEmpty && !state.over && !state.offer)
-                            Positioned(
-                              left: 14,
-                              bottom: 14,
-                              child: StashBar(slots: state.stash, onUse: cubit.useStash),
-                            ),
                           if (state.missionNote != null && !state.over)
                             Positioned(
                               left: 0,
