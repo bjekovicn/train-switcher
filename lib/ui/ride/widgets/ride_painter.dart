@@ -570,8 +570,8 @@ class RidePainter extends CustomPainter {
       paths.add(([Offset(cur, cfg.trackY), Offset(x1, cfg.trackY)], true));
     }
     // gravel bed, dark sleepers and white rails with a dark edge: the track stands out on any sky
-    final Paint edge = PaintKit.stroke(colors.ballastEdge, 32);
-    final Paint bed = PaintKit.stroke(colors.ballast, 28);
+    final Paint edge = PaintKit.stroke(colors.ballastEdge, 37);
+    final Paint bed = PaintKit.stroke(colors.ballast, 33);
     for (final Paint p in [edge, bed]) {
       for (final (List<Offset> pts, bool _) in paths) {
         canvas.drawPath(PaintKit.offsetPath(pts, 0), p);
@@ -580,14 +580,14 @@ class RidePainter extends CustomPainter {
     final Paint sleeper = PaintKit.fill(colors.rideSleeper);
     for (final (List<Offset> pts, bool _) in paths) {
       // a straight piece starts at the moving screen edge: its first sleeper snaps to the world grid
-      final double start = pts.length == 2 && pts[0].dy == pts[1].dy ? (13 - pts[0].dx % 13) % 13 : 0;
-      PaintKit.sleepers(canvas, pts, sleeper, 11, 4.4, 13, start);
+      final double start = pts.length == 2 && pts[0].dy == pts[1].dy ? (15 - pts[0].dx % 15) % 15 : 0;
+      PaintKit.sleepers(canvas, pts, sleeper, 13, 5, 15, start);
     }
     for (final bool pass in [false, true]) {
       for (final (List<Offset> pts, bool on) in paths) {
         if (on == pass) {
-          PaintKit.rails(canvas, pts, colors.railEdge, 6, 5);
-          PaintKit.rails(canvas, pts, on ? colors.rail : colors.rideRailOff, 6, 3);
+          PaintKit.rails(canvas, pts, colors.railEdge, 7, 6);
+          PaintKit.rails(canvas, pts, on ? colors.rail : colors.rideRailOff, 7, 3.6);
         }
       }
     }
@@ -596,7 +596,11 @@ class RidePainter extends CustomPainter {
   void _stations(Canvas canvas) {
     for (final Junction j in game.junctions) {
       final double sx = j.split + j.length * cfg.stationAt;
-      final double scale = j.arms > 2 ? 0.6 : 0.72;
+      final double scale = switch (j.arms) {
+        2 => 0.95,
+        3 => 0.8,
+        _ => 0.68,
+      };
       for (int a = 0; a < j.arms; a++) {
         final double y = game.armY(j, a, sx);
         final Color col = colors.train(j.stations[a]);
@@ -624,7 +628,7 @@ class RidePainter extends CustomPainter {
           if (k < 1) {
             final TrackPoint tp = game.carPositions()[2];
             final double e = k * k * (3 - 2 * k);
-            final Offset from = Offset(sx + 30, py);
+            final Offset from = Offset(sx + 36, py);
             final Offset at = Offset(
               from.dx + (tp.x - from.dx) * e,
               from.dy + (tp.y - from.dy) * e - math.sin(k * math.pi) * 40,
@@ -638,7 +642,7 @@ class RidePainter extends CustomPainter {
             canvas.restore();
           }
         } else if (!gone) {
-          _people(canvas, Offset(sx + 30, py), j.waiting[a], col, now + j.index * 0.7 + a);
+          _people(canvas, Offset(sx + 36, py), j.waiting[a], col, now + j.index * 0.7 + a);
         }
       }
     }
@@ -813,6 +817,11 @@ class RidePainter extends CustomPainter {
   }
 
   void _people(Canvas canvas, Offset at, int n, Color col, double t) {
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy)
+      ..scale(1.3)
+      ..translate(-at.dx, -at.dy);
     for (int k = 0; k < n; k++) {
       final double px = at.dx + k * 7.5;
       final double bob = math.max(0, math.sin(t * 3 + k * 1.9)) * 1.2;
@@ -823,6 +832,7 @@ class RidePainter extends CustomPainter {
       }
       canvas.drawCircle(Offset(px, at.dy - 11.5 - bob), 2.4, PaintKit.fill(colors.skin));
     }
+    canvas.restore();
   }
 
   // Tunnel: a dark stone tube over the line with a portal at each end.

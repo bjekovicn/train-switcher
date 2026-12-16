@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
@@ -32,6 +34,10 @@ class SoundRepositoryImpl implements SoundRepository {
   bool _effectsOn = true;
   bool _musicOn = true;
   AudioPlayer? _music;
+
+  /// Both music loops, loaded; [_music] is the one this game plays.
+  final List<AudioPlayer> _tracks = [];
+  int _track = math.Random().nextInt(2);
   bool _musicWanted = false;
   bool _musicPlaying = false;
 
@@ -77,6 +83,22 @@ class SoundRepositoryImpl implements SoundRepository {
       return;
     }
     _musicWanted = on;
+    _applyMusic();
+  }
+
+  @override
+  void nextMusic() {
+    if (_tracks.length < 2) {
+      return;
+    }
+    final AudioPlayer? was = _music;
+    if (was != null && _musicPlaying) {
+      was.pause().catchError((Object e, StackTrace st) => _report(e, st, 'music'));
+    }
+    _track = (_track + 1) % _tracks.length;
+    _music = _tracks[_track];
+    _musicPlaying = false;
+    _log('music track $_track');
     _applyMusic();
   }
 
@@ -135,14 +157,28 @@ class SoundRepositoryImpl implements SoundRepository {
     }
     _log('sounds loaded: ${_players.length}/${GameSound.values.length} effects (lowLatency)');
     try {
-      final AudioPlayer m = _player('music');
-      await m.setReleaseMode(ReleaseMode.loop);
-      await m.setVolume(0.35);
-      await m.setSource(DeviceFileSource(await _write(dir, 'music', synth.buildMusic()), mimeType: 'audio/wav'));
-      _music = m;
+      // the two loops are built off the main thread (32 kHz is plenty for them)
+      final (Uint8List, Uint8List) music = await Isolate.run(() {
+        final SoundSynth s = SoundSynth(rate: 32000);
+        return (s.buildMusicClassic(), s.buildMusicPlayful());
+      });
+      for (final (String name, Uint8List wav) in [('music_classic', music.$1), ('music_playful', music.$2)]) {
+        final AudioPlayer m = _player(name);
+        await m.setReleaseMode(ReleaseMode.loop);
+        await m.setVolume(0.3);
+        await m.setSource(DeviceFileSource(await _write(dir, name, wav), mimeType: 'audio/wav'));
+        _tracks.add(m);
+      }
+      _track %= _tracks.length;
+      _music = _tracks[_track];
       _applyMusic();
     } catch (e, st) {
-      // No music is fine.
+      // No music is fine (or only the first loop).
+      if (_tracks.isNotEmpty) {
+        _track = 0;
+        _music = _tracks.first;
+        _applyMusic();
+      }
       _report(e, st, 'load music');
     }
     try {
