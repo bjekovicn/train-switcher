@@ -13,9 +13,13 @@ abstract interface class SoundRepository {
   /// Plays a sound effect; does nothing while effects are off or when the sound cannot be played.
   void play(GameSound sound);
 
-  /// The game asks for background music (one synthesized loop) or stops it. It plays only while
+  /// The game asks for background music (a synthesized loop) or stops it. It plays only while
   /// music is on in the settings.
   void music({required bool on});
+
+  /// A new game: switches to the other background music (the first, classic one and the playful one take turns;
+  /// each goes on where it stopped).
+  void nextMusic();
 
   /// The maglev's electric hum while it rides (a loop). Plays only while sound effects are on.
   void hum({required bool on});

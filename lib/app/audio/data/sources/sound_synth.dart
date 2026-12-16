@@ -212,12 +212,48 @@ class SoundSynth {
     _ => 0.4,
   };
 
-  /// Background music, one seamless loop of about 50 s in three 8-bar parts, 116 bpm, bouncy and cheerful: an
+  /// The first background music, one seamless 18 s loop: C – G – Am – F, 104 bpm, bass on the beats, a soft arpeggio
+  /// in eighths, a quiet shaker, and a short tune on the second round (same as the prototype).
+  Uint8List buildMusicClassic() {
+    const double e = 60 / 104 / 2;
+    const List<List<int>> chords = [
+      [48, 52, 55],
+      [43, 47, 50],
+      [45, 48, 52],
+      [41, 45, 48],
+    ];
+    const List<int> arp = [0, 1, 2, 1, 0, 2, 1, 2];
+    const List<int> tune = [72, 74, 76, 79, 76, 74, 72, 67];
+    double hz(int m) => 440 * math.pow(2, (m - 69) / 12).toDouble();
+    final List<double> buf = List<double>.filled((rate * e * 64).round(), 0);
+    for (int step = 0; step < 64; step++) {
+      final int bar = (step ~/ 8) % 4;
+      final int k = step % 8;
+      final List<int> ch = chords[bar];
+      final double t = step * e;
+      if (k % 4 == 0) {
+        _tone(buf, t, hz(ch[0] - 12), e * 3.6, _Wave.triangle, 0.16);
+      }
+      if (k == 6) {
+        _tone(buf, t, hz(ch[0] - 5), e * 1.6, _Wave.triangle, 0.1);
+      }
+      _tone(buf, t, hz(ch[arp[k]] + 12), e * 0.9, _Wave.triangle, 0.07);
+      if (k.isOdd) {
+        _noise(buf, t, 0.05, _Filter.bandpass, 6000, 0.8, 0.05);
+      }
+      if (step >= 32 && k.isEven) {
+        _tone(buf, t, hz(tune[(bar * 2 + k ~/ 2) % 8]), e * 1.8, _Wave.sine, 0.08);
+      }
+    }
+    return _wav(buf);
+  }
+
+  /// The playful background music, one seamless loop of about 50 s in three 8-bar parts, 116 bpm, bouncy and cheerful: an
   /// "oom-pah" bass with chord stabs on the off-beats, the bright arpeggio and shaker of the first version, and a
   /// skipping bell tune. A: C – Am – F – G twice with the tune; B: F – G – Em – Am – F – G – C – C with a second
   /// tune; C: the arpeggio alone for four bars, then the first tune over C – Am – Dm – G. Tails past the end wrap
   /// to the start, so the loop has no seam.
-  Uint8List buildMusic() {
+  Uint8List buildMusicPlayful() {
     const double e = 60 / 116 / 2;
     const List<int> c = [48, 52, 55];
     const List<int> am = [45, 48, 52];
