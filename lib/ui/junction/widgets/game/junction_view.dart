@@ -13,7 +13,6 @@ import '/ui/junction/widgets/game/pause_info.dart';
 import '/ui/junction/widgets/game/swap_painter.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/extensions/junction_texts.dart';
-import '/ui/shared/widgets/hud_layer.dart';
 import '/ui/shared/widgets/banner_pop.dart';
 import '/ui/shared/widgets/continue_offer.dart';
 import '/ui/shared/widgets/game_loop.dart';
@@ -96,21 +95,16 @@ class _JunctionViewState extends State<JunctionView> {
                   ),
                 ),
               ),
-              // bigger than the scene, so it is easy to read and hit on a small phone
-              HudLayer(
-                children: [
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    child: JunctionHud(
-                      level: state.level,
-                      counted: state.counted,
-                      lives: state.lives,
-                      onPause: cubit.pause,
-                    ),
-                  ),
-                ],
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: JunctionHud(
+                  level: state.level,
+                  counted: state.counted,
+                  lives: state.lives,
+                  onPause: cubit.pause,
+                ),
               ),
               Positioned(
                 left: 0,

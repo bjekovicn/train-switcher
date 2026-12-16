@@ -212,102 +212,86 @@ class SoundSynth {
     _ => 0.4,
   };
 
-  /// Background music, one seamless loop of about a minute (testers found the old 18 s loop tiring): 92 bpm, three
-  /// 8-bar parts so it does not repeat every few seconds. A: C – G – Am – F with a soft pad, bass and a slow
-  /// arpeggio; B: the same chords with a tune; C: Am – F – C – G with a second tune, thinning out into the loop.
-  /// Only soft waves (sine, a little triangle), no shaker, gentle attacks, and a low-pass over the whole mix, so it
-  /// stays in the background. Tails past the end wrap to the start, so the loop has no seam.
+  /// Background music, one seamless loop of about 50 s in three 8-bar parts, 116 bpm, bouncy and cheerful: an
+  /// "oom-pah" bass with chord stabs on the off-beats, the bright arpeggio and shaker of the first version, and a
+  /// skipping bell tune. A: C – Am – F – G twice with the tune; B: F – G – Em – Am – F – G – C – C with a second
+  /// tune; C: the arpeggio alone for four bars, then the first tune over C – Am – Dm – G. Tails past the end wrap
+  /// to the start, so the loop has no seam.
   Uint8List buildMusic() {
-    const double e = 60 / 92 / 2;
-    const List<List<int>> major = [
-      [48, 52, 55],
-      [43, 47, 50],
-      [45, 48, 52],
-      [41, 45, 48],
-    ];
-    const List<List<int>> minor = [
-      [45, 48, 52],
-      [41, 45, 48],
-      [48, 52, 55],
-      [43, 47, 50],
+    const double e = 60 / 116 / 2;
+    const List<int> c = [48, 52, 55];
+    const List<int> am = [45, 48, 52];
+    const List<int> f = [41, 45, 48];
+    const List<int> g = [43, 47, 50];
+    const List<int> em = [40, 43, 47];
+    const List<int> dm = [38, 41, 45];
+    const List<List<int>> chords = [
+      c, am, f, g, c, am, f, g, //
+      f, g, em, am, f, g, c, c, //
+      c, am, f, g, c, am, dm, g,
     ];
     // (eighth in the 4-bar phrase, MIDI note, length in eighths)
-    const List<List<(int, int, int)>> tunes = [
-      [
-        (0, 76, 3),
-        (3, 74, 1),
-        (4, 72, 4),
-        (8, 74, 3),
-        (11, 71, 1),
-        (12, 67, 4),
-        (16, 72, 3),
-        (19, 71, 1),
-        (20, 69, 4),
-        (24, 69, 2),
-        (26, 72, 2),
-        (28, 74, 4),
-      ],
-      [
-        (0, 76, 3),
-        (3, 77, 1),
-        (4, 79, 4),
-        (8, 79, 2),
-        (10, 77, 2),
-        (12, 74, 4),
-        (16, 76, 3),
-        (19, 74, 1),
-        (20, 72, 4),
-        (24, 72, 2),
-        (26, 69, 2),
-        (28, 72, 4),
-      ],
-      [(0, 69, 4), (4, 72, 4), (8, 77, 4), (12, 76, 2), (14, 74, 2), (16, 76, 6), (22, 72, 2), (24, 74, 8)],
-      [
-        (0, 72, 4),
-        (4, 76, 4),
-        (8, 77, 3),
-        (11, 76, 1),
-        (12, 72, 4),
-        (16, 79, 4),
-        (20, 76, 4),
-        (24, 74, 4),
-        (28, 71, 4),
-      ],
+    const List<(int, int, int)> tuneA1 = [
+      (0, 72, 1), (1, 76, 1), (2, 79, 2), (4, 76, 1), (6, 79, 2), //
+      (8, 81, 1), (9, 79, 1), (10, 76, 2), (12, 72, 1), (14, 76, 2),
+      (16, 77, 1), (17, 76, 1), (18, 77, 1), (19, 81, 2), (22, 79, 1), (23, 77, 1),
+      (24, 79, 3), (27, 74, 1), (28, 71, 2), (30, 74, 2),
     ];
-    const List<int> arp = [0, 1, 2, 1];
+    const List<(int, int, int)> tuneA2 = [
+      (0, 72, 1), (1, 76, 1), (2, 79, 2), (4, 84, 2), (6, 83, 1), (7, 81, 1), //
+      (8, 81, 2), (10, 76, 1), (11, 79, 1), (12, 81, 2), (14, 76, 2),
+      (16, 77, 1), (18, 81, 1), (19, 84, 2), (22, 81, 1), (23, 79, 1),
+      (24, 79, 2), (26, 74, 1), (27, 77, 1), (28, 76, 4),
+    ];
+    const List<(int, int, int)> tuneB1 = [
+      (0, 69, 2), (2, 72, 1), (3, 77, 3), (6, 76, 1), (7, 74, 1), //
+      (8, 74, 2), (10, 71, 1), (11, 74, 1), (12, 79, 4),
+      (16, 79, 1), (17, 76, 1), (18, 71, 2), (20, 76, 2), (22, 79, 2),
+      (24, 81, 3), (27, 79, 1), (28, 76, 4),
+    ];
+    const List<(int, int, int)> tuneB2 = [
+      (0, 77, 1), (1, 76, 1), (2, 77, 1), (3, 81, 3), (6, 77, 2), //
+      (8, 79, 1), (9, 77, 1), (10, 79, 1), (11, 83, 3), (14, 79, 2),
+      (16, 84, 2), (18, 79, 1), (19, 76, 1), (20, 72, 2), (22, 76, 2),
+      (24, 79, 2), (26, 72, 2), (28, 72, 2),
+    ];
+    // a phrase per 4 bars; null = no tune
+    const List<List<(int, int, int)>?> phrases = [tuneA1, tuneA2, tuneB1, tuneB2, null, tuneA1];
+    const List<int> arp = [0, 1, 2, 1, 0, 2, 1, 2];
     double hz(int m) => 440 * math.pow(2, (m - 69) / 12).toDouble();
-    const int bars = 24;
+    final int bars = chords.length;
     final int len = (rate * e * 8 * bars).round();
     // two extra seconds for the tails, added back onto the start at the end
     final List<double> buf = List<double>.filled(len + rate * 2, 0);
     for (int bar = 0; bar < bars; bar++) {
-      final int part = bar ~/ 8;
-      final List<int> ch = (part == 2 ? minor : major)[bar % 4];
+      final List<int> ch = chords[bar];
       final double t0 = bar * 8 * e;
-      final bool lastBar = bar == bars - 1;
-      // pad: the chord held through the bar, fading in and out
-      for (final int m in ch) {
-        _pad(buf, t0, 8 * e, hz(m + 12), 0.028);
-      }
-      // bass on beats 1 and 3 (only beat 1 in the last bar, so the loop breathes)
-      for (final int beat in lastBar ? const [0] : const [0, 4]) {
-        _pluck(buf, t0 + beat * e, hz(ch[0] - 12), e * 4, 0.13, harmonic: 0.15);
-      }
-      // arpeggio: quarter notes in A and C, eighths in B
-      final int every = part == 1 ? 1 : 2;
-      for (int k = 0; k < 8; k += every) {
-        if (lastBar && k >= 4) {
-          break;
+      final bool partB = bar >= 8 && bar < 16;
+      for (int k = 0; k < 8; k++) {
+        final double t = t0 + k * e;
+        // oom-pah: root on 1, fifth on 3, short and bouncy
+        if (k == 0 || k == 4) {
+          _tone(buf, t, hz((k == 0 ? ch[0] : ch[0] + 7) - 12), e * 1.4, _Wave.triangle, 0.17);
         }
-        _pluck(buf, t0 + k * e, hz(ch[arp[(k ~/ every) % 4]] + 24), e * 2.5, part == 1 ? 0.035 : 0.045);
+        // chord stabs on the off-beats
+        if (k == 2 || k == 6) {
+          for (final int m in ch) {
+            _tone(buf, t, hz(m + 12), e * 0.7, _Wave.triangle, 0.03);
+          }
+        }
+        // the bright arpeggio of the first version (lighter in B, where the tune sits lower)
+        _tone(buf, t, hz(ch[arp[k]] + 24), e * 0.9, _Wave.triangle, partB ? 0.035 : 0.055);
+        if (k.isOdd) {
+          _noise(buf, t, 0.045, _Filter.bandpass, 6500, 0.8, 0.035);
+        }
       }
-      // the tunes: first tune in B, second in C (the A part has none)
-      if (part > 0) {
-        final List<(int, int, int)> tune = tunes[(part - 1) * 2 + (bar % 8) ~/ 4];
+      final List<(int, int, int)>? tune = phrases[bar ~/ 4];
+      if (tune != null) {
         final int phraseStep = (bar % 4) * 8;
         for (final (int, int, int) n in tune) {
           if (n.$1 >= phraseStep && n.$1 < phraseStep + 8) {
-            _pluck(buf, t0 + (n.$1 - phraseStep) * e, hz(n.$2), e * (n.$3 + 1.5), 0.075, harmonic: 0.25);
+            // a little bell: sine with a touch of its octave, quick fade
+            _pluck(buf, t0 + (n.$1 - phraseStep) * e, hz(n.$2), e * (n.$3 + 1.2), 0.085, harmonic: 0.3);
           }
         }
       }
@@ -315,8 +299,8 @@ class SoundSynth {
     for (int i = len; i < buf.length; i++) {
       buf[i - len] += buf[i];
     }
-    // a gentle low-pass (about 2.4 kHz) over the whole mix, run twice so it settles across the loop point
-    final double a = 1 - math.exp(-2 * math.pi * 2400 / rate);
+    // a light low-pass (about 6 kHz) takes the edge off the triangles; run twice so it settles across the loop
+    final double a = 1 - math.exp(-2 * math.pi * 6000 / rate);
     double y = 0;
     final List<double> out = List<double>.filled(len, 0);
     for (int pass = 0; pass < 2; pass++) {
@@ -338,18 +322,6 @@ class SoundSynth {
       final double w = 2 * math.pi * f * tt;
       final double v = math.sin(w) + harmonic * math.sin(2 * w);
       buf[s0 + i] += v * vol * math.min(1, tt / 0.012) * math.exp(fade * i);
-    }
-  }
-
-  // A held pad note: a sine with a slow swell in and out over [d], a touch of triangle for warmth.
-  void _pad(List<double> buf, double start, double d, double f, double vol) {
-    final int s0 = (start * rate).round();
-    final int n = (d * rate).round();
-    for (int i = 0; i < n && s0 + i < buf.length; i++) {
-      final double p = f * i / rate;
-      final double frac = p - p.floorToDouble();
-      final double v = 0.8 * math.sin(2 * math.pi * p) + 0.2 * (1 - 4 * (frac - 0.5).abs());
-      buf[s0 + i] += v * vol * math.sin(math.pi * i / n);
     }
   }
 

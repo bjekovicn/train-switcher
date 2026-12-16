@@ -138,9 +138,9 @@ class SoundRepositoryImpl implements SoundRepository {
     try {
       final AudioPlayer m = _player('music');
       await m.setReleaseMode(ReleaseMode.loop);
-      await m.setVolume(0.25);
-      // the minute-long loop is built off the main thread (soft waves only, so 22 kHz is enough)
-      final Uint8List music = await Isolate.run(() => SoundSynth(rate: 22050).buildMusic());
+      await m.setVolume(0.3);
+      // the 50 s loop is built off the main thread (32 kHz is plenty for it)
+      final Uint8List music = await Isolate.run(() => SoundSynth(rate: 32000).buildMusic());
       await m.setSource(DeviceFileSource(await _write(dir, 'music', music), mimeType: 'audio/wav'));
       _music = m;
       _applyMusic();
