@@ -156,6 +156,8 @@ jobs:
     needs: guard
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write # the bundle goes to a draft GitHub Release (see below)
     outputs:
       package: ${{ steps.meta.outputs.package }}
       build_number: ${{ steps.meta.outputs.build_number }}
@@ -314,12 +316,25 @@ jobs:
             ${{ env.ANDROID_SDK }}/cmake/${{ env.CMAKE_VERSION }}
           key: android-ndk-${{ env.NDK_VERSION }}-cmake-${{ env.CMAKE_VERSION }}
 
-      - uses: actions/upload-artifact@v6
-        with:
-          name: app-release-${{ steps.meta.outputs.build_number }}
-          path: build/app/outputs/bundle/release/app-release.aab
-          if-no-files-found: error
-          compression-level: 0 # an .aab is already a zip
+      # The bundle travels to deploy and tag as an asset of a draft GitHub Release, not as an Actions artifact:
+      # artifacts count against the account's monthly Actions storage (500 MB on GitHub Free), which a few
+      # dozen bundles fill until the next month, and release assets do not. The tag job publishes the draft.
+      - name: Keep the bundle on a draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD: ${{ steps.meta.outputs.build_number }}
+          TRACK: ${{ inputs.track }}
+        run: |
+          tag="v${VERSION}+${BUILD}"
+          aab=build/app/outputs/bundle/release/app-release.aab
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$tag" "$aab" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" "$aab" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+              --title "$VERSION ($BUILD), $TRACK"
+          fi
 
       - name: Summary
         shell: bash
@@ -354,6 +369,8 @@ jobs:
       (needs.quality-checks.result == 'success' || needs.quality-checks.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write # only users with push access see draft releases
     env:
       GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64 }}
     steps:
@@ -363,10 +380,12 @@ jobs:
           submodules: true
           token: ${{ secrets.GUIDELINES_TOKEN || github.token }}
 
-      - uses: actions/download-artifact@v7
-        with:
-          name: app-release-${{ needs.build.outputs.build_number }}
-          path: build/
+      - name: Download the bundle
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.build.outputs.version }}+${{ needs.build.outputs.build_number }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern app-release.aab --dir build/
 
       # One upload, then the same version code on every track named (guidelines/tool/play_upload.py).
       - name: Upload to Google Play
@@ -404,18 +423,17 @@ jobs:
       BUILD: ${{ needs.build.outputs.build_number }}
       TRACK: ${{ inputs.track }}
     steps:
-      - uses: actions/download-artifact@v7
-        with:
-          name: app-release-${{ needs.build.outputs.build_number }}
-          path: build/
-      - name: Create the tag and the release
+      # The build job left the bundle on a draft release; publishing it creates the tag.
+      - name: Publish the tag and the release
         shell: bash
         run: |
           tag="v${VERSION}+${BUILD}"
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "Release $tag already exists." && exit 0
+          pre=true
+          [ "$TRACK" = "production" ] && pre=false
+          if [ "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" != "true" ]; then
+            echo "Release $tag is already published." && exit 0
           fi
-          pre="--prerelease"
-          [ "$TRACK" = "production" ] && pre=""
-          gh release create "$tag" build/app-release.aab --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "$VERSION ($BUILD), $TRACK" --generate-notes $pre
+          notes="$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$tag" \
+            -f target_commitish="$GITHUB_SHA" --jq .body || true)"
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease="$pre" \
+            --title "$VERSION ($BUILD), $TRACK" --notes "$notes"
