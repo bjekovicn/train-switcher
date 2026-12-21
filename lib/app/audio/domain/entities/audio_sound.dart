@@ -1,5 +1,5 @@
 /// Every sound in the game. All are synthesized (same synth as the prototype), no sound files.
-enum GameSound {
+enum AudioSound {
   /// Switch lever: metal "ka-chunk" (short scrape, then a heavy latch).
   lever,
   ding1,

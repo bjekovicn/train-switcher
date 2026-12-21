@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '/app/audio/domain/entities/game_sound.dart';
-import '/app/audio/domain/repositories/sound_repository.dart';
+import '/app/audio/domain/entities/audio_sound.dart';
+import '/app/audio/domain/repositories/audio_repository.dart';
 import '/app/daily/domain/repositories/daily_repository.dart';
 import '/app/garage/domain/entities/announcement_entity.dart';
 import '/app/garage/domain/entities/locomotive.dart';
@@ -41,7 +41,7 @@ class GarageCubit extends Cubit<GarageState> {
   }
 
   final GarageRepository _garage;
-  final SoundRepository _sounds;
+  final AudioRepository _sounds;
 
   /// Shows locomotive [i] on the stage.
   void show(int i) {
@@ -80,7 +80,7 @@ class GarageCubit extends Cubit<GarageState> {
         if (isClosed) {
           return;
         }
-        _sounds.play(GameSound.stationChime);
+        _sounds.play(AudioSound.stationChime);
         final AnnouncementEntity? a = l.announcement;
         if (a != null) {
           Future<void>.delayed(const Duration(milliseconds: 1100), () {

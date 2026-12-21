@@ -9,9 +9,9 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '/app/audio/data/sources/sound_synth_service.dart';
-import '/app/audio/domain/entities/game_sound.dart';
-import '/app/audio/domain/repositories/sound_repository.dart';
+import '/app/audio/data/sources/audio_synth_service.dart';
+import '/app/audio/domain/entities/audio_sound.dart';
+import '/app/audio/domain/repositories/audio_repository.dart';
 import '/core/diagnostics/diagnostics.dart';
 
 /// Every sound is synthesized once at start and kept in two players, so the same sound can
@@ -26,10 +26,10 @@ import '/core/diagnostics/diagnostics.dart';
 /// Logging: every audio error (Dart or reported by the native player) goes to Crashlytics as a non-fatal with
 /// reason `audio`, and loading, music, hum and every played effect leave a Crashlytics log line, so a crash
 /// report shows the last sounds before it.
-@LazySingleton(as: SoundRepository)
-class SoundRepositoryImpl implements SoundRepository {
-  final Map<GameSound, List<AudioPlayer>> _players = {};
-  final Map<GameSound, int> _turn = {};
+@LazySingleton(as: AudioRepository)
+class AudioRepositoryImpl implements AudioRepository {
+  final Map<AudioSound, List<AudioPlayer>> _players = {};
+  final Map<AudioSound, int> _turn = {};
   Future<void>? _ready;
   bool _effectsOn = true;
   bool _musicOn = true;
@@ -135,13 +135,13 @@ class SoundRepositoryImpl implements SoundRepository {
       _report(e, st, 'temporary folder');
       return;
     }
-    final SoundSynthService synth = SoundSynthService();
-    for (final GameSound s in GameSound.values) {
+    final AudioSynthService synth = AudioSynthService();
+    for (final AudioSound s in AudioSound.values) {
       try {
         final String path = await _write(dir, 'sfx_${s.name}', synth.build(s));
         final List<AudioPlayer> list = [];
         // a locomotive's horn and the chime never overlap themselves: one player is enough
-        final int players = s.index >= GameSound.hornSteam.index ? 1 : 2;
+        final int players = s.index >= AudioSound.hornSteam.index ? 1 : 2;
         for (int i = 0; i < players; i++) {
           final AudioPlayer p = _player('sfx ${s.name}');
           await p.setPlayerMode(PlayerMode.lowLatency);
@@ -155,11 +155,11 @@ class SoundRepositoryImpl implements SoundRepository {
         _report(e, st, 'load ${s.name}');
       }
     }
-    _log('sounds loaded: ${_players.length}/${GameSound.values.length} effects (lowLatency)');
+    _log('sounds loaded: ${_players.length}/${AudioSound.values.length} effects (lowLatency)');
     try {
       // the two loops are built off the main thread (32 kHz is plenty for them)
       final (Uint8List, Uint8List) music = await Isolate.run(() {
-        final SoundSynthService s = SoundSynthService(rate: 32000);
+        final AudioSynthService s = AudioSynthService(rate: 32000);
         return (s.buildMusicClassic(), s.buildMusicPlayful());
       });
       for (final (String name, Uint8List wav) in [('music_classic', music.$1), ('music_playful', music.$2)]) {
@@ -273,7 +273,7 @@ class SoundRepositoryImpl implements SoundRepository {
   }
 
   @override
-  void play(GameSound sound) {
+  void play(AudioSound sound) {
     if (!_effectsOn) {
       return;
     }

@@ -11,8 +11,8 @@ import '/app/ads/domain/entities/ad_place.dart';
 import '/app/ads/domain/repositories/ads_repository.dart';
 import '/app/analytics/domain/events/analytics_event.dart';
 import '/app/analytics/domain/repositories/analytics_repository.dart';
-import '/app/audio/domain/entities/game_sound.dart';
-import '/app/audio/domain/repositories/sound_repository.dart';
+import '/app/audio/domain/entities/audio_sound.dart';
+import '/app/audio/domain/repositories/audio_repository.dart';
 import '/app/daily/domain/entities/daily_mission.dart';
 import '/app/daily/domain/entities/mission_progress_entity.dart';
 import '/app/daily/domain/entities/missions_result_entity.dart';
@@ -33,7 +33,7 @@ import '/app/ride/domain/logic/ride_bonus.dart';
 import '/app/ride/domain/logic/ride_game.dart';
 import '/app/ride/domain/logic/ride_summary.dart';
 import '/app/scores/domain/entities/game_mode.dart';
-import '/app/scores/domain/repositories/score_repository.dart';
+import '/app/scores/domain/repositories/scores_repository.dart';
 import '/app/settings/domain/repositories/settings_repository.dart';
 import '/app/sharing/domain/repositories/sharing_repository.dart';
 import '/app/stats/domain/entities/player_stats_entity.dart';
@@ -75,8 +75,8 @@ class RideCubit extends Cubit<RideState> {
   /// "Gift for your stash" was offered this game (logged once).
   bool _giftOffered = false;
 
-  final SoundRepository _sounds;
-  final ScoreRepository _scores;
+  final AudioRepository _sounds;
+  final ScoresRepository _scores;
   final LeaderboardRepository _leaderboard;
   final SettingsRepository _settings;
   final HapticsRepository _haptics;
@@ -224,7 +224,7 @@ class RideCubit extends Cubit<RideState> {
   void _announce() {
     final bool departing = _departing;
     _announcedAt = game.time;
-    _sounds.play(GameSound.stationChime);
+    _sounds.play(AudioSound.stationChime);
     final AnnouncementEntity? a = loco.announcement;
     if (a == null) {
       return;
@@ -351,7 +351,7 @@ class RideCubit extends Cubit<RideState> {
     _missionsAt = game.time;
     for (final MissionProgressEntity p in _daily.preview(game.summary)) {
       if (p.done && _missionsSeen.add(p.mission)) {
-        _sounds.play(GameSound.banner);
+        _sounds.play(AudioSound.banner);
         _haptics.play(Haptic.gift);
         s = s.copyWith(missionNote: p, missionNoteId: s.missionNoteId + 1);
       }
@@ -422,9 +422,9 @@ class RideCubit extends Cubit<RideState> {
     for (final RideEvent e in game.events) {
       switch (e) {
         case LeverMoved():
-          _sounds.play(GameSound.lever);
+          _sounds.play(AudioSound.lever);
         case PassengersDelivered(:final int junction, :final int car, :final int multiplier):
-          _sounds.play(GameSound.values[GameSound.ding1.index + multiplier.clamp(1, 5) - 1]);
+          _sounds.play(AudioSound.values[AudioSound.ding1.index + multiplier.clamp(1, 5) - 1]);
           carFlash[car] = game.time;
           served[junction] = game.time;
           if (junction % 10 == 0) {
@@ -435,50 +435,50 @@ class RideCubit extends Cubit<RideState> {
             _announceAt = game.time + 0.7;
           }
         case SpeedBoosted():
-          _sounds.play(GameSound.boost);
+          _sounds.play(AudioSound.boost);
           next = next.copyWith(boosts: next.boosts + 1);
         case ExtraCarLeft():
-          _sounds.play(GameSound.carLeft);
+          _sounds.play(AudioSound.carLeft);
         case RocketEnded():
           break;
         case GiftTaken(:final GiftKind kind):
           _sounds.play(switch (kind) {
-            GiftKind.life => GameSound.gift,
-            GiftKind.rocket => GameSound.rocket,
-            GiftKind.shield => GameSound.shield,
-            GiftKind.slow => GameSound.slow,
-            GiftKind.magnet => GameSound.magnet,
-            GiftKind.car => GameSound.carJoin,
+            GiftKind.life => AudioSound.gift,
+            GiftKind.rocket => AudioSound.rocket,
+            GiftKind.shield => AudioSound.shield,
+            GiftKind.slow => AudioSound.slow,
+            GiftKind.magnet => AudioSound.magnet,
+            GiftKind.car => AudioSound.carJoin,
           });
           _haptics.play(Haptic.gift);
           Diagnostics.log('ride', 'gift ${kind.name} at junction ${game.passed}, ${game.kmh} km/h');
         case ShieldSaved():
-          _sounds.play(GameSound.shieldPop);
+          _sounds.play(AudioSound.shieldPop);
           _haptics.play(Haptic.shieldSaved);
         case MagnetPulled():
-          _sounds.play(GameSound.magnet);
+          _sounds.play(AudioSound.magnet);
         case TrapSprung():
-          _sounds.play(GameSound.trap);
+          _sounds.play(AudioSound.trap);
         case RoadworksAppeared(:final bool bridge):
-          _sounds.play(GameSound.warn);
+          _sounds.play(AudioSound.warn);
           next = _tip(next, bridge ? RideTip.bridge : RideTip.roadworks);
         case RideLifeLost(:final RideLifeReason reason):
-          _sounds.play(reason == RideLifeReason.wrongStation ? GameSound.wrong : GameSound.crash);
+          _sounds.play(reason == RideLifeReason.wrongStation ? AudioSound.wrong : AudioSound.crash);
           _haptics.play(Haptic.lifeLost);
           Diagnostics.log('ride', 'life lost (${reason.name}) at junction ${game.passed}, ${game.kmh} km/h');
           hurtAt = game.time;
         case ComboUp(:final int multiplier):
-          _sounds.play(GameSound.values[GameSound.combo2.index + multiplier.clamp(2, 5) - 2]);
+          _sounds.play(AudioSound.values[AudioSound.combo2.index + multiplier.clamp(2, 5) - 2]);
           _haptics.play(Haptic.combo);
           next = next.copyWith(comboUpId: next.comboUpId + 1, bannerCombo: multiplier, bannerId: next.bannerId + 1);
           if (multiplier == 2) {
             next = _tip(next, RideTip.combo);
           }
         case ComboLost():
-          _sounds.play(GameSound.comboLost);
+          _sounds.play(AudioSound.comboLost);
           next = next.copyWith(comboLostId: next.comboLostId + 1);
         case TutorialMiss():
-          _sounds.play(GameSound.wrong);
+          _sounds.play(AudioSound.wrong);
           next = _tip(next, RideTip.tutorialMiss, always: true);
         case SignSeen(:final Set<RideSight> sights):
           if (sights.contains(RideSight.tunnel)) {
@@ -494,7 +494,7 @@ class RideCubit extends Cubit<RideState> {
             });
           }
         case RideBanner(:final banner):
-          _sounds.play(GameSound.banner);
+          _sounds.play(AudioSound.banner);
           next = next.copyWith(banner: banner, bannerCombo: 0, bannerId: next.bannerId + 1);
         case RideGameOver():
           _haptics.play(Haptic.gameOver);
@@ -504,7 +504,7 @@ class RideCubit extends Cubit<RideState> {
         case RideRevived():
           Diagnostics.log('ride', 'revived');
           _overAt = -1;
-          _sounds.play(GameSound.gift);
+          _sounds.play(AudioSound.gift);
       }
     }
     game.events.clear();
@@ -561,7 +561,7 @@ class RideCubit extends Cubit<RideState> {
     for (final (GiftKind kind, double? left, double total) in all) {
       final double? prev = _fxLeft[kind];
       if (left != null && prev != null && left > 0 && left.ceil() < prev.ceil() && left.ceil() <= endingSeconds) {
-        _sounds.play(GameSound.tick);
+        _sounds.play(AudioSound.tick);
       }
       if (left == null) {
         _fxLeft.remove(kind);

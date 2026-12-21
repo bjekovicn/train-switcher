@@ -1,6 +1,6 @@
-import '/app/audio/domain/entities/game_sound.dart';
+import '/app/audio/domain/entities/audio_sound.dart';
 
-abstract interface class SoundRepository {
+abstract interface class AudioRepository {
   /// Prepares every sound. Safe to call more than once.
   Future<void> init();
 
@@ -11,7 +11,7 @@ abstract interface class SoundRepository {
   void stopAnnouncement();
 
   /// Plays a sound effect; does nothing while effects are off or when the sound cannot be played.
-  void play(GameSound sound);
+  void play(AudioSound sound);
 
   /// The game asks for background music (a synthesized loop) or stops it. It plays only while
   /// music is on in the settings.

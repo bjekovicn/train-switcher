@@ -1,13 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '/app/audio/domain/entities/game_sound.dart';
-import '/app/audio/domain/repositories/sound_repository.dart';
+import '/app/audio/domain/entities/audio_sound.dart';
+import '/app/audio/domain/repositories/audio_repository.dart';
 import '/app/endless/domain/events/endless_event.dart';
 import '/app/endless/domain/logic/endless_config.dart';
 import '/app/endless/domain/logic/endless_game.dart';
 import '/app/scores/domain/entities/game_mode.dart';
-import '/app/scores/domain/repositories/score_repository.dart';
+import '/app/scores/domain/repositories/scores_repository.dart';
 import '/ui/endless/state/endless_state.dart';
 
 /// Runs the endless simulation: the screen calls [tick] every frame and [tapAt] on a tap.
@@ -17,8 +17,8 @@ class EndlessCubit extends Cubit<EndlessState> {
     _start();
   }
 
-  final SoundRepository _sounds;
-  final ScoreRepository _scores;
+  final AudioRepository _sounds;
+  final ScoresRepository _scores;
   late EndlessGame game;
 
   /// Wall clock seconds, for lever swings and pulses.
@@ -75,25 +75,25 @@ class EndlessCubit extends Cubit<EndlessState> {
       switch (e) {
         case SwitchFlipped():
           if (!exclusive) {
-            _sounds.play(GameSound.lever);
+            _sounds.play(AudioSound.lever);
           }
         case TrainLeft():
           if (!exclusive) {
-            _sounds.play(GameSound.whistle);
+            _sounds.play(AudioSound.whistle);
           }
         case ExpressAnnounced():
-          _sounds.play(GameSound.express);
+          _sounds.play(AudioSound.express);
         case TrainDelivered(:final int multiplier):
           if (!exclusive) {
-            _sounds.play(GameSound.values[GameSound.ding1.index + multiplier.clamp(1, 5) - 1]);
+            _sounds.play(AudioSound.values[AudioSound.ding1.index + multiplier.clamp(1, 5) - 1]);
           }
         case EndlessLifeLost(:final LifeReason reason):
           if (!exclusive) {
-            _sounds.play(reason == LifeReason.crash ? GameSound.crash : GameSound.wrong);
+            _sounds.play(reason == LifeReason.crash ? AudioSound.crash : AudioSound.wrong);
           }
         case EndlessBanner(:final banner):
           if (!exclusive) {
-            _sounds.play(GameSound.banner);
+            _sounds.play(AudioSound.banner);
           }
           next = next.copyWith(banner: banner, bannerId: next.bannerId + 1);
         case EndlessGameOver():

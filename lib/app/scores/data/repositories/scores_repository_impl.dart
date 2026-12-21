@@ -3,13 +3,13 @@ import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '/app/scores/domain/entities/game_mode.dart';
-import '/app/scores/domain/repositories/score_repository.dart';
+import '/app/scores/domain/repositories/scores_repository.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
 
-@LazySingleton(as: ScoreRepository)
-class ScoreRepositoryImpl implements ScoreRepository {
-  ScoreRepositoryImpl(this._prefs);
+@LazySingleton(as: ScoresRepository)
+class ScoresRepositoryImpl implements ScoresRepository {
+  ScoresRepositoryImpl(this._prefs);
 
   final SharedPreferences _prefs;
 

@@ -21,7 +21,7 @@ import '/app/reminder/domain/entities/reminder_text_entity.dart';
 import '/app/reminder/domain/repositories/reminder_repository.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
 import '/app/scores/domain/entities/game_mode.dart';
-import '/app/scores/domain/repositories/score_repository.dart';
+import '/app/scores/domain/repositories/scores_repository.dart';
 import '/app/settings/domain/repositories/settings_repository.dart';
 import '/app/stats/domain/repositories/stats_repository.dart';
 import '/core/error_handling/failure.dart';
@@ -54,7 +54,7 @@ class HomeCubit extends Cubit<HomeState> {
     signIn();
   }
 
-  final ScoreRepository _scores;
+  final ScoresRepository _scores;
   final LeaderboardRepository _leaderboard;
   final DailyRepository _daily;
   final ReminderRepository _reminder;

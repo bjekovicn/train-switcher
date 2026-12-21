@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import '/app/audio/domain/entities/game_sound.dart';
+import '/app/audio/domain/entities/audio_sound.dart';
 
 enum _Wave { sine, triangle, square, sawtooth }
 
@@ -9,95 +9,95 @@ enum _Filter { bandpass, lowpass }
 
 /// Synthesizes every game sound into a WAV file in memory, the same way the prototype
 /// does with Web Audio (oscillators, filtered noise, exponential fades).
-class SoundSynthService {
-  SoundSynthService({this.rate = 44100});
+class AudioSynthService {
+  AudioSynthService({this.rate = 44100});
 
   final int rate;
   final math.Random _rnd = math.Random(7);
 
-  Uint8List build(GameSound s) {
+  Uint8List build(AudioSound s) {
     final List<double> buf = List<double>.filled((rate * _length(s)).ceil(), 0);
     switch (s) {
-      case GameSound.lever:
+      case AudioSound.lever:
         _noise(buf, 0, 0.06, _Filter.bandpass, 2600, 1.2, 0.35);
         _noise(buf, 0.075, 0.09, _Filter.lowpass, 900, 0.8, 0.9);
         _tone(buf, 0.075, 140, 0.14, _Wave.sine, 0.22);
         _tone(buf, 0.075, 1870, 0.12, _Wave.triangle, 0.05);
         _tone(buf, 0.075, 2630, 0.09, _Wave.triangle, 0.035);
-      case GameSound.ding1 || GameSound.ding2 || GameSound.ding3 || GameSound.ding4 || GameSound.ding5:
-        final int m = s.index - GameSound.ding1.index;
+      case AudioSound.ding1 || AudioSound.ding2 || AudioSound.ding3 || AudioSound.ding4 || AudioSound.ding5:
+        final int m = s.index - AudioSound.ding1.index;
         _tone(buf, 0, 880 + 60.0 * m, 0.25, _Wave.sine, 0.14);
         _tone(buf, 0.07, 1320 + 60.0 * m, 0.3, _Wave.sine, 0.1);
-      case GameSound.wrong:
+      case AudioSound.wrong:
         _tone(buf, 0, 330, 0.35, _Wave.triangle, 0.18, slide: 150);
-      case GameSound.crash:
+      case AudioSound.crash:
         _tone(buf, 0, 220, 0.5, _Wave.sawtooth, 0.2, slide: 40);
-      case GameSound.express:
+      case AudioSound.express:
         for (int i = 0; i < 6; i++) {
           _tone(buf, i * 0.26, 1240, 0.12, _Wave.square, 0.07);
         }
         _tone(buf, 1.75, 392, 0.55, _Wave.sawtooth, 0.12);
         _tone(buf, 1.75, 494, 0.55, _Wave.sawtooth, 0.1);
-      case GameSound.whistle:
+      case AudioSound.whistle:
         _tone(buf, 0, 1500, 0.18, _Wave.sine, 0.05, slide: 1700);
-      case GameSound.banner:
+      case AudioSound.banner:
         for (int i = 0; i < 3; i++) {
           _tone(buf, i * 0.09, 660.0 + 220 * i, 0.18, _Wave.triangle, 0.1);
         }
-      case GameSound.warn:
+      case AudioSound.warn:
         _tone(buf, 0, 980, 0.1, _Wave.square, 0.06);
         _tone(buf, 0.17, 980, 0.1, _Wave.square, 0.06);
-      case GameSound.gift:
+      case AudioSound.gift:
         for (int i = 0; i < 4; i++) {
           _tone(buf, i * 0.06, const [784.0, 988.0, 1175.0, 1568.0][i], 0.16, _Wave.sine, 0.11);
         }
-      case GameSound.rocket:
+      case AudioSound.rocket:
         _tone(buf, 0, 180, 0.7, _Wave.sawtooth, 0.1, slide: 900);
         _noise(buf, 0, 0.6, _Filter.bandpass, 1800, 0.7, 0.12);
-      case GameSound.horn:
+      case AudioSound.horn:
         for (final (double, double) b in [(0.0, 0.22), (0.32, 0.75)]) {
           for (final double f in [311.0, 370.0]) {
             _held(buf, b.$1, f, b.$2, 0.05);
           }
         }
-      case GameSound.trap:
+      case AudioSound.trap:
         _tone(buf, 0, 520, 0.25, _Wave.square, 0.08, slide: 180);
-      case GameSound.shield:
+      case AudioSound.shield:
         for (int i = 0; i < 3; i++) {
           final double f = const [523.0, 659.0, 784.0][i];
           _tone(buf, i * 0.07, f, 0.3, _Wave.triangle, 0.09, slide: f * 1.5);
         }
-      case GameSound.shieldPop:
+      case AudioSound.shieldPop:
         _tone(buf, 0, 1400, 0.3, _Wave.sine, 0.1, slide: 500);
         _noise(buf, 0, 0.25, _Filter.bandpass, 3000, 0.7, 0.08);
-      case GameSound.slow:
+      case AudioSound.slow:
         _tone(buf, 0, 700, 0.9, _Wave.sine, 0.1, slide: 220);
         _tone(buf, 0, 705, 0.9, _Wave.triangle, 0.05, slide: 224);
-      case GameSound.carJoin:
+      case AudioSound.carJoin:
         for (int i = 0; i < 4; i++) {
           _tone(buf, i * 0.07, const [392.0, 523.0, 659.0, 784.0][i], 0.14, _Wave.triangle, 0.1);
         }
         _tone(buf, 0, 1100, 0.08, _Wave.square, 0.04);
-      case GameSound.carLeft:
+      case AudioSound.carLeft:
         _tone(buf, 0, 600, 0.25, _Wave.triangle, 0.08, slide: 300);
-      case GameSound.boost:
+      case AudioSound.boost:
         _tone(buf, 0, 260, 0.35, _Wave.sawtooth, 0.07, slide: 620);
         _tone(buf, 0, 520, 0.2, _Wave.triangle, 0.05, slide: 900);
-      case GameSound.tick:
+      case AudioSound.tick:
         _tone(buf, 0, 1900, 0.04, _Wave.square, 0.025);
-      case GameSound.magnet:
+      case AudioSound.magnet:
         for (int i = 0; i < 3; i++) {
           _tone(buf, i * 0.12, 300, 0.2, _Wave.square, 0.05, slide: 600);
         }
-      case GameSound.combo2 || GameSound.combo3 || GameSound.combo4 || GameSound.combo5:
-        final int m = s.index - GameSound.combo2.index;
+      case AudioSound.combo2 || AudioSound.combo3 || AudioSound.combo4 || AudioSound.combo5:
+        final int m = s.index - AudioSound.combo2.index;
         for (int i = 0; i < 4; i++) {
           final int semi = const [0, 4, 7, 12][i] + 2 * m;
           _tone(buf, i * 0.055, 523 * math.pow(2, semi / 12).toDouble(), 0.14, _Wave.triangle, 0.09);
         }
-      case GameSound.comboLost:
+      case AudioSound.comboLost:
         _tone(buf, 0, 620, 0.4, _Wave.triangle, 0.08, slide: 260);
-      case GameSound.fanfare:
+      case AudioSound.fanfare:
         const List<(double, double)> notes = [
           (523, 0),
           (659, 0.12),
@@ -111,70 +111,70 @@ class SoundSynthService {
           _tone(buf, notes[i].$2, notes[i].$1, d, _Wave.triangle, 0.12);
           _tone(buf, notes[i].$2, notes[i].$1 / 2, d, _Wave.sine, 0.06);
         }
-      case GameSound.hornSteam:
+      case AudioSound.hornSteam:
         // two chuffs, then a whistle with a little vibrato
         _noise(buf, 0, 0.13, _Filter.bandpass, 900, 0.9, 0.5);
         _noise(buf, 0.17, 0.13, _Filter.bandpass, 900, 0.9, 0.5);
         _blast(buf, 0.36, 0.55, [740, 932], _Wave.triangle, 0.05, vibrato: 6);
         _blast(buf, 0.36, 0.55, [1480], _Wave.sine, 0.025, vibrato: 6);
-      case GameSound.hornDiesel:
+      case AudioSound.hornDiesel:
         _blast(buf, 0, 0.95, [147, 175, 220], _Wave.sawtooth, 0.04, attack: 0.06);
-      case GameSound.hornElectric:
+      case AudioSound.hornElectric:
         _blast(buf, 0, 0.32, [440], _Wave.square, 0.03);
         _blast(buf, 0.36, 0.42, [554], _Wave.square, 0.03);
-      case GameSound.hornSoko:
+      case AudioSound.hornSoko:
         _blast(buf, 0, 0.35, [466], _Wave.square, 0.03);
         _blast(buf, 0.4, 0.5, [587], _Wave.square, 0.03);
-      case GameSound.hornNight:
+      case AudioSound.hornNight:
         _blast(buf, 0, 1.1, [262, 330, 392], _Wave.triangle, 0.045, attack: 0.25);
-      case GameSound.hornStreamliner:
+      case AudioSound.hornStreamliner:
         _blast(buf, 0, 1.0, [349, 440, 523], _Wave.triangle, 0.045, attack: 0.08, vibrato: 5);
-      case GameSound.hornUsa:
+      case AudioSound.hornUsa:
         _blast(buf, 0, 1.1, [220, 277, 330], _Wave.sawtooth, 0.03, attack: 0.12, vibrato: 4);
         for (final double d in [1.25, 1.6]) {
           _tone(buf, d, 1245, 0.6, _Wave.sine, 0.07);
           _tone(buf, d, 2490, 0.3, _Wave.sine, 0.02);
         }
-      case GameSound.hornSwiss:
+      case AudioSound.hornSwiss:
         _blast(buf, 0, 0.45, [392, 523], _Wave.triangle, 0.05, attack: 0.06, vibrato: 3);
         _blast(buf, 0.5, 0.7, [440, 587], _Wave.triangle, 0.05, attack: 0.06, vibrato: 3);
-      case GameSound.hornAustrian:
+      case AudioSound.hornAustrian:
         _blast(buf, 0, 0.3, [415], _Wave.square, 0.03);
         _blast(buf, 0.35, 0.55, [523], _Wave.square, 0.03);
-      case GameSound.hornGerman:
+      case AudioSound.hornGerman:
         _blast(buf, 0, 0.3, [370], _Wave.square, 0.03);
         _blast(buf, 0.35, 0.55, [440], _Wave.square, 0.03);
-      case GameSound.hornItalian:
+      case AudioSound.hornItalian:
         _blast(buf, 0, 0.22, [494, 659], _Wave.square, 0.025);
         _blast(buf, 0.28, 0.45, [494, 659], _Wave.square, 0.025);
-      case GameSound.hornTurkey:
+      case AudioSound.hornTurkey:
         _blast(buf, 0, 0.28, [440, 554], _Wave.triangle, 0.045);
         _blast(buf, 0.33, 0.55, [494, 622], _Wave.triangle, 0.045);
-      case GameSound.hornKorea:
+      case AudioSound.hornKorea:
         _blast(buf, 0, 0.3, [523], _Wave.triangle, 0.05);
         _blast(buf, 0.34, 0.5, [659], _Wave.triangle, 0.05);
-      case GameSound.hornSpain:
+      case AudioSound.hornSpain:
         _blast(buf, 0, 0.35, [349, 440], _Wave.square, 0.025);
         _blast(buf, 0.42, 0.55, [330, 415], _Wave.square, 0.025);
-      case GameSound.hornFrench:
+      case AudioSound.hornFrench:
         _blast(buf, 0, 0.4, [392], _Wave.triangle, 0.05, attack: 0.03);
         _blast(buf, 0.45, 0.6, [330], _Wave.triangle, 0.05, attack: 0.03);
-      case GameSound.hornBullet:
+      case AudioSound.hornBullet:
         _blast(buf, 0, 0.18, [988, 1175], _Wave.triangle, 0.05, attack: 0.015);
         _blast(buf, 0.24, 0.5, [988, 1175], _Wave.triangle, 0.05, attack: 0.015);
-      case GameSound.hornChina:
+      case AudioSound.hornChina:
         _blast(buf, 0, 1.2, [330, 392], _Wave.sawtooth, 0.035, attack: 0.05);
-      case GameSound.hornMaglev:
+      case AudioSound.hornMaglev:
         for (int i = 0; i < 4; i++) {
           _tone(buf, i * 0.09, const [880.0, 1109.0, 1319.0, 1760.0][i], 0.35, _Wave.sine, 0.08);
         }
         _noise(buf, 0, 0.9, _Filter.bandpass, 700, 0.4, 0.25);
-      case GameSound.hornGold:
+      case AudioSound.hornGold:
         const List<(double, double)> gold = [(523, 0), (659, 0.13), (784, 0.26), (1047, 0.42)];
         for (int i = 0; i < gold.length; i++) {
           _blast(buf, gold[i].$2, i == 3 ? 0.6 : 0.16, [gold[i].$1, gold[i].$1 / 2], _Wave.sawtooth, 0.03);
         }
-      case GameSound.stationChime:
+      case AudioSound.stationChime:
         for (final (double, double) c in const [(659.0, 0.0), (523.0, 0.32), (784.0, 0.64)]) {
           _tone(buf, c.$2, c.$1, 0.6, _Wave.sine, 0.09);
           _tone(buf, c.$2, c.$1 * 2, 0.4, _Wave.sine, 0.025);
@@ -183,32 +183,32 @@ class SoundSynthService {
     return _wav(buf);
   }
 
-  double _length(GameSound s) => switch (s) {
-    GameSound.lever => 0.25,
-    GameSound.wrong => 0.4,
-    GameSound.crash => 0.55,
-    GameSound.express => 2.35,
-    GameSound.whistle => 0.2,
-    GameSound.banner => 0.4,
-    GameSound.warn => 0.3,
-    GameSound.rocket => 0.75,
-    GameSound.horn => 1.15,
-    GameSound.slow => 0.95,
-    GameSound.magnet => 0.5,
-    GameSound.carJoin => 0.5,
-    GameSound.comboLost => 0.45,
-    GameSound.fanfare => 1.25,
-    GameSound.tick => 0.1,
-    GameSound.hornSteam => 0.95,
-    GameSound.hornDiesel || GameSound.hornNight || GameSound.hornStreamliner || GameSound.hornChina => 1.25,
-    GameSound.hornUsa => 2.25,
-    GameSound.hornElectric || GameSound.hornSoko || GameSound.hornAustrian || GameSound.hornGerman => 0.95,
-    GameSound.hornSwiss || GameSound.hornFrench || GameSound.hornSpain => 1.25,
-    GameSound.hornTurkey || GameSound.hornKorea => 1.0,
-    GameSound.hornItalian || GameSound.hornBullet => 0.8,
-    GameSound.hornMaglev => 1.0,
-    GameSound.hornGold => 1.1,
-    GameSound.stationChime => 1.3,
+  double _length(AudioSound s) => switch (s) {
+    AudioSound.lever => 0.25,
+    AudioSound.wrong => 0.4,
+    AudioSound.crash => 0.55,
+    AudioSound.express => 2.35,
+    AudioSound.whistle => 0.2,
+    AudioSound.banner => 0.4,
+    AudioSound.warn => 0.3,
+    AudioSound.rocket => 0.75,
+    AudioSound.horn => 1.15,
+    AudioSound.slow => 0.95,
+    AudioSound.magnet => 0.5,
+    AudioSound.carJoin => 0.5,
+    AudioSound.comboLost => 0.45,
+    AudioSound.fanfare => 1.25,
+    AudioSound.tick => 0.1,
+    AudioSound.hornSteam => 0.95,
+    AudioSound.hornDiesel || AudioSound.hornNight || AudioSound.hornStreamliner || AudioSound.hornChina => 1.25,
+    AudioSound.hornUsa => 2.25,
+    AudioSound.hornElectric || AudioSound.hornSoko || AudioSound.hornAustrian || AudioSound.hornGerman => 0.95,
+    AudioSound.hornSwiss || AudioSound.hornFrench || AudioSound.hornSpain => 1.25,
+    AudioSound.hornTurkey || AudioSound.hornKorea => 1.0,
+    AudioSound.hornItalian || AudioSound.hornBullet => 0.8,
+    AudioSound.hornMaglev => 1.0,
+    AudioSound.hornGold => 1.1,
+    AudioSound.stationChime => 1.3,
     _ => 0.4,
   };
 

@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '/app/ads/domain/repositories/ads_repository.dart';
-import '/app/audio/domain/repositories/sound_repository.dart';
+import '/app/audio/domain/repositories/audio_repository.dart';
 import '/app/haptics/domain/entities/haptic.dart';
 import '/app/haptics/domain/repositories/haptics_repository.dart';
 import '/app/reminder/domain/entities/reminder_text_entity.dart';
@@ -36,7 +36,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   final SettingsRepository _settings;
-  final SoundRepository _sounds;
+  final AudioRepository _sounds;
   final HapticsRepository _haptics;
   final ReminderRepository _reminder;
   final AdsRepository _ads;

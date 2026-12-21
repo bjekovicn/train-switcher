@@ -7,8 +7,8 @@ import '/app/ads/domain/entities/ad_place.dart';
 import '/app/ads/domain/repositories/ads_repository.dart';
 import '/app/analytics/domain/events/analytics_event.dart';
 import '/app/analytics/domain/repositories/analytics_repository.dart';
-import '/app/audio/domain/entities/game_sound.dart';
-import '/app/audio/domain/repositories/sound_repository.dart';
+import '/app/audio/domain/entities/audio_sound.dart';
+import '/app/audio/domain/repositories/audio_repository.dart';
 import '/app/daily/domain/repositories/daily_repository.dart';
 import '/app/endless/domain/events/endless_event.dart';
 import '/app/endless/domain/logic/endless_config.dart';
@@ -44,7 +44,7 @@ class JunctionCubit extends Cubit<JunctionState> {
     _start();
   }
 
-  final SoundRepository _sounds;
+  final AudioRepository _sounds;
   final JunctionRepository _junction;
   final DailyRepository _daily;
   final GarageRepository _garage;
@@ -120,25 +120,25 @@ class JunctionCubit extends Cubit<JunctionState> {
       switch (e) {
         case SwitchFlipped():
           if (!exclusive) {
-            _sounds.play(GameSound.lever);
+            _sounds.play(AudioSound.lever);
           }
         case TrainLeft():
           if (!exclusive) {
-            _sounds.play(GameSound.whistle);
+            _sounds.play(AudioSound.whistle);
           }
         case ExpressAnnounced():
-          _sounds.play(GameSound.express);
+          _sounds.play(AudioSound.express);
         case TrainDelivered():
           if (!exclusive) {
-            _sounds.play(GameSound.ding1);
+            _sounds.play(AudioSound.ding1);
           }
         case EndlessLifeLost(:final LifeReason reason):
           if (!exclusive) {
-            _sounds.play(reason == LifeReason.crash ? GameSound.crash : GameSound.wrong);
+            _sounds.play(reason == LifeReason.crash ? AudioSound.crash : AudioSound.wrong);
           }
         case EndlessBanner():
           if (!exclusive) {
-            _sounds.play(GameSound.banner);
+            _sounds.play(AudioSound.banner);
           }
         case EndlessGameOver():
           _overAt = wallClock;
@@ -147,11 +147,11 @@ class JunctionCubit extends Cubit<JunctionState> {
     sim.events.clear();
     if (game.won && _wonAt < 0) {
       _wonAt = wallClock;
-      _sounds.play(GameSound.banner);
+      _sounds.play(AudioSound.banner);
     }
     final bool announced = game.announcements > state.swapId;
     if (announced) {
-      _sounds.play(GameSound.banner);
+      _sounds.play(AudioSound.banner);
     }
     final JunctionState next = state.copyWith(
       counted: game.counted.clamp(0, state.level.goal),
