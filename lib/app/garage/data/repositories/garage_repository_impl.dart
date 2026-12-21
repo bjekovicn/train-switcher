@@ -3,7 +3,7 @@ import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '/app/garage/domain/entities/locomotive.dart';
-import '/app/garage/domain/garage_progress.dart';
+import '/app/garage/domain/logic/garage_progress.dart';
 import '/app/garage/domain/repositories/garage_repository.dart';
 import '/core/diagnostics/diagnostics.dart';
 import '/core/error_handling/failure.dart';

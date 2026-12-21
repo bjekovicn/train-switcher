@@ -9,9 +9,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '/app/ads/data/ad_ids.dart';
 import '/app/ads/data/sources/ad_policy_remote_config_service.dart';
-import '/app/ads/domain/ad_event.dart';
 import '/app/ads/domain/entities/ad_place.dart';
 import '/app/ads/domain/entities/ad_policy_entity.dart';
+import '/app/ads/domain/events/ad_event.dart';
 import '/app/ads/domain/repositories/ads_repository.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';

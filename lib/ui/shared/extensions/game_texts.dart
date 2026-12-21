@@ -1,11 +1,11 @@
 import '/app/daily/domain/entities/daily_mission.dart';
 import '/app/daily/domain/entities/mission_pick_entity.dart';
 import '/app/daily/domain/entities/mission_progress_entity.dart';
-import '/app/endless/domain/endless_config.dart';
+import '/app/endless/domain/logic/endless_config.dart';
 import '/app/railway/domain/entities/game_banner.dart';
 import '/app/railway/domain/entities/train_color.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
-import '/app/ride/domain/ride_config.dart';
+import '/app/ride/domain/logic/ride_config.dart';
 import '/core/gen/l10n/app_localizations.dart';
 
 extension GameTexts on AppLocalizations {

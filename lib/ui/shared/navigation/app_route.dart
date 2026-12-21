@@ -1,6 +1,6 @@
 import '/app/garage/domain/entities/locomotive.dart';
-import '/app/junction/domain/junction_level.dart';
-import '/app/ride/domain/ride_bonus.dart';
+import '/app/junction/domain/logic/junction_level.dart';
+import '/app/ride/domain/logic/ride_bonus.dart';
 
 /// Where a screen wants to go. A screen names the destination and its data; the composition root
 /// (`core/config/app_router.dart`) builds the screen, so a feature never imports another feature's screens.

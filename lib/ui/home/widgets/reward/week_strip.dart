@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/daily/domain/daily_reward.dart';
+import '/app/daily/domain/logic/daily_reward.dart';
 import '/ui/home/widgets/reward/reward_tile.dart';
 
 /// The 7 days of the daily reward in a row, or on a narrow screen 4 and 3 in two rows. The chest (day 7) is always

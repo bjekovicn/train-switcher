@@ -4,7 +4,7 @@ import '/app/daily/domain/entities/mission_progress_entity.dart';
 import '/app/garage/domain/entities/locomotive.dart';
 import '/app/railway/domain/entities/game_banner.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
-import '/app/ride/domain/ride_event.dart';
+import '/app/ride/domain/events/ride_event.dart';
 import '/ui/ride/state/ride_rank.dart';
 import '/ui/ride/state/ride_tip.dart';
 

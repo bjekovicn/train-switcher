@@ -3,7 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import '/app/daily/domain/entities/mission_progress_entity.dart';
 import '/app/daily/domain/entities/missions_result_entity.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
-import '/app/ride/domain/ride_summary.dart';
+import '/app/ride/domain/logic/ride_summary.dart';
 import '/core/error_handling/failure.dart';
 
 /// Daily reward, the stash, the streak of days and the daily missions, on the phone only. A day is the phone's

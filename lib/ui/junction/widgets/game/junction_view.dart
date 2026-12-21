@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/endless/domain/endless_event.dart';
+import '/app/endless/domain/events/endless_event.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/junction/state/junction/junction_cubit.dart';
 import '/ui/junction/state/junction/junction_state.dart';

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/endless/domain/endless_config.dart';
-import '/app/endless/domain/endless_game.dart';
-import '/app/endless/domain/track_map.dart';
-import '/app/railway/domain/vec.dart';
+import '/app/endless/domain/logic/endless_config.dart';
+import '/app/endless/domain/logic/endless_game.dart';
+import '/app/endless/domain/logic/track_map.dart';
+import '/app/railway/domain/logic/vec.dart';
 import '/core/theme/app_colors.dart';
 
 /// Night ([amount] 1, or less while dusk falls or day breaks): the map goes dark, every train carries its own light (the loco a bigger one), and stations,

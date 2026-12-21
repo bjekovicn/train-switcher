@@ -1,7 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
-import '/app/ads/domain/ad_event.dart';
 import '/app/ads/domain/entities/ad_place.dart';
+import '/app/ads/domain/events/ad_event.dart';
 import '/core/error_handling/failure.dart';
 
 /// AdMob from version 1.1 (Nick, 3.12.): rewarded ads only when the player picks one (continue with

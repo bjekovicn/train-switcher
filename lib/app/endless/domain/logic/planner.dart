@@ -1,5 +1,5 @@
-import '/app/endless/domain/endless_config.dart';
-import '/app/endless/domain/track_map.dart';
+import '/app/endless/domain/logic/endless_config.dart';
+import '/app/endless/domain/logic/track_map.dart';
 import '/app/railway/domain/entities/train_color.dart';
 
 // PLANNER: the "never impossible, never a collision" guarantee.

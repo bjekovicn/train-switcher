@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/endless/domain/endless_config.dart';
-import '/app/endless/domain/endless_event.dart';
+import '/app/endless/domain/events/endless_event.dart';
+import '/app/endless/domain/logic/endless_config.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/endless/state/endless_cubit.dart';
 import '/ui/endless/state/endless_state.dart';

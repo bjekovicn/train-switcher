@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/daily/domain/daily_reward.dart';
+import '/app/daily/domain/logic/daily_reward.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/home/state/home_cubit.dart';
 import '/ui/home/state/home_state.dart';

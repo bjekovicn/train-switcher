@@ -1,7 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
 import '/app/garage/domain/entities/locomotive.dart';
-import '/app/garage/domain/garage_progress.dart';
+import '/app/garage/domain/logic/garage_progress.dart';
 import '/core/error_handling/failure.dart';
 
 /// The garage on this phone: which locomotives are unlocked and which one drives. An unlocked locomotive

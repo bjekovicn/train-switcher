@@ -1,7 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 
 import '/app/achievements/domain/entities/ride_achievement.dart';
-import '/app/ride/domain/ride_summary.dart';
+import '/app/ride/domain/logic/ride_summary.dart';
 import '/app/stats/domain/entities/player_stats_entity.dart';
 import '/core/error_handling/failure.dart';
 

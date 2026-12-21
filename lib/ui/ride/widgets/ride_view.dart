@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/ride/domain/ride_config.dart';
-import '/app/ride/domain/ride_event.dart';
+import '/app/ride/domain/events/ride_event.dart';
+import '/app/ride/domain/logic/ride_config.dart';
 import '/core/ads/ad_banner.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/ride/state/ride_cubit.dart';

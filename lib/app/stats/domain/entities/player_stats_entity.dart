@@ -1,5 +1,5 @@
 import '/app/ride/domain/entities/gift_kind.dart';
-import '/app/ride/domain/ride_summary.dart';
+import '/app/ride/domain/logic/ride_summary.dart';
 
 /// Totals over every ride game on this phone, for the statistics screen, the achievements and the
 /// garage. Stored on the phone only (Android restores it from the backup on a new phone).

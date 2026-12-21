@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '/app/garage/domain/entities/locomotive.dart';
-import '/app/railway/domain/score_effect.dart';
-import '/app/railway/domain/vec.dart';
-import '/app/ride/domain/ride_config.dart';
-import '/app/ride/domain/ride_game.dart';
+import '/app/railway/domain/logic/score_effect.dart';
+import '/app/railway/domain/logic/vec.dart';
+import '/app/ride/domain/logic/ride_config.dart';
+import '/app/ride/domain/logic/ride_game.dart';
 import '/core/theme/app_colors.dart';
 import '/core/theme/loco_colors.dart';
 import '/ui/ride/widgets/scene/smoke_trail.dart';

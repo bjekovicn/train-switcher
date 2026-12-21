@@ -2,12 +2,12 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '/app/endless/domain/endless_config.dart';
-import '/app/endless/domain/endless_game.dart';
-import '/app/endless/domain/track_map.dart';
+import '/app/endless/domain/logic/endless_config.dart';
+import '/app/endless/domain/logic/endless_game.dart';
+import '/app/endless/domain/logic/track_map.dart';
 import '/app/railway/domain/entities/train_color.dart';
-import '/app/railway/domain/score_effect.dart';
-import '/app/railway/domain/vec.dart';
+import '/app/railway/domain/logic/score_effect.dart';
+import '/app/railway/domain/logic/vec.dart';
 import '/core/theme/app_colors.dart';
 import '/ui/shared/extensions/train_color_values.dart';
 import '/ui/shared/widgets/painting/effect_paint.dart';

@@ -90,7 +90,7 @@ are only breadcrumbs. Nothing there may call a platform channel per frame.
 | `review` | shared_preferences | ask for a review at most once in 30 days (in_app_review) |
 
 The simulations (`EndlessGame`, `RideGame` and their trains and junctions) are mutable engines
-that change every frame; they are not entities and stay at the root of `domain/`. Their config classes are immutable.
+that change every frame; they are not entities and are in `domain/logic/`. Their config classes are immutable.
 
 `ui/home` shows `scores`, `leaderboard`, `daily`, `garage`, `ads` and `achievements`; `ui/info` (how to play) has no
 feature. `ui/endless` is hidden: its route is commented out in `AppRoute` and `AppRouter`. A route's name (`/ride`) is

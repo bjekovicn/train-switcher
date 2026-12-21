@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/app/ads/domain/repositories/ads_repository.dart';
-import '/app/analytics/domain/log_ad_events.dart';
-import '/app/analytics/domain/log_app_opens.dart';
+import '/app/analytics/domain/logic/log_ad_events.dart';
+import '/app/analytics/domain/logic/log_app_opens.dart';
 import '/app/reminder/domain/repositories/reminder_repository.dart';
 import '/core/config/app_router.dart';
 import '/core/config/dependencies_config.dart';

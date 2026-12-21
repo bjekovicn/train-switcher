@@ -1,8 +1,8 @@
-import '/app/railway/domain/difficulty_curve.dart';
 import '/app/railway/domain/entities/game_banner.dart';
 import '/app/railway/domain/entities/train_color.dart';
+import '/app/railway/domain/logic/difficulty_curve.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
-import '/app/ride/domain/speed_curve.dart';
+import '/app/ride/domain/logic/speed_curve.dart';
 
 // Every tunable value of the ride mode lives in this file (see docs/DECISIONS.html, "Mode 2: ride").
 

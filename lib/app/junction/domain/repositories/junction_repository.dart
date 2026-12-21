@@ -1,5 +1,5 @@
 import '/app/junction/domain/entities/junction_record_entity.dart';
-import '/app/junction/domain/junction_level.dart';
+import '/app/junction/domain/logic/junction_level.dart';
 
 /// Junction progress on this phone: stars per level, fails in a row, the daily level and its streak.
 abstract interface class JunctionRepository {

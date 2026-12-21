@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:injectable/injectable.dart';
 
-import '/app/analytics/domain/analytics_event.dart';
+import '/app/analytics/domain/events/analytics_event.dart';
 import '/app/analytics/domain/repositories/analytics_repository.dart';
 import '/app/reminder/domain/repositories/reminder_repository.dart';
 

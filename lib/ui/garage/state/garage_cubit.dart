@@ -6,7 +6,7 @@ import '/app/audio/domain/repositories/sound_repository.dart';
 import '/app/daily/domain/repositories/daily_repository.dart';
 import '/app/garage/domain/entities/announcement_entity.dart';
 import '/app/garage/domain/entities/locomotive.dart';
-import '/app/garage/domain/garage_progress.dart';
+import '/app/garage/domain/logic/garage_progress.dart';
 import '/app/garage/domain/repositories/garage_repository.dart';
 import '/app/junction/domain/repositories/junction_repository.dart';
 import '/app/stats/domain/repositories/stats_repository.dart';

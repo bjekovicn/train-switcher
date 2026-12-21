@@ -1,4 +1,4 @@
-import '/app/endless/domain/endless_config.dart';
+import '/app/endless/domain/logic/endless_config.dart';
 import '/app/railway/domain/entities/train_color.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
 

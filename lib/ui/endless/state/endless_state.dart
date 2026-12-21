@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '/app/endless/domain/endless_event.dart';
+import '/app/endless/domain/events/endless_event.dart';
 import '/app/railway/domain/entities/game_banner.dart';
 
 /// What the HUD and the overlays show. The track itself is drawn straight from the simulation.

@@ -1,13 +1,13 @@
 import 'dart:math' as math;
 
-import '/app/endless/domain/endless_config.dart';
-import '/app/endless/domain/endless_event.dart';
-import '/app/endless/domain/planner.dart';
-import '/app/endless/domain/track_map.dart';
+import '/app/endless/domain/events/endless_event.dart';
+import '/app/endless/domain/logic/endless_config.dart';
+import '/app/endless/domain/logic/planner.dart';
+import '/app/endless/domain/logic/track_map.dart';
 import '/app/railway/domain/entities/game_banner.dart';
 import '/app/railway/domain/entities/train_color.dart';
-import '/app/railway/domain/score_effect.dart';
-import '/app/railway/domain/vec.dart';
+import '/app/railway/domain/logic/score_effect.dart';
+import '/app/railway/domain/logic/vec.dart';
 
 enum EndlessMode { play, drain, morph, over }
 

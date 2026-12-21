@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/daily/domain/daily_reward.dart';
+import '/app/daily/domain/logic/daily_reward.dart';
 import '/app/garage/domain/entities/locomotive.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
 import '/core/extensions/context_extensions.dart';

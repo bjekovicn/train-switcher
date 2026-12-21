@@ -4,14 +4,14 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '/app/daily/domain/daily_reward.dart';
 import '/app/daily/domain/entities/daily_mission.dart';
 import '/app/daily/domain/entities/mission_pick_entity.dart';
 import '/app/daily/domain/entities/mission_progress_entity.dart';
 import '/app/daily/domain/entities/missions_result_entity.dart';
+import '/app/daily/domain/logic/daily_reward.dart';
 import '/app/daily/domain/repositories/daily_repository.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
-import '/app/ride/domain/ride_summary.dart';
+import '/app/ride/domain/logic/ride_summary.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
 
