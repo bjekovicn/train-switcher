@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import '/app/common/domain/game_banner.dart';
-import '/app/common/domain/score_effect.dart';
-import '/app/common/domain/train_color.dart';
-import '/app/common/domain/vec.dart';
+import '/app/railway/domain/entities/game_banner.dart';
+import '/app/railway/domain/score_effect.dart';
+import '/app/railway/domain/entities/train_color.dart';
+import '/app/railway/domain/vec.dart';
 import '/app/endless/domain/endless_config.dart';
 import '/app/endless/domain/endless_event.dart';
 import '/app/endless/domain/planner.dart';

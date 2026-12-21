@@ -6,11 +6,13 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:switchman/app/common/domain/difficulty_curve.dart';
-import 'package:switchman/app/common/domain/speed_curve.dart';
+import 'package:switchman/app/railway/domain/difficulty_curve.dart';
+import 'package:switchman/app/ride/domain/entities/gift_kind.dart';
+import 'package:switchman/app/ride/domain/entities/ride_bonus.dart';
 import 'package:switchman/app/ride/domain/ride_config.dart';
 import 'package:switchman/app/ride/domain/ride_event.dart';
 import 'package:switchman/app/ride/domain/ride_game.dart';
+import 'package:switchman/app/ride/domain/speed_curve.dart';
 
 class RideResult {
   int junctions = 0;

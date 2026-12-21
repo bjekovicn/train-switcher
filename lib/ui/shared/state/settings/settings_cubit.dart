@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '/app/ads/domain/ads_repository.dart';
-import '/app/audio/domain/sound_repository.dart';
-import '/app/haptics/domain/haptics_repository.dart';
-import '/app/reminder/domain/reminder_repository.dart';
-import '/app/settings/domain/settings_repository.dart';
+import '/app/ads/domain/repositories/ads_repository.dart';
+import '/app/audio/domain/repositories/sound_repository.dart';
+import '/app/haptics/domain/entities/haptic.dart';
+import '/app/haptics/domain/repositories/haptics_repository.dart';
+import '/app/reminder/domain/entities/reminder_text.dart';
+import '/app/reminder/domain/repositories/reminder_repository.dart';
+import '/app/settings/domain/repositories/settings_repository.dart';
 import '/ui/shared/state/settings/settings_state.dart';
 
 /// App-wide settings: music, sound effects, vibration, the daily reminder, language and ad privacy.

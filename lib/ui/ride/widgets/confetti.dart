@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '/app/common/domain/train_color.dart';
+import '/app/railway/domain/entities/train_color.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/extensions/train_color_values.dart';
 

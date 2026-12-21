@@ -1,12 +1,14 @@
 import 'dart:math' as math;
 
-import '/app/common/domain/game_banner.dart';
-import '/app/common/domain/score_effect.dart';
-import '/app/common/domain/train_color.dart';
-import '/app/common/domain/vec.dart';
+import '/app/railway/domain/entities/game_banner.dart';
+import '/app/railway/domain/entities/train_color.dart';
+import '/app/railway/domain/score_effect.dart';
+import '/app/railway/domain/vec.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
+import '/app/ride/domain/entities/ride_bonus.dart';
+import '/app/ride/domain/entities/ride_summary.dart';
 import '/app/ride/domain/ride_config.dart';
 import '/app/ride/domain/ride_event.dart';
-import '/app/ride/domain/ride_summary.dart';
 
 /// A gift on one track of a junction. A bait gift stands on a wrong track and looks the same.
 class Gift {

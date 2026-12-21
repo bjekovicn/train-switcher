@@ -5,8 +5,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
-import '/app/analytics/domain/analytics_event.dart';
-import '/app/analytics/domain/analytics_repository.dart';
+import '/app/analytics/domain/entities/analytics_event.dart';
+import '/app/analytics/domain/repositories/analytics_repository.dart';
 import '/core/diagnostics/diagnostics.dart';
 
 @LazySingleton(as: AnalyticsRepository)

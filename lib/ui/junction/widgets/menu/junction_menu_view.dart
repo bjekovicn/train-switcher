@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/garage/domain/locomotive.dart';
-import '/app/junction/domain/junction_level.dart';
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/junction/domain/entities/junction_level.dart';
 import '/app/junction/domain/junction_levels.dart';
 import '/core/ads/ad_banner.dart';
 import '/core/config/app_routes.dart';

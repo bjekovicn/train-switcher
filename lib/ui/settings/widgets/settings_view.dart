@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/reminder/domain/reminder_repository.dart';
+import '/app/reminder/domain/entities/reminder_text.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/settings/widgets/language_row.dart';
 import '/ui/settings/widgets/settings_action_row.dart';

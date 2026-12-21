@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/leaderboard/domain/leaderboard_top.dart';
+import '/app/leaderboard/domain/entities/leaderboard_top_entity.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/home/widgets/leaderboard_pull.dart';
 import '/ui/home/widgets/leaderboard_row.dart';
@@ -12,7 +12,7 @@ import '/ui/home/widgets/leaderboard_title.dart';
 class LeaderboardList extends StatefulWidget {
   const LeaderboardList({required this.top, required this.onRefresh, super.key});
 
-  final LeaderboardTop top;
+  final LeaderboardTopEntity top;
 
   /// Pull to refresh.
   final Future<void> Function() onRefresh;
@@ -37,7 +37,7 @@ class _LeaderboardListState extends State<LeaderboardList> {
 
   @override
   Widget build(BuildContext context) {
-    final LeaderboardTop top = widget.top;
+    final LeaderboardTopEntity top = widget.top;
     final TextStyle? head = context.textTheme.labelSmall?.copyWith(color: context.colors.textMuted);
     return Column(
       children: [

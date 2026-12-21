@@ -6,30 +6,37 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
-import '/app/achievements/domain/achievements_repository.dart';
-import '/app/ads/domain/ad_place.dart';
-import '/app/ads/domain/ads_repository.dart';
-import '/app/analytics/domain/analytics_event.dart';
-import '/app/analytics/domain/analytics_repository.dart';
-import '/app/audio/domain/game_sound.dart';
-import '/app/audio/domain/sound_repository.dart';
-import '/app/common/domain/game_mode.dart';
-import '/app/daily/domain/daily_mission.dart';
-import '/app/daily/domain/daily_repository.dart';
-import '/app/garage/domain/garage_repository.dart';
-import '/app/garage/domain/locomotive.dart';
-import '/app/junction/domain/junction_repository.dart';
-import '/app/haptics/domain/haptics_repository.dart';
-import '/app/leaderboard/domain/leaderboard_entry.dart';
-import '/app/leaderboard/domain/leaderboard_repository.dart';
+import '/app/achievements/domain/repositories/achievements_repository.dart';
+import '/app/ads/domain/entities/ad_place.dart';
+import '/app/ads/domain/repositories/ads_repository.dart';
+import '/app/analytics/domain/entities/analytics_event.dart';
+import '/app/analytics/domain/repositories/analytics_repository.dart';
+import '/app/audio/domain/entities/game_sound.dart';
+import '/app/audio/domain/repositories/sound_repository.dart';
+import '/app/daily/domain/entities/daily_mission.dart';
+import '/app/daily/domain/entities/mission_progress_entity.dart';
+import '/app/daily/domain/entities/missions_result.dart';
+import '/app/daily/domain/repositories/daily_repository.dart';
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/garage/domain/garage_progress.dart';
+import '/app/garage/domain/repositories/garage_repository.dart';
+import '/app/haptics/domain/entities/haptic.dart';
+import '/app/haptics/domain/repositories/haptics_repository.dart';
+import '/app/junction/domain/repositories/junction_repository.dart';
+import '/app/leaderboard/domain/entities/leaderboard_entry_entity.dart';
+import '/app/leaderboard/domain/repositories/leaderboard_repository.dart';
+import '/app/review/domain/repositories/review_repository.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
+import '/app/ride/domain/entities/ride_bonus.dart';
+import '/app/ride/domain/entities/ride_summary.dart';
 import '/app/ride/domain/ride_event.dart';
 import '/app/ride/domain/ride_game.dart';
-import '/app/ride/domain/ride_summary.dart';
-import '/app/scores/domain/score_repository.dart';
-import '/app/settings/domain/settings_repository.dart';
-import '/app/sharing/domain/sharing_repository.dart';
-import '/app/stats/domain/player_stats.dart';
-import '/app/stats/domain/stats_repository.dart';
+import '/app/scores/domain/entities/game_mode.dart';
+import '/app/scores/domain/repositories/score_repository.dart';
+import '/app/settings/domain/repositories/settings_repository.dart';
+import '/app/sharing/domain/repositories/sharing_repository.dart';
+import '/app/stats/domain/entities/player_stats_entity.dart';
+import '/app/stats/domain/repositories/stats_repository.dart';
 import '/core/diagnostics/diagnostics.dart';
 import '/core/diagnostics/frame_watch.dart';
 import '/core/error_handling/failure.dart';
@@ -48,6 +55,7 @@ class RideCubit extends Cubit<RideState> {
     this._haptics,
     this._stats,
     this._sharing,
+    this._review,
     this._daily,
     this._achievements,
     this._ads,
@@ -73,6 +81,7 @@ class RideCubit extends Cubit<RideState> {
   final HapticsRepository _haptics;
   final StatsRepository _stats;
   final SharingRepository _sharing;
+  final ReviewRepository _review;
   final DailyRepository _daily;
   final AchievementsRepository _achievements;
   final AdsRepository _ads;
@@ -140,7 +149,7 @@ class RideCubit extends Cubit<RideState> {
     _stash = _daily.stash;
     _stashUsed.clear();
     _missionsSeen = {
-      for (final MissionProgress p in _daily.missions)
+      for (final MissionProgressEntity p in _daily.missions)
         if (p.done) p.mission,
     };
     _missionsAt = 0;
@@ -339,7 +348,7 @@ class RideCubit extends Cubit<RideState> {
       return s;
     }
     _missionsAt = game.time;
-    for (final MissionProgress p in _daily.preview(game.summary)) {
+    for (final MissionProgressEntity p in _daily.preview(game.summary)) {
       if (p.done && _missionsSeen.add(p.mission)) {
         _sounds.play(GameSound.banner);
         _haptics.play(Haptic.gift);
@@ -669,9 +678,9 @@ class RideCubit extends Cubit<RideState> {
     final int prevBest = _scores.best(GameMode.ride);
     final bool record = (await _scores.submit(GameMode.ride, game.score)).getOrElse((_) => false);
     final RideSummary summary = game.summary;
-    await _stats.record(PlayerStats.ofGame(summary));
+    await _stats.record(PlayerStatsEntity.ofGame(summary));
     await _ads.gameEnded();
-    final List<MissionProgress> before = _daily.missions;
+    final List<MissionProgressEntity> before = _daily.missions;
     final MissionsResult missions = await _daily.recordGame(summary);
     // achievements go out at the end of a game, never during a ride; Google shows its own popup
     _achievements.report(summary, _stats.stats);
@@ -695,7 +704,7 @@ class RideCubit extends Cubit<RideState> {
         ),
       )
       ..setRides(_stats.stats.games);
-    for (final MissionProgress m in missions.done) {
+    for (final MissionProgressEntity m in missions.done) {
       _analytics.log(
         AnalyticsEvent.missionDone(
           mission: m.mission.name,
@@ -733,7 +742,7 @@ class RideCubit extends Cubit<RideState> {
     }
     _haptics.play(Haptic.record);
     if (_stats.stats.games >= _reviewFromGames) {
-      Future<void>.delayed(const Duration(milliseconds: 2600), _sharing.askForReview);
+      Future<void>.delayed(const Duration(milliseconds: 2600), _review.askForReview);
     }
     if (_leaderboard.isConfigured) {
       final RideRank rank = await _rankAfter(sent, game.score);
@@ -754,7 +763,7 @@ class RideCubit extends Cubit<RideState> {
     );
     return rows.fold((_) => const RideRank(status: RankStatus.offline), (top) {
       final RideRank rank = rankIn(top.entries, score);
-      final LeaderboardEntry? me = top.me;
+      final LeaderboardEntryEntity? me = top.me;
       // outside the top 20: Play Games knows the exact place of this score once it is the player's best
       if (rank.status == RankStatus.belowList && top.meBelow && me != null && me.score == score && me.rank > 0) {
         return RideRank(status: RankStatus.ranked, rank: me.rank);
@@ -764,7 +773,7 @@ class RideCubit extends Cubit<RideState> {
   }
 
   /// Rank of [score] in [list] (best first), and the points to the place above.
-  static RideRank rankIn(List<LeaderboardEntry> list, int score) {
+  static RideRank rankIn(List<LeaderboardEntryEntity> list, int score) {
     if (list.isEmpty) {
       return const RideRank(status: RankStatus.offline);
     }

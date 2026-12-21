@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '/app/daily/domain/daily_reward.dart';
-import '/app/garage/domain/locomotive.dart';
-import '/app/ride/domain/ride_event.dart';
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
 import '/core/extensions/context_extensions.dart';
 import '/core/theme/app_typography.dart';
 import '/ui/home/widgets/fit_line.dart';

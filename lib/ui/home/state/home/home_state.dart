@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
 
-import '/app/garage/domain/locomotive.dart';
-import '/app/daily/domain/daily_mission.dart';
-import '/app/leaderboard/domain/leaderboard_top.dart';
-import '/app/ride/domain/ride_event.dart';
+import '/app/daily/domain/entities/mission_progress_entity.dart';
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/leaderboard/domain/entities/leaderboard_top_entity.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
 
 enum LeaderboardStatus { loading, ready, notConfigured, notSignedIn, offline, unavailable }
 
@@ -34,7 +34,7 @@ class HomeState extends Equatable {
   final LeaderboardStatus status;
 
   /// The all-time top 20 and the player's own place; null until loaded.
-  final LeaderboardTop? top;
+  final LeaderboardTopEntity? top;
 
   /// Daily reward: the day waiting to be taken (shown once the tutorial game is behind), or null; the
   /// day taken today; the streak shown on home; the day a rewarded ad would keep after one missed day.
@@ -48,7 +48,7 @@ class HomeState extends Equatable {
 
   /// Today's missions, stars from every mission and chest, whether one mission can still be swapped today, and
   /// whether all three are done.
-  final List<MissionProgress> missions;
+  final List<MissionProgressEntity> missions;
   final int stars;
   final bool canSwap;
   final bool allDone;
@@ -72,7 +72,7 @@ class HomeState extends Equatable {
   HomeState copyWith({
     int? best,
     LeaderboardStatus? status,
-    LeaderboardTop? top,
+    LeaderboardTopEntity? top,
     int? Function()? rewardDue,
     int? rewardDay,
     int? streak,
@@ -80,7 +80,7 @@ class HomeState extends Equatable {
     Map<GiftKind, int>? stash,
     bool? canSwap,
     bool? allDone,
-    List<MissionProgress>? missions,
+    List<MissionProgressEntity>? missions,
     int? stars,
     bool? adsOn,
     int? stashAds,

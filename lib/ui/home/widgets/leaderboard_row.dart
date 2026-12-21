@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/garage/domain/locomotive.dart';
-import '/app/leaderboard/domain/leaderboard_entry.dart';
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/leaderboard/domain/entities/leaderboard_entry_entity.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/widgets/loco_view.dart';
 
@@ -10,7 +10,7 @@ import '/ui/shared/widgets/loco_view.dart';
 class LeaderboardRow extends StatelessWidget {
   const LeaderboardRow({required this.entry, super.key});
 
-  final LeaderboardEntry entry;
+  final LeaderboardEntryEntity entry;
 
   // the columns, shared with the titles above the list
   static const double rankWidth = 30;

@@ -1,4 +1,4 @@
-import '/app/junction/domain/junction_level.dart';
+import '/app/junction/domain/entities/junction_level.dart';
 import '/core/gen/l10n/app_localizations.dart';
 import '/ui/shared/extensions/game_texts.dart';
 

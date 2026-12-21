@@ -1,13 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '/app/audio/domain/game_sound.dart';
-import '/app/audio/domain/sound_repository.dart';
-import '/app/daily/domain/daily_repository.dart';
-import '/app/garage/domain/garage_repository.dart';
-import '/app/garage/domain/locomotive.dart';
-import '/app/junction/domain/junction_repository.dart';
-import '/app/stats/domain/stats_repository.dart';
+import '/app/audio/domain/entities/game_sound.dart';
+import '/app/audio/domain/repositories/sound_repository.dart';
+import '/app/daily/domain/repositories/daily_repository.dart';
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/garage/domain/garage_progress.dart';
+import '/app/garage/domain/repositories/garage_repository.dart';
+import '/app/junction/domain/repositories/junction_repository.dart';
+import '/app/stats/domain/repositories/stats_repository.dart';
 import '/ui/garage/state/garage/garage_state.dart';
 
 /// The garage: every locomotive, the unlocked ones to choose from, and how far the player is from the others.

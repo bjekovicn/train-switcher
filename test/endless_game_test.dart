@@ -5,14 +5,14 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:switchman/app/common/domain/difficulty_curve.dart';
 import 'package:switchman/app/endless/domain/endless_config.dart';
 import 'package:switchman/app/endless/domain/endless_event.dart';
 import 'package:switchman/app/endless/domain/endless_game.dart';
 import 'package:switchman/app/endless/domain/track_map.dart';
+import 'package:switchman/app/junction/domain/entities/junction_level.dart';
 import 'package:switchman/app/junction/domain/junction_game.dart';
-import 'package:switchman/app/junction/domain/junction_level.dart';
 import 'package:switchman/app/junction/domain/junction_levels.dart';
+import 'package:switchman/app/railway/domain/difficulty_curve.dart';
 
 class RunResult {
   int collisions = 0;

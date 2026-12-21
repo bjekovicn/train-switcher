@@ -1,6 +1,6 @@
-import '/app/common/domain/difficulty_curve.dart';
-import '/app/common/domain/game_banner.dart';
-import '/app/common/domain/train_color.dart';
+import '/app/railway/domain/difficulty_curve.dart';
+import '/app/railway/domain/entities/game_banner.dart';
+import '/app/railway/domain/entities/train_color.dart';
 
 // Every tunable value of the endless mode lives in this file (same values as the approved
 // prototype, see docs/DECISIONS.md).

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/ride/domain/ride_event.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/ad_button.dart';

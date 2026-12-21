@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/stats/domain/player_stats.dart';
+import '/app/stats/domain/entities/player_stats_entity.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/widgets/page_frame.dart';
 import '/ui/shared/widgets/stat_tile.dart';
@@ -17,7 +17,7 @@ class StatsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final StatsState s = context.watch<StatsCubit>().state;
-    final PlayerStats st = s.stats;
+    final PlayerStatsEntity st = s.stats;
     final int minutes = st.seconds ~/ 60;
     final String time = minutes >= 60
         ? context.l10n.hoursMinutes(minutes ~/ 60, minutes % 60)

@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/garage/domain/locomotive.dart';
+import '/app/garage/domain/entities/locomotive.dart';
 import '/core/config/dependencies_config.dart';
 import '/ui/garage/state/garage/garage_cubit.dart';
 import '/ui/garage/widgets/garage_view.dart';

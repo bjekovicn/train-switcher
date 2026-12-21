@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/daily/domain/daily_mission.dart';
-import '/app/ride/domain/ride_event.dart';
+import '/app/daily/domain/entities/mission_progress_entity.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/ride/widgets/mission_bar.dart';
 import '/ui/shared/extensions/game_texts.dart';
@@ -11,12 +11,13 @@ import '/ui/shared/extensions/game_texts.dart';
 class MissionBars extends StatelessWidget {
   const MissionBars({required this.missions, this.before = const [], this.bonus, this.row = false, super.key});
 
-  final List<MissionProgress> missions;
-  final List<MissionProgress> before;
+  final List<MissionProgressEntity> missions;
+  final List<MissionProgressEntity> before;
   final GiftKind? bonus;
   final bool row;
 
-  MissionProgress? _before(int i) => i < before.length && before[i].mission == missions[i].mission ? before[i] : null;
+  MissionProgressEntity? _before(int i) =>
+      i < before.length && before[i].mission == missions[i].mission ? before[i] : null;
 
   @override
   Widget build(BuildContext context) {

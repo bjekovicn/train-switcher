@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/ride/domain/ride_event.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/home/state/home/home_cubit.dart';
 import '/ui/home/state/home/home_state.dart';

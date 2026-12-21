@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
-import '/app/common/domain/score_effect.dart';
-import '/app/common/domain/train_color.dart';
+import '/app/railway/domain/score_effect.dart';
+import '/app/railway/domain/entities/train_color.dart';
 import '/app/endless/domain/endless_config.dart';
 import '/app/endless/domain/endless_event.dart';
 import '/app/endless/domain/endless_game.dart';
 import '/app/endless/domain/track_map.dart';
-import '/app/junction/domain/junction_level.dart';
+import '/app/junction/domain/entities/junction_level.dart';
 
 /// One Junction level on top of the endless simulation (same planner, so the same guarantees: no collisions, a
 /// perfect player never loses a life). Counts the trains that meet the goal; after the goal no new train leaves, and

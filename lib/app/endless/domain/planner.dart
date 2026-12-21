@@ -1,4 +1,4 @@
-import '/app/common/domain/train_color.dart';
+import '/app/railway/domain/entities/train_color.dart';
 import '/app/endless/domain/endless_config.dart';
 import '/app/endless/domain/track_map.dart';
 

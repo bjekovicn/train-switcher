@@ -1,13 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '/app/audio/domain/game_sound.dart';
-import '/app/audio/domain/sound_repository.dart';
-import '/app/common/domain/game_mode.dart';
+import '/app/audio/domain/entities/game_sound.dart';
+import '/app/audio/domain/repositories/sound_repository.dart';
+import '/app/scores/domain/entities/game_mode.dart';
 import '/app/endless/domain/endless_config.dart';
 import '/app/endless/domain/endless_event.dart';
 import '/app/endless/domain/endless_game.dart';
-import '/app/scores/domain/score_repository.dart';
+import '/app/scores/domain/repositories/score_repository.dart';
 import '/ui/endless/state/endless/endless_state.dart';
 
 /// Runs the endless simulation: the screen calls [tick] every frame and [tapAt] on a tap.

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '/app/endless/domain/endless_config.dart';
 import '/app/endless/domain/endless_game.dart';
-import '/app/common/domain/vec.dart';
+import '/app/railway/domain/vec.dart';
 import '/app/endless/domain/track_map.dart';
 import '/core/theme/app_colors.dart';
 

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import '/app/audio/domain/game_sound.dart';
+import '/app/audio/domain/entities/game_sound.dart';
 
 enum _Wave { sine, triangle, square, sawtooth }
 

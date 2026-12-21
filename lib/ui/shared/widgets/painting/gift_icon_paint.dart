@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import '/app/ride/domain/ride_event.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
 import '/core/theme/app_colors.dart';
 import '/ui/shared/widgets/painting/paint_kit.dart';
 

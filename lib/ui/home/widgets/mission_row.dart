@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/daily/domain/daily_mission.dart';
+import '/app/daily/domain/entities/mission_progress_entity.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/mission_stars.dart';
@@ -10,7 +10,7 @@ import '/ui/shared/widgets/mission_stars.dart';
 class MissionRow extends StatelessWidget {
   const MissionRow({required this.progress, this.onSwap, super.key});
 
-  final MissionProgress progress;
+  final MissionProgressEntity progress;
 
   /// Null hides "Swap" (done, no ads, or today's swap used).
   final VoidCallback? onSwap;

@@ -2,8 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/ads/domain/ads_repository.dart';
-import '/app/reminder/domain/reminder_repository.dart';
+import '/app/ads/domain/repositories/ads_repository.dart';
+import '/app/analytics/domain/log_ad_events.dart';
+import '/app/analytics/domain/log_app_opens.dart';
+import '/app/reminder/domain/repositories/reminder_repository.dart';
 import '/core/config/app_routes.dart';
 import '/core/config/dependencies_config.dart';
 import '/core/config/firebase_config.dart';
@@ -11,14 +13,14 @@ import '/core/gen/l10n/app_localizations.dart';
 import '/core/theme/app_theme.dart';
 import '/ui/garage/screens/garage_screen.dart';
 import '/ui/home/screens/home_screen.dart';
+import '/ui/info/screens/info_screen.dart';
 import '/ui/junction/screens/junction_menu_screen.dart';
 import '/ui/junction/screens/junction_screen.dart';
-import '/ui/info/screens/info_screen.dart';
 import '/ui/ride/screens/ride_screen.dart';
 import '/ui/settings/screens/settings_screen.dart';
-import '/ui/shared/widgets/orientation_lock.dart';
 import '/ui/shared/state/settings/settings_cubit.dart';
 import '/ui/shared/state/settings/settings_state.dart';
+import '/ui/shared/widgets/orientation_lock.dart';
 import '/ui/stats/screens/stats_screen.dart';
 import '/ui/suggestions/screens/suggestions_screen.dart';
 
@@ -30,10 +32,12 @@ Future<void> main() async {
   await configureFirebase();
   await configureDependencies();
   runApp(const TrainSwitcherApp());
+  getIt<LogAdEvents>().start();
+  getIt<LogAppOpens>().start();
   // consent first (UMP), over the home screen; ads load only when it allows them
   getIt<AdsRepository>().initialize();
   // opened from the daily reminder or not (Analytics app_open_source)
-  getIt<ReminderRepository>().logLaunch();
+  getIt<ReminderRepository>().checkLaunch();
 }
 
 class TrainSwitcherApp extends StatelessWidget {

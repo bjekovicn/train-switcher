@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '/app/common/domain/score_effect.dart';
-import '/app/common/domain/vec.dart';
-import '/app/garage/domain/locomotive.dart';
+import '/app/railway/domain/score_effect.dart';
+import '/app/railway/domain/vec.dart';
+import '/app/garage/domain/entities/locomotive.dart';
 import '/app/ride/domain/ride_config.dart';
 import '/app/ride/domain/ride_game.dart';
 import '/core/theme/app_colors.dart';

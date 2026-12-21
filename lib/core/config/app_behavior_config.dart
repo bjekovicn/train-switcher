@@ -1,7 +1,7 @@
 /// How often ads and reminders may come (Nick, 3.12., reminders 8.12.). Rewarded ads come only when the player picks one.
 ///
 /// These are the defaults: Remote Config may change them within fixed ranges (Nick, 7.12.), see
-/// `RemoteAdPolicyRepository`.
+/// `AdPolicyRemoteConfigSource`.
 class AppBehaviorConfig {
   const AppBehaviorConfig._();
 

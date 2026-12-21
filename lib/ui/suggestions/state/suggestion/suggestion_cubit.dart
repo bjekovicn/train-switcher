@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '/app/feedback/domain/feedback_repository.dart';
+import '/app/suggestions/domain/repositories/suggestions_repository.dart';
 import '/ui/suggestions/state/suggestion/suggestion_state.dart';
 
 /// Sends a player's suggestion.
@@ -9,7 +9,7 @@ import '/ui/suggestions/state/suggestion/suggestion_state.dart';
 class SuggestionCubit extends Cubit<SuggestionState> {
   SuggestionCubit(this._feedback) : super(const SuggestionState());
 
-  final FeedbackRepository _feedback;
+  final SuggestionsRepository _feedback;
 
   /// Minimum length, so an empty or one-letter message is not sent.
   static const int minLength = 3;

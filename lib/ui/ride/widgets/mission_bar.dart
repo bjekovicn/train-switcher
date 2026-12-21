@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/daily/domain/daily_mission.dart';
+import '/app/daily/domain/entities/mission_progress_entity.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/mission_stars.dart';
@@ -10,8 +10,8 @@ import '/ui/shared/widgets/mission_stars.dart';
 class MissionBar extends StatelessWidget {
   const MissionBar({required this.progress, this.before, this.compact = false, super.key});
 
-  final MissionProgress progress;
-  final MissionProgress? before;
+  final MissionProgressEntity progress;
+  final MissionProgressEntity? before;
 
   /// Stars and amount above the text, for three bars side by side.
   final bool compact;
@@ -19,7 +19,7 @@ class MissionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double to = (progress.value / progress.goal).clamp(0.0, 1.0);
-    final MissionProgress? b = before;
+    final MissionProgressEntity? b = before;
     final double from = b == null ? to : (b.value / b.goal).clamp(0.0, 1.0);
     final bool fresh = b != null && progress.done && !b.done;
     final bool reduce = MediaQuery.disableAnimationsOf(context);

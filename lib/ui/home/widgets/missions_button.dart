@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/daily/domain/daily_mission.dart';
+import '/app/daily/domain/entities/mission_progress_entity.dart';
 import '/core/extensions/context_extensions.dart';
 
 /// "Today's missions" with the stars earned today out of 6 (1 easy, 2 medium, 3 hard).
 class MissionsButton extends StatelessWidget {
   const MissionsButton({required this.missions, required this.onPressed, super.key});
 
-  final List<MissionProgress> missions;
+  final List<MissionProgressEntity> missions;
   final VoidCallback onPressed;
 
   @override

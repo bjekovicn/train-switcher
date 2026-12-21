@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '/app/common/domain/score_effect.dart';
-import '/app/common/domain/train_color.dart';
-import '/app/common/domain/vec.dart';
+import '/app/railway/domain/score_effect.dart';
+import '/app/railway/domain/entities/train_color.dart';
+import '/app/railway/domain/vec.dart';
 import '/app/endless/domain/endless_config.dart';
 import '/app/endless/domain/endless_game.dart';
 import '/app/endless/domain/track_map.dart';

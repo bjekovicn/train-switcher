@@ -2,8 +2,8 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '/app/common/domain/game_mode.dart';
-import '/app/scores/domain/score_repository.dart';
+import '/app/scores/domain/entities/game_mode.dart';
+import '/app/scores/domain/repositories/score_repository.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
 

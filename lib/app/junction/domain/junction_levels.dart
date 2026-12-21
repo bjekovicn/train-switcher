@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import '/app/common/domain/train_color.dart';
+import '/app/railway/domain/entities/train_color.dart';
 import '/app/endless/domain/endless_config.dart';
-import '/app/junction/domain/junction_level.dart';
+import '/app/junction/domain/entities/junction_level.dart';
 
 /// The Junction levels (Nick 10.12., test app): 30 fixed levels in 3 chapters, every level with one twist and every
 /// 5th a boss, then "extra lines" that never end (generated from the level number) and one daily level per date. The

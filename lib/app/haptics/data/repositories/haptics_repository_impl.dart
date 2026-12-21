@@ -1,7 +1,8 @@
 import 'package:injectable/injectable.dart';
 import 'package:vibration/vibration.dart';
 
-import '/app/haptics/domain/haptics_repository.dart';
+import '/app/haptics/domain/entities/haptic.dart';
+import '/app/haptics/domain/repositories/haptics_repository.dart';
 import '/core/diagnostics/diagnostics.dart';
 
 @LazySingleton(as: HapticsRepository)

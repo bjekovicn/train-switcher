@@ -10,8 +10,8 @@ import 'package:injectable/injectable.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '/app/audio/data/sources/sound_synth.dart';
-import '/app/audio/domain/game_sound.dart';
-import '/app/audio/domain/sound_repository.dart';
+import '/app/audio/domain/entities/game_sound.dart';
+import '/app/audio/domain/repositories/sound_repository.dart';
 import '/core/diagnostics/diagnostics.dart';
 
 /// Every sound is synthesized once at start and kept in two players, so the same sound can

@@ -1,10 +1,11 @@
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '/app/junction/domain/junction_level.dart';
+import '/app/junction/domain/entities/junction_level.dart';
+import '/app/junction/domain/entities/junction_record.dart';
 import '/app/junction/domain/junction_levels.dart';
-import '/app/junction/domain/junction_repository.dart';
-import '/app/ride/domain/ride_event.dart';
+import '/app/junction/domain/repositories/junction_repository.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
 
 @LazySingleton(as: JunctionRepository)
 class JunctionRepositoryImpl implements JunctionRepository {

@@ -1,25 +1,25 @@
 import 'dart:convert';
 
-import '/app/garage/domain/locomotive.dart';
-import '/app/leaderboard/domain/leaderboard_entry.dart';
-import '/app/leaderboard/domain/leaderboard_top.dart';
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/leaderboard/domain/entities/leaderboard_entry_entity.dart';
+import '/app/leaderboard/domain/entities/leaderboard_top_entity.dart';
 import '/core/diagnostics/diagnostics.dart';
 
 /// The cached leaderboard as JSON text for shared_preferences, and back.
 abstract final class LeaderboardCacheMapper {
-  static String toJson(LeaderboardTop top) => jsonEncode({
-    'entries': [for (final LeaderboardEntry e in top.entries) _entry(e)],
+  static String toJson(LeaderboardTopEntity top) => jsonEncode({
+    'entries': [for (final LeaderboardEntryEntity e in top.entries) _entry(e)],
     'me': _entryOrNull(top.me),
   });
 
   /// Null when the text is missing or from an older, different format.
-  static LeaderboardTop? fromJson(String? text) {
+  static LeaderboardTopEntity? fromJson(String? text) {
     if (text == null) {
       return null;
     }
     try {
       final Map<String, Object?> m = jsonDecode(text) as Map<String, Object?>;
-      return LeaderboardTop(
+      return LeaderboardTopEntity(
         entries: [for (final Object? e in m['entries']! as List<Object?>) _fromMap(e! as Map<String, Object?>)],
         me: m['me'] == null ? null : _fromMap(m['me']! as Map<String, Object?>),
       );
@@ -30,9 +30,9 @@ abstract final class LeaderboardCacheMapper {
     }
   }
 
-  static Map<String, Object?>? _entryOrNull(LeaderboardEntry? e) => e == null ? null : _entry(e);
+  static Map<String, Object?>? _entryOrNull(LeaderboardEntryEntity? e) => e == null ? null : _entry(e);
 
-  static Map<String, Object?> _entry(LeaderboardEntry e) => {
+  static Map<String, Object?> _entry(LeaderboardEntryEntity e) => {
     'rank': e.rank,
     'name': e.name,
     'score': e.score,
@@ -41,7 +41,7 @@ abstract final class LeaderboardCacheMapper {
     'loco': e.loco?.name,
   };
 
-  static LeaderboardEntry _fromMap(Map<String, Object?> m) => LeaderboardEntry(
+  static LeaderboardEntryEntity _fromMap(Map<String, Object?> m) => LeaderboardEntryEntity(
     rank: m['rank']! as int,
     name: m['name']! as String,
     score: m['score']! as int,

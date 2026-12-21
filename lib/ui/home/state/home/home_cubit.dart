@@ -4,24 +4,26 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
-import '/app/achievements/domain/achievements_repository.dart';
-import '/app/ads/domain/ad_place.dart';
-import '/app/ads/domain/ad_policy_repository.dart';
-import '/app/ads/domain/ads_repository.dart';
-import '/app/analytics/domain/analytics_event.dart';
-import '/app/analytics/domain/analytics_repository.dart';
-import '/app/common/domain/game_mode.dart';
-import '/app/daily/domain/daily_repository.dart';
-import '/app/garage/domain/garage_repository.dart';
-import '/app/garage/domain/locomotive.dart';
-import '/app/junction/domain/junction_repository.dart';
-import '/app/leaderboard/domain/leaderboard_repository.dart';
-import '/app/leaderboard/domain/leaderboard_top.dart';
-import '/app/reminder/domain/reminder_repository.dart';
-import '/app/ride/domain/ride_event.dart';
-import '/app/scores/domain/score_repository.dart';
-import '/app/settings/domain/settings_repository.dart';
-import '/app/stats/domain/stats_repository.dart';
+import '/app/achievements/domain/repositories/achievements_repository.dart';
+import '/app/ads/domain/entities/ad_place.dart';
+import '/app/ads/domain/repositories/ad_policy_repository.dart';
+import '/app/ads/domain/repositories/ads_repository.dart';
+import '/app/analytics/domain/entities/analytics_event.dart';
+import '/app/analytics/domain/repositories/analytics_repository.dart';
+import '/app/daily/domain/repositories/daily_repository.dart';
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/garage/domain/garage_progress.dart';
+import '/app/garage/domain/repositories/garage_repository.dart';
+import '/app/junction/domain/repositories/junction_repository.dart';
+import '/app/leaderboard/domain/entities/leaderboard_top_entity.dart';
+import '/app/leaderboard/domain/repositories/leaderboard_repository.dart';
+import '/app/reminder/domain/entities/reminder_text.dart';
+import '/app/reminder/domain/repositories/reminder_repository.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
+import '/app/scores/domain/entities/game_mode.dart';
+import '/app/scores/domain/repositories/score_repository.dart';
+import '/app/settings/domain/repositories/settings_repository.dart';
+import '/app/stats/domain/repositories/stats_repository.dart';
 import '/core/error_handling/failure.dart';
 import '/ui/home/state/home/home_state.dart';
 
@@ -242,7 +244,7 @@ class HomeCubit extends Cubit<HomeState> {
 
   // the list from the last load, without waiting; the spinner only before the very first load
   void _showCached() {
-    final LeaderboardTop? cached = _leaderboard.cached;
+    final LeaderboardTopEntity? cached = _leaderboard.cached;
     emit(
       cached == null
           ? state.copyWith(status: LeaderboardStatus.loading)
@@ -252,7 +254,7 @@ class HomeCubit extends Cubit<HomeState> {
 
   // checks in the background; an equal list changes nothing on screen (the state stays equal)
   Future<void> _load() async {
-    final Either<Failure, LeaderboardTop> r = await _leaderboard.top();
+    final Either<Failure, LeaderboardTopEntity> r = await _leaderboard.top();
     if (isClosed) {
       return;
     }

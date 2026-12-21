@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/ride/domain/ride_event.dart';
+import '/app/ride/domain/entities/ride_bonus.dart';
 import '/core/config/dependencies_config.dart';
 import '/ui/ride/state/ride/ride_cubit.dart';
 import '/ui/ride/widgets/ride_view.dart';

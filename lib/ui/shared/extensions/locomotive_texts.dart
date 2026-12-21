@@ -1,4 +1,4 @@
-import '/app/garage/domain/locomotive.dart';
+import '/app/garage/domain/entities/locomotive.dart';
 import '/core/gen/l10n/app_localizations.dart';
 
 /// The texts of a garage locomotive in the player's language.

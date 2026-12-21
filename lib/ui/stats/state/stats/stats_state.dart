@@ -1,11 +1,11 @@
 import 'package:equatable/equatable.dart';
 
-import '/app/stats/domain/player_stats.dart';
+import '/app/stats/domain/entities/player_stats_entity.dart';
 
 class StatsState extends Equatable {
-  const StatsState({this.stats = const PlayerStats(), this.best = 0});
+  const StatsState({this.stats = const PlayerStatsEntity(), this.best = 0});
 
-  final PlayerStats stats;
+  final PlayerStatsEntity stats;
 
   /// Best score on this phone.
   final int best;

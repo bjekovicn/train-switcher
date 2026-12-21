@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-import '/app/garage/domain/locomotive.dart';
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/garage/domain/garage_progress.dart';
 
 class GarageState extends Equatable {
   const GarageState({

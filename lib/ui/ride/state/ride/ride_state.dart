@@ -1,8 +1,9 @@
 import 'package:equatable/equatable.dart';
 
-import '/app/common/domain/game_banner.dart';
-import '/app/daily/domain/daily_mission.dart';
-import '/app/garage/domain/locomotive.dart';
+import '/app/daily/domain/entities/mission_progress_entity.dart';
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/railway/domain/entities/game_banner.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
 import '/app/ride/domain/ride_event.dart';
 import '/ui/ride/state/ride/ride_rank.dart';
 import '/ui/ride/state/ride/ride_tip.dart';
@@ -101,15 +102,15 @@ class RideState extends Equatable {
 
   /// Today's missions before and after this game (bars on the end screen), and the stash item for finishing all
   /// three (null when not now).
-  final List<MissionProgress> missionsBefore;
-  final List<MissionProgress> missionsAfter;
+  final List<MissionProgressEntity> missionsBefore;
+  final List<MissionProgressEntity> missionsAfter;
   final GiftKind? missionBonus;
 
   /// Today's missions as they stand during this game (on the pause screen).
-  final List<MissionProgress> missions;
+  final List<MissionProgressEntity> missions;
 
   /// A mission this game just finished ("Mission done!" for a moment), and a counter that changes with each one.
-  final MissionProgress? missionNote;
+  final MissionProgressEntity? missionNote;
   final int missionNoteId;
 
   /// The stash at the bottom left of the ride: what is in it and what can be turned on now.
@@ -159,11 +160,11 @@ class RideState extends Equatable {
     int? prevBest,
     int? bestStreak,
     RideRank? rank,
-    List<MissionProgress>? missionsBefore,
-    List<MissionProgress>? missionsAfter,
+    List<MissionProgressEntity>? missionsBefore,
+    List<MissionProgressEntity>? missionsAfter,
     GiftKind? Function()? missionBonus,
-    List<MissionProgress>? missions,
-    MissionProgress? missionNote,
+    List<MissionProgressEntity>? missions,
+    MissionProgressEntity? missionNote,
     int? missionNoteId,
     List<StashSlot>? stash,
     List<Locomotive>? newLocos,

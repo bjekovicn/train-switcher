@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/ride/domain/ride_event.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
 import '/ui/ride/state/ride/ride_state.dart';
 import '/ui/ride/widgets/stash_button.dart';
 

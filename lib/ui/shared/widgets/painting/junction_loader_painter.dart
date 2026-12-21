@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '/app/common/domain/vec.dart';
+import '/app/railway/domain/vec.dart';
 import '/core/theme/app_colors.dart';
 import '/ui/shared/widgets/painting/paint_kit.dart';
 import '/ui/shared/widgets/painting/train_paint.dart';

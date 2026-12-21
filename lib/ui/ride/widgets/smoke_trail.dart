@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import '/app/garage/domain/locomotive.dart';
+import '/app/garage/domain/entities/locomotive.dart';
 import '/core/theme/loco_colors.dart';
 
 /// Smoke from a steam or diesel locomotive, in world space: each puff stays where it was blown, so the smoke

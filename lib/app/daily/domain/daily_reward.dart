@@ -1,4 +1,4 @@
-import '/app/ride/domain/ride_event.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
 
 /// The 7-day reward: the first visit of a day puts items into the stash. Days in a row climb to day 7 (a chest with
 /// more items, stars and the gold locomotive); a missed day starts again at day 1, unless the player saves the streak
