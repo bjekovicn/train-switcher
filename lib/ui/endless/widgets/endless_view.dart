@@ -4,9 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '/app/endless/domain/endless_config.dart';
 import '/app/endless/domain/endless_event.dart';
 import '/core/extensions/context_extensions.dart';
-import '/ui/endless/state/endless/endless_cubit.dart';
-import '/ui/endless/state/endless/endless_state.dart';
-import '/ui/shared/widgets/painting/endless_painter.dart';
+import '/ui/endless/state/endless_cubit.dart';
+import '/ui/endless/state/endless_state.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/banner_pop.dart';
 import '/ui/shared/widgets/game_hud.dart';
@@ -14,6 +13,7 @@ import '/ui/shared/widgets/game_loop.dart';
 import '/ui/shared/widgets/game_over_overlay.dart';
 import '/ui/shared/widgets/game_stage.dart';
 import '/ui/shared/widgets/hint_line.dart';
+import '/ui/shared/widgets/painting/endless_painter.dart';
 import '/ui/shared/widgets/pause_overlay.dart';
 
 class EndlessView extends StatefulWidget {

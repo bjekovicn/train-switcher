@@ -42,7 +42,6 @@ class AnalyticsEvent {
     'new_best': _flag(newBest),
   });
 
-  /// Where the app was opened from: `reminder` (a tap on the daily reminder) or `icon` (anything else).
   /// A Junction level ended ([level] 0 = the daily level).
   factory AnalyticsEvent.junctionEnd({
     required int level,
@@ -60,6 +59,7 @@ class AnalyticsEvent {
     'twist': twist,
   });
 
+  /// Where the app was opened from: `reminder` (a tap on the daily reminder) or `icon` (anything else).
   factory AnalyticsEvent.appOpenSource({required bool reminder}) =>
       AnalyticsEvent('app_open_source', {'source': reminder ? 'reminder' : 'icon'});
 

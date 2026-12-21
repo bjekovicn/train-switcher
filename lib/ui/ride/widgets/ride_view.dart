@@ -5,18 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import '/app/ride/domain/ride_config.dart';
 import '/app/ride/domain/ride_event.dart';
 import '/core/ads/ad_banner.dart';
-import '/core/config/app_routes.dart';
 import '/core/extensions/context_extensions.dart';
-import '/ui/ride/state/ride/ride_cubit.dart';
-import '/ui/ride/state/ride/ride_state.dart';
-import '/ui/ride/state/ride/ride_tip.dart';
-import '/ui/shared/widgets/continue_offer.dart';
+import '/ui/ride/state/ride_cubit.dart';
+import '/ui/ride/state/ride_state.dart';
+import '/ui/ride/state/ride_tip.dart';
 import '/ui/ride/widgets/effect_chips.dart';
 import '/ui/ride/widgets/end_gift_offer.dart';
 import '/ui/ride/widgets/mission_bars.dart';
 import '/ui/ride/widgets/mission_note.dart';
 import '/ui/ride/widgets/record_overlay.dart';
-import '/ui/shared/widgets/new_loco_card.dart';
 import '/ui/ride/widgets/ride_painter.dart';
 import '/ui/ride/widgets/smoke_trail.dart';
 import '/ui/ride/widgets/speedometer.dart';
@@ -25,12 +22,16 @@ import '/ui/ride/widgets/tip_line.dart';
 import '/ui/ride/widgets/tutorial_intro.dart';
 import '/ui/ride/widgets/tutorial_layer.dart';
 import '/ui/shared/extensions/game_texts.dart';
+import '/ui/shared/navigation/app_navigation.dart';
+import '/ui/shared/navigation/app_route.dart';
 import '/ui/shared/widgets/banner_pop.dart';
+import '/ui/shared/widgets/continue_offer.dart';
 import '/ui/shared/widgets/game_hud.dart';
 import '/ui/shared/widgets/game_loop.dart';
 import '/ui/shared/widgets/game_over_overlay.dart';
 import '/ui/shared/widgets/game_stage.dart';
 import '/ui/shared/widgets/hint_line.dart';
+import '/ui/shared/widgets/new_loco_card.dart';
 import '/ui/shared/widgets/pause_overlay.dart';
 
 class RideView extends StatefulWidget {
@@ -296,8 +297,7 @@ class _RideViewState extends State<RideView> {
                               top: 8,
                               child: NewLocoCard(
                                 locos: state.newLocos,
-                                onSee: () =>
-                                    Navigator.of(context).pushNamed(AppRoutes.garage, arguments: state.newLocos.first),
+                                onSee: () => context.nav.go(GarageRoute(show: state.newLocos.first)),
                               ),
                             ),
                         ],

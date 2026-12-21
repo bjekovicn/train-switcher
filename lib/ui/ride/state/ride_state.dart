@@ -5,8 +5,8 @@ import '/app/garage/domain/entities/locomotive.dart';
 import '/app/railway/domain/entities/game_banner.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
 import '/app/ride/domain/ride_event.dart';
-import '/ui/ride/state/ride/ride_rank.dart';
-import '/ui/ride/state/ride/ride_tip.dart';
+import '/ui/ride/state/ride_rank.dart';
+import '/ui/ride/state/ride_tip.dart';
 
 /// What the HUD and the overlays show. The track itself is drawn straight from the simulation.
 class RideState extends Equatable {

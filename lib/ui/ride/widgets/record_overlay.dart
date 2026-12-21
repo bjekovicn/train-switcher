@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
-import '/ui/ride/state/ride/ride_rank.dart';
+import '/ui/ride/state/ride_rank.dart';
 import '/ui/ride/widgets/confetti.dart';
 import '/ui/ride/widgets/rank_line.dart';
 import '/ui/shared/widgets/big_button.dart';

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
-import '/ui/ride/state/ride/ride_rank.dart';
+import '/ui/ride/state/ride_rank.dart';
 
 /// Where a new record stands on the all-time leaderboard, and the points to the place above.
 class RankLine extends StatelessWidget {

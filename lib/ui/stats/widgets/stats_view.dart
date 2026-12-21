@@ -5,8 +5,8 @@ import '/app/stats/domain/entities/player_stats_entity.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/widgets/page_frame.dart';
 import '/ui/shared/widgets/stat_tile.dart';
-import '/ui/stats/state/stats/stats_cubit.dart';
-import '/ui/stats/state/stats/stats_state.dart';
+import '/ui/stats/state/stats_cubit.dart';
+import '/ui/stats/state/stats_state.dart';
 import '/ui/stats/widgets/gift_counts.dart';
 
 /// 8 numbers about every ride game on this phone, 4 in a row (2 in portrait), and the gifts taken by kind in a last

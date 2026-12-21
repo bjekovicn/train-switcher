@@ -40,9 +40,9 @@ import '/app/stats/domain/repositories/stats_repository.dart';
 import '/core/diagnostics/diagnostics.dart';
 import '/core/diagnostics/frame_watch.dart';
 import '/core/error_handling/failure.dart';
-import '/ui/ride/state/ride/ride_rank.dart';
-import '/ui/ride/state/ride/ride_state.dart';
-import '/ui/ride/state/ride/ride_tip.dart';
+import '/ui/ride/state/ride_rank.dart';
+import '/ui/ride/state/ride_state.dart';
+import '/ui/ride/state/ride_tip.dart';
 
 /// Runs the ride simulation: the screen calls [tick] every frame and [tap] on a tap.
 @injectable

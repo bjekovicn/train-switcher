@@ -3,12 +3,12 @@ import 'package:injectable/injectable.dart';
 
 import '/app/audio/domain/entities/game_sound.dart';
 import '/app/audio/domain/repositories/sound_repository.dart';
-import '/app/scores/domain/entities/game_mode.dart';
 import '/app/endless/domain/endless_config.dart';
 import '/app/endless/domain/endless_event.dart';
 import '/app/endless/domain/endless_game.dart';
+import '/app/scores/domain/entities/game_mode.dart';
 import '/app/scores/domain/repositories/score_repository.dart';
-import '/ui/endless/state/endless/endless_state.dart';
+import '/ui/endless/state/endless_state.dart';
 
 /// Runs the endless simulation: the screen calls [tick] every frame and [tapAt] on a tap.
 @injectable

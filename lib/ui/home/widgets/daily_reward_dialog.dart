@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '/app/daily/domain/daily_reward.dart';
 import '/core/extensions/context_extensions.dart';
-import '/ui/home/state/home/home_cubit.dart';
-import '/ui/home/state/home/home_state.dart';
+import '/ui/home/state/home_cubit.dart';
+import '/ui/home/state/home_state.dart';
 import '/ui/home/widgets/week_strip.dart';
 import '/ui/shared/widgets/ad_button.dart';
 import '/ui/shared/widgets/big_button.dart';

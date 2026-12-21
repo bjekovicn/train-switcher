@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/app/endless/domain/endless_event.dart';
-import '/core/config/app_routes.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/junction/state/junction/junction_cubit.dart';
 import '/ui/junction/state/junction/junction_state.dart';
@@ -13,6 +12,8 @@ import '/ui/junction/widgets/game/pause_info.dart';
 import '/ui/junction/widgets/game/swap_painter.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/extensions/junction_texts.dart';
+import '/ui/shared/navigation/app_navigation.dart';
+import '/ui/shared/navigation/app_route.dart';
 import '/ui/shared/widgets/banner_pop.dart';
 import '/ui/shared/widgets/continue_offer.dart';
 import '/ui/shared/widgets/game_loop.dart';
@@ -167,7 +168,7 @@ class _JunctionViewState extends State<JunctionView> {
                   top: 8,
                   child: NewLocoCard(
                     locos: state.newLocos,
-                    onSee: () => Navigator.of(context).pushNamed(AppRoutes.garage, arguments: state.newLocos.first),
+                    onSee: () => context.nav.go(GarageRoute(show: state.newLocos.first)),
                   ),
                 ),
             ],

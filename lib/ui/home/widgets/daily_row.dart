@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '/app/ride/domain/entities/gift_kind.dart';
 import '/core/extensions/context_extensions.dart';
-import '/ui/home/state/home/home_cubit.dart';
-import '/ui/home/state/home/home_state.dart';
+import '/ui/home/state/home_cubit.dart';
+import '/ui/home/state/home_state.dart';
 import '/ui/home/widgets/missions_button.dart';
 import '/ui/home/widgets/missions_dialog.dart';
 import '/ui/home/widgets/stash_ad_link.dart';

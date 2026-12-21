@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/railway/domain/vec.dart';
 import '/app/garage/domain/entities/locomotive.dart';
+import '/app/railway/domain/vec.dart';
 import '/core/theme/app_colors.dart';
 import '/core/theme/loco_colors.dart';
 import '/ui/shared/widgets/painting/loco_paint.dart';

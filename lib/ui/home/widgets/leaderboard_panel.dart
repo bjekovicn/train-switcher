@@ -2,12 +2,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
-import '/ui/home/state/home/home_cubit.dart';
-import '/ui/home/state/home/home_state.dart';
+import '/ui/home/state/home_cubit.dart';
+import '/ui/home/state/home_state.dart';
 import '/ui/home/widgets/leaderboard_list.dart';
 import '/ui/home/widgets/leaderboard_message.dart';
 import '/ui/home/widgets/leaderboard_pull.dart';
-import '/ui/shared/widgets/track_loader.dart';
+import '/ui/home/widgets/track_loader.dart';
 
 /// The ride leaderboard: points only, all time, with the top speed of each game. Top 20 and the player's
 /// own place.

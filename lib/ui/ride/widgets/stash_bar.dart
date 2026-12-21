@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '/app/ride/domain/entities/gift_kind.dart';
-import '/ui/ride/state/ride/ride_state.dart';
+import '/ui/ride/state/ride_state.dart';
 import '/ui/ride/widgets/stash_button.dart';
 
 /// The stash at the bottom left of the ride: a tap turns a shield, magnet or extra car on when the player needs it.

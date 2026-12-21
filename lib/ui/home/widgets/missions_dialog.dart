@@ -2,8 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
-import '/ui/home/state/home/home_cubit.dart';
-import '/ui/home/state/home/home_state.dart';
+import '/ui/home/state/home_cubit.dart';
+import '/ui/home/state/home_state.dart';
 import '/ui/home/widgets/mission_row.dart';
 import '/ui/home/widgets/week_strip.dart';
 

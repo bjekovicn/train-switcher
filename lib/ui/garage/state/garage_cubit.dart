@@ -9,7 +9,7 @@ import '/app/garage/domain/garage_progress.dart';
 import '/app/garage/domain/repositories/garage_repository.dart';
 import '/app/junction/domain/repositories/junction_repository.dart';
 import '/app/stats/domain/repositories/stats_repository.dart';
-import '/ui/garage/state/garage/garage_state.dart';
+import '/ui/garage/state/garage_state.dart';
 
 /// The garage: every locomotive, the unlocked ones to choose from, and how far the player is from the others.
 /// Locomotives are never bought; each one unlocks at a milestone (Faza C, Nick 6.12.).

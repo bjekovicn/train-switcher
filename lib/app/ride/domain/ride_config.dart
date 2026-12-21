@@ -4,7 +4,7 @@ import '/app/railway/domain/entities/train_color.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
 import '/app/ride/domain/speed_curve.dart';
 
-// Every tunable value of the ride mode lives in this file (see docs/DECISIONS.md, "Mode 2: ride").
+// Every tunable value of the ride mode lives in this file (see docs/DECISIONS.html, "Mode 2: ride").
 
 /// Ride mode levels, shown in the level list on the pause screen.
 enum RideLevel { start, threeTracks, roadworks, rush, fourTracks }

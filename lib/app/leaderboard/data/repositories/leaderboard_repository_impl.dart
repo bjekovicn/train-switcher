@@ -8,12 +8,12 @@ import 'package:games_services/games_services.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '/app/garage/domain/entities/locomotive.dart';
 import '/app/leaderboard/data/leaderboard_ids.dart';
 import '/app/leaderboard/data/mappers/leaderboard_cache_mapper.dart';
-import '/app/garage/domain/entities/locomotive.dart';
 import '/app/leaderboard/domain/entities/leaderboard_entry_entity.dart';
-import '/app/leaderboard/domain/repositories/leaderboard_repository.dart';
 import '/app/leaderboard/domain/entities/leaderboard_top_entity.dart';
+import '/app/leaderboard/domain/repositories/leaderboard_repository.dart';
 import '/core/diagnostics/diagnostics.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';

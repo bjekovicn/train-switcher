@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/ui/ride/state/ride/ride_state.dart';
+import '/ui/ride/state/ride_state.dart';
 import '/ui/ride/widgets/effect_chip.dart';
 
 /// The timed gifts running now, side by side under the score, always in the same order.

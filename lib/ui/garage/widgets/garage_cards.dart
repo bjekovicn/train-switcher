@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '/app/garage/domain/entities/locomotive.dart';
 import '/core/extensions/context_extensions.dart';
-import '/ui/garage/state/garage/garage_cubit.dart';
-import '/ui/garage/state/garage/garage_state.dart';
+import '/ui/garage/state/garage_cubit.dart';
+import '/ui/garage/state/garage_state.dart';
 import '/ui/garage/widgets/garage_card.dart';
 
 /// Every locomotive as a card, three in a row, in a list that scrolls (Nick 8.12.); it opens with the locomotive on

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
 import '/core/extensions/context_extensions.dart';
 import '/core/theme/app_colors.dart';
-import '/ui/ride/state/ride/ride_state.dart';
+import '/ui/ride/state/ride_state.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/gift_icon.dart';
 

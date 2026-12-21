@@ -1,9 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/core/config/app_routes.dart';
 import '/core/extensions/context_extensions.dart';
-import '/ui/home/state/home/home_cubit.dart';
+import '/ui/home/state/home_cubit.dart';
+import '/ui/shared/navigation/app_navigation.dart';
+import '/ui/shared/navigation/app_route.dart';
 
 /// Under Play: the Junction levels, with what they give, or a note while today's daily level waits.
 class JunctionButton extends StatelessWidget {
@@ -11,7 +12,7 @@ class JunctionButton extends StatelessWidget {
 
   Future<void> _open(BuildContext context) async {
     final HomeCubit cubit = context.read<HomeCubit>();
-    await Navigator.of(context).pushNamed(AppRoutes.junction);
+    await context.nav.go(const JunctionMenuRoute());
     cubit.junctionClosed();
   }
 

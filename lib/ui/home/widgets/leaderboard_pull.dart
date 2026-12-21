@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '/ui/shared/widgets/track_loader.dart';
+import '/ui/home/widgets/track_loader.dart';
 
 /// Pull to refresh on the leaderboard (Nick 8.12.): pulling the list down shows the junction loader in the gap, and
 /// letting go past [reach] reloads while the loader stays above the list (at least [minShow], so it is seen). A

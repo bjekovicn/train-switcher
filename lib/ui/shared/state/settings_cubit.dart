@@ -10,7 +10,7 @@ import '/app/haptics/domain/repositories/haptics_repository.dart';
 import '/app/reminder/domain/entities/reminder_text.dart';
 import '/app/reminder/domain/repositories/reminder_repository.dart';
 import '/app/settings/domain/repositories/settings_repository.dart';
-import '/ui/shared/state/settings/settings_state.dart';
+import '/ui/shared/state/settings_state.dart';
 
 /// App-wide settings: music, sound effects, vibration, the daily reminder, language and ad privacy.
 /// Created once in main.dart.

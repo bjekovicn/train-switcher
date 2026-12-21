@@ -25,7 +25,7 @@ import '/app/scores/domain/repositories/score_repository.dart';
 import '/app/settings/domain/repositories/settings_repository.dart';
 import '/app/stats/domain/repositories/stats_repository.dart';
 import '/core/error_handling/failure.dart';
-import '/ui/home/state/home/home_state.dart';
+import '/ui/home/state/home_state.dart';
 
 /// Home screen: the best score on this device, the all-time leaderboard (top 20 and the player's own place), the daily
 /// reward and today's missions. It also plans the reminders for a player who stays away ([reminderText] in the

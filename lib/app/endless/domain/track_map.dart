@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
+import '/app/endless/domain/endless_config.dart';
 import '/app/railway/domain/entities/train_color.dart';
 import '/app/railway/domain/vec.dart';
-import '/app/endless/domain/endless_config.dart';
 
 /// A node of the track graph (tunnel, switch, merge or station).
 class TrackNode {

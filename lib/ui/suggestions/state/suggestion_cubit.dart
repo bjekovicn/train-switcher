@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '/app/suggestions/domain/repositories/suggestions_repository.dart';
-import '/ui/suggestions/state/suggestion/suggestion_state.dart';
+import '/ui/suggestions/state/suggestion_state.dart';
 
 /// Sends a player's suggestion.
 @injectable

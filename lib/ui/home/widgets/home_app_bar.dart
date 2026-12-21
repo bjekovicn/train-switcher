@@ -1,10 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/core/config/app_routes.dart';
 import '/core/extensions/context_extensions.dart';
-import '/ui/home/state/home/home_cubit.dart';
+import '/ui/home/state/home_cubit.dart';
 import '/ui/home/widgets/garage_button.dart';
+import '/ui/shared/navigation/app_navigation.dart';
+import '/ui/shared/navigation/app_route.dart';
 import '/ui/shared/widgets/round_icon_button.dart';
 
 /// One row of buttons across the top: garage, achievements, statistics, how to play, suggestions and settings.
@@ -13,7 +14,7 @@ class HomeAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final NavigatorState nav = Navigator.of(context);
+    final NavigatorState nav = context.nav;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -32,22 +33,22 @@ class HomeAppBar extends StatelessWidget {
         RoundIconButton(
           icon: Icons.bar_chart_rounded,
           label: context.l10n.statsTitle,
-          onPressed: () => nav.pushNamed(AppRoutes.stats),
+          onPressed: () => nav.go(const StatsRoute()),
         ),
         RoundIconButton(
           icon: Icons.info_outline_rounded,
           label: context.l10n.infoTitle,
-          onPressed: () => nav.pushNamed(AppRoutes.info),
+          onPressed: () => nav.go(const InfoRoute()),
         ),
         RoundIconButton(
           icon: Icons.lightbulb_outline_rounded,
           label: context.l10n.suggestTitle,
-          onPressed: () => nav.pushNamed(AppRoutes.suggestions),
+          onPressed: () => nav.go(const SuggestionsRoute()),
         ),
         RoundIconButton(
           icon: Icons.settings_rounded,
           label: context.l10n.settingsTitle,
-          onPressed: () => nav.pushNamed(AppRoutes.settings),
+          onPressed: () => nav.go(const SettingsRoute()),
         ),
       ],
     );

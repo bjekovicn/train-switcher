@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
-import '/ui/shared/widgets/painting/junction_loader_painter.dart';
+import '/ui/home/widgets/junction_loader_painter.dart';
 
 /// The loading indicator: a little junction that a plain train with three cars rushes through, taking the other
 /// track on each pass (Nick 8.12., as in the web prototype's menu).

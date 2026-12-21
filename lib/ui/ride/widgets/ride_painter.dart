@@ -2,17 +2,17 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '/app/garage/domain/entities/locomotive.dart';
 import '/app/railway/domain/score_effect.dart';
 import '/app/railway/domain/vec.dart';
-import '/app/garage/domain/entities/locomotive.dart';
 import '/app/ride/domain/ride_config.dart';
 import '/app/ride/domain/ride_game.dart';
 import '/core/theme/app_colors.dart';
 import '/core/theme/loco_colors.dart';
 import '/ui/ride/widgets/smoke_trail.dart';
-import '/ui/shared/widgets/painting/gift_icon_paint.dart';
 import '/ui/shared/extensions/train_color_values.dart';
 import '/ui/shared/widgets/painting/effect_paint.dart';
+import '/ui/shared/widgets/painting/gift_icon_paint.dart';
 import '/ui/shared/widgets/painting/lever_paint.dart';
 import '/ui/shared/widgets/painting/loco_paint.dart';
 import '/ui/shared/widgets/painting/paint_kit.dart';

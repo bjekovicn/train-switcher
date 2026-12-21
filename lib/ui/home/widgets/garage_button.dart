@@ -1,10 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/core/config/app_routes.dart';
 import '/core/extensions/context_extensions.dart';
-import '/ui/home/state/home/home_cubit.dart';
-import '/ui/home/state/home/home_state.dart';
+import '/ui/home/state/home_cubit.dart';
+import '/ui/home/state/home_state.dart';
+import '/ui/shared/navigation/app_navigation.dart';
+import '/ui/shared/navigation/app_route.dart';
 import '/ui/shared/widgets/loco_view.dart';
 
 /// In the app bar, next to the other buttons: the locomotive that drives opens the garage; a red dot when a new one is
@@ -14,7 +15,7 @@ class GarageButton extends StatelessWidget {
 
   Future<void> _open(BuildContext context) async {
     final HomeCubit cubit = context.read<HomeCubit>();
-    await Navigator.of(context).pushNamed(AppRoutes.garage);
+    await context.nav.go(const GarageRoute());
     cubit.garageClosed();
   }
 
