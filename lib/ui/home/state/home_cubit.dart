@@ -8,7 +8,7 @@ import '/app/achievements/domain/repositories/achievements_repository.dart';
 import '/app/ads/domain/entities/ad_place.dart';
 import '/app/ads/domain/repositories/ad_policy_repository.dart';
 import '/app/ads/domain/repositories/ads_repository.dart';
-import '/app/analytics/domain/entities/analytics_event.dart';
+import '/app/analytics/domain/analytics_event.dart';
 import '/app/analytics/domain/repositories/analytics_repository.dart';
 import '/app/daily/domain/repositories/daily_repository.dart';
 import '/app/garage/domain/entities/locomotive.dart';
@@ -17,7 +17,7 @@ import '/app/garage/domain/repositories/garage_repository.dart';
 import '/app/junction/domain/repositories/junction_repository.dart';
 import '/app/leaderboard/domain/entities/leaderboard_top_entity.dart';
 import '/app/leaderboard/domain/repositories/leaderboard_repository.dart';
-import '/app/reminder/domain/entities/reminder_text.dart';
+import '/app/reminder/domain/entities/reminder_text_entity.dart';
 import '/app/reminder/domain/repositories/reminder_repository.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
 import '/app/scores/domain/entities/game_mode.dart';
@@ -66,7 +66,7 @@ class HomeCubit extends Cubit<HomeState> {
   final JunctionRepository _junction;
   final AnalyticsRepository _analytics;
   final AdPolicyRepository _policy;
-  final ReminderText? _reminderText;
+  final ReminderTextEntity? _reminderText;
   late final StreamSubscription<void> _adsChanged;
 
   // the reward waits until the tutorial game is behind, so the first game stays a plain one
@@ -89,7 +89,7 @@ class HomeCubit extends Cubit<HomeState> {
       ..setRides(_stats.stats.games);
     _loadAds();
     _loadGarage();
-    final ReminderText? text = _reminderText;
+    final ReminderTextEntity? text = _reminderText;
     if (text != null) {
       // the notification permission is asked once, after the player's first game
       _reminder.plan(text, afterDays: _policy.policy.reminderDays, askPermission: _stats.stats.games > 0);

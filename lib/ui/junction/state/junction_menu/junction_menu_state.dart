@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '/app/garage/domain/entities/locomotive.dart';
-import '/app/junction/domain/entities/junction_level.dart';
+import '/app/junction/domain/junction_level.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
 
 /// The Junction menu: the levels with their stars, today's daily level, the stash and the Junction locomotives.

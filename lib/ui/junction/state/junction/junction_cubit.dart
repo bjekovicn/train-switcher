@@ -5,7 +5,7 @@ import 'package:injectable/injectable.dart';
 
 import '/app/ads/domain/entities/ad_place.dart';
 import '/app/ads/domain/repositories/ads_repository.dart';
-import '/app/analytics/domain/entities/analytics_event.dart';
+import '/app/analytics/domain/analytics_event.dart';
 import '/app/analytics/domain/repositories/analytics_repository.dart';
 import '/app/audio/domain/entities/game_sound.dart';
 import '/app/audio/domain/repositories/sound_repository.dart';
@@ -16,9 +16,9 @@ import '/app/endless/domain/endless_game.dart';
 import '/app/garage/domain/entities/locomotive.dart';
 import '/app/garage/domain/garage_progress.dart';
 import '/app/garage/domain/repositories/garage_repository.dart';
-import '/app/junction/domain/entities/junction_level.dart';
-import '/app/junction/domain/entities/junction_record.dart';
+import '/app/junction/domain/entities/junction_record_entity.dart';
 import '/app/junction/domain/junction_game.dart';
+import '/app/junction/domain/junction_level.dart';
 import '/app/junction/domain/junction_levels.dart';
 import '/app/junction/domain/repositories/junction_repository.dart';
 import '/app/stats/domain/repositories/stats_repository.dart';
@@ -225,7 +225,7 @@ class JunctionCubit extends Cubit<JunctionState> {
   Future<void> _finish({required bool won}) async {
     final JunctionLevel level = state.level;
     final int stars = won ? game.stars : 0;
-    final JunctionRecord rec = await _junction.record(level, won: won, stars: stars);
+    final JunctionRecordEntity rec = await _junction.record(level, won: won, stars: stars);
     await _daily.addToStash([...rec.gifts, ...rec.bonus]);
     await _ads.gameEnded();
     final List<Locomotive> fresh = rec.chapterDone == null

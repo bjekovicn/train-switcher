@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
-import '/app/reminder/domain/entities/reminder_text.dart';
+import '/app/reminder/domain/entities/reminder_text_entity.dart';
 import '/app/reminder/domain/repositories/reminder_repository.dart';
 import '/core/diagnostics/diagnostics.dart';
 import '/core/error_handling/failure.dart';
@@ -70,7 +70,7 @@ class ReminderRepositoryImpl implements ReminderRepository {
   bool get on => _prefs.getBool(_onKey) ?? true;
 
   @override
-  Future<Either<Failure, Unit>> setOn(bool on, ReminderText text) async {
+  Future<Either<Failure, Unit>> setOn(bool on, ReminderTextEntity text) async {
     try {
       await _prefs.setBool(_onKey, on);
     } catch (e, st) {
@@ -81,7 +81,7 @@ class ReminderRepositoryImpl implements ReminderRepository {
 
   @override
   Future<Either<Failure, Unit>> plan(
-    ReminderText text, {
+    ReminderTextEntity text, {
     required List<int> afterDays,
     required bool askPermission,
   }) async {

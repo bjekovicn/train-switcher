@@ -1,4 +1,4 @@
-import '/app/ride/domain/entities/ride_summary.dart';
+import '/app/ride/domain/ride_summary.dart';
 import '/app/stats/domain/entities/player_stats_entity.dart';
 
 /// The 17 Play Games achievements (1,000 points, plan Faza B). Names, descriptions, icons and points

@@ -8,7 +8,7 @@ import '/ui/junction/screens/junction_screen.dart';
 import '/ui/ride/screens/ride_screen.dart';
 import '/ui/settings/screens/settings_screen.dart';
 import '/ui/shared/navigation/app_route.dart';
-import '/ui/shared/widgets/orientation_lock.dart';
+import '/ui/shared/widgets/layout/orientation_lock.dart';
 import '/ui/stats/screens/stats_screen.dart';
 import '/ui/suggestions/screens/suggestions_screen.dart';
 

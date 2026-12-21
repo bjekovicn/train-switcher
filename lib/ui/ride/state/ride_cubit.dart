@@ -9,14 +9,15 @@ import 'package:injectable/injectable.dart';
 import '/app/achievements/domain/repositories/achievements_repository.dart';
 import '/app/ads/domain/entities/ad_place.dart';
 import '/app/ads/domain/repositories/ads_repository.dart';
-import '/app/analytics/domain/entities/analytics_event.dart';
+import '/app/analytics/domain/analytics_event.dart';
 import '/app/analytics/domain/repositories/analytics_repository.dart';
 import '/app/audio/domain/entities/game_sound.dart';
 import '/app/audio/domain/repositories/sound_repository.dart';
 import '/app/daily/domain/entities/daily_mission.dart';
 import '/app/daily/domain/entities/mission_progress_entity.dart';
-import '/app/daily/domain/entities/missions_result.dart';
+import '/app/daily/domain/entities/missions_result_entity.dart';
 import '/app/daily/domain/repositories/daily_repository.dart';
+import '/app/garage/domain/entities/announcement_entity.dart';
 import '/app/garage/domain/entities/locomotive.dart';
 import '/app/garage/domain/garage_progress.dart';
 import '/app/garage/domain/repositories/garage_repository.dart';
@@ -27,10 +28,10 @@ import '/app/leaderboard/domain/entities/leaderboard_entry_entity.dart';
 import '/app/leaderboard/domain/repositories/leaderboard_repository.dart';
 import '/app/review/domain/repositories/review_repository.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
-import '/app/ride/domain/entities/ride_bonus.dart';
-import '/app/ride/domain/entities/ride_summary.dart';
+import '/app/ride/domain/ride_bonus.dart';
 import '/app/ride/domain/ride_event.dart';
 import '/app/ride/domain/ride_game.dart';
+import '/app/ride/domain/ride_summary.dart';
 import '/app/scores/domain/entities/game_mode.dart';
 import '/app/scores/domain/repositories/score_repository.dart';
 import '/app/settings/domain/repositories/settings_repository.dart';
@@ -224,7 +225,7 @@ class RideCubit extends Cubit<RideState> {
     final bool departing = _departing;
     _announcedAt = game.time;
     _sounds.play(GameSound.stationChime);
-    final Announcement? a = loco.announcement;
+    final AnnouncementEntity? a = loco.announcement;
     if (a == null) {
       return;
     }
@@ -681,7 +682,7 @@ class RideCubit extends Cubit<RideState> {
     await _stats.record(PlayerStatsEntity.ofGame(summary));
     await _ads.gameEnded();
     final List<MissionProgressEntity> before = _daily.missions;
-    final MissionsResult missions = await _daily.recordGame(summary);
+    final MissionsResultEntity missions = await _daily.recordGame(summary);
     // achievements go out at the end of a game, never during a ride; Google shows its own popup
     _achievements.report(summary, _stats.stats);
     // new locomotives whose milestone this game reached

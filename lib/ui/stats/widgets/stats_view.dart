@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '/app/stats/domain/entities/player_stats_entity.dart';
 import '/core/extensions/context_extensions.dart';
-import '/ui/shared/widgets/page_frame.dart';
+import '/ui/shared/widgets/layout/page_frame.dart';
 import '/ui/shared/widgets/stat_tile.dart';
 import '/ui/stats/state/stats_cubit.dart';
 import '/ui/stats/state/stats_state.dart';

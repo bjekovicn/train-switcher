@@ -1,4 +1,4 @@
-import '/app/analytics/domain/entities/analytics_event.dart';
+import '/app/analytics/domain/analytics_event.dart';
 
 /// Firebase Analytics (Android). Never waits and never fails: without Firebase nothing is sent.
 abstract interface class AnalyticsRepository {

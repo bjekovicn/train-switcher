@@ -3,21 +3,21 @@ import 'dart:io';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
-import '/app/suggestions/data/sources/suggestions_firestore_source.dart';
+import '/app/suggestions/data/sources/suggestions_firestore_service.dart';
 import '/app/suggestions/domain/repositories/suggestions_repository.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
 
 @LazySingleton(as: SuggestionsRepository)
 class SuggestionsRepositoryImpl implements SuggestionsRepository {
-  SuggestionsRepositoryImpl(this._source);
+  SuggestionsRepositoryImpl(this._service);
 
-  final SuggestionsFirestoreSource _source;
+  final SuggestionsFirestoreService _service;
 
   @override
   Future<Either<Failure, Unit>> sendSuggestion({required String text, required String language}) async {
     try {
-      await _source
+      await _service
           .sendSuggestion(text: text.trim(), language: language, platform: Platform.operatingSystem)
           .timeout(const Duration(seconds: 15));
       return right(unit);

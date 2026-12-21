@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/app/garage/domain/entities/locomotive.dart';
+import '/app/garage/domain/entities/unlock_kind.dart';
+import '/app/garage/domain/entities/unlock_way_entity.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/garage/state/garage_cubit.dart';
 import '/ui/garage/state/garage_state.dart';
@@ -15,8 +17,8 @@ class GarageNeed extends StatelessWidget {
   Widget build(BuildContext context) {
     final GarageState s = context.watch<GarageCubit>().state;
     final Locomotive l = s.loco;
-    final (UnlockWay way, int value) = s.progress.closest(l, s.owned);
-    final UnlockWay? other = l.unlock.where((w) => w != way).firstOrNull;
+    final (UnlockWayEntity way, int value) = s.progress.closest(l, s.owned);
+    final UnlockWayEntity? other = l.unlock.where((w) => w != way).firstOrNull;
     final TextTheme t = context.textTheme;
     final Color muted = context.colors.textMuted;
     return Column(

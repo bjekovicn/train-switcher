@@ -1,4 +1,6 @@
 import '/app/garage/domain/entities/locomotive.dart';
+import '/app/garage/domain/entities/unlock_kind.dart';
+import '/app/garage/domain/entities/unlock_way_entity.dart';
 import '/core/gen/l10n/app_localizations.dart';
 
 /// The texts of a garage locomotive in the player's language.
@@ -82,7 +84,7 @@ extension LocomotiveTexts on Locomotive {
 }
 
 /// What a way of unlocking asks for.
-extension UnlockWayTexts on UnlockWay {
+extension UnlockWayTexts on UnlockWayEntity {
   String text(AppLocalizations l) => switch (kind) {
     UnlockKind.passengers => l.unlockPassengers(goal),
     UnlockKind.games => l.unlockGames(goal),

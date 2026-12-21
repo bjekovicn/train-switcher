@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -10,7 +11,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '/app/garage/domain/entities/locomotive.dart';
 import '/app/leaderboard/data/leaderboard_ids.dart';
-import '/app/leaderboard/data/mappers/leaderboard_cache_mapper.dart';
+import '/app/leaderboard/data/mappers/leaderboard_top_mapper.dart';
+import '/app/leaderboard/data/models/leaderboard_top_model.dart';
 import '/app/leaderboard/domain/entities/leaderboard_entry_entity.dart';
 import '/app/leaderboard/domain/entities/leaderboard_top_entity.dart';
 import '/app/leaderboard/domain/repositories/leaderboard_repository.dart';
@@ -28,7 +30,7 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
   static const String _cacheKey = 'leaderboard.cache';
   final SharedPreferences _prefs;
   String? _playerId;
-  late LeaderboardTopEntity? _cached = LeaderboardCacheMapper.fromJson(_prefs.getString(_cacheKey));
+  late LeaderboardTopEntity? _cached = _readCache(_prefs.getString(_cacheKey));
 
   @override
   LeaderboardTopEntity? get cached => _cached;
@@ -141,11 +143,25 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
     }
   }
 
+  /// Null when the text is missing or from an older, different format.
+  static LeaderboardTopEntity? _readCache(String? text) {
+    if (text == null) {
+      return null;
+    }
+    try {
+      return LeaderboardTopModel.fromJson(jsonDecode(text) as Map<String, Object?>).toEntity();
+    } catch (e, st) {
+      // a broken cache is only refetched, but it should never happen
+      Diagnostics.report(e, st, reason: 'caught: leaderboard cache');
+      return null;
+    }
+  }
+
   /// A loaded list replaces the cached one (saved only when it changed).
   LeaderboardTopEntity _kept(LeaderboardTopEntity top) {
     if (top != _cached) {
       _cached = top;
-      unawaited(_prefs.setString(_cacheKey, LeaderboardCacheMapper.toJson(top)));
+      unawaited(_prefs.setString(_cacheKey, jsonEncode(top.toModel().toJson())));
     }
     return top;
   }

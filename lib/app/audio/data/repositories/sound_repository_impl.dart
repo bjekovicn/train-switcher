@@ -9,7 +9,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '/app/audio/data/sources/sound_synth.dart';
+import '/app/audio/data/sources/sound_synth_service.dart';
 import '/app/audio/domain/entities/game_sound.dart';
 import '/app/audio/domain/repositories/sound_repository.dart';
 import '/core/diagnostics/diagnostics.dart';
@@ -135,7 +135,7 @@ class SoundRepositoryImpl implements SoundRepository {
       _report(e, st, 'temporary folder');
       return;
     }
-    final SoundSynth synth = SoundSynth();
+    final SoundSynthService synth = SoundSynthService();
     for (final GameSound s in GameSound.values) {
       try {
         final String path = await _write(dir, 'sfx_${s.name}', synth.build(s));
@@ -159,7 +159,7 @@ class SoundRepositoryImpl implements SoundRepository {
     try {
       // the two loops are built off the main thread (32 kHz is plenty for them)
       final (Uint8List, Uint8List) music = await Isolate.run(() {
-        final SoundSynth s = SoundSynth(rate: 32000);
+        final SoundSynthService s = SoundSynthService(rate: 32000);
         return (s.buildMusicClassic(), s.buildMusicPlayful());
       });
       for (final (String name, Uint8List wav) in [('music_classic', music.$1), ('music_playful', music.$2)]) {

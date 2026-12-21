@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/reminder/domain/entities/reminder_text.dart';
+import '/app/reminder/domain/entities/reminder_text_entity.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/settings/widgets/language_row.dart';
 import '/ui/settings/widgets/settings_action_row.dart';
@@ -9,8 +9,8 @@ import '/ui/settings/widgets/settings_toggle_row.dart';
 import '/ui/shared/state/settings_cubit.dart';
 import '/ui/shared/state/settings_state.dart';
 import '/ui/shared/widgets/app_snack_bar.dart';
-import '/ui/shared/widgets/page_frame.dart';
-import '/ui/shared/widgets/panel_card.dart';
+import '/ui/shared/widgets/layout/page_frame.dart';
+import '/ui/shared/widgets/layout/panel_card.dart';
 
 /// Music, sound effects, vibration, the daily reminder, language, replaying the tutorial, and ad privacy
 /// when consent rules require it.
@@ -54,7 +54,7 @@ class SettingsView extends StatelessWidget {
                   value: s.reminderOn,
                   onChanged: (on) => cubit.setReminder(
                     on,
-                    ReminderText(
+                    ReminderTextEntity(
                       title: context.l10n.reminderTitle,
                       body: context.l10n.reminderBody,
                       channel: context.l10n.reminderChannel,

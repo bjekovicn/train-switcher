@@ -1,48 +1,7 @@
 import '/app/audio/domain/entities/game_sound.dart';
-
-/// What a locomotive needs to unlock. Any one [UnlockWay] of a locomotive is enough.
-enum UnlockKind {
-  /// Passengers brought home, in all games.
-  passengers,
-
-  /// Games played.
-  games,
-
-  /// Top speed ever reached (km/h).
-  topKmh,
-
-  /// Tunnels ridden through, in all games.
-  tunnels,
-
-  /// Stars from daily missions (counted, never spent).
-  stars,
-
-  /// Day 7 of the daily reward was taken once (1 = yes).
-  week,
-
-  /// Every other locomotive with a milestone is unlocked.
-  others,
-
-  /// Junction chapters with every level cleared.
-  junction,
-}
-
-class UnlockWay {
-  const UnlockWay(this.kind, this.goal);
-
-  final UnlockKind kind;
-  final int goal;
-}
-
-/// A station announcement in the country's language, spoken by the phone's own voice.
-class Announcement {
-  const Announcement(this.language, this.departing, this.nextStation);
-
-  /// BCP 47 tag, for example `fr-FR`.
-  final String language;
-  final String departing;
-  final String nextStation;
-}
+import '/app/garage/domain/entities/announcement_entity.dart';
+import '/app/garage/domain/entities/unlock_kind.dart';
+import '/app/garage/domain/entities/unlock_way_entity.dart';
 
 /// The locomotives of the garage (Faza C, Nick 6.12.). They change only the look, the horn, the announcement and
 /// the start speed, never the rules or the points. A start speed is the same as a few taps on the speedometer, which
@@ -50,16 +9,16 @@ class Announcement {
 /// Names are generic: no real train, brand or company names and no logos (Soko is the one exception, Nick 6.12.).
 enum Locomotive {
   classic(GameSound.horn),
-  steam(GameSound.hornSteam, unlock: [UnlockWay(UnlockKind.passengers, 1000)]),
-  diesel(GameSound.hornDiesel, unlock: [UnlockWay(UnlockKind.games, 25)]),
-  electric(GameSound.hornElectric, unlock: [UnlockWay(UnlockKind.topKmh, 150)]),
-  soko(GameSound.hornSoko, country: 'rs', startKmh: 20, unlock: [UnlockWay(UnlockKind.topKmh, 200)]),
-  night(GameSound.hornNight, unlock: [UnlockWay(UnlockKind.tunnels, 25)]),
+  steam(GameSound.hornSteam, unlock: [UnlockWayEntity(UnlockKind.passengers, 1000)]),
+  diesel(GameSound.hornDiesel, unlock: [UnlockWayEntity(UnlockKind.games, 25)]),
+  electric(GameSound.hornElectric, unlock: [UnlockWayEntity(UnlockKind.topKmh, 150)]),
+  soko(GameSound.hornSoko, country: 'rs', startKmh: 20, unlock: [UnlockWayEntity(UnlockKind.topKmh, 200)]),
+  night(GameSound.hornNight, unlock: [UnlockWayEntity(UnlockKind.tunnels, 25)]),
   streamliner(
     GameSound.hornStreamliner,
     country: 'gb',
-    unlock: [UnlockWay(UnlockKind.stars, 20)],
-    announcement: Announcement(
+    unlock: [UnlockWayEntity(UnlockKind.stars, 20)],
+    announcement: AnnouncementEntity(
       'en-GB',
       'The train is now departing. Please stand clear of the doors.',
       'The next station is coming up. Please mind the step.',
@@ -68,8 +27,8 @@ enum Locomotive {
   usa(
     GameSound.hornUsa,
     country: 'us',
-    unlock: [UnlockWay(UnlockKind.passengers, 5000)],
-    announcement: Announcement(
+    unlock: [UnlockWayEntity(UnlockKind.passengers, 5000)],
+    announcement: AnnouncementEntity(
       'en-US',
       'All aboard! The train is now departing.',
       'Next stop coming up. Please watch your step.',
@@ -79,8 +38,8 @@ enum Locomotive {
     GameSound.hornTurkey,
     country: 'tr',
     startKmh: 30,
-    unlock: [UnlockWay(UnlockKind.passengers, 10000)],
-    announcement: Announcement(
+    unlock: [UnlockWayEntity(UnlockKind.passengers, 10000)],
+    announcement: AnnouncementEntity(
       'tr-TR',
       'Sayın yolcularımız, trenimiz hareket etmek üzeredir.',
       'Bir sonraki durak yaklaşıyor. İnmeye hazırlanın.',
@@ -89,8 +48,8 @@ enum Locomotive {
   swiss(
     GameSound.hornSwiss,
     country: 'ch',
-    unlock: [UnlockWay(UnlockKind.stars, 40)],
-    announcement: Announcement(
+    unlock: [UnlockWayEntity(UnlockKind.stars, 40)],
+    announcement: AnnouncementEntity(
       'de-CH',
       'Bitte einsteigen. Der Zug fährt gleich ab.',
       'Nächster Halt. Bitte in Fahrtrichtung aussteigen.',
@@ -100,8 +59,8 @@ enum Locomotive {
     GameSound.hornAustrian,
     country: 'at',
     startKmh: 30,
-    unlock: [UnlockWay(UnlockKind.games, 75)],
-    announcement: Announcement(
+    unlock: [UnlockWayEntity(UnlockKind.games, 75)],
+    announcement: AnnouncementEntity(
       'de-AT',
       'Grüß Gott! Bitte einsteigen, der Zug fährt ab.',
       'Nächster Halt. Bitte rechtzeitig zum Ausstieg begeben.',
@@ -111,8 +70,8 @@ enum Locomotive {
     GameSound.hornGerman,
     country: 'de',
     startKmh: 30,
-    unlock: [UnlockWay(UnlockKind.games, 120)],
-    announcement: Announcement(
+    unlock: [UnlockWayEntity(UnlockKind.games, 120)],
+    announcement: AnnouncementEntity(
       'de-DE',
       'Bitte einsteigen und Türen schließen. Der Zug fährt ab.',
       'Nächster Halt. Bitte rechtzeitig aussteigen.',
@@ -122,8 +81,8 @@ enum Locomotive {
     GameSound.hornItalian,
     country: 'it',
     startKmh: 30,
-    unlock: [UnlockWay(UnlockKind.stars, 60)],
-    announcement: Announcement(
+    unlock: [UnlockWayEntity(UnlockKind.stars, 60)],
+    announcement: AnnouncementEntity(
       'it-IT',
       'Attenzione, il treno è in partenza. Allontanarsi dalla linea gialla.',
       'Prossima fermata. Prepararsi a scendere.',
@@ -133,15 +92,15 @@ enum Locomotive {
     GameSound.hornKorea,
     country: 'kr',
     startKmh: 40,
-    unlock: [UnlockWay(UnlockKind.stars, 80)],
-    announcement: Announcement('ko-KR', '곧 열차가 출발합니다. 안전선 밖으로 물러서 주십시오.', '이번 역은 곧 도착합니다.'),
+    unlock: [UnlockWayEntity(UnlockKind.stars, 80)],
+    announcement: AnnouncementEntity('ko-KR', '곧 열차가 출발합니다. 안전선 밖으로 물러서 주십시오.', '이번 역은 곧 도착합니다.'),
   ),
   spain(
     GameSound.hornSpain,
     country: 'es',
     startKmh: 40,
-    unlock: [UnlockWay(UnlockKind.games, 200)],
-    announcement: Announcement(
+    unlock: [UnlockWayEntity(UnlockKind.games, 200)],
+    announcement: AnnouncementEntity(
       'es-ES',
       'Atención, el tren va a efectuar su salida.',
       'Próxima parada. Prepárense para bajar.',
@@ -151,8 +110,8 @@ enum Locomotive {
     GameSound.hornFrench,
     country: 'fr',
     startKmh: 30,
-    unlock: [UnlockWay(UnlockKind.topKmh, 250)],
-    announcement: Announcement(
+    unlock: [UnlockWayEntity(UnlockKind.topKmh, 250)],
+    announcement: AnnouncementEntity(
       'fr-FR',
       'Mesdames et messieurs, le train va partir. Attention à la fermeture des portes.',
       'Prochain arrêt. Veuillez vous préparer à descendre.',
@@ -162,28 +121,28 @@ enum Locomotive {
     GameSound.hornBullet,
     country: 'jp',
     startKmh: 40,
-    unlock: [UnlockWay(UnlockKind.topKmh, 300)],
-    announcement: Announcement('ja-JP', 'まもなく発車いたします。ドアが閉まります。ご注意ください。', 'まもなく、次の駅に到着します。'),
+    unlock: [UnlockWayEntity(UnlockKind.topKmh, 300)],
+    announcement: AnnouncementEntity('ja-JP', 'まもなく発車いたします。ドアが閉まります。ご注意ください。', 'まもなく、次の駅に到着します。'),
   ),
   china(
     GameSound.hornChina,
     country: 'cn',
     startKmh: 50,
-    unlock: [UnlockWay(UnlockKind.topKmh, 350)],
-    announcement: Announcement('zh-CN', '列车即将出发，请注意安全。', '前方到站，请准备下车。'),
+    unlock: [UnlockWayEntity(UnlockKind.topKmh, 350)],
+    announcement: AnnouncementEntity('zh-CN', '列车即将出发，请注意安全。', '前方到站，请准备下车。'),
   ),
   maglev(
     GameSound.hornMaglev,
     country: 'jp',
     startKmh: 60,
-    unlock: [UnlockWay(UnlockKind.topKmh, 400)],
-    announcement: Announcement('ja-JP', 'リニア列車、まもなく発車いたします。', 'まもなく、次の駅に到着します。'),
+    unlock: [UnlockWayEntity(UnlockKind.topKmh, 400)],
+    announcement: AnnouncementEntity('ja-JP', 'リニア列車、まもなく発車いたします。', 'まもなく、次の駅に到着します。'),
   ),
   // Junction (Nick 10.12.): one for each chapter cleared, only from there
-  shunter(GameSound.hornDiesel, unlock: [UnlockWay(UnlockKind.junction, 1)]),
-  hauler(GameSound.hornUsa, unlock: [UnlockWay(UnlockKind.junction, 2)]),
-  comet(GameSound.hornStreamliner, unlock: [UnlockWay(UnlockKind.junction, 3)]),
-  gold(GameSound.hornGold, unlock: [UnlockWay(UnlockKind.others, 18), UnlockWay(UnlockKind.week, 1)]);
+  shunter(GameSound.hornDiesel, unlock: [UnlockWayEntity(UnlockKind.junction, 1)]),
+  hauler(GameSound.hornUsa, unlock: [UnlockWayEntity(UnlockKind.junction, 2)]),
+  comet(GameSound.hornStreamliner, unlock: [UnlockWayEntity(UnlockKind.junction, 3)]),
+  gold(GameSound.hornGold, unlock: [UnlockWayEntity(UnlockKind.others, 18), UnlockWayEntity(UnlockKind.week, 1)]);
 
   const Locomotive(this.horn, {this.country, this.startKmh = 0, this.unlock = const [], this.announcement});
 
@@ -196,10 +155,10 @@ enum Locomotive {
   final int startKmh;
 
   /// Ways to unlock it; empty = unlocked from the start.
-  final List<UnlockWay> unlock;
+  final List<UnlockWayEntity> unlock;
 
   /// Spoken in the country's language; Soko has none (phone voices read Serbian badly, Nick 6.12.), only the chime.
-  final Announcement? announcement;
+  final AnnouncementEntity? announcement;
 
   /// Our station chime plays at the start and now and then (before the announcement, or alone for Soko).
   bool get chimes => announcement != null || this == soko;

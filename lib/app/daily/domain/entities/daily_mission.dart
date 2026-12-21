@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import '/app/ride/domain/entities/gift_kind.dart';
-import '/app/ride/domain/entities/ride_summary.dart';
+import '/app/ride/domain/ride_summary.dart';
 
 /// The kinds of daily mission, each with an easy, a medium and a hard goal. Every day brings one of each
 /// difficulty, picked by the date; a mission gives 1, 2 or 3 stars. [sum] missions add up over the day's games; the

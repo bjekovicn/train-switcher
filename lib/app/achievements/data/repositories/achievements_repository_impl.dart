@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '/app/achievements/data/achievement_ids.dart';
 import '/app/achievements/domain/entities/ride_achievement.dart';
 import '/app/achievements/domain/repositories/achievements_repository.dart';
-import '/app/ride/domain/entities/ride_summary.dart';
+import '/app/ride/domain/ride_summary.dart';
 import '/app/stats/domain/entities/player_stats_entity.dart';
 import '/core/diagnostics/diagnostics.dart';
 import '/core/error_handling/failure.dart';

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/extensions/game_texts.dart';
-import '/ui/shared/widgets/gift_icon.dart';
+import '/ui/shared/widgets/gifts/gift_icon.dart';
 
 /// Gifts taken by kind: an icon and the count for each, all six in one row (the tile is as wide as the screen).
 class GiftCounts extends StatelessWidget {

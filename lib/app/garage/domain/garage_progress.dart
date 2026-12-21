@@ -1,4 +1,6 @@
 import '/app/garage/domain/entities/locomotive.dart';
+import '/app/garage/domain/entities/unlock_kind.dart';
+import '/app/garage/domain/entities/unlock_way_entity.dart';
 import '/app/stats/domain/entities/player_stats_entity.dart';
 
 /// Everything the milestones are measured on, gathered from the statistics and the daily missions.
@@ -48,10 +50,10 @@ class GarageProgress {
   };
 
   /// The way of [loco] closest to done, with its progress (capped at the goal).
-  (UnlockWay, int) closest(Locomotive loco, Set<Locomotive> owned) {
-    UnlockWay best = loco.unlock.first;
+  (UnlockWayEntity, int) closest(Locomotive loco, Set<Locomotive> owned) {
+    UnlockWayEntity best = loco.unlock.first;
     double k = -1;
-    for (final UnlockWay w in loco.unlock) {
+    for (final UnlockWayEntity w in loco.unlock) {
       final double f = value(w.kind, owned) / w.goal;
       if (f > k) {
         k = f;

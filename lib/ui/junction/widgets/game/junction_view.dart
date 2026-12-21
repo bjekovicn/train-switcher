@@ -14,13 +14,13 @@ import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/extensions/junction_texts.dart';
 import '/ui/shared/navigation/app_navigation.dart';
 import '/ui/shared/navigation/app_route.dart';
-import '/ui/shared/widgets/banner_pop.dart';
-import '/ui/shared/widgets/continue_offer.dart';
-import '/ui/shared/widgets/game_loop.dart';
-import '/ui/shared/widgets/game_stage.dart';
-import '/ui/shared/widgets/new_loco_card.dart';
+import '/ui/shared/widgets/game/banner_pop.dart';
+import '/ui/shared/widgets/game/game_loop.dart';
+import '/ui/shared/widgets/game/game_stage.dart';
+import '/ui/shared/widgets/overlays/continue_offer.dart';
+import '/ui/shared/widgets/overlays/new_loco_card.dart';
+import '/ui/shared/widgets/overlays/pause_overlay.dart';
 import '/ui/shared/widgets/painting/endless_painter.dart';
-import '/ui/shared/widgets/pause_overlay.dart';
 
 /// A Junction level: the endless map, the level's goal on top, the start banner, pause, the continue offer and the
 /// end screen.

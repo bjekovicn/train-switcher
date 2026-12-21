@@ -8,10 +8,10 @@ import '/app/daily/domain/daily_reward.dart';
 import '/app/daily/domain/entities/daily_mission.dart';
 import '/app/daily/domain/entities/mission_pick_entity.dart';
 import '/app/daily/domain/entities/mission_progress_entity.dart';
-import '/app/daily/domain/entities/missions_result.dart';
+import '/app/daily/domain/entities/missions_result_entity.dart';
 import '/app/daily/domain/repositories/daily_repository.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
-import '/app/ride/domain/entities/ride_summary.dart';
+import '/app/ride/domain/ride_summary.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
 
@@ -190,7 +190,7 @@ class DailyRepositoryImpl implements DailyRepository {
   ];
 
   @override
-  Future<MissionsResult> recordGame(RideSummary game) async {
+  Future<MissionsResultEntity> recordGame(RideSummary game) async {
     final List<MissionProgressEntity> before = missions;
     final List<MissionProgressEntity> after = [
       for (final MissionProgressEntity p in before)
@@ -218,7 +218,7 @@ class DailyRepositoryImpl implements DailyRepository {
       await _addStash(bonus);
       await _prefs.setInt(_allDoneOn, _today);
     }
-    return MissionsResult(done: done, bonus: bonus);
+    return MissionsResultEntity(done: done, bonus: bonus);
   }
 
   @override

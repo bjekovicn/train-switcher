@@ -5,13 +5,13 @@ import '/app/ride/domain/entities/gift_kind.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/home/state/home_cubit.dart';
 import '/ui/home/state/home_state.dart';
-import '/ui/home/widgets/missions_button.dart';
-import '/ui/home/widgets/missions_dialog.dart';
-import '/ui/home/widgets/stash_ad_link.dart';
-import '/ui/home/widgets/stash_pick_dialog.dart';
-import '/ui/home/widgets/streak_badge.dart';
+import '/ui/home/widgets/missions/missions_button.dart';
+import '/ui/home/widgets/missions/missions_dialog.dart';
+import '/ui/home/widgets/reward/streak_badge.dart';
+import '/ui/home/widgets/stash/stash_ad_link.dart';
+import '/ui/home/widgets/stash/stash_pick_dialog.dart';
 import '/ui/shared/extensions/game_texts.dart';
-import '/ui/shared/widgets/stash_row.dart';
+import '/ui/shared/widgets/gifts/stash_row.dart';
 
 /// Under the Play button: the streak of days, today's missions, the stash, and "Free power-up for your stash" (a
 /// rewarded ad for the pick).

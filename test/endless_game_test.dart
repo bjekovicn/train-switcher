@@ -9,7 +9,7 @@ import 'package:switchman/app/endless/domain/endless_config.dart';
 import 'package:switchman/app/endless/domain/endless_event.dart';
 import 'package:switchman/app/endless/domain/endless_game.dart';
 import 'package:switchman/app/endless/domain/track_map.dart';
-import 'package:switchman/app/junction/domain/entities/junction_level.dart';
+import 'package:switchman/app/junction/domain/junction_level.dart';
 import 'package:switchman/app/junction/domain/junction_game.dart';
 import 'package:switchman/app/junction/domain/junction_levels.dart';
 import 'package:switchman/app/railway/domain/difficulty_curve.dart';

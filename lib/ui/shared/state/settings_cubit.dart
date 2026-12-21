@@ -7,7 +7,7 @@ import '/app/ads/domain/repositories/ads_repository.dart';
 import '/app/audio/domain/repositories/sound_repository.dart';
 import '/app/haptics/domain/entities/haptic.dart';
 import '/app/haptics/domain/repositories/haptics_repository.dart';
-import '/app/reminder/domain/entities/reminder_text.dart';
+import '/app/reminder/domain/entities/reminder_text_entity.dart';
 import '/app/reminder/domain/repositories/reminder_repository.dart';
 import '/app/settings/domain/repositories/settings_repository.dart';
 import '/ui/shared/state/settings_state.dart';
@@ -64,7 +64,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   /// The daily reminder at 6 PM ([text] in the player's language).
-  Future<void> setReminder(bool on, ReminderText text) async {
+  Future<void> setReminder(bool on, ReminderTextEntity text) async {
     emit(state.copyWith(reminderOn: on));
     await _reminder.setOn(on, text);
   }

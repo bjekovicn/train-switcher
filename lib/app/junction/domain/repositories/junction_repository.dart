@@ -1,5 +1,5 @@
-import '/app/junction/domain/entities/junction_level.dart';
-import '/app/junction/domain/entities/junction_record.dart';
+import '/app/junction/domain/entities/junction_record_entity.dart';
+import '/app/junction/domain/junction_level.dart';
 
 /// Junction progress on this phone: stars per level, fails in a row, the daily level and its streak.
 abstract interface class JunctionRepository {
@@ -27,8 +27,8 @@ abstract interface class JunctionRepository {
   /// Levels played on this phone (won or lost), for the full-screen ad rules.
   int get games;
 
-  /// Saves a finished level and puts its gifts into nothing: the caller adds [JunctionRecord.gifts] to the stash.
-  Future<JunctionRecord> record(JunctionLevel level, {required bool won, required int stars});
+  /// Saves a finished level and puts its gifts into nothing: the caller adds [JunctionRecordEntity.gifts] to the stash.
+  Future<JunctionRecordEntity> record(JunctionLevel level, {required bool won, required int stars});
 
   /// Skips level [number] after a rewarded ad (0 stars, no gift).
   Future<void> skip(int number);

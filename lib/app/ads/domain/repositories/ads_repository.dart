@@ -1,6 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 
-import '/app/ads/domain/entities/ad_event.dart';
+import '/app/ads/domain/ad_event.dart';
 import '/app/ads/domain/entities/ad_place.dart';
 import '/core/error_handling/failure.dart';
 

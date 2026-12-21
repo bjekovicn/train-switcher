@@ -7,14 +7,14 @@ import '/core/extensions/context_extensions.dart';
 import '/ui/endless/state/endless_cubit.dart';
 import '/ui/endless/state/endless_state.dart';
 import '/ui/shared/extensions/game_texts.dart';
-import '/ui/shared/widgets/banner_pop.dart';
-import '/ui/shared/widgets/game_hud.dart';
-import '/ui/shared/widgets/game_loop.dart';
-import '/ui/shared/widgets/game_over_overlay.dart';
-import '/ui/shared/widgets/game_stage.dart';
-import '/ui/shared/widgets/hint_line.dart';
+import '/ui/shared/widgets/game/banner_pop.dart';
+import '/ui/shared/widgets/game/game_hud.dart';
+import '/ui/shared/widgets/game/game_loop.dart';
+import '/ui/shared/widgets/game/game_stage.dart';
+import '/ui/shared/widgets/game/hint_line.dart';
+import '/ui/shared/widgets/overlays/game_over_overlay.dart';
+import '/ui/shared/widgets/overlays/pause_overlay.dart';
 import '/ui/shared/widgets/painting/endless_painter.dart';
-import '/ui/shared/widgets/pause_overlay.dart';
 
 class EndlessView extends StatefulWidget {
   const EndlessView({super.key});

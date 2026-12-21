@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:injectable/injectable.dart';
 
-import '/app/ads/domain/entities/ad_event.dart';
+import '/app/ads/domain/ad_event.dart';
 import '/app/ads/domain/repositories/ads_repository.dart';
-import '/app/analytics/domain/entities/analytics_event.dart';
+import '/app/analytics/domain/analytics_event.dart';
 import '/app/analytics/domain/repositories/analytics_repository.dart';
 
 /// Logs every [AdEvent]: `reward_tap`, `reward_done`, `inter_result`, `ad_paid`.

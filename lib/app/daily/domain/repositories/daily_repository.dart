@@ -1,9 +1,9 @@
 import 'package:fpdart/fpdart.dart';
 
 import '/app/daily/domain/entities/mission_progress_entity.dart';
-import '/app/daily/domain/entities/missions_result.dart';
+import '/app/daily/domain/entities/missions_result_entity.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
-import '/app/ride/domain/entities/ride_summary.dart';
+import '/app/ride/domain/ride_summary.dart';
 import '/core/error_handling/failure.dart';
 
 /// Daily reward, the stash, the streak of days and the daily missions, on the phone only. A day is the phone's
@@ -46,7 +46,7 @@ abstract interface class DailyRepository {
   List<MissionProgressEntity> preview(RideSummary game);
 
   /// Adds a finished game to today's missions: the missions it completed and the stash item for all three.
-  Future<MissionsResult> recordGame(RideSummary game);
+  Future<MissionsResultEntity> recordGame(RideSummary game);
 
   /// One mission a day that is not done can be swapped for another of the same difficulty (after a rewarded ad).
   bool get canSwap;
