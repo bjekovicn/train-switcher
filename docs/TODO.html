@@ -86,8 +86,8 @@
         </ol>
       </li>
       <li class="item" id="p4" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P4</span><span class="tag">high</span>Postaviti nove screenshotove (v2, 8 slika)</span>
-        <span class="why">Stari pokazuju staru igru, bez Čvorišta i garaže. Slike i redoslijed: project files <code>play-store/screenshots-v2/</code> (README).</span>
+        <span class="what"><span class="num">P4</span><span class="tag">high</span>Postaviti nove screenshotove (v3, 8 slika)</span>
+        <span class="why">Na Play su 25.12. poslate slike v2 (11.12.), a na njima su voz, šine i stanice manji nego u igri (promjena 16.12.). Slike v3 su u <code>store/screenshots/</code>, pa ih šalje workflow <b>Play Store Listing</b> (ručni koraci ispod nisu potrebni). Slati tek kad Google završi pregled koji je u toku.</span>
         <ol class="steps">
           <li><b>Grow users</b> → <b>Store presence</b> → <b>Store listings</b> → <b>Default store listing</b> → <b>Graphics</b> → <b>Phone screenshots</b>.</li>
           <li>Obriši stare (kanta), <b>Add assets</b> → <b>Upload</b> → <code>01</code> do <code>08</code> redom.</li>
@@ -109,7 +109,7 @@
       </li>
       <li class="item" id="p7" data-status="open" data-prio="mid">
         <span class="what"><span class="num">P7</span><span class="tag">mid</span>Snimiti 2 videa (Nick) i postaviti ih</span>
-        <span class="why">Video na stranici prodavnice i kratki snimci (TikTok, YouTube Shorts) su najjači besplatni kanal za casual igru. Video u Playu: postavi ga na YouTube (javno ili Unlisted, bez reklama), pa <b>Default store listing</b> → <b>Graphics</b> → <b>Video</b> → zalijepi YouTube link → <b>Save</b>.</span>
+        <span class="why">Video na stranici prodavnice i kratki snimci (TikTok, YouTube Shorts) su najjači besplatni kanal za casual igru. Video u Playu: postavi ga na YouTube (javno ili Unlisted, bez reklama), pa <b>Default store listing</b> → <b>Graphics</b> → <b>Video</b> → zalijepi YouTube link → <b>Save</b>. Prvi video (30 s, landscape, za Play) je napravljen 25.12.: project files <code>play-store/screenshots-v3/train-switcher-video.mp4</code>, koraci u README. Ostaje da ga Nick postavi i uspravni kratki snimak za TikTok i Shorts.</span>
       </li>
       <li class="item" id="p8" data-status="open" data-prio="high">
         <span class="what"><span class="num">P8</span><span class="tag">high</span>Poslati formu Google Play Indie Games Corner</span>
@@ -268,6 +268,10 @@
       <li class="item" data-status="open" data-prio="high">
         <span class="what"><span class="tag">high</span>Na telefonu provjeriti Čvorište (meni, nivoi, kraj nivoa, promjene stanica)</span>
         <span class="why">Novi mod (10.12.) je provjeren testovima i renderom kraja nivoa i pločica u testu, ali ne na uređaju: treba vidjeti okretanje portret/landscape, natpise „PROMENA!“, noć i sumrak, nagradne reklame (nastavak, dupli pokloni, preskok) i otključavanje lokomotiva.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Noćni nivoi Čvorišta: svjetlije trake lijevo i desno na širokim telefonima</span>
+        <span class="why"><code>NightPainter</code> zatamnjuje samo scenu 720 × 400, a na ekranu širem od 16:9 sa strane ostaje obična pozadina, pa se vidi oštra ivica (nađeno 25.12. renderom nivoa 9). Urađeno 25.12.: zatamnjenje ide i preko ivica scene.</span>
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Podsjetnik: novi OAuth client kad Play promijeni ključ za potpisivanje</span>
