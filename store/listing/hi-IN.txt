@@ -1,5 +1,5 @@
 TITLE
-Train Switcher: Rail Rush
+Train Switcher: ट्रेन वाला गेम
 SHORT
 सही पटरी चुनें, यात्रियों को पहुँचाएँ और ट्रेन को 400 किमी/घंटा तक दौड़ाएँ!
 LONG

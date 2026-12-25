@@ -1,5 +1,5 @@
 TITLE
-Train Switcher: Rail Rush
+Train Switcher: 電車ゲーム
 SHORT
 正しい線路を選んで乗客を運び、列車を時速400kmまで加速しよう！
 LONG

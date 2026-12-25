@@ -1,5 +1,5 @@
 TITLE
-Train Switcher: Rail Rush
+Train Switcher: Igra vozova
 SHORT
 Izaberi pravu prugu, preveži putnike i jurni vozom do 400 km/h!
 LONG
