@@ -1,5 +1,5 @@
 TITLE
-Train Switcher: Rail Rush
+Train Switcher: Tren Oyunu
 SHORT
 Doğru rayı seç, yolcuları taşı ve treninle 400 km/s hıza ulaş!
 LONG

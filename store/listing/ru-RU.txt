@@ -1,5 +1,5 @@
 TITLE
-Train Switcher: Rail Rush
+Train Switcher: Игра про поезд
 SHORT
 Выбери нужный путь, развези пассажиров и разгони поезд до 400 км/ч!
 LONG
