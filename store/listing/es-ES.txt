@@ -1,5 +1,5 @@
 TITLE
-Train Switcher: Rail Rush
+Train Switcher: Juego de Tren
 SHORT
 ¡Elige la vía correcta, lleva pasajeros y acelera tu tren hasta 400 km/h!
 LONG
