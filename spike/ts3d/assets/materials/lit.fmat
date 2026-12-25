@@ -1,0 +1,36 @@
+material {
+  name: "TsLit",
+  shading_model: unlit,
+  blending: additive,
+  culling: none,
+  parameters: [
+    { type: vec3, name: cam_right, default: [1, 0, 0] },
+    { type: vec3, name: cam_up, default: [0, 1, 0] },
+    { type: vec3, name: cam_fwd, default: [0, 0, -1] },
+    { type: vec2, name: bend, default: [0, 0.00135] },
+    { type: vec3, name: fog_color, default: [0.5, 0.6, 0.9] },
+    { type: vec2, name: fog_range, default: [48, 118] },
+    { type: vec4, name: tint, default: [1, 0.55, 0.05, 0.5] },
+    { type: float, name: time, default: 0 },
+  ],
+  varyings: [ { type: float, name: fog_k } ],
+}
+vertex {
+  void Vertex(inout VertexInputs vertex) {
+    vec3 rel = vertex.world_position - vertex.camera_position;
+    float depth = dot(rel, material_params.cam_fwd);
+    float bd = max(0.0, depth - 24.0);
+    vertex.world_position += (material_params.cam_right * material_params.bend.x - material_params.cam_up * material_params.bend.y) * bd * bd;
+    fog_k = smoothstep(material_params.fog_range.x, material_params.fog_range.y, depth);
+  }
+}
+fragment {
+  void Surface(inout MaterialInputs material) {
+    vec2 u = GetUV0();
+    float f = fract(u.y - material_params.time);
+    float ch = smoothstep(0.1, 0.06, abs(f - 0.35 - abs(u.x - 0.5) * 0.9)) * step(abs(u.x - 0.5), 0.27);
+    float eg = step(0.43, abs(u.x - 0.5));
+    material.base_color = vec4(mix(material_params.tint.rgb, vec3(1.0, 0.87, 0.4), max(ch, eg)), material_params.tint.a * (0.75 + 1.1 * ch + 0.8 * eg) * (1.0 - fog_k));
+    PrepareMaterial(material);
+  }
+}
