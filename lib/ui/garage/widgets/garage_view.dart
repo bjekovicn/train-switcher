@@ -1,15 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/garage/domain/locomotive.dart';
+import '/app/garage/domain/entities/locomotive.dart';
 import '/core/extensions/context_extensions.dart';
-import '/ui/garage/state/garage/garage_cubit.dart';
-import '/ui/garage/state/garage/garage_state.dart';
+import '/ui/garage/state/garage_cubit.dart';
+import '/ui/garage/state/garage_state.dart';
+import '/ui/garage/widgets/garage_cards.dart';
 import '/ui/garage/widgets/garage_info.dart';
 import '/ui/garage/widgets/garage_stage.dart';
-import '/ui/garage/widgets/garage_cards.dart';
-import '/ui/shared/widgets/menu_stage.dart';
-import '/ui/shared/widgets/round_icon_button.dart';
+import '/ui/shared/widgets/buttons/round_icon_button.dart';
+import '/ui/shared/widgets/layout/menu_stage.dart';
 
 /// The garage, in portrait: the locomotive on a big stage, what it is and how to unlock it, and every locomotive in a
 /// list of cards at the bottom.

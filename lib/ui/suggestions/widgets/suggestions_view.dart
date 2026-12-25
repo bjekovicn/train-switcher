@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '/core/extensions/context_extensions.dart';
 import '/core/l10n/failure_message.dart';
 import '/ui/shared/widgets/app_snack_bar.dart';
-import '/ui/shared/widgets/big_button.dart';
-import '/ui/shared/widgets/page_frame.dart';
-import '/ui/shared/widgets/panel_card.dart';
-import '/ui/suggestions/state/suggestion/suggestion_cubit.dart';
-import '/ui/suggestions/state/suggestion/suggestion_state.dart';
+import '/ui/shared/widgets/buttons/big_button.dart';
+import '/ui/shared/widgets/layout/page_frame.dart';
+import '/ui/shared/widgets/layout/panel_card.dart';
+import '/ui/suggestions/state/suggestion_cubit.dart';
+import '/ui/suggestions/state/suggestion_state.dart';
 
 /// A text field and a Send button. Once sent, the screen closes and home shows a thank-you notice.
 class SuggestionsView extends StatefulWidget {

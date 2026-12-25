@@ -1,9 +1,11 @@
-import '/app/common/domain/game_banner.dart';
-import '/app/common/domain/train_color.dart';
-import '/app/daily/domain/daily_mission.dart';
-import '/app/endless/domain/endless_config.dart';
-import '/app/ride/domain/ride_config.dart';
-import '/app/ride/domain/ride_event.dart';
+import '/app/daily/domain/entities/daily_mission.dart';
+import '/app/daily/domain/entities/mission_pick_entity.dart';
+import '/app/daily/domain/entities/mission_progress_entity.dart';
+import '/app/endless/domain/logic/endless_config.dart';
+import '/app/railway/domain/entities/game_banner.dart';
+import '/app/railway/domain/entities/train_color.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
+import '/app/ride/domain/logic/ride_config.dart';
 import '/core/gen/l10n/app_localizations.dart';
 
 extension GameTexts on AppLocalizations {
@@ -77,7 +79,7 @@ extension GameTexts on AppLocalizations {
     GiftKind.car => giftCar(cfg.carDuration.round()),
   };
 
-  String missionText(MissionPick p) => switch (p.mission) {
+  String missionText(MissionPickEntity p) => switch (p.mission) {
     DailyMission.passengers => missionPassengers(p.goal),
     DailyMission.shields => missionShields(p.goal),
     DailyMission.speed => missionSpeed(p.goal),
@@ -99,7 +101,7 @@ extension GameTexts on AppLocalizations {
   };
 
   /// How far a mission is: "x / goal" (with one decimal for km, the multiplier for the combo), or "Done".
-  String missionAmount(MissionProgress p) {
+  String missionAmount(MissionProgressEntity p) {
     if (p.done) {
       return missionDone;
     }

@@ -8,19 +8,18 @@ import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '/app/ads/data/ad_ids.dart';
-import '/app/ads/domain/ad_place.dart';
-import '/app/ads/domain/ad_policy.dart';
-import '/app/ads/domain/ad_policy_repository.dart';
-import '/app/ads/domain/ads_repository.dart';
-import '/app/analytics/domain/analytics_event.dart';
-import '/app/analytics/domain/analytics_repository.dart';
+import '/app/ads/data/sources/ad_policy_remote_config_service.dart';
+import '/app/ads/domain/entities/ad_place.dart';
+import '/app/ads/domain/entities/ad_policy_entity.dart';
+import '/app/ads/domain/events/ad_event.dart';
+import '/app/ads/domain/repositories/ads_repository.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
 
 /// AdMob on Android. Consent first (UMP), then the SDK; one rewarded and one full-screen ad are kept loaded.
 @LazySingleton(as: AdsRepository)
 class AdsRepositoryImpl implements AdsRepository {
-  AdsRepositoryImpl(this._prefs, this._analytics, this._policies);
+  AdsRepositoryImpl(this._prefs, this._policies);
 
   static const String _sinceKey = 'ads.gamesSinceInterstitial';
   static const String _lastKey = 'ads.lastInterstitialAt';
@@ -37,14 +36,16 @@ class AdsRepositoryImpl implements AdsRepository {
   static const int _maxRetries = 4;
 
   final SharedPreferences _prefs;
-  final AnalyticsRepository _analytics;
-  final AdPolicyRepository _policies;
+  final AdPolicyRemoteConfigService _policies;
 
-  AdPolicy get _policy => _policies.policy;
+  AdPolicyEntity get _policy => _policies.policy;
 
   /// Place of the rewarded ad on screen now (its revenue is logged with it).
   AdPlace? _place;
   final StreamController<void> _changes = StreamController<void>.broadcast();
+
+  // synchronous: an event is logged at the moment it happens, in the order it happened
+  final StreamController<AdEvent> _events = StreamController<AdEvent>.broadcast(sync: true);
   bool _enabled = false;
   bool _privacy = false;
   RewardedAd? _rewarded;
@@ -65,6 +66,9 @@ class AdsRepositoryImpl implements AdsRepository {
 
   @override
   Stream<void> get changes => _changes.stream;
+
+  @override
+  Stream<AdEvent> get events => _events.stream;
 
   @override
   bool get enabled => _enabled;
@@ -162,8 +166,8 @@ class AdsRepositoryImpl implements AdsRepository {
   }
 
   void _paid(String format, String place, double valueMicros, PrecisionType precision, String currency) {
-    _analytics.log(
-      AnalyticsEvent.adPaid(
+    _events.add(
+      AdPaid(
         format: format,
         place: place,
         valueMicros: valueMicros.round(),
@@ -176,7 +180,7 @@ class AdsRepositoryImpl implements AdsRepository {
   @override
   Future<bool> showRewarded(AdPlace place) async {
     final RewardedAd? ad = _rewarded;
-    _analytics.log(AnalyticsEvent.rewardTap(place: place.key, ready: ad != null));
+    _events.add(AdRewardTapped(place: place.key, ready: ad != null));
     if (ad == null) {
       _rewardedRetries = 0;
       _loadRewarded();
@@ -202,7 +206,7 @@ class AdsRepositoryImpl implements AdsRepository {
     _place = place;
     await ad.show(onUserEarnedReward: (_, _) => earned = true);
     final bool ok = await closed.future;
-    _analytics.log(AnalyticsEvent.rewardDone(place: place.key, earned: ok));
+    _events.add(AdRewardClosed(place: place.key, earned: ok));
     if (ok) {
       await _prefs.setInt(_rewardedKey, _now);
       await _prefs.setInt(_rewardCountKey, _rewardsToday + 1);
@@ -224,7 +228,7 @@ class AdsRepositoryImpl implements AdsRepository {
 
   bool _interstitialDue(int games) {
     final int now = _now;
-    final AdPolicy p = _policy;
+    final AdPolicyEntity p = _policy;
     return games > p.interFirstAfterRides &&
         (_prefs.getInt(_sinceKey) ?? 0) >= p.interEveryRides &&
         now - (_prefs.getInt(_lastKey) ?? 0) >= p.interMinGap.inMilliseconds &&
@@ -235,19 +239,19 @@ class AdsRepositoryImpl implements AdsRepository {
   Future<void> showInterstitialIfDue({required int games}) async {
     final InterstitialAd? ad = _interstitial;
     if (!_enabled) {
-      _analytics.log(AnalyticsEvent.interResult('off'));
+      _events.add(const AdInterstitialChecked('off'));
       return;
     }
     if (_sparedToday) {
-      _analytics.log(AnalyticsEvent.interResult('spared'));
+      _events.add(const AdInterstitialChecked('spared'));
       return;
     }
     if (!_interstitialDue(games)) {
-      _analytics.log(AnalyticsEvent.interResult('not_due'));
+      _events.add(const AdInterstitialChecked('not_due'));
       return;
     }
     if (ad == null) {
-      _analytics.log(AnalyticsEvent.interResult('not_ready'));
+      _events.add(const AdInterstitialChecked('not_ready'));
       _interstitialRetries = 0;
       _loadInterstitial();
       return;
@@ -270,7 +274,7 @@ class AdsRepositoryImpl implements AdsRepository {
     );
     await _prefs.setInt(_sinceKey, 0);
     await _prefs.setInt(_lastKey, _now);
-    _analytics.log(AnalyticsEvent.interResult('shown'));
+    _events.add(const AdInterstitialChecked('shown'));
     await ad.show();
     await closed.future;
     _loadInterstitial();
@@ -317,14 +321,8 @@ class AdsRepositoryImpl implements AdsRepository {
     required String currency,
     required String precision,
   }) {
-    _analytics.log(
-      AnalyticsEvent.adPaid(
-        format: 'banner',
-        place: place,
-        valueMicros: valueMicros,
-        currency: currency,
-        precision: precision,
-      ),
+    _events.add(
+      AdPaid(format: 'banner', place: place, valueMicros: valueMicros, currency: currency, precision: precision),
     );
   }
 

@@ -4,11 +4,14 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '/app/daily/domain/daily_mission.dart';
-import '/app/daily/domain/daily_repository.dart';
-import '/app/daily/domain/daily_reward.dart';
-import '/app/ride/domain/ride_event.dart';
-import '/app/ride/domain/ride_summary.dart';
+import '/app/daily/domain/entities/daily_mission.dart';
+import '/app/daily/domain/entities/mission_pick_entity.dart';
+import '/app/daily/domain/entities/mission_progress_entity.dart';
+import '/app/daily/domain/entities/missions_result_entity.dart';
+import '/app/daily/domain/logic/daily_reward.dart';
+import '/app/daily/domain/repositories/daily_repository.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
+import '/app/ride/domain/logic/ride_summary.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
 
@@ -157,18 +160,18 @@ class DailyRepositoryImpl implements DailyRepository {
       _prefs.setInt('$_stashPrefix${kind.name}', (_prefs.getInt('$_stashPrefix${kind.name}') ?? 0) + 1);
 
   // Today's picks: by the date, or the ones saved after a swap.
-  List<MissionPick> get _picksToday {
+  List<MissionPickEntity> get _picksToday {
     if (_prefs.getInt(_picksDay) == _today) {
-      final List<MissionPick> saved = [
+      final List<MissionPickEntity> saved = [
         for (final String s in _prefs.getStringList(_picks) ?? const [])
           if (DailyMission.values.where((m) => m.name == s.split(':').first).firstOrNull case final DailyMission m)
-            MissionPick(m, int.tryParse(s.split(':').last)?.clamp(0, 2) ?? 0),
+            MissionPickEntity(m, int.tryParse(s.split(':').last)?.clamp(0, 2) ?? 0),
       ];
       if (saved.length == 3) {
         return saved;
       }
     }
-    return DailyMission.of(_today);
+    return MissionPickEntity.ofDay(_today);
   }
 
   // today's progress; a new day starts with new missions and nothing done
@@ -176,28 +179,29 @@ class DailyRepositoryImpl implements DailyRepository {
       _prefs.getInt(_missionDay) == _today ? _prefs.getDouble('$_missionPrefix${m.name}') ?? 0 : 0;
 
   @override
-  List<MissionProgress> get missions => [
-    for (final MissionPick p in _picksToday) MissionProgress(p, _value(p.mission)),
+  List<MissionProgressEntity> get missions => [
+    for (final MissionPickEntity p in _picksToday) MissionProgressEntity(p, _value(p.mission)),
   ];
 
   @override
-  List<MissionProgress> preview(RideSummary game) => [
-    for (final MissionProgress p in missions)
-      p.done ? p : MissionProgress(p.pick, p.mission.after(p.value, game, live: true)),
+  List<MissionProgressEntity> preview(RideSummary game) => [
+    for (final MissionProgressEntity p in missions)
+      p.done ? p : MissionProgressEntity(p.pick, p.mission.after(p.value, game, live: true)),
   ];
 
   @override
-  Future<MissionsResult> recordGame(RideSummary game) async {
-    final List<MissionProgress> before = missions;
-    final List<MissionProgress> after = [
-      for (final MissionProgress p in before) p.done ? p : MissionProgress(p.pick, p.mission.after(p.value, game)),
+  Future<MissionsResultEntity> recordGame(RideSummary game) async {
+    final List<MissionProgressEntity> before = missions;
+    final List<MissionProgressEntity> after = [
+      for (final MissionProgressEntity p in before)
+        p.done ? p : MissionProgressEntity(p.pick, p.mission.after(p.value, game)),
     ];
-    final List<MissionProgress> done = [
+    final List<MissionProgressEntity> done = [
       for (int i = 0; i < after.length; i++)
         if (after[i].done && !before[i].done) after[i],
     ];
     await _prefs.setInt(_missionDay, _today);
-    for (final MissionProgress p in after) {
+    for (final MissionProgressEntity p in after) {
       await _prefs.setDouble('$_missionPrefix${p.mission.name}', p.value);
     }
     // missions of other days are cleared, so an old value never counts again
@@ -214,7 +218,7 @@ class DailyRepositoryImpl implements DailyRepository {
       await _addStash(bonus);
       await _prefs.setInt(_allDoneOn, _today);
     }
-    return MissionsResult(done: done, bonus: bonus);
+    return MissionsResultEntity(done: done, bonus: bonus);
   }
 
   @override
@@ -222,7 +226,7 @@ class DailyRepositoryImpl implements DailyRepository {
 
   @override
   Future<Either<Failure, Unit>> swapMission(int index) async {
-    final List<MissionProgress> now = missions;
+    final List<MissionProgressEntity> now = missions;
     if (!canSwap || index < 0 || index >= now.length || now[index].done) {
       return right(unit);
     }
@@ -231,12 +235,12 @@ class DailyRepositoryImpl implements DailyRepository {
         for (final DailyMission m in DailyMission.values)
           if (!now.any((p) => p.mission == m)) m,
       ];
-      final MissionPick old = now[index].pick;
-      final List<MissionPick> picks = [for (final MissionProgress p in now) p.pick]
-        ..[index] = MissionPick(free[_rnd.nextInt(free.length)], old.tier);
+      final MissionPickEntity old = now[index].pick;
+      final List<MissionPickEntity> picks = [for (final MissionProgressEntity p in now) p.pick]
+        ..[index] = MissionPickEntity(free[_rnd.nextInt(free.length)], old.tier);
       await Future.wait([
         _prefs.setInt(_picksDay, _today),
-        _prefs.setStringList(_picks, [for (final MissionPick p in picks) '${p.mission.name}:${p.tier}']),
+        _prefs.setStringList(_picks, [for (final MissionPickEntity p in picks) '${p.mission.name}:${p.tier}']),
         _prefs.remove('$_missionPrefix${old.mission.name}'),
       ]);
       return right(unit);

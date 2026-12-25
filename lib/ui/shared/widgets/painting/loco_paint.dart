@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import '/app/garage/domain/locomotive.dart';
+import '/app/garage/domain/entities/locomotive.dart';
 import '/core/theme/app_colors.dart';
 import '/core/theme/loco_colors.dart';
 import '/ui/shared/widgets/painting/paint_kit.dart';

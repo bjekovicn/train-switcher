@@ -66,11 +66,11 @@ Read `DECISIONS.html` before changing game rules, values or looks.
 | `endless` | none | pure Dart simulation, config in `endless_config.dart` |
 | `junction` | shared_preferences | levels on the endless simulation (`junction_levels.dart`), stars, gifts, daily level |
 | `ride` | none | pure Dart simulation, config in `ride_config.dart` |
-| `common` | none | shared domain types (colours, banners, curves) |
-| `scores` | shared_preferences | best score per mode |
+| `railway` | none | what both simulations are made of: train and station colours, points on a track, effects, banners, the difficulty curve. It uses no other feature; a type goes here only when both `endless` and `ride` need it |
+| `scores` | shared_preferences | best score per mode (`GameMode`) |
 | `settings` | shared_preferences | music on/off, sound effects on/off, language |
 | `leaderboard` | Game Center / Play Games (games_services), shared_preferences | ride points, top speed as score tag; unsent best kept until online |
-| `feedback` | Firebase (Firestore, anonymous auth) | player suggestions |
+| `suggestions` | Firebase (Firestore, anonymous auth) | player suggestions |
 
 Firebase Analytics and Crashlytics (Android only) start in `core/config/firebase_config.dart`.
 Diagnostics (`core/diagnostics/`): every uncaught error and every unexpected caught one (`FailureMapper` reports
@@ -84,12 +84,17 @@ are only breadcrumbs. Nothing there may call a platform channel per frame.
 | `achievements` | Play Games (games_services), shared_preferences | 17 achievements sent at the end of a game; IDs in `achievement_ids.dart` |
 | `daily` | shared_preferences | 7-day daily reward into the stash (used with buttons during a ride), streak, 3 daily missions (easy/medium/hard, 1–3 stars) |
 | `reminder` | flutter_local_notifications | a local notification at 6 PM only after 3, 7 and 14 days without opening the game, then none (Remote Config) |
-| `ads` | google_mobile_ads (AdMob + UMP), shared_preferences, Firebase Remote Config | rewarded, full-screen and banner ads from 1.1 (the banner widget is `core/ads/ad_banner.dart`); IDs from `config/env.json`; ad timing from Remote Config within fixed ranges (defaults `AppBehaviorConfig`) |
-| `analytics` | Firebase Analytics | own events for the ad model (rides, rewarded ads, revenue per impression); list in `DECISIONS.html` section 14 |
-| `sharing` | shared_preferences | share a record (share_plus), ask for a review at most once in 30 days (in_app_review) |
+| `ads` | google_mobile_ads (AdMob + UMP), shared_preferences, Firebase Remote Config | rewarded, full-screen and banner ads from 1.1 (the banner widget is `core/ads/ad_banner.dart`); IDs from `config/env.json`; ad timing from Remote Config within fixed ranges (`ad_policy_remote_config_service.dart`, defaults `AppBehaviorConfig`) |
+| `analytics` | Firebase Analytics | own events for the ad model (rides, rewarded ads, revenue per impression); list in `DECISIONS.html` section 14. `ads` and `reminder` only report what happened (synchronous streams); `LogAdEvents` and `LogAppOpens`, started in `main.dart`, log it |
+| `sharing` | none | share a record (share_plus) |
+| `review` | shared_preferences | ask for a review at most once in 30 days (in_app_review) |
 
 The simulations (`EndlessGame`, `RideGame` and their trains and junctions) are mutable engines
-that change every frame; they are not entities. Their config classes are immutable.
+that change every frame; they are not entities and are in `domain/logic/`. Their config classes are immutable.
+
+`ui/home` shows `scores`, `leaderboard`, `daily`, `garage`, `ads` and `achievements`; `ui/info` (how to play) has no
+feature. `ui/endless` is hidden: its route is commented out in `AppRoute` and `AppRouter`. A route's name (`/ride`) is
+the screen name in Analytics and Crashlytics, so it never changes.
 
 The game is offline. The only exceptions (Nick, 29.11.): the ride leaderboard on Game Center and Google
 Play Games (one list, points only, all time only: top 20 and the player's own place, Nick 3.12.) sending suggestions to Firestore, Firebase Analytics and Crashlytics (Nick, 3.12.),

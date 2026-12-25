@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '/app/endless/domain/track_map.dart';
-import '/app/junction/domain/junction_game.dart';
+import '/app/endless/domain/logic/track_map.dart';
+import '/app/junction/domain/logic/junction_game.dart';
 import '/core/theme/app_colors.dart';
 import '/ui/shared/widgets/painting/paint_kit.dart';
 

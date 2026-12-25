@@ -1,7 +1,7 @@
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/garage/domain/locomotive.dart';
+import '/app/garage/domain/entities/locomotive.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/widgets/painting/loco_view_paint.dart';
 

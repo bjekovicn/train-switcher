@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/junction/domain/junction_level.dart';
+import '/app/junction/domain/logic/junction_level.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/junction/widgets/stars_row.dart';
 import '/ui/shared/extensions/junction_texts.dart';

@@ -399,7 +399,7 @@
       </li>
       <li class="item" data-status="done" data-prio="mid">
         <span class="what"><span class="tag">done</span>Remote Config za vrijednosti reklama (A/B testovi)</span>
-        <span class="why">Nick je 7.12. odobrio Remote Config i A/B Testing. Sljedeći PR: <code>AdPolicyConfig</code> sa današnjim vrijednostima iz <code>AppBehaviorConfig</code> kao podrazumijevanim, aktivacija na sljedećem pokretanju, bez promjene ponašanja. Urađeno: <code>RemoteAdPolicyRepository</code>.</span>
+        <span class="why">Nick je 7.12. odobrio Remote Config i A/B Testing. Sljedeći PR: <code>AdPolicyConfig</code> sa današnjim vrijednostima iz <code>AppBehaviorConfig</code> kao podrazumijevanim, aktivacija na sljedećem pokretanju, bez promjene ponašanja. Urađeno: <code>RemoteAdPolicyRepository</code> (sada <code>AdPolicyRemoteConfigService</code>).</span>
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Prvi A/B test učestalosti reklama tek poslije 4 sedmice mjerenja u produkciji</span>
@@ -440,6 +440,14 @@
       <li class="item" data-status="open" data-prio="low">
         <span class="what"><span class="tag">low</span>Firebase Performance Monitoring nije dodat</span>
         <span class="why">Besplatan je, ali traži Gradle plugin koji usporava build, a za Flutter igru sa jednim ekranom daje malo više od <code>FrameWatch</code> (spori i zamrznuti frejmovi, zastoji). Odlučiti ako zatreba mjerenje pokretanja aplikacije ili mreže.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Poslije preuređenja koda (21.12.) provjeriti na telefonu otvaranje ekrana i događaje reklama</span>
+        <span class="why">Ekrani se otvaraju preko <code>AppRoute</code>, a događaje <code>reward_tap</code>, <code>reward_done</code>, <code>inter_result</code>, <code>ad_paid</code> i <code>app_open_source</code> sada bilježe <code>LogAdEvents</code> i <code>LogAppOpens</code>. Ponašanje treba da je isto; provjereno samo analizom i testovima, pa u DebugView vidjeti da događaji i dalje stižu, jednom po reklami.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Zaliha kao poseban feature, odvojeno od <code>daily</code></span>
+        <span class="why"><code>DailyRepository</code> drži nagradu, niz, zadatke i zalihu, a zalihu koriste i vožnja i Čvorište. Pravila traže jedan feature po sposobnosti, ali nagrada i zadaci upisuju u zalihu u istom koraku, pa razdvajanje traži pažljivu izmjenu upisa.</span>
       </li>
       <li class="item" data-status="open" data-prio="high">
         <span class="what"><span class="tag">high</span>Bljesak dijela ekrana odmah poslije tapa na desnoj strani</span>

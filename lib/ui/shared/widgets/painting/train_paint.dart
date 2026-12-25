@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import '/app/common/domain/vec.dart';
+import '/app/railway/domain/logic/vec.dart';
 import '/core/theme/app_colors.dart';
 import '/ui/shared/widgets/painting/paint_kit.dart';
 

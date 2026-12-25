@@ -1,11 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/garage/domain/locomotive.dart';
-import '/app/junction/domain/junction_level.dart';
-import '/app/junction/domain/junction_levels.dart';
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/junction/domain/logic/junction_level.dart';
+import '/app/junction/domain/logic/junction_levels.dart';
 import '/core/ads/ad_banner.dart';
-import '/core/config/app_routes.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/junction/state/junction_menu/junction_menu_cubit.dart';
 import '/ui/junction/state/junction_menu/junction_menu_state.dart';
@@ -13,10 +12,12 @@ import '/ui/junction/widgets/menu/chapter_rewards.dart';
 import '/ui/junction/widgets/menu/chapter_tabs.dart';
 import '/ui/junction/widgets/menu/daily_level_card.dart';
 import '/ui/junction/widgets/menu/level_tile.dart';
-import '/ui/shared/widgets/big_button.dart';
-import '/ui/shared/widgets/menu_stage.dart';
-import '/ui/shared/widgets/round_icon_button.dart';
-import '/ui/shared/widgets/stash_row.dart';
+import '/ui/shared/navigation/app_navigation.dart';
+import '/ui/shared/navigation/app_route.dart';
+import '/ui/shared/widgets/buttons/big_button.dart';
+import '/ui/shared/widgets/buttons/round_icon_button.dart';
+import '/ui/shared/widgets/gifts/stash_row.dart';
+import '/ui/shared/widgets/layout/menu_stage.dart';
 
 /// The Junction menu: today's daily level, the stash the levels fill, the chapters with their levels and rewards, and
 /// the next level to play.
@@ -25,7 +26,7 @@ class JunctionMenuView extends StatelessWidget {
 
   Future<void> _play(BuildContext context, JunctionLevel level) async {
     final JunctionMenuCubit cubit = context.read<JunctionMenuCubit>();
-    await Navigator.of(context).pushNamed(AppRoutes.junctionPlay, arguments: level);
+    await context.nav.go(JunctionRoute(level));
     cubit.refresh();
   }
 

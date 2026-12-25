@@ -8,13 +8,13 @@ import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '/app/achievements/data/achievement_ids.dart';
-import '/app/achievements/domain/achievements_repository.dart';
-import '/app/achievements/domain/ride_achievement.dart';
-import '/app/ride/domain/ride_summary.dart';
-import '/app/stats/domain/player_stats.dart';
+import '/app/achievements/domain/entities/ride_achievement.dart';
+import '/app/achievements/domain/repositories/achievements_repository.dart';
+import '/app/ride/domain/logic/ride_summary.dart';
+import '/app/stats/domain/entities/player_stats_entity.dart';
+import '/core/diagnostics/diagnostics.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
-import '/core/diagnostics/diagnostics.dart';
 
 @LazySingleton(as: AchievementsRepository)
 class AchievementsRepositoryImpl implements AchievementsRepository {
@@ -31,7 +31,7 @@ class AchievementsRepositoryImpl implements AchievementsRepository {
   bool get isConfigured => _android && AchievementIds.android.values.any((id) => id.isNotEmpty);
 
   @override
-  Future<List<RideAchievement>> report(RideSummary game, PlayerStats totals) async {
+  Future<List<RideAchievement>> report(RideSummary game, PlayerStatsEntity totals) async {
     final List<RideAchievement> unlocked = [];
     for (final RideAchievement a in RideAchievement.values) {
       final int before = _prefs.getInt('$_prefix${a.name}') ?? 0;

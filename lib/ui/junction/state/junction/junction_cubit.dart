@@ -3,23 +3,25 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '/app/ads/domain/ad_place.dart';
-import '/app/ads/domain/ads_repository.dart';
-import '/app/analytics/domain/analytics_event.dart';
-import '/app/analytics/domain/analytics_repository.dart';
-import '/app/audio/domain/game_sound.dart';
-import '/app/audio/domain/sound_repository.dart';
-import '/app/daily/domain/daily_repository.dart';
-import '/app/endless/domain/endless_config.dart';
-import '/app/endless/domain/endless_event.dart';
-import '/app/endless/domain/endless_game.dart';
-import '/app/garage/domain/garage_repository.dart';
-import '/app/garage/domain/locomotive.dart';
-import '/app/junction/domain/junction_game.dart';
-import '/app/junction/domain/junction_level.dart';
-import '/app/junction/domain/junction_levels.dart';
-import '/app/junction/domain/junction_repository.dart';
-import '/app/stats/domain/stats_repository.dart';
+import '/app/ads/domain/entities/ad_place.dart';
+import '/app/ads/domain/repositories/ads_repository.dart';
+import '/app/analytics/domain/events/analytics_event.dart';
+import '/app/analytics/domain/repositories/analytics_repository.dart';
+import '/app/audio/domain/entities/audio_sound.dart';
+import '/app/audio/domain/repositories/audio_repository.dart';
+import '/app/daily/domain/repositories/daily_repository.dart';
+import '/app/endless/domain/events/endless_event.dart';
+import '/app/endless/domain/logic/endless_config.dart';
+import '/app/endless/domain/logic/endless_game.dart';
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/garage/domain/logic/garage_progress.dart';
+import '/app/garage/domain/repositories/garage_repository.dart';
+import '/app/junction/domain/entities/junction_record_entity.dart';
+import '/app/junction/domain/logic/junction_game.dart';
+import '/app/junction/domain/logic/junction_level.dart';
+import '/app/junction/domain/logic/junction_levels.dart';
+import '/app/junction/domain/repositories/junction_repository.dart';
+import '/app/stats/domain/repositories/stats_repository.dart';
 import '/ui/junction/state/junction/junction_state.dart';
 
 /// One Junction level: the screen calls [tick] every frame and [tapAt] on a tap. At the end the level is saved, its
@@ -42,7 +44,7 @@ class JunctionCubit extends Cubit<JunctionState> {
     _start();
   }
 
-  final SoundRepository _sounds;
+  final AudioRepository _sounds;
   final JunctionRepository _junction;
   final DailyRepository _daily;
   final GarageRepository _garage;
@@ -118,25 +120,25 @@ class JunctionCubit extends Cubit<JunctionState> {
       switch (e) {
         case SwitchFlipped():
           if (!exclusive) {
-            _sounds.play(GameSound.lever);
+            _sounds.play(AudioSound.lever);
           }
         case TrainLeft():
           if (!exclusive) {
-            _sounds.play(GameSound.whistle);
+            _sounds.play(AudioSound.whistle);
           }
         case ExpressAnnounced():
-          _sounds.play(GameSound.express);
+          _sounds.play(AudioSound.express);
         case TrainDelivered():
           if (!exclusive) {
-            _sounds.play(GameSound.ding1);
+            _sounds.play(AudioSound.ding1);
           }
         case EndlessLifeLost(:final LifeReason reason):
           if (!exclusive) {
-            _sounds.play(reason == LifeReason.crash ? GameSound.crash : GameSound.wrong);
+            _sounds.play(reason == LifeReason.crash ? AudioSound.crash : AudioSound.wrong);
           }
         case EndlessBanner():
           if (!exclusive) {
-            _sounds.play(GameSound.banner);
+            _sounds.play(AudioSound.banner);
           }
         case EndlessGameOver():
           _overAt = wallClock;
@@ -145,11 +147,11 @@ class JunctionCubit extends Cubit<JunctionState> {
     sim.events.clear();
     if (game.won && _wonAt < 0) {
       _wonAt = wallClock;
-      _sounds.play(GameSound.banner);
+      _sounds.play(AudioSound.banner);
     }
     final bool announced = game.announcements > state.swapId;
     if (announced) {
-      _sounds.play(GameSound.banner);
+      _sounds.play(AudioSound.banner);
     }
     final JunctionState next = state.copyWith(
       counted: game.counted.clamp(0, state.level.goal),
@@ -223,7 +225,7 @@ class JunctionCubit extends Cubit<JunctionState> {
   Future<void> _finish({required bool won}) async {
     final JunctionLevel level = state.level;
     final int stars = won ? game.stars : 0;
-    final JunctionRecord rec = await _junction.record(level, won: won, stars: stars);
+    final JunctionRecordEntity rec = await _junction.record(level, won: won, stars: stars);
     await _daily.addToStash([...rec.gifts, ...rec.bonus]);
     await _ads.gameEnded();
     final List<Locomotive> fresh = rec.chapterDone == null

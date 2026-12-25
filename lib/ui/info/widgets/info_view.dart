@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
-import '/ui/shared/widgets/gift_list.dart';
-import '/ui/shared/widgets/page_frame.dart';
-import '/ui/shared/widgets/panel_card.dart';
+import '/ui/shared/widgets/gifts/gift_list.dart';
+import '/ui/shared/widgets/layout/page_frame.dart';
+import '/ui/shared/widgets/layout/panel_card.dart';
 
 /// How to play: the goal, the controls, the gifts and the options.
 class InfoView extends StatelessWidget {
