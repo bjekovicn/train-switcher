@@ -17,6 +17,9 @@ class NightPainter extends CustomPainter {
   final double Function() amount;
   final AppColors colors;
 
+  /// The dark also covers the screen past the stage edges (see GameStage), on phones wider or taller than the stage.
+  static const double _overscan = 200;
+
   void _hole(Canvas canvas, double x, double y, double r) {
     canvas.drawCircle(
       Offset(x, y),
@@ -36,9 +39,10 @@ class NightPainter extends CustomPainter {
     if (a <= 0) {
       return;
     }
-    canvas.saveLayer(Offset.zero & size, Paint()..color = colors.darkness.withValues(alpha: a));
-    canvas.saveLayer(Offset.zero & size, Paint());
-    canvas.drawRect(Offset.zero & size, Paint()..color = colors.darkness.withValues(alpha: 0.93));
+    final Rect all = (Offset.zero & size).inflate(_overscan);
+    canvas.saveLayer(all, Paint()..color = colors.darkness.withValues(alpha: a));
+    canvas.saveLayer(all, Paint());
+    canvas.drawRect(all, Paint()..color = colors.darkness.withValues(alpha: 0.93));
     for (final TrackNode n in game.map.nodes.values) {
       switch (n.type) {
         case NodeType.station:
