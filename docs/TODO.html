@@ -71,15 +71,9 @@
         <span class="what"><span class="num">P1</span><span class="tag">high</span>Igra na telefonu: proći sve stavke „Na telefonu provjeriti“ iz ovog fajla</span>
         <span class="why">Čvorište, zaliha, portret meniji, baneri, dodatni vagon, kartice i statistika provjereni su samo testovima i renderom. Stavke su u sekcijama <a href="#izdanje">Prije javnog izdanja</a>, <a href="#igra">Igra i balans</a>, <a href="#izgled">Izgled</a> i <a href="#repo">Projekat</a>. Ono što pukne na telefonu mora biti popravljeno prije P16.</span>
       </li>
-      <li class="item" id="p2" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P2</span><span class="tag">high</span>Zatvoreno testiranje: najmanje 12 testera, 14 dana zaredom</span>
-        <span class="why">Uslov Googlea za nove lične naloge prije produkcije; bez toga dugme „Apply for production“ (P16) ostaje sivo. Provjera:</span>
-        <ol class="steps">
-          <li><a href="https://play.google.com/console">play.google.com/console</a> → izaberi <b>Train Switcher: Rail Rush</b>.</li>
-          <li>Lijevi meni (tri crtice gore lijevo na telefonu) → <b>Test and release</b> → <b>Testing</b> → <b>Closed testing</b> → otvori track.</li>
-          <li>Kartica <b>Testers</b>: broj ljudi koji su prihvatili poziv (opted-in) mora biti 12 ili više.</li>
-          <li><b>Dashboard</b>: kartica za produkciju pokazuje koliko je dana prošlo. Zapiši ovdje datum kad je brojanje krenulo.</li>
-        </ol>
+      <li class="item" id="p2" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P2</span><span class="tag">done</span>Zatvoreno testiranje: najmanje 12 testera, 14 dana zaredom</span>
+        <span class="why">Uslov Googlea za nove lične naloge prije produkcije. Ispunjeno: Google je 25.12. odobrio pristup produkciji.</span>
       </li>
       <li class="item" id="p3" data-status="open" data-prio="high">
         <span class="what"><span class="num">P3</span><span class="tag">high</span>Prekopirati ispravljene opise (13 jezika) u Play Console</span>
@@ -119,10 +113,10 @@
       </li>
       <li class="item" id="p8" data-status="open" data-prio="high">
         <span class="what"><span class="num">P8</span><span class="tag">high</span>Poslati formu Google Play Indie Games Corner</span>
-        <span class="why">Google sam ističe male igre 1 do 2 mjeseca poslije objave; formu treba poslati prije objave. Claude može napisati tekst na engleskom.</span>
+        <span class="why">Forma traži prosječnu ocjenu 3,8 ili više, a ocjena postoji tek kad je igra na produkciji (testeri ne mogu ostaviti javnu). Zato ide poslije prvih ocjena, ne prije objave; Google ističe igre 1 do 2 mjeseca poslije izlaska.</span>
         <ol class="steps">
           <li>Otvori <a href="https://support.google.com/googleplay/contact/indie_corners?hl=en">formu</a> → <b>Indie Games Corner</b>.</li>
-          <li>Business model <b>F2P</b>, Development stage <b>Soft launched</b>, planirani datum objave, Optimized for <b>Phone</b>.</li>
+          <li>Business model <b>Free to Play, Ads-Supported</b>, Development stage <b>Released</b>, datum objave, Optimized for <b>Phone</b>.</li>
           <li>U „upcoming updates“: Čvorište (nivoi) i nove lokomotive. <b>Submit</b>.</li>
         </ol>
       </li>
@@ -165,36 +159,60 @@
         <span class="why">8.12. su napravljene 9 dimenzija i 4 metrike, ali spisak nije upoređen sa kodom. Na istom ekranu kao P11 moraju postojati dimenzije <code>place</code>, <code>result</code>, <code>end</code>, <code>format</code>, <code>loco</code>, <code>tier</code>, <code>mission</code> i metrike <code>value_micros</code>, <code>score</code>, <code>ride_n</code>, <code>duration_s</code>; poslati screenshot spiska Claudeu. Pa provjera uživo: <b>Admin</b> → <b>DebugView</b> uz <code>adb shell setprop debug.firebase.analytics.app com.nb.trainswitcher</code>, odigrati vožnju i nivo Čvorišta, treba da se vide <code>ride_start</code>, <code>ride_end</code>, <code>junction_end</code>, <code>inter_result</code>, <code>ad_paid</code>.</span>
       </li>
       <li class="item" id="p14" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P14</span><span class="tag">high</span>Uključiti Managed publishing</span>
-        <span class="why">Tako ništa odobreno ne izlazi samo, nego Nick klikne Publish kad je sve spremno (P19). Igra → <b>Publishing overview</b> → <b>Managed publishing</b> → uključi → <b>Save</b>.</span>
+        <span class="what"><span class="num">P14</span><span class="tag">high</span>Managed publishing prije produkcije (ako ga Play ponudi)</span>
+        <span class="why">Google ga ne dozvoljava kad se aplikacija objavljuje prvi put (<a href="https://support.google.com/googleplay/android-developer/answer/9859654?hl=en">pravilo</a>), pa bez njega izdanje izlazi samo čim ga Google odobri: sve ostalo mora biti spremno prije slanja. Kad open testing bude objavljen, provjeriti da li se može uključiti: <b>Publishing overview</b> → <b>Managed publishing</b> → uključi → <b>Save</b>.</span>
       </li>
-      <li class="item" id="p15" data-status="open" data-prio="mid">
-        <span class="what"><span class="num">P15</span><span class="tag">mid</span>Napomene o izdanju za prvo izdanje (Claude)</span>
-        <span class="why"><code>whatsnew/whatsnew-en-US</code> i <code>whatsnew-sr</code> sada kažu samo „Bug fixes and performance improvements“. Za prvo javno izdanje kratak opis igre na 13 jezika.</span>
+      <li class="item" id="p15" data-status="done" data-prio="mid">
+        <span class="what"><span class="num">P15</span><span class="tag">done</span>Napomene o izdanju za prvo izdanje (Claude)</span>
+        <span class="why">Tekst na 13 jezika, spreman za lijepljenje u polje Release notes: project files <code>play-store/release-notes/prvo-izdanje.txt</code> (25.12.). <code>whatsnew/</code> ostaje za kasnije ispravke.</span>
+      </li>
+    </ul>
+
+    <h3>Prvo open testing (Nick, 25.12.)</h3>
+    <p class="intro">Za open testing trebaju samo P3, P4, P18 (staza Open testing) i P27. Ostalo čeka produkciju.</p>
+    <ul class="items">
+      <li class="item" id="p27" data-status="open" data-prio="high">
+        <span class="what"><span class="num">P27</span><span class="tag">high</span>Pustiti 1.0.0 (54) na open testing</span>
+        <span class="why">Isti kod kao <code>develop</code>, pa ne treba novi build. Ima Googleove test reklame (P28), što je za test u redu.</span>
+        <ol class="steps">
+          <li><b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Testers</b> → kartica <b>Release tracks</b> → <b>Add tracks</b> → Open testing → <b>Add tracks</b>. Bez toga rang lista ne radi testerima.</li>
+          <li><b>Test and release</b> → <b>Testing</b> → <b>Open testing</b> → <b>Countries / regions</b> (P18), pa <b>Testers</b> → mejl za povratne informacije → <b>Save changes</b>.</li>
+          <li><b>Create new release</b> → <b>Add from library</b> → 54 (1.0.0) → napomene iz P15 → <b>Next</b> → potvrdi.</li>
+          <li><b>Publishing overview</b> → pošalji na pregled. Link za testere je na kartici <b>Testers</b>.</li>
+        </ol>
+      </li>
+      <li class="item" id="p28" data-status="open" data-prio="high">
+        <span class="what"><span class="num">P28</span><span class="tag">high</span>Popraviti secret <code>ADMOB_ENV_JSON</code>: nijedan pregledani build nema prave reklame</span>
+        <span class="why">Provjereno 25.12. u fajlovima buildova 24, 30, 36, 48, 49 i 54: svi imaju samo Googleove test ID-jeve, a u zapisu builda 54 secret je prazan. Bez toga produkcija nema zaradu.</span>
+        <ol class="steps">
+          <li>GitHub → <code>train-switcher</code> → <b>Settings</b> → <b>Secrets and variables</b> → <b>Actions</b> → kartica <b>Secrets</b>, dio <b>Repository secrets</b> (ne Variables, ne Environment).</li>
+          <li><b>New repository secret</b>, ime tačno <code>ADMOB_ENV_JSON</code>, vrijednost kao <code>config/env.example.json</code> sa pravim ID-jevima iz AdMoba.</li>
+          <li>Claude poslije sljedećeg builda provjeri ID-jeve u samom fajlu.</li>
+        </ol>
+      </li>
+      <li class="item" id="p29" data-status="open" data-prio="high">
+        <span class="what"><span class="num">P29</span><span class="tag">high</span>Osvježiti guidelines da bi novi build uopšte prošao</span>
+        <span class="why">Release workflow pada dok <code>guidelines</code> nije na posljednjoj verziji; na <code>develop</code> kasni. PR #70 to rješava, ali mijenja 234 fajla, a i sama grana već kasni: dopuniti ga, probati na telefonu, pa merdžovati prije builda za produkciju.</span>
       </li>
     </ul>
 
     <h3>B. Zahtjev za produkciju i dan objave</h3>
     <ul class="items">
-      <li class="item" id="p16" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P16</span><span class="tag">high</span>Poslati zahtjev za produkciju (14. dan testa)</span>
-        <span class="why">Uslovi: P1, P2. Google odgovara obično za do 7 dana, mejlom.</span>
-        <ol class="steps">
-          <li>Igra → <b>Dashboard</b> → kartica <b>Apply for production</b> (siva dok ne prođe 14 dana).</li>
-          <li>Odgovori na pitanja o testiranju iskreno (broj testera, šta su prijavili, šta je popravljeno). Claude može napisati odgovore. <b>Submit</b>.</li>
-        </ol>
+      <li class="item" id="p16" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P16</span><span class="tag">done</span>Poslati zahtjev za produkciju (14. dan testa)</span>
+        <span class="why">Poslato 24.12., Google odobrio 25.12.2026.</span>
       </li>
       <li class="item" id="p17" data-status="open" data-prio="high">
         <span class="what"><span class="num">P17</span><span class="tag">high</span><code>develop</code> → <code>main</code> i izdanje na produkciju</span>
-        <span class="why">Kad Google odobri P16. Claude otvara PR <code>develop</code> → <code>main</code> (Nick merdžuje), pa na Nickovu riječ pokreće <code>tool/release.sh production</code> (prvo izdanje mora svima odjednom, Google ne dozvoljava postepeno; svako sljedeće <code>production inProgress 0.2</code>). Ili ručno: <b>Test and release</b> → <b>Production</b> → <b>Create new release</b> → <b>Add from library</b> → posljednji bundle iz zatvorenog testa → <b>Next</b> → <b>Save</b>.</span>
+        <span class="why">Tek poslije P27, P28 i P29. Na produkciju ide build sa pravim reklamama, provjeren na open testingu, nikako 1.0.0 (54). <b>Test and release</b> → <b>Production</b> → <b>Create new release</b> → <b>Add from library</b> → taj build → <b>Next</b> → <b>Start rollout to production</b>. Prvo izdanje ide svima odjednom (Google ne dozvoljava postepeno), svako sljedeće <code>production inProgress 0.2</code>. PR <code>develop</code> → <code>main</code> pravi Claude, Nick merdžuje.</span>
       </li>
       <li class="item" id="p18" data-status="open" data-prio="high">
         <span class="what"><span class="num">P18</span><span class="tag">high</span>Sve zemlje</span>
-        <span class="why">Odluka 11.12.: ništa ne isključujemo. <b>Test and release</b> → <b>Production</b> → <b>Countries / regions</b> → <b>Add countries / regions</b> → kvačica za sve → <b>Add</b> → potvrdi.</span>
+        <span class="why">Odluka 11.12.: ništa ne isključujemo. Podešava se posebno za svaku stazu: <b>Test and release</b> → <b>Testing</b> → <b>Open testing</b> → <b>Countries / regions</b> sada, i <b>Test and release</b> → <b>Production</b> → <b>Countries / regions</b> prije produkcije. Na obje: <b>Add countries / regions</b> → kvačica za sve → <b>Add</b> → sačuvaj.</span>
       </li>
       <li class="item" id="p19" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P19</span><span class="tag">high</span>Objaviti Play Games konfiguraciju (rang lista i dostignuća), istog dana</span>
-        <span class="why">Dok je Draft, rang lista i dostignuća rade samo za naloge sa liste „Play Games Services testers“. <b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Publishing</b> → <b>Review and publish</b>. Pa <b>Publishing overview</b> → <b>Send changes for review</b>; kad Google odobri, <b>Publish changes</b> (najbolje utorak ili srijeda ujutro).</span>
+        <span class="what"><span class="num">P19</span><span class="tag">high</span>Objaviti Play Games konfiguraciju (rang lista i dostignuća) prije produkcije</span>
+        <span class="why">Za open testing je dovoljno dodati stazu (P27, korak 1). Za produkciju mora biti objavljena najmanje 2 sata prije nego što igra izađe (<a href="https://developer.android.com/games/pgs/console/publish">Google</a>), znači prije slanja P17: <b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Publishing</b>, pa prati uputstvo na ekranu.</span>
       </li>
       <li class="item" id="p20" data-status="open" data-prio="mid">
         <span class="what"><span class="num">P20</span><span class="tag">mid</span>Zamoliti testere da ocijene igru na dan objave</span>
@@ -206,10 +224,10 @@
     <ul class="items">
       <li class="item" id="p21" data-status="open" data-prio="high">
         <span class="what"><span class="num">P21</span><span class="tag">high</span>AdMob: povezati aplikaciju sa Google Playem (Link to store)</span>
-        <span class="why">Tek tada AdMob pregleda aplikaciju (2 do 3 dana), pušta pune reklame i <code>app-ads.txt</code> postaje zelen. Ide čim je igra javna.</span>
+        <span class="why">Tek tada AdMob pregleda aplikaciju (2 do 3 dana), pušta pune reklame i <code>app-ads.txt</code> postaje zelen. Google traži da je igra javna, pa open testing vjerovatno nije dovoljan. AdMob je nađe tek 24 do 48 sati poslije objave, nekad i sedmicu.</span>
         <ol class="steps">
           <li><a href="https://admob.google.com">admob.google.com</a> (nalog b3rg3r.apps) → <b>Apps</b> → <b>Rail Rush</b> → <b>App settings</b>.</li>
-          <li><b>App store details</b> → <b>Add</b> (Link) → pretraži <code>com.nb.trainswitcher</code> → izaberi → <b>Save</b>.</li>
+          <li><b>App stores</b> → <b>Add store</b> → pretraži <code>com.nb.trainswitcher</code> → <b>Add</b> → <b>Continue</b> → <b>Add app</b>.</li>
         </ol>
       </li>
       <li class="item" id="p22" data-status="open" data-prio="high">
@@ -330,9 +348,9 @@
         <span class="what"><span class="tag">done</span>Provjeriti lokalne nekomitovane izmjene koje nisu iz razvoja igre</span>
         <span class="why"><code>.metadata</code>, <code>pubspec.lock</code> i <code>web/</code> više se ne pojavljuju u <code>git status</code>.</span>
       </li>
-      <li class="item" data-status="open" data-prio="high">
-        <span class="what"><span class="tag">high</span>Aplikacija je u Play Consoleu još u statusu „draft“: izdanja idu samo kao draft</span>
-        <span class="why">Objava na closed testing sa statusom „completed“ pada sa „Only releases with status draft may be created on draft app“. Dok se ne objavi prvo izdanje i ne završe obavezna podešavanja aplikacije, koristiti <code>tool/release.sh closed-testing draft</code> i poslije ručno poslati izdanje na pregled u Play Consoleu.</span>
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">done</span>Aplikacija je u Play Consoleu još u statusu „draft“: izdanja idu samo kao draft</span>
+        <span class="why">Objava na closed testing sa statusom „completed“ pada sa „Only releases with status draft may be created on draft app“. Dok se ne objavi prvo izdanje i ne završe obavezna podešavanja aplikacije, koristiti <code>tool/release.sh closed-testing draft</code> i poslije ručno poslati izdanje na pregled u Play Consoleu. Više ne važi: 12. i 17.12. izdanja sa statusom „completed“ su prošla na closed testing.</span>
       </li>
       <li class="item" data-status="done" data-prio="high">
         <span class="what"><span class="tag">done</span>Politika privatnosti pominje nedeljnu rang listu, a igra ima samo listu za sva vremena</span>
@@ -391,9 +409,9 @@
         <span class="what"><span class="tag">high</span>Uključiti Remote Config u Firebase konzoli i objaviti parametre reklama</span>
         <span class="why">Igra radi i bez toga (podrazumijevane vrijednosti u kodu), ali A/B Testing traži Remote Config u projektu. Firebase → Run → Remote Config → „Create configuration“, dodati 9 parametara tipa Number sa istim vrijednostima kao u kodu: <code>inter_first_after_rides</code> 5, <code>inter_every_rides</code> 3, <code>inter_min_gap_s</code> 180, <code>inter_after_reward_s</code> 60, <code>shield_ads_per_day</code> 3, <code>continue_offer_s</code> 5, <code>end_gift_ads_per_day</code> 2, <code>inter_skip_after_rewards</code> 0, <code>banners_on</code> 1, pa „Publish changes“. Vrijednost van opsega iz <code>DECISIONS.html</code> (sekcija 14) igra sama pomjeri na granicu. Nove vrijednosti stižu najranije 12 h poslije i važe od sljedećeg pokretanja.</span>
       </li>
-      <li class="item" data-status="done" data-prio="high">
+      <li class="item" data-status="open" data-prio="high">
         <span class="what"><span class="tag">high</span>Dodati ID-jeve AdMob jedinica (i baner) u secret <code>ADMOB_ENV_JSON</code></span>
-        <span class="why">Bez nje izdanje prikazuje Googleove testne banere (i u produkciji, a to AdMob ne dozvoljava). AdMob → Apps → Rail Rush → Ad units → Add ad unit → Banner, ime „banner_menu“; pa u GitHub secret <code>ADMOB_ENV_JSON</code> dodati <code>"ADMOB_BANNER_ID": "ca-app-pub-…/…"</code> (isto kao u <code>config/env.example.json</code>). Urađeno 8.12. (Nick): secret ima sva 4 ID-ja (app, rewarded, interstitial, banner).</span>
+        <span class="why">Bez nje izdanje prikazuje Googleove testne banere (i u produkciji, a to AdMob ne dozvoljava). AdMob → Apps → Rail Rush → Ad units → Add ad unit → Banner, ime „banner_menu“; pa u GitHub secret <code>ADMOB_ENV_JSON</code> dodati <code>"ADMOB_BANNER_ID": "ca-app-pub-…/…"</code> (isto kao u <code>config/env.example.json</code>). Vođeno kao urađeno 8.12., ali buildovi ga ne vide, vidi <a href="#p28">P28</a>.</span>
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Na telefonu provjeriti banere i „Poklon u zalihu“</span>
