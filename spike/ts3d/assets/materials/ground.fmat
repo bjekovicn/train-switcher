@@ -17,10 +17,11 @@ material {
     { type: vec3, name: g1a }, { type: vec3, name: g2a }, { type: vec3, name: g3a },
     { type: vec3, name: g1b }, { type: vec3, name: g2b }, { type: vec3, name: g3b },
     { type: vec4, name: amp_kind, default: [1, 1, 0, 0] },
-    { type: vec3, name: rivers, default: [1000000, 1000000, 1000000] },
-    { type: vec2, name: gate_time, default: [1000000, 0] },
+    { type: vec3, name: rivers, default: [20000, 20000, 20000] },
+    { type: vec3, name: cam_pos },
+    { type: vec2, name: gate_time, default: [20000, 0] },
   ],
-  varyings: [ { type: vec4, name: land }, { type: vec3, name: flat_pos }, { type: float, name: fog_k } ],
+  varyings: [ { type: vec4, name: land }, { type: vec3, name: slope_n }, { type: float, name: fog_k } ],
 }
 vertex {
   void Vertex(inout VertexInputs vertex) {
@@ -30,9 +31,13 @@ vertex {
     float h = (3.0 + 2.2 * sin(p.x * 0.13 + p.z * 0.07) + 1.8 * sin(p.z * 0.11 - p.x * 0.05) + 1.2 * sin(p.x * 0.31)) * smoothstep(16.0, 46.0, abs(p.x));
     vec3 rv = smoothstep(vec3(3.2), vec3(11.0), abs(vec3(d) - material_params.rivers));
     h *= mix(material_params.amp_kind.x, material_params.amp_kind.y, gk) * min(rv.x, min(rv.y, rv.z));
-    land = vec4(p.x, h, d, d - material_params.gate_time.x);
+    // the slope is worked out here and not from screen derivatives: those are not there on every Android GPU
+    float wall = smoothstep(16.0, 46.0, abs(p.x)) * mix(material_params.amp_kind.x, material_params.amp_kind.y, gk) * min(rv.x, min(rv.y, rv.z));
+    float hx = (0.286 * cos(p.x * 0.13 + p.z * 0.07) - 0.09 * cos(p.z * 0.11 - p.x * 0.05) + 0.372 * cos(p.x * 0.31)) * wall;
+    float hz = (0.154 * cos(p.x * 0.13 + p.z * 0.07) + 0.198 * cos(p.z * 0.11 - p.x * 0.05)) * wall;
+    slope_n = h < -1.1 ? vec3(0.0, 1.0, 0.0) : normalize(vec3(-hx, 1.0, -hz));
+    land = vec4(p.x, h, d, clamp(d - material_params.gate_time.x, -100.0, 100.0));
     vertex.world_position.y += max(h, -1.1);
-    flat_pos = vertex.world_position;
     vec3 rel = vertex.world_position - vertex.camera_position;
     float depth = dot(rel, material_params.cam_fwd);
     float bd = max(0.0, depth - 24.0);
@@ -41,17 +46,23 @@ vertex {
   }
 }
 fragment {
+  precision highp float;
   void Surface(inout MaterialInputs material) {
     float b = step(0.0, land.w);
     vec3 a1 = mix(material_params.g1a, material_params.g1b, b), a2 = mix(material_params.g2a, material_params.g2b, b), a3 = mix(material_params.g3a, material_params.g3b, b);
     float am = mix(material_params.amp_kind.x, material_params.amp_kind.y, b), kd = mix(material_params.amp_kind.z, material_params.amp_kind.w, b);
-    float x = land.x, z = land.z, t = material_params.gate_time.y;
+    float t = material_params.gate_time.y;
+    // the place on the flat map from the full precision position, with the bend taken back out: a varying of our own
+    // is a short float on a phone and the pattern would break up far along the line
+    vec3 wp = GetWorldPosition();
+    float bd = max(0.0, dot(wp - material_params.cam_pos, material_params.cam_fwd) - 24.0);
+    wp -= (material_params.cam_right * material_params.bend.x - material_params.cam_up * material_params.bend.y) * bd * bd;
+    float x = wp.x, z = -wp.z;
     float n = sin(x * 0.23 + sin(z * 0.13) * 2.0) * sin(z * 0.19 + sin(x * 0.12) * 2.0);
     vec3 alb = mix(a1, a2, smoothstep(-0.02, 0.04, n));
     float ed = 2.9 + 0.5 * sin(z * 0.9) + 0.3 * sin(z * 2.3);
     alb = mix(a3, alb, smoothstep(ed, ed + 0.25, abs(x)));
-    vec3 nn = normalize(cross(dFdx(flat_pos), dFdy(flat_pos)));
-    nn *= sign(nn.y);
+    vec3 nn = normalize(slope_n);
     if (am < 0.0) {
       alb = mix(alb, a3, smoothstep(-0.15, -0.5, land.y));
       float wt = step(land.y, -1.1);

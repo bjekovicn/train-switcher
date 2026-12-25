@@ -105,7 +105,9 @@ class _TrialScreenState extends State<TrialScreen> {
         final List<double> q = s.split(',').map(double.parse).toList();
         world = q[0].toInt();
         v.start(RideGame(seed: q[2].toInt(), autopilot: true, startStage: q[3].toInt()), world);
-        for (double t = 0; t < q[1]; t += 1 / 30) {
+        // optional: stop when a tunnel is this many pixels away (negative: that far inside)
+        bool atTunnel() => v.game.junctions.any((j) => j.tunnel != null && j.tunnel!.$1 - v.game.headX < q[4] && j.tunnel!.$2 > v.game.headX);
+        for (double t = 0; q.length > 4 ? t < 900 && !atTunnel() : t < q[1]; t += 1 / 30) {
           v.game.update(1 / 30);
           v.game.events.clear();
           v.frame(1 / 30, const Size(900, 415));

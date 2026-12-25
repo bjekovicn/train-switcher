@@ -60,9 +60,9 @@ class RideView {
 
   final Models models;
   final Scene scene = Scene();
-  late final FmatMaterial model, scenery, ground, glow, puff, shadow, lit;
+  late final FmatMaterial model, scenery, signal, veilIn, veilOut, ground, glow, puff, shadow, lit;
   late final PreprocessedSky sky;
-  late final Node _ground, _lead;
+  late final Node _ground, _lead, _veilInNode, _veilOutNode;
   late final List<FmatMaterial> _all;
   late RideGame game;
 
@@ -78,8 +78,9 @@ class RideView {
   final List<(double, double)> _tunnels = [];
   final math.Random _rng = math.Random(4);
   int? _chunk;
+  (Vector3, Vector3, double)? _exit;
   int _firstIndex = 0;
-  double _camX = 0, _boost = 0, _slow = 0, _smoke = 0, _inT = 0, _night = 1, _snow = 0, time = 0;
+  double _camX = 0, _boost = 0, _slow = 0, _smoke = 0, _inT = 0, _camT = 0, _night = 1, _snow = 0, time = 0;
   final Vector3 right = Vector3(1, 0, 0), up = Vector3(0, 1, 0), fwd = Vector3(0, 0, -1);
   final Vector2 _bend = Vector2(0, 0.00135);
   final PerspectiveCamera camera = PerspectiveCamera(fovNear: 0.5, fovFar: 600);
@@ -88,18 +89,23 @@ class RideView {
   Future<void> load() async {
     model = await loadFmatMaterial('assets/materials/model.fmat');
     scenery = await loadFmatMaterial('assets/materials/model.fmat');
+    signal = await loadFmatMaterial('assets/materials/signal.fmat');
+    veilIn = await loadFmatMaterial('assets/materials/veil.fmat');
+    veilOut = await loadFmatMaterial('assets/materials/veil.fmat');
     ground = await loadFmatMaterial('assets/materials/ground.fmat');
     glow = await loadFmatMaterial('assets/materials/glow.fmat');
     puff = await loadFmatMaterial('assets/materials/puff.fmat');
     shadow = await loadFmatMaterial('assets/materials/shadow.fmat');
     lit = await loadFmatMaterial('assets/materials/lit.fmat');
     sky = await loadFmatSky('assets/materials/sky.fmat');
-    _all = [model, scenery, ground, glow, puff, shadow, lit];
+    _all = [model, scenery, signal, veilIn, veilOut, ground, glow, puff, shadow, lit];
     scene
       ..toneMapping = ToneMappingMode.linear
       ..skybox = Skybox(sky);
     _ground = _add(Node(mesh: Mesh(gridGeometry(66 * cell, 62 * cell, 66, 62), ground)));
     _lead = _add(Node(mesh: Mesh(gridGeometry(2.5, 30, 1, 16, uv: true), lit)));
+    _veilInNode = _add(Node(mesh: Mesh(models['veil'], veilIn))..visible = false);
+    _veilOutNode = _add(Node(mesh: Mesh(models['veil'], veilOut))..visible = false);
     final MeshGeometry sprite = spriteGeometry();
     _shadowMesh = _instanced(gridGeometry(1, 1, 1, 1, uv: true), shadow);
     _puffMesh = _instanced(sprite, puff);
@@ -178,7 +184,9 @@ class RideView {
       final String side = x < -0.1 ? 'l' : 'r';
       _part(g, 'arm_${j.arms}_$a', Vector3.zero());
       v.lit.add(_part(g, 'lit_${j.arms}_$a', Vector3(0, 0.03, 0), material: lit)..visible = false);
-      _part(g, 'station_${j.stations[a].name}_$side', Vector3(x, 0, -j.length * 0.5 / unit));
+      final double k = _stationScale(j.arms);
+      _part(g, 'station_${j.stations[a].name}_$side', Vector3(x, 0, -j.length * 0.5 / unit), material: signal).localTransform =
+          Matrix4.compose(Vector3(x, 0, -j.length * 0.5 / unit), Quaternion.identity(), Vector3(k, k, 1));
     }
     final Gift? gift = j.gift;
     if (gift != null) {
@@ -207,18 +215,20 @@ class RideView {
     return v;
   }
 
+  double _stationScale(int arms) => arms > 3 ? 0.84 : (arms > 2 ? 0.93 : 1);
+
   late final MeshGeometry _riverGeo = gridGeometry(150, 5.2, 50, 1, color: linear(0x23A7E8), glow: 0.5);
 
   void _river(Node g, double z) {
     g.add(Node(mesh: Mesh(_riverGeo, model), localTransform: Matrix4.translationValues(0, 0.07, z))..frustumCulled = false);
   }
 
-  void _put(String name, double x, double y, double z, {double ry = 0, double s = 1, double? sz, int? tint, FmatMaterial? m}) {
+  void _put(String name, double x, double y, double z, {double ry = 0, double s = 1, double? sz, int? tint, Vector3? color, FmatMaterial? m}) {
     final _Batch b = _batches[name] ??= () {
       final InstancedMesh mesh = InstancedMesh(geometry: models[name], material: m ?? scenery);
       return _Batch(mesh, _add(Node()..addComponent(InstancedMeshComponent(mesh))));
     }();
-    final Vector3 c = tint == null ? Vector3.all(1) : linear(tint);
+    final Vector3 c = color ?? (tint == null ? Vector3.all(1) : linear(tint));
     b.mesh.addInstance(
       Matrix4.compose(Vector3(x, y, z), Quaternion.axisAngle(Vector3(0, 1, 0), ry), Vector3(s, s, sz ?? s)),
       color: Vector4(c.x, c.y, c.z, 1),
@@ -282,11 +292,32 @@ class RideView {
     }
     for (final (double a, double b) in _tunnels) {
       if (b > head - 40 && a < head + 130) {
-        for (double d = a; d < b; d += 6) {
-          _put('rib', 0, 0, -d);
+        final int n = math.max(1, ((b - a) / 6).round());
+        final double l = (b - a) / n;
+        for (int i = 0; i < n; i++) {
+          final double d = a + i * l;
+          if (d > head - 48 && d < head + 150) {
+            _put('tube', 0, 0, -d, sz: l / 6);
+            if (d > head - 30 && d < head + 90) {
+              _lamps
+                ..add((Vector3(-7.2, 5.3, -d - l / 2), linear(0xFFC766)))
+                ..add((Vector3(7.2, 5.3, -d - l / 2), linear(0xFFC766)));
+            }
+          }
         }
-        _put('mouth', 0, -1, -a + 1);
-        _put('mouth', 0, -1, -b - 1);
+        final int hn = math.max(1, ((b - a) / 10).round());
+        final double hl = (b - a) / hn;
+        for (int i = 0; i < hn; i++) {
+          final double d = a + i * hl;
+          if (d > head - 60 && d < head + 150) {
+            final World w = worlds[_worldAt(d + hl / 2)];
+            _put('hill', 0, 0, -d, sz: hl / 10, color: i.isOdd ? w.g1 : w.g2);
+          }
+        }
+        _put('portal', 0, 0, -a);
+        _put('portal', 0, 0, -b, ry: math.pi);
+        _put('slope', 0, 0, -a, color: worlds[_worldAt(a)].g1);
+        _put('slope', 0, 0, -b, ry: math.pi, color: worlds[_worldAt(b)].g1);
       }
     }
     void seg(double from, double to) {
@@ -311,7 +342,7 @@ class RideView {
       for (int a = 0; a < j.arms; a++) {
         final double ox = j.offsets[a] / unit, sd = ox < -0.1 ? -1 : 1;
         for (int k = 0; k < (a < j.waiting.length ? j.waiting[a] : 0); k++) {
-          _put('person_${j.stations[a].name}', ox + sd * 2.45, 0.75, -j.split / unit - 12 - k * 1.15, s: 1.25, m: model);
+          _put('person_${j.stations[a].name}', ox + sd * 2.95 * _stationScale(j.arms), 0.75, -j.split / unit - 12 - k * 1.15, s: 1.25, m: signal);
         }
       }
     }
@@ -343,8 +374,9 @@ class RideView {
       ..setVec3('g2b', gb.g2)
       ..setVec3('g3b', gb.g3)
       ..setVec4('amp_kind', Vector4(ga.amp, gb.amp, ga.city, gb.city))
-      ..setVec2('gate_time', Vector2(gn > 0 ? _worlds[gn].$1 : 1e6, time % 628));
-    final List<double> rv = [..._rivers, 1e6, 1e6, 1e6];
+      ..setVec2('gate_time', Vector2(gn > 0 ? _worlds[gn].$1 : 20000, time % 628));
+    final List<double> rv = [..._rivers, 20000, 20000, 20000];
+    ground.parameters.setVec3('cam_pos', camera.position);
     ground.parameters.setVec3('rivers', Vector3(rv[0], rv[1], rv[2]));
     final Vector3 hor = mix(a.hor, b.hor, k);
     sky.parameters
@@ -358,10 +390,10 @@ class RideView {
       ..setVec4('k', Vector4(_lerp(a.stars, b.stars, k), _lerp(a.aurora, b.aurora, k), _lerp(a.city, b.city, k), _lerp(a.cloud, b.cloud, k)))
       ..setVec4('misc', Vector4(time % 628, _inT, head * 0.00035, _slow));
     final Vector3 fog = mix(hor, linear(0x0B1030), _inT);
-    final Vector2 range = Vector2(_lerp(48, 16, _inT), _lerp(118, 74, _inT));
+    final Vector2 range = Vector2(_lerp(54, 40, _inT), _lerp(124, 120, _inT));
     // three.js divides light by pi for a matt surface; the numbers of the prototype are kept
-    final double hemi = _lerp(_lerp(a.hemi, b.hemi, k), 1.1, _inT) / math.pi;
-    final double sun = _lerp(_lerp(a.lightPower, b.lightPower, k), 0.7, _inT) / math.pi;
+    final double hemi = _lerp(_lerp(a.hemi, b.hemi, k), 0.85, _inT) / math.pi;
+    final double sun = _lerp(_lerp(a.lightPower, b.lightPower, k), 0.3, _inT) / math.pi;
     final Vector3 hs = mix(a.hemiSky, b.hemiSky, k) * hemi, hg = mix(a.hemiGround, b.hemiGround, k) * hemi, sc = mix(a.light, b.light, k) * sun;
     for (final FmatMaterial m in _all) {
       m.parameters
@@ -411,8 +443,30 @@ class RideView {
       _fill(head);
     }
     _inT = 0;
+    _camT = 0;
+    _exit = null;
+    _veilInNode.visible = false;
+    _veilOutNode.visible = false;
     for (final (double a, double b) in _tunnels) {
-      _inT = math.max(_inT, math.min(_ease((head - a + 6) / 16), _ease((b + 4 - head) / 14)));
+      _inT = math.max(_inT, math.min(_ease((head - a + 2) / 18), _ease((b + 4 - head) / 16)));
+      _camT = math.max(_camT, math.min(_ease((head - a + 12) / 26), _ease((b + 48 - head) / 16)));
+      // darkness seen from outside, daylight at the end seen from inside
+      if (head > a - 130 && head < a + 2) {
+        _veilInNode
+          ..visible = true
+          ..localTransform = Matrix4.translationValues(0, 0, -a - 1);
+        final Vector3 c = linear(0x0A0E2A);
+        veilIn.parameters.setVec4('tint', Vector4(c.x, c.y, c.z, _ease((a - head) / 26)));
+      }
+      if (head > a - 4 && head < b) {
+        final Vector3 c = worlds[_worldAt(b + 1)].hor;
+        final double k = _ease((head - a + 4) / 14) * _ease((b - head) / 30);
+        _veilOutNode
+          ..visible = true
+          ..localTransform = Matrix4.translationValues(0, 0, -b + 0.5);
+        veilOut.parameters.setVec4('tint', Vector4(c.x, c.y, c.z, k));
+        _exit = (Vector3(0, 6, -b + 2), c, 0.8 * k);
+      }
     }
     _slow = _lerp(_slow, game.slow ? 1 : 0, math.min(1, dt * 6));
     _ground.localTransform = Matrix4.translationValues(0, 0, ((hz - 66) / cell).roundToDouble() * cell);
@@ -424,19 +478,22 @@ class RideView {
       _train.forEach(scene.remove);
       _train
         ..clear()
-        ..addAll([for (final String id in ids) _add(Node(mesh: Mesh(models[id], model)))]);
+        ..addAll([for (final String id in ids) _add(Node(mesh: Mesh(models[id], id.startsWith('car') ? signal : model)))]);
     }
     _shadowMesh.clearInstances();
-    final List<TrackPoint> pos = game.carPositions();
+    // smaller cars closer together than in the 2D game (looks only: the rules know just the head)
+    const double gap = 40, size3d = 0.78;
     double lx = 0, lz = 0, la = 0;
     for (int i = 0; i < _train.length; i++) {
-      final TrackPoint p = pos[i];
+      final double tx = game.headX - i * gap;
+      final TrackPoint p = TrackPoint(tx, game.pathY(tx), math.atan2(game.pathY(tx + 3) - game.pathY(tx - 3), 6));
       final double x = (p.y - game.cfg.trackY) / unit, z = -p.x / unit + 2.2 - (i == 0 ? 0.25 : 0);
       final Matrix4 at = Matrix4.translationValues(x, 0.5 + math.sin(time * (6 + v * 0.35) + i * 1.3).abs() * 0.05, z)
         ..rotateY(-p.angle)
-        ..rotateZ(math.sin(time * 5 + i) * 0.012 - p.angle * 0.09);
+        ..rotateZ(math.sin(time * 5 + i) * 0.012 - p.angle * 0.09)
+        ..scaleByVector3(Vector3.all(size3d));
       _train[i].localTransform = at;
-      _shadowMesh.addInstance(Matrix4.translationValues(x - 0.5, 0.58, z - 0.4)..rotateY(-p.angle)..scaleByVector3(Vector3(4.6, 1, 6.4)), color: Vector4(1, 1, 1, 0.5));
+      _shadowMesh.addInstance(Matrix4.translationValues(x - 0.5, 0.58, z - 0.4)..rotateY(-p.angle)..scaleByVector3(Vector3(3.7, 1, 5.1)), color: Vector4(1, 1, 1, 0.5));
       if (i == 0) {
         lx = x;
         lz = z;
@@ -494,9 +551,12 @@ class RideView {
         _sprite(_glowMesh, p, c, 0.62 * _night, 5.5);
       }
     }
+    if (_exit case final (Vector3, Vector3, double) e) {
+      _sprite(_glowMesh, e.$1, e.$2, e.$3, 26);
+    }
     final double c = math.cos(la), s = -math.sin(la);
     for (final double q in const [-0.95, 0.95]) {
-      _sprite(_glowMesh, Vector3(lx + q * c - 2.8 * s, 2.4, lz - q * s - 2.8 * c), linear(0xFFF0B0), 0.55, 2.4);
+      _sprite(_glowMesh, Vector3(lx + q * c * 0.78 - 2.2 * s, 2, lz - q * s - 2.2 * c), linear(0xFFF0B0), 0.55, 2.4);
     }
     for (final _JunctionView w in _jv.values) {
       final double dist = w.j.split / unit - head;
@@ -542,12 +602,15 @@ class RideView {
     final double hz = -head, sp = _cl((v - 12) / 50);
     final bool tall = size.height > size.width * 1.05;
     _camX = _lerp(_camX, lx, math.min(1, dt * 5));
-    final double cx = _camX * 0.42;
+    final double cx = _camX * 0.42, xc = math.max(0, _train.length - 4) * 3.4;
     _boost = _lerp(_boost, game.rocket ? 1 : 0, math.min(1, dt * 3));
-    final Vector3 p = tall ? Vector3(cx, 25, hz + 36) : Vector3(cx, 17.2 - sp * 1.2, hz + 31);
-    final Vector3 q = tall ? Vector3(cx * 0.7, 2, hz - 16) : Vector3(cx * 0.65, 2.6, hz - 14);
-    p.y = _lerp(p.y, 12.5, _inT);
-    p.z = _lerp(p.z, hz + 25, _inT);
+    final Vector3 p = tall ? Vector3(cx, 27.5, hz + 38 + xc) : Vector3(cx, 20.4 - sp * 1.2, hz + 36 + xc);
+    final Vector3 q = tall ? Vector3(cx * 0.7, 2, hz - 15) : Vector3(cx * 0.65, 1.8, hz - 11);
+    p
+      ..x *= 1 - _camT
+      ..y = _lerp(p.y, 9.2, _camT)
+      ..z = _lerp(p.z, hz + 31, _camT);
+    q.y = _lerp(q.y, 2.4, _camT);
     camera
       ..position = p
       ..target = q

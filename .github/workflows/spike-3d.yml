@@ -31,7 +31,7 @@ jobs:
           channel: stable
           flutter-version: 3.50.1
           cache: true
-      - run: flutter build apk --release --split-per-abi
+      - run: flutter build apk --release --split-per-abi --target-platform android-arm64,android-x64
       # A draft release is visible only to people with write access; no tag is created.
       - name: Hand over the APK
         env:
