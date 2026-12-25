@@ -75,9 +75,9 @@
         <span class="what"><span class="num">P2</span><span class="tag">done</span>Zatvoreno testiranje: najmanje 12 testera, 14 dana zaredom</span>
         <span class="why">Uslov Googlea za nove lične naloge prije produkcije. Ispunjeno: Google je 25.12. odobrio pristup produkciji.</span>
       </li>
-      <li class="item" id="p3" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P3</span><span class="tag">high</span>Prekopirati ispravljene opise (13 jezika) u Play Console</span>
-        <span class="why">Nick 25.12.: nije urađeno. Umjesto kopiranja može workflow <b>Play Store Listing</b> (P3, P4 i izdanje iz P27 odjednom), uz dozvolu „Manage store presence“ za service account. Stari opisi kažu „bez reklama“, a igra ih ima: u produkciji je to pogrešno predstavljanje i razlog za odbijanje. Novi tekst („besplatno, bez kupovina u igri“ + red o Čvorištu) je u project files <code>play-store/listing/</code>. Hindski dugi opis ima 1.864 znaka (izbrojano 11.12.), ispod granice od 4.000, pa ide bez skraćivanja.</span>
+      <li class="item" id="p3" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P3</span><span class="tag">done</span>Prekopirati ispravljene opise (13 jezika) u Play Console</span>
+        <span class="why">Urađeno 25.12.: svih 13 jezika poslato na pregled preko workflowa Play Store Listing. Nick 25.12.: nije urađeno. Umjesto kopiranja može workflow <b>Play Store Listing</b> (P3, P4 i izdanje iz P27 odjednom), uz dozvolu „Manage store presence“ za service account. Stari opisi kažu „bez reklama“, a igra ih ima: u produkciji je to pogrešno predstavljanje i razlog za odbijanje. Novi tekst („besplatno, bez kupovina u igri“ + red o Čvorištu) je u project files <code>play-store/listing/</code>. Hindski dugi opis ima 1.864 znaka (izbrojano 11.12.), ispod granice od 4.000, pa ide bez skraćivanja.</span>
         <ol class="steps">
           <li>Play Console → igra → <b>Grow users</b> → <b>Store presence</b> → <b>Store listings</b> → <b>Default store listing</b>.</li>
           <li><b>Full description</b>: zalijepi tekst iz <code>en-US.txt</code> (od reda poslije <code>LONG</code> do kraja). Ako se <code>SHORT</code> razlikuje od postojećeg, zamijeni i <b>Short description</b>. <b>Save</b>.</li>
@@ -85,9 +85,9 @@
           <li><b>Publishing overview</b> → <b>Send changes for review</b>.</li>
         </ol>
       </li>
-      <li class="item" id="p4" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P4</span><span class="tag">high</span>Postaviti nove screenshotove (v2, 8 slika)</span>
-        <span class="why">Stari pokazuju staru igru, bez Čvorišta i garaže. Slike i redoslijed: project files <code>play-store/screenshots-v2/</code> (README).</span>
+      <li class="item" id="p4" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P4</span><span class="tag">done</span>Postaviti nove screenshotove (v2, 8 slika)</span>
+        <span class="why">Urađeno 25.12.: 8 slika za telefon i oba tableta poslato na pregled istim putem. Stari pokazuju staru igru, bez Čvorišta i garaže. Slike i redoslijed: project files <code>play-store/screenshots-v2/</code> (README).</span>
         <ol class="steps">
           <li><b>Grow users</b> → <b>Store presence</b> → <b>Store listings</b> → <b>Default store listing</b> → <b>Graphics</b> → <b>Phone screenshots</b>.</li>
           <li>Obriši stare (kanta), <b>Add assets</b> → <b>Upload</b> → <code>01</code> do <code>08</code> redom.</li>
@@ -173,7 +173,7 @@
     <ul class="items">
       <li class="item" id="p27" data-status="open" data-prio="high">
         <span class="what"><span class="num">P27</span><span class="tag">high</span>Pustiti 1.0.0 (54) na open testing</span>
-        <span class="why">Isti kod kao <code>develop</code>, pa ne treba novi build. Ima Googleove test reklame (P28), što je za test u redu.</span>
+        <span class="why">Poslato na pregled 25.12.; čeka se odobrenje, pa link sa kartice <b>Testers</b>. Isti kod kao <code>develop</code>, pa ne treba novi build. Ima Googleove test reklame (P28), što je za test u redu.</span>
         <ol class="steps">
           <li><b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Testers</b> → kartica <b>Release tracks</b> → <b>Add tracks</b> → Open testing → <b>Add tracks</b>. Bez toga rang lista ne radi testerima.</li>
           <li><b>Test and release</b> → <b>Testing</b> → <b>Open testing</b> → <b>Countries / regions</b> (P18), pa <b>Testers</b> → mejl za povratne informacije → <b>Save changes</b>.</li>
@@ -183,7 +183,7 @@
       </li>
       <li class="item" id="p28" data-status="open" data-prio="high">
         <span class="what"><span class="num">P28</span><span class="tag">high</span>Popraviti secret <code>ADMOB_ENV_JSON</code>: nijedan pregledani build nema prave reklame</span>
-        <span class="why">Provjereno 25.12. u fajlovima buildova 24, 30, 36, 48, 49 i 54: svi imaju samo Googleove test ID-jeve, a u zapisu builda 54 secret je prazan. Bez toga produkcija nema zaradu.</span>
+        <span class="why">Nick je secret unio 25.12.; ostaje provjera ID-jeva u sljedećem buildu. Provjereno 25.12. u fajlovima buildova 24, 30, 36, 48, 49 i 54: svi imaju samo Googleove test ID-jeve, a u zapisu builda 54 secret je prazan. Bez toga produkcija nema zaradu.</span>
         <ol class="steps">
           <li>GitHub → <code>train-switcher</code> → <b>Settings</b> → <b>Secrets and variables</b> → <b>Actions</b> → kartica <b>Secrets</b>, dio <b>Repository secrets</b> (ne Variables, ne Environment).</li>
           <li><b>New repository secret</b>, ime tačno <code>ADMOB_ENV_JSON</code>, vrijednost kao <code>config/env.example.json</code> sa pravim ID-jevima iz AdMoba.</li>
@@ -206,13 +206,13 @@
         <span class="what"><span class="num">P17</span><span class="tag">high</span><code>develop</code> → <code>main</code> i izdanje na produkciju</span>
         <span class="why">Tek poslije P27, P28 i P29. Na produkciju ide build sa pravim reklamama, provjeren na open testingu, nikako 1.0.0 (54). <b>Test and release</b> → <b>Production</b> → <b>Create new release</b> → <b>Add from library</b> → taj build → <b>Next</b> → <b>Start rollout to production</b>. Prvo izdanje ide svima odjednom (Google ne dozvoljava postepeno), svako sljedeće <code>production inProgress 0.2</code>. PR <code>develop</code> → <code>main</code> pravi Claude, Nick merdžuje.</span>
       </li>
-      <li class="item" id="p18" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P18</span><span class="tag">high</span>Sve zemlje</span>
-        <span class="why">Odluka 11.12.: ništa ne isključujemo. Podešava se posebno za svaku stazu: <b>Test and release</b> → <b>Testing</b> → <b>Open testing</b> → <b>Countries / regions</b> sada, i <b>Test and release</b> → <b>Production</b> → <b>Countries / regions</b> prije produkcije. Na obje: <b>Add countries / regions</b> → kvačica za sve → <b>Add</b> → sačuvaj.</span>
+      <li class="item" id="p18" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P18</span><span class="tag">done</span>Sve zemlje</span>
+        <span class="why">Urađeno 25.12. (Nick): 177 zemalja i ostatak svijeta za produkciju, open testing ih ima takođe. Odluka 11.12.: ništa ne isključujemo. Podešava se posebno za svaku stazu: <b>Test and release</b> → <b>Testing</b> → <b>Open testing</b> → <b>Countries / regions</b> sada, i <b>Test and release</b> → <b>Production</b> → <b>Countries / regions</b> prije produkcije. Na obje: <b>Add countries / regions</b> → kvačica za sve → <b>Add</b> → sačuvaj.</span>
       </li>
-      <li class="item" id="p19" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P19</span><span class="tag">high</span>Objaviti Play Games konfiguraciju (rang lista i dostignuća) prije produkcije</span>
-        <span class="why">Za open testing je dovoljno dodati stazu (P27, korak 1). Za produkciju mora biti objavljena najmanje 2 sata prije nego što igra izađe (<a href="https://developer.android.com/games/pgs/console/publish">Google</a>), znači prije slanja P17: <b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Publishing</b>, pa prati uputstvo na ekranu.</span>
+      <li class="item" id="p19" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P19</span><span class="tag">done</span>Objaviti Play Games konfiguraciju (rang lista i dostignuća) prije produkcije</span>
+        <span class="why">Urađeno 25.12. (Nick potvrdio): rang lista i dostignuća su objavljeni, Publishing kaže „No changes to publish“. Za open testing je dovoljno dodati stazu (P27, korak 1). Za produkciju mora biti objavljena najmanje 2 sata prije nego što igra izađe (<a href="https://developer.android.com/games/pgs/console/publish">Google</a>), znači prije slanja P17: <b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Publishing</b>, pa prati uputstvo na ekranu.</span>
       </li>
       <li class="item" id="p20" data-status="open" data-prio="mid">
         <span class="what"><span class="num">P20</span><span class="tag">mid</span>Zamoliti testere da ocijene igru na dan objave</span>
