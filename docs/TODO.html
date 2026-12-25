@@ -190,9 +190,9 @@
           <li>Claude poslije sljedećeg builda provjeri ID-jeve u samom fajlu.</li>
         </ol>
       </li>
-      <li class="item" id="p29" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P29</span><span class="tag">high</span>Osvježiti guidelines da bi novi build uopšte prošao</span>
-        <span class="why">Release workflow pada dok <code>guidelines</code> nije na posljednjoj verziji; na <code>develop</code> kasni. PR #70 to rješava, ali mijenja 234 fajla, a i sama grana već kasni: dopuniti ga, probati na telefonu, pa merdžovati prije builda za produkciju.</span>
+      <li class="item" id="p29" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P29</span><span class="tag">done</span>Osvježiti guidelines da bi novi build uopšte prošao</span>
+        <span class="why">Urađeno 25.12. u istom PR-u koji sadrži i PR #70. Release workflow pada dok <code>guidelines</code> nije na posljednjoj verziji; na <code>develop</code> kasni. PR #70 to rješava, ali mijenja 234 fajla, a i sama grana već kasni: dopuniti ga, probati na telefonu, pa merdžovati prije builda za produkciju.</span>
       </li>
     </ul>
 
@@ -371,6 +371,10 @@
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Provjeriti R8 mapping i debug simbole za Play i Crashlytics</span>
         <span class="why">Igra koristi R8 (već je jednom pukla zbog njega), a workflow ne šalje <code>mappingFile</code> ni debug simbole, pa stack trace-ovi mogu biti zamućeni. Prvo provjeriti da li to Crashlytics Gradle plugin već radi sam.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Opšte widgete premjestiti u <code>ui/common/</code> sa prefiksom <code>Common</code></span>
+        <span class="why">Nova pravila traže odvojenu biblioteku za widgete koji ne znaju ništa o igri (dugmad, kartica, okvir strane); sada su u <code>ui/shared/widgets/</code>. Provjera pravila to ne hvata, a preimenovanje pred objavu nosi rizik bez koristi za igrača.</span>
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Pravilo „sve kroz PR, nikad direktno na develop“ prebaciti u zajednički repozitorijum pravila</span>

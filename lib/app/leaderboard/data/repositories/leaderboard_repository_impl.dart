@@ -11,7 +11,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '/app/garage/domain/entities/locomotive.dart';
 import '/app/leaderboard/data/leaderboard_ids.dart';
-import '/app/leaderboard/data/mappers/leaderboard_top_mapper.dart';
 import '/app/leaderboard/data/models/leaderboard_top_model.dart';
 import '/app/leaderboard/domain/entities/leaderboard_entry_entity.dart';
 import '/app/leaderboard/domain/entities/leaderboard_top_entity.dart';
@@ -161,7 +160,7 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
   LeaderboardTopEntity _kept(LeaderboardTopEntity top) {
     if (top != _cached) {
       _cached = top;
-      unawaited(_prefs.setString(_cacheKey, jsonEncode(top.toModel().toJson())));
+      unawaited(_prefs.setString(_cacheKey, jsonEncode(LeaderboardTopModel.fromEntity(top).toJson())));
     }
     return top;
   }

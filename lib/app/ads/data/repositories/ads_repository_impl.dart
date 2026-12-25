@@ -8,7 +8,7 @@ import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '/app/ads/data/ad_ids.dart';
-import '/app/ads/data/sources/ad_policy_remote_config_service.dart';
+import '/app/ads/data/services/ad_policy_remote_config_service.dart';
 import '/app/ads/domain/entities/ad_place.dart';
 import '/app/ads/domain/entities/ad_policy_entity.dart';
 import '/app/ads/domain/events/ad_event.dart';

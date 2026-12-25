@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 
-import '/app/suggestions/data/sources/suggestions_firestore_service.dart';
+import '/app/suggestions/data/services/suggestions_firestore_service.dart';
 import '/app/suggestions/domain/repositories/suggestions_repository.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';

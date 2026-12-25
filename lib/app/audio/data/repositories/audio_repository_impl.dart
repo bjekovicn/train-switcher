@@ -9,7 +9,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '/app/audio/data/sources/audio_synth_service.dart';
+import '/app/audio/data/services/audio_synth_service.dart';
 import '/app/audio/domain/entities/audio_sound.dart';
 import '/app/audio/domain/repositories/audio_repository.dart';
 import '/core/diagnostics/diagnostics.dart';

@@ -1,3 +1,6 @@
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/leaderboard/domain/entities/leaderboard_entry_entity.dart';
+
 /// One row of the leaderboard as it is kept on the phone (JSON in shared_preferences).
 class LeaderboardEntryModel {
   const LeaderboardEntryModel({
@@ -18,6 +21,15 @@ class LeaderboardEntryModel {
     loco: m['loco'] as String?,
   );
 
+  factory LeaderboardEntryModel.fromEntity(LeaderboardEntryEntity entity) => LeaderboardEntryModel(
+    rank: entity.rank,
+    name: entity.name,
+    score: entity.score,
+    topKmh: entity.topKmh,
+    isMe: entity.isMe,
+    loco: entity.loco?.name,
+  );
+
   final int rank;
   final String name;
   final int score;
@@ -35,4 +47,13 @@ class LeaderboardEntryModel {
     'me': isMe,
     'loco': loco,
   };
+
+  LeaderboardEntryEntity toEntity() => LeaderboardEntryEntity(
+    rank: rank,
+    name: name,
+    score: score,
+    topKmh: topKmh,
+    isMe: isMe,
+    loco: Locomotive.values.where((l) => l.name == loco).firstOrNull,
+  );
 }

@@ -1,349 +1,377 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 1688" width="1380" height="1688" font-family="Segoe UI, Helvetica, Arial, sans-serif"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a93a6"/></marker></defs><rect width="1380" height="1688" fill="#ffffff"/>
-<text x="24" y="34" font-size="22" font-weight="700" fill="#1f2433" text-anchor="start">How the app is put together</text>
-<text x="24" y="56" font-size="13" font-weight="400" fill="#5b6478" text-anchor="start">Arrows point at what is used. A dot joins a group of screens with a feature it uses.</text>
-<rect x="24" y="76" width="1312" height="58" rx="8" fill="#f1ebff" stroke="#6c4bc4" stroke-width="1.5"/>
-<text x="38" y="100" font-size="15" font-weight="700" fill="#1f2433" text-anchor="start">main.dart  +  core/config  (composition root)</text>
-<text x="38" y="120" font-size="12" font-weight="400" fill="#5b6478" text-anchor="start">starts DI  ·  holds every @module  ·  the route table builds each screen with its Blocs</text>
-<rect x="332" y="176" width="1016" height="150" rx="8" fill="#ffffff" stroke="#3b6fd4" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="344" y="196" font-size="13" font-weight="700" fill="#3b6fd4" text-anchor="start">ui/  —  what the player sees, one folder per group of screens</text>
-<rect x="344" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
-<text x="390.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">endless</text>
-<rect x="353" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="390.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
-<rect x="353" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="390.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
-<rect x="353" y="286" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="390.0" y="300" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
-<rect x="444" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
-<text x="490.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">garage</text>
-<rect x="453" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="490.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
-<rect x="453" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="490.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
-<rect x="453" y="286" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="490.0" y="300" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
-<rect x="544" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
-<text x="590.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">home</text>
-<rect x="553" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="590.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
-<rect x="553" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="590.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
-<rect x="553" y="286" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="590.0" y="300" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
-<rect x="644" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
-<text x="690.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">info</text>
-<rect x="653" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="690.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
-<rect x="653" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="690.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
-<rect x="744" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
-<text x="790.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">junction</text>
-<rect x="753" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="790.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
-<rect x="753" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="790.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
-<rect x="753" y="286" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="790.0" y="300" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
-<rect x="844" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
-<text x="890.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">ride</text>
-<rect x="853" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="890.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
-<rect x="853" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="890.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
-<rect x="853" y="286" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="890.0" y="300" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
-<rect x="944" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
-<text x="990.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">settings</text>
-<rect x="953" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="990.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
-<rect x="953" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="990.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
-<rect x="1044" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
-<text x="1090.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">stats</text>
-<rect x="1053" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="1090.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
-<rect x="1053" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="1090.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
-<rect x="1053" y="286" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="1090.0" y="300" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
-<rect x="1144" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
-<text x="1190.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">suggestions</text>
-<rect x="1153" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="1190.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
-<rect x="1153" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="1190.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
-<rect x="1153" y="286" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="1190.0" y="300" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
-<rect x="1244" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
-<text x="1290.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">shared</text>
-<rect x="1253" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="1290.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
-<rect x="1253" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
-<text x="1290.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
-<rect x="12" y="352" width="304" height="914" rx="8" fill="#ffffff" stroke="#2f8f57" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="24" y="372" font-size="13" font-weight="700" fill="#2f8f57" text-anchor="start">app/  —  one folder per feature</text>
-<rect x="24" y="388" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="411" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">achievements</text>
-<rect x="136" y="396" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="410" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="396" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="410" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="434" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="457" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">ads</text>
-<rect x="136" y="442" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="456" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="442" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="456" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="480" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="503" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">analytics</text>
-<rect x="136" y="488" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="502" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="488" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="502" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="526" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="549" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">audio</text>
-<rect x="136" y="534" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="548" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="534" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="548" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="572" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="595" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">daily</text>
-<rect x="136" y="580" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="594" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="580" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="594" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="618" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="641" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">endless</text>
-<rect x="136" y="626" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="640" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="24" y="664" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="687" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">garage</text>
-<rect x="136" y="672" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="686" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="672" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="686" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="710" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="733" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">haptics</text>
-<rect x="136" y="718" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="732" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="718" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="732" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="756" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="779" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">junction</text>
-<rect x="136" y="764" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="778" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="764" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="778" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="802" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="825" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">leaderboard</text>
-<rect x="136" y="810" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="824" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="810" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="824" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="848" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="871" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">railway</text>
-<rect x="136" y="856" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="870" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="24" y="894" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="917" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">reminder</text>
-<rect x="136" y="902" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="916" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="902" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="916" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="940" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="963" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">review</text>
-<rect x="136" y="948" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="962" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="948" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="962" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="986" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="1009" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">ride</text>
-<rect x="136" y="994" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="1008" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="24" y="1032" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="1055" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">scores</text>
-<rect x="136" y="1040" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="1054" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="1040" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="1054" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="1078" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="1101" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">settings</text>
-<rect x="136" y="1086" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="1100" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="1086" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="1100" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="1124" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="1147" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">sharing</text>
-<rect x="136" y="1132" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="1146" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="1132" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="1146" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="1170" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="1193" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">stats</text>
-<rect x="136" y="1178" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="1192" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="1178" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="1192" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<rect x="24" y="1216" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="34" y="1239" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">suggestions</text>
-<rect x="136" y="1224" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="174.0" y="1238" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
-<rect x="220" y="1224" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
-<text x="258.0" y="1238" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
-<path d="M390 314 L390 1050" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
-<path d="M490 314 L490 1188" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
-<path d="M590 314 L590 1188" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
-<path d="M790 314 L790 1188" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
-<path d="M890 314 L890 1188" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
-<path d="M990 314 L990 912" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
-<path d="M1090 314 L1090 1188" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
-<path d="M1190 314 L1190 1234" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
-<path d="M1290 314 L1290 1096" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
-<path d="M890 406 L304 406" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M1290 452 L304 452" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M890 498 L304 498" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M1290 544 L304 544" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M1290 590 L304 590" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M1290 636 L304 636" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M1290 682 L304 682" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M1290 728 L304 728" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M1290 774 L304 774" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M890 820 L304 820" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M1290 866 L304 866" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M1290 912 L304 912" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M890 958 L304 958" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M1290 1004 L304 1004" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M1090 1050 L304 1050" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M1290 1096 L304 1096" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M890 1142 L304 1142" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M1090 1188 L304 1188" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<path d="M1190 1234 L304 1234" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<circle cx="390" cy="544" r="5.5" fill="#1f2433"/>
-<circle cx="390" cy="636" r="5.5" fill="#1f2433"/>
-<circle cx="390" cy="866" r="5.5" fill="#1f2433"/>
-<circle cx="390" cy="1050" r="5.5" fill="#1f2433"/>
-<circle cx="490" cy="544" r="5.5" fill="#1f2433"/>
-<circle cx="490" cy="590" r="5.5" fill="#1f2433"/>
-<circle cx="490" cy="682" r="5.5" fill="#1f2433"/>
-<circle cx="490" cy="774" r="5.5" fill="#1f2433"/>
-<circle cx="490" cy="1188" r="5.5" fill="#1f2433"/>
-<circle cx="590" cy="406" r="5.5" fill="#1f2433"/>
-<circle cx="590" cy="452" r="5.5" fill="#1f2433"/>
-<circle cx="590" cy="498" r="5.5" fill="#1f2433"/>
-<circle cx="590" cy="590" r="5.5" fill="#1f2433"/>
-<circle cx="590" cy="682" r="5.5" fill="#1f2433"/>
-<circle cx="590" cy="774" r="5.5" fill="#1f2433"/>
-<circle cx="590" cy="820" r="5.5" fill="#1f2433"/>
-<circle cx="590" cy="866" r="5.5" fill="#1f2433"/>
-<circle cx="590" cy="912" r="5.5" fill="#1f2433"/>
-<circle cx="590" cy="1004" r="5.5" fill="#1f2433"/>
-<circle cx="590" cy="1050" r="5.5" fill="#1f2433"/>
-<circle cx="590" cy="1096" r="5.5" fill="#1f2433"/>
-<circle cx="590" cy="1188" r="5.5" fill="#1f2433"/>
-<circle cx="790" cy="452" r="5.5" fill="#1f2433"/>
-<circle cx="790" cy="498" r="5.5" fill="#1f2433"/>
-<circle cx="790" cy="544" r="5.5" fill="#1f2433"/>
-<circle cx="790" cy="590" r="5.5" fill="#1f2433"/>
-<circle cx="790" cy="636" r="5.5" fill="#1f2433"/>
-<circle cx="790" cy="682" r="5.5" fill="#1f2433"/>
-<circle cx="790" cy="774" r="5.5" fill="#1f2433"/>
-<circle cx="790" cy="866" r="5.5" fill="#1f2433"/>
-<circle cx="790" cy="1004" r="5.5" fill="#1f2433"/>
-<circle cx="790" cy="1188" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="406" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="452" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="498" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="544" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="590" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="682" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="728" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="774" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="820" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="866" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="958" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="1004" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="1050" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="1096" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="1142" r="5.5" fill="#1f2433"/>
-<circle cx="890" cy="1188" r="5.5" fill="#1f2433"/>
-<circle cx="990" cy="912" r="5.5" fill="#1f2433"/>
-<circle cx="1090" cy="1004" r="5.5" fill="#1f2433"/>
-<circle cx="1090" cy="1050" r="5.5" fill="#1f2433"/>
-<circle cx="1090" cy="1188" r="5.5" fill="#1f2433"/>
-<circle cx="1190" cy="1234" r="5.5" fill="#1f2433"/>
-<circle cx="1290" cy="452" r="5.5" fill="#1f2433"/>
-<circle cx="1290" cy="544" r="5.5" fill="#1f2433"/>
-<circle cx="1290" cy="590" r="5.5" fill="#1f2433"/>
-<circle cx="1290" cy="636" r="5.5" fill="#1f2433"/>
-<circle cx="1290" cy="682" r="5.5" fill="#1f2433"/>
-<circle cx="1290" cy="728" r="5.5" fill="#1f2433"/>
-<circle cx="1290" cy="774" r="5.5" fill="#1f2433"/>
-<circle cx="1290" cy="866" r="5.5" fill="#1f2433"/>
-<circle cx="1290" cy="912" r="5.5" fill="#1f2433"/>
-<circle cx="1290" cy="1004" r="5.5" fill="#1f2433"/>
-<circle cx="1290" cy="1096" r="5.5" fill="#1f2433"/>
-<path d="M94 134 L94 352" fill="none" stroke="#6c4bc4" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="104" y="164" font-size="11.5" font-weight="400" fill="#6c4bc4" text-anchor="start">registers the implementation</text>
-<text x="104" y="179" font-size="11.5" font-weight="400" fill="#6c4bc4" text-anchor="start">of every interface (DI)</text>
-<path d="M544 134 L544 176" fill="none" stroke="#6c4bc4" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="554" y="160" font-size="11.5" font-weight="400" fill="#6c4bc4" text-anchor="start">builds screens, Blocs and routes</text>
-<rect x="12" y="1302" width="1336" height="140" rx="8" fill="#ffffff" stroke="#c07a12" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="24" y="1322" font-size="13" font-weight="700" fill="#c07a12" text-anchor="start">core/  —  technical only: it could be copied into another app without a change</text>
-<rect x="24" y="1336" width="177" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
-<text x="36" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">ads</text>
-<rect x="213" y="1336" width="177" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
-<text x="225" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">diagnostics</text>
-<rect x="402" y="1336" width="177" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
-<text x="414" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">error_handling</text>
-<text x="414" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">Failure and its mapper</text>
-<rect x="591" y="1336" width="177" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
-<text x="603" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">extensions</text>
-<text x="603" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">small helpers</text>
-<rect x="780" y="1336" width="177" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
-<text x="792" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">gen</text>
-<text x="792" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">generated assets and texts</text>
-<text x="792" y="1394" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">l10n/</text>
-<rect x="969" y="1336" width="177" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
-<text x="981" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">l10n</text>
-<text x="981" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">texts of the UI</text>
-<rect x="1158" y="1336" width="177" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
-<text x="1170" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">theme</text>
-<text x="1170" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">colours, type, spacing</text>
-<path d="M174 1266 L174 1302" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="184" y="1290" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">data uses core</text>
-<path d="M1348 256 L1362 256 L1362 1282 L1186 1282 L1186 1302" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="1174" y="1276" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="end">ui uses the theme, texts and helpers</text>
-<text x="24" y="1486" font-size="16" font-weight="700" fill="#1f2433" text-anchor="start">Legend</text>
-<rect x="24" y="1502" width="46" height="24" rx="6" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
-<text x="47" y="1519" font-size="12" font-weight="700" fill="#1f2433" text-anchor="middle">ui</text>
-<text x="24" y="1548" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">screens/</text>
-<text x="90" y="1548" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">a whole page; creates the Bloc of its own feature</text>
-<text x="24" y="1567" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">widgets/</text>
-<text x="90" y="1567" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">pieces of a screen: layout and animation only</text>
-<text x="24" y="1586" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">state/</text>
-<text x="90" y="1586" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">Bloc or Cubit, its events and states; calls repositories</text>
-<text x="24" y="1605" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">shared</text>
-<text x="90" y="1605" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">widgets, state and routes several groups use</text>
-<rect x="461" y="1502" width="46" height="24" rx="6" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
-<text x="484" y="1519" font-size="12" font-weight="700" fill="#1f2433" text-anchor="middle">app</text>
-<text x="461" y="1548" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">domain/</text>
-<text x="527" y="1548" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">entities, repository interfaces, pure logic; no Flutter</text>
-<text x="461" y="1567" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">data/</text>
-<text x="527" y="1567" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">implementations: repositories and their sources</text>
-<text x="461" y="1586" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start"></text>
-<text x="527" y="1586" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">(the server, storage on the device)</text>
-<text x="461" y="1605" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">uses</text>
-<text x="527" y="1605" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">another feature by its domain, never in a circle</text>
-<rect x="898" y="1502" width="46" height="24" rx="6" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
-<text x="921" y="1519" font-size="12" font-weight="700" fill="#1f2433" text-anchor="middle">core</text>
-<text x="898" y="1548" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">tools</text>
-<text x="964" y="1548" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">every feature may use them; they know no app rule</text>
-<text x="898" y="1567" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">interface</text>
-<text x="964" y="1567" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">declared in core, implemented by a feature</text>
-<text x="898" y="1586" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">config/</text>
-<text x="964" y="1586" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">composition root: the only place that knows all</text>
-<circle cx="30" cy="1638" r="5.5" fill="#1f2433"/>
-<text x="44" y="1642" font-size="12" font-weight="400" fill="#1f2433" text-anchor="start">a group of screens uses this feature, always through the interfaces in its domain/</text>
-<path d="M24 1660 L58 1660" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
-<text x="68" y="1664" font-size="12" font-weight="400" fill="#1f2433" text-anchor="start">uses. ui never touches data, a feature never imports another feature’s data or screens, core never imports a feature.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1498 1712" width="1498" height="1712" font-family="Segoe UI, Helvetica, Arial, sans-serif"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a93a6"/></marker><marker id="arrow-app" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2f8f57"/></marker></defs><rect width="1498" height="1712" fill="#ffffff"/>
+<text x="142" y="34" font-size="22" font-weight="700" fill="#1f2433" text-anchor="start">How the app is put together</text>
+<text x="142" y="56" font-size="13" font-weight="400" fill="#5b6478" text-anchor="start">Arrows point at what is used. A dot joins a group of screens with a feature it uses.</text>
+<rect x="142" y="76" width="1312" height="58" rx="8" fill="#f1ebff" stroke="#6c4bc4" stroke-width="1.5"/>
+<text x="156" y="100" font-size="15" font-weight="700" fill="#1f2433" text-anchor="start">main.dart  +  core/config  (composition root)</text>
+<text x="156" y="120" font-size="12" font-weight="400" fill="#5b6478" text-anchor="start">starts DI  ·  holds every @module  ·  the route table builds each screen with its Blocs</text>
+<rect x="450" y="176" width="1016" height="150" rx="8" fill="#ffffff" stroke="#3b6fd4" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="462" y="196" font-size="13" font-weight="700" fill="#3b6fd4" text-anchor="start">ui/  —  what the player sees, one folder per group of screens</text>
+<rect x="462" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="508.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">endless</text>
+<rect x="471" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="508.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
+<rect x="471" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="508.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
+<rect x="471" y="286" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="508.0" y="300" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
+<rect x="562" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="608.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">garage</text>
+<rect x="571" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="608.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
+<rect x="571" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="608.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
+<rect x="571" y="286" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="608.0" y="300" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
+<rect x="662" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="708.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">home</text>
+<rect x="671" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="708.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
+<rect x="671" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="708.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
+<rect x="671" y="286" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="708.0" y="300" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
+<rect x="762" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="808.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">info</text>
+<rect x="771" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="808.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
+<rect x="771" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="808.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
+<rect x="862" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="908.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">junction</text>
+<rect x="871" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="908.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
+<rect x="871" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="908.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
+<rect x="871" y="286" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="908.0" y="300" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
+<rect x="962" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="1008.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">ride</text>
+<rect x="971" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="1008.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
+<rect x="971" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="1008.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
+<rect x="971" y="286" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="1008.0" y="300" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
+<rect x="1062" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="1108.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">settings</text>
+<rect x="1071" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="1108.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
+<rect x="1071" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="1108.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
+<rect x="1162" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="1208.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">stats</text>
+<rect x="1171" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="1208.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
+<rect x="1171" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="1208.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
+<rect x="1171" y="286" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="1208.0" y="300" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
+<rect x="1262" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="1308.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">suggestions</text>
+<rect x="1271" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="1308.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">screens</text>
+<rect x="1271" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="1308.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
+<rect x="1271" y="286" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="1308.0" y="300" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
+<rect x="1362" y="208" width="92" height="106" rx="8" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="1408.0" y="227" font-size="13" font-weight="700" fill="#1f2433" text-anchor="middle">shared</text>
+<rect x="1371" y="236" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="1408.0" y="250" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">widgets</text>
+<rect x="1371" y="261" width="74" height="20" rx="5" fill="#ffffff" stroke="#3b6fd4" stroke-width="1"/>
+<text x="1408.0" y="275" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">state</text>
+<rect x="130" y="352" width="304" height="914" rx="8" fill="#ffffff" stroke="#2f8f57" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="142" y="372" font-size="13" font-weight="700" fill="#2f8f57" text-anchor="start">app/  —  one folder per feature</text>
+<rect x="142" y="388" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="411" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">achievements</text>
+<rect x="254" y="396" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="410" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="396" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="410" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="434" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="457" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">ads</text>
+<rect x="254" y="442" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="456" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="442" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="456" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="480" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="503" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">analytics</text>
+<rect x="254" y="488" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="502" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="488" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="502" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="526" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="549" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">audio</text>
+<rect x="254" y="534" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="548" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="534" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="548" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="572" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="595" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">daily</text>
+<rect x="254" y="580" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="594" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="580" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="594" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="618" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="641" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">endless</text>
+<rect x="254" y="626" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="640" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="142" y="664" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="687" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">garage</text>
+<rect x="254" y="672" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="686" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="672" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="686" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="710" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="733" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">haptics</text>
+<rect x="254" y="718" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="732" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="718" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="732" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="756" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="779" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">junction</text>
+<rect x="254" y="764" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="778" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="764" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="778" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="802" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="825" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">leaderboard</text>
+<rect x="254" y="810" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="824" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="810" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="824" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="848" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="871" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">railway</text>
+<rect x="254" y="856" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="870" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="142" y="894" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="917" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">reminder</text>
+<rect x="254" y="902" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="916" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="902" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="916" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="940" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="963" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">review</text>
+<rect x="254" y="948" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="962" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="948" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="962" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="986" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="1009" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">ride</text>
+<rect x="254" y="994" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="1008" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="142" y="1032" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="1055" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">scores</text>
+<rect x="254" y="1040" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="1054" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="1040" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="1054" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="1078" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="1101" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">settings</text>
+<rect x="254" y="1086" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="1100" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="1086" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="1100" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="1124" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="1147" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">sharing</text>
+<rect x="254" y="1132" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="1146" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="1132" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="1146" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="1170" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="1193" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">stats</text>
+<rect x="254" y="1178" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="1192" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="1178" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="1192" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<rect x="142" y="1216" width="280" height="36" rx="8" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="152" y="1239" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">suggestions</text>
+<rect x="254" y="1224" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="292.0" y="1238" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">domain</text>
+<rect x="338" y="1224" width="76" height="20" rx="5" fill="#ffffff" stroke="#2f8f57" stroke-width="1"/>
+<text x="376.0" y="1238" font-size="11" font-weight="400" fill="#1f2433" text-anchor="middle">data</text>
+<path d="M508 314 L508 1050" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
+<path d="M608 314 L608 1188" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
+<path d="M708 314 L708 1188" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
+<path d="M908 314 L908 1188" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
+<path d="M1008 314 L1008 1188" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
+<path d="M1108 314 L1108 912" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
+<path d="M1208 314 L1208 1188" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
+<path d="M1308 314 L1308 1234" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
+<path d="M1408 314 L1408 1096" fill="none" stroke="#8a93a6" stroke-width="1.6"/>
+<path d="M1008 406 L422 406" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1408 452 L422 452" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1008 498 L422 498" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1408 544 L422 544" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1408 590 L422 590" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1408 636 L422 636" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1408 682 L422 682" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1408 728 L422 728" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1408 774 L422 774" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1008 820 L422 820" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1408 866 L422 866" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1408 912 L422 912" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1008 958 L422 958" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1408 1004 L422 1004" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1208 1050 L422 1050" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1408 1096 L422 1096" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1008 1142 L422 1142" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1208 1188 L422 1188" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M1308 1234 L422 1234" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<circle cx="508" cy="544" r="5.5" fill="#1f2433"/>
+<circle cx="508" cy="636" r="5.5" fill="#1f2433"/>
+<circle cx="508" cy="866" r="5.5" fill="#1f2433"/>
+<circle cx="508" cy="1050" r="5.5" fill="#1f2433"/>
+<circle cx="608" cy="544" r="5.5" fill="#1f2433"/>
+<circle cx="608" cy="590" r="5.5" fill="#1f2433"/>
+<circle cx="608" cy="682" r="5.5" fill="#1f2433"/>
+<circle cx="608" cy="774" r="5.5" fill="#1f2433"/>
+<circle cx="608" cy="1188" r="5.5" fill="#1f2433"/>
+<circle cx="708" cy="406" r="5.5" fill="#1f2433"/>
+<circle cx="708" cy="452" r="5.5" fill="#1f2433"/>
+<circle cx="708" cy="498" r="5.5" fill="#1f2433"/>
+<circle cx="708" cy="590" r="5.5" fill="#1f2433"/>
+<circle cx="708" cy="682" r="5.5" fill="#1f2433"/>
+<circle cx="708" cy="774" r="5.5" fill="#1f2433"/>
+<circle cx="708" cy="820" r="5.5" fill="#1f2433"/>
+<circle cx="708" cy="866" r="5.5" fill="#1f2433"/>
+<circle cx="708" cy="912" r="5.5" fill="#1f2433"/>
+<circle cx="708" cy="1004" r="5.5" fill="#1f2433"/>
+<circle cx="708" cy="1050" r="5.5" fill="#1f2433"/>
+<circle cx="708" cy="1096" r="5.5" fill="#1f2433"/>
+<circle cx="708" cy="1188" r="5.5" fill="#1f2433"/>
+<circle cx="908" cy="452" r="5.5" fill="#1f2433"/>
+<circle cx="908" cy="498" r="5.5" fill="#1f2433"/>
+<circle cx="908" cy="544" r="5.5" fill="#1f2433"/>
+<circle cx="908" cy="590" r="5.5" fill="#1f2433"/>
+<circle cx="908" cy="636" r="5.5" fill="#1f2433"/>
+<circle cx="908" cy="682" r="5.5" fill="#1f2433"/>
+<circle cx="908" cy="774" r="5.5" fill="#1f2433"/>
+<circle cx="908" cy="866" r="5.5" fill="#1f2433"/>
+<circle cx="908" cy="1004" r="5.5" fill="#1f2433"/>
+<circle cx="908" cy="1188" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="406" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="452" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="498" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="544" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="590" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="682" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="728" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="774" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="820" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="866" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="958" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="1004" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="1050" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="1096" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="1142" r="5.5" fill="#1f2433"/>
+<circle cx="1008" cy="1188" r="5.5" fill="#1f2433"/>
+<circle cx="1108" cy="912" r="5.5" fill="#1f2433"/>
+<circle cx="1208" cy="1004" r="5.5" fill="#1f2433"/>
+<circle cx="1208" cy="1050" r="5.5" fill="#1f2433"/>
+<circle cx="1208" cy="1188" r="5.5" fill="#1f2433"/>
+<circle cx="1308" cy="1234" r="5.5" fill="#1f2433"/>
+<circle cx="1408" cy="452" r="5.5" fill="#1f2433"/>
+<circle cx="1408" cy="544" r="5.5" fill="#1f2433"/>
+<circle cx="1408" cy="590" r="5.5" fill="#1f2433"/>
+<circle cx="1408" cy="636" r="5.5" fill="#1f2433"/>
+<circle cx="1408" cy="682" r="5.5" fill="#1f2433"/>
+<circle cx="1408" cy="728" r="5.5" fill="#1f2433"/>
+<circle cx="1408" cy="774" r="5.5" fill="#1f2433"/>
+<circle cx="1408" cy="866" r="5.5" fill="#1f2433"/>
+<circle cx="1408" cy="912" r="5.5" fill="#1f2433"/>
+<circle cx="1408" cy="1004" r="5.5" fill="#1f2433"/>
+<circle cx="1408" cy="1096" r="5.5" fill="#1f2433"/>
+<path d="M116 452 L116 498" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M142 498 L116 498" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M116 452 L142 452" fill="none" stroke="#2f8f57" stroke-width="1.6" marker-end="url(#arrow-app)"/>
+<path d="M104 544 L104 682" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M142 682 L104 682" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M104 544 L142 544" fill="none" stroke="#2f8f57" stroke-width="1.6" marker-end="url(#arrow-app)"/>
+<path d="M92 636 L92 774" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M142 774 L92 774" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M92 636 L142 636" fill="none" stroke="#2f8f57" stroke-width="1.6" marker-end="url(#arrow-app)"/>
+<path d="M80 682 L80 820" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M142 820 L80 820" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M80 682 L142 682" fill="none" stroke="#2f8f57" stroke-width="1.6" marker-end="url(#arrow-app)"/>
+<path d="M68 636 L68 1004" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M142 636 L68 636" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M142 774 L68 774" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M142 1004 L68 1004" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M68 866 L142 866" fill="none" stroke="#2f8f57" stroke-width="1.6" marker-end="url(#arrow-app)"/>
+<path d="M56 498 L56 912" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M142 498 L56 498" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M56 912 L142 912" fill="none" stroke="#2f8f57" stroke-width="1.6" marker-end="url(#arrow-app)"/>
+<path d="M44 406 L44 1188" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M142 406 L44 406" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M142 590 L44 590" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M142 774 L44 774" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M142 1188 L44 1188" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M44 1004 L142 1004" fill="none" stroke="#2f8f57" stroke-width="1.6" marker-end="url(#arrow-app)"/>
+<path d="M32 406 L32 1188" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M142 406 L32 406" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M142 682 L32 682" fill="none" stroke="#2f8f57" stroke-width="1.6"/>
+<path d="M32 1188 L142 1188" fill="none" stroke="#2f8f57" stroke-width="1.6" marker-end="url(#arrow-app)"/>
+<path d="M212 134 L212 352" fill="none" stroke="#6c4bc4" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="222" y="164" font-size="11.5" font-weight="400" fill="#6c4bc4" text-anchor="start">registers the implementation</text>
+<text x="222" y="179" font-size="11.5" font-weight="400" fill="#6c4bc4" text-anchor="start">of every interface (DI)</text>
+<path d="M662 134 L662 176" fill="none" stroke="#6c4bc4" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="672" y="160" font-size="11.5" font-weight="400" fill="#6c4bc4" text-anchor="start">builds screens, Blocs and routes</text>
+<rect x="130" y="1302" width="1336" height="140" rx="8" fill="#ffffff" stroke="#c07a12" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="142" y="1322" font-size="13" font-weight="700" fill="#c07a12" text-anchor="start">core/  —  technical only: it could be copied into another app without a change</text>
+<rect x="142" y="1336" width="208" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
+<text x="154" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">ads</text>
+<rect x="362" y="1336" width="208" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
+<text x="374" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">diagnostics</text>
+<rect x="582" y="1336" width="208" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
+<text x="594" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">error_handling</text>
+<text x="594" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">Failure and its mapper</text>
+<rect x="802" y="1336" width="208" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
+<text x="814" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">extensions</text>
+<text x="814" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">small helpers</text>
+<rect x="1022" y="1336" width="208" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
+<text x="1034" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">l10n</text>
+<text x="1034" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">texts of the UI</text>
+<rect x="1242" y="1336" width="208" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
+<text x="1254" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">theme</text>
+<text x="1254" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">colours, type, spacing</text>
+<path d="M292 1266 L292 1302" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="302" y="1290" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">data uses core</text>
+<path d="M1466 256 L1480 256 L1480 1282 L1304 1282 L1304 1302" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="1292" y="1276" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="end">ui uses the theme, texts and helpers</text>
+<text x="142" y="1486" font-size="16" font-weight="700" fill="#1f2433" text-anchor="start">Legend</text>
+<rect x="142" y="1502" width="46" height="24" rx="6" fill="#e8f1ff" stroke="#3b6fd4" stroke-width="1.5"/>
+<text x="165" y="1519" font-size="12" font-weight="700" fill="#1f2433" text-anchor="middle">ui</text>
+<text x="142" y="1548" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">screens/</text>
+<text x="208" y="1548" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">a whole page; creates the Bloc of its own feature</text>
+<text x="142" y="1567" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">widgets/</text>
+<text x="208" y="1567" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">pieces of a screen: layout and animation only</text>
+<text x="142" y="1586" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">state/</text>
+<text x="208" y="1586" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">Bloc or Cubit, its events and states; calls repositories</text>
+<text x="142" y="1605" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">shared</text>
+<text x="208" y="1605" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">widgets, state and routes several groups use</text>
+<rect x="579" y="1502" width="46" height="24" rx="6" fill="#e9f7ee" stroke="#2f8f57" stroke-width="1.5"/>
+<text x="602" y="1519" font-size="12" font-weight="700" fill="#1f2433" text-anchor="middle">app</text>
+<text x="579" y="1548" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">domain/</text>
+<text x="645" y="1548" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">entities, repository interfaces, pure logic; no Flutter</text>
+<text x="579" y="1567" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">data/</text>
+<text x="645" y="1567" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">implementations: repositories and their services</text>
+<text x="579" y="1586" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start"></text>
+<text x="645" y="1586" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">(the server, storage on the device)</text>
+<text x="579" y="1605" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">uses</text>
+<text x="645" y="1605" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">another feature by its domain, never in a circle</text>
+<rect x="1016" y="1502" width="46" height="24" rx="6" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
+<text x="1039" y="1519" font-size="12" font-weight="700" fill="#1f2433" text-anchor="middle">core</text>
+<text x="1016" y="1548" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">tools</text>
+<text x="1082" y="1548" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">every feature may use them; they know no app rule</text>
+<text x="1016" y="1567" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">interface</text>
+<text x="1082" y="1567" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">declared in core, implemented by a feature</text>
+<text x="1016" y="1586" font-size="11.5" font-weight="700" fill="#1f2433" text-anchor="start">config/</text>
+<text x="1082" y="1586" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">composition root: the only place that knows all</text>
+<circle cx="148" cy="1638" r="5.5" fill="#1f2433"/>
+<text x="162" y="1642" font-size="12" font-weight="400" fill="#1f2433" text-anchor="start">a group of screens uses this feature, always through the interfaces in its domain/</text>
+<path d="M142 1660 L176 1660" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="186" y="1664" font-size="12" font-weight="400" fill="#1f2433" text-anchor="start">uses. ui never touches data, a feature never imports another feature’s data or screens, core never imports a feature.</text>
+<path d="M142 1684 L176 1684" fill="none" stroke="#2f8f57" stroke-width="1.6" marker-end="url(#arrow-app)"/>
+<text x="186" y="1688" font-size="12" font-weight="400" fill="#1f2433" text-anchor="start">a feature uses another feature: its domain and models only, never in a circle.</text>
 </svg>
