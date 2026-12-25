@@ -172,8 +172,8 @@
     <p class="intro">Za open testing trebaju samo P3, P4, P18 (staza Open testing) i P27. Ostalo čeka produkciju.</p>
     <ul class="items">
       <li class="item" id="p27" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P27</span><span class="tag">high</span>Pustiti 1.0.0 (54) na open testing</span>
-        <span class="why">Poslato na pregled 25.12.; čeka se odobrenje, pa link sa kartice <b>Testers</b>. Isti kod kao <code>develop</code>, pa ne treba novi build. Ima Googleove test reklame (P28), što je za test u redu.</span>
+        <span class="what"><span class="num">P27</span><span class="tag">high</span>Pustiti 1.0.0 (57) na open testing</span>
+        <span class="why">Build 57 sa pravim reklamama poslat 25.12.; čeka se odobrenje, pa link sa kartice <b>Testers</b>. Zamijenio je 54, koji nije izašao dok je staza bila pauzirana. Koraci ispod su za ručno slanje; stanje staza pokazuje workflow <b>Play Store Listing</b>, <code>status</code>.</span>
         <ol class="steps">
           <li><b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Testers</b> → kartica <b>Release tracks</b> → <b>Add tracks</b> → Open testing → <b>Add tracks</b>. Bez toga rang lista ne radi testerima.</li>
           <li><b>Test and release</b> → <b>Testing</b> → <b>Open testing</b> → <b>Countries / regions</b> (P18), pa <b>Testers</b> → mejl za povratne informacije → <b>Save changes</b>.</li>
@@ -181,9 +181,9 @@
           <li><b>Publishing overview</b> → pošalji na pregled. Link za testere je na kartici <b>Testers</b>.</li>
         </ol>
       </li>
-      <li class="item" id="p28" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P28</span><span class="tag">high</span>Popraviti secret <code>ADMOB_ENV_JSON</code>: nijedan pregledani build nema prave reklame</span>
-        <span class="why">Nick je secret unio 25.12.; ostaje provjera ID-jeva u sljedećem buildu. Provjereno 25.12. u fajlovima buildova 24, 30, 36, 48, 49 i 54: svi imaju samo Googleove test ID-jeve, a u zapisu builda 54 secret je prazan. Bez toga produkcija nema zaradu.</span>
+      <li class="item" id="p28" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P28</span><span class="tag">done</span>Popraviti secret <code>ADMOB_ENV_JSON</code>: nijedan pregledani build nema prave reklame</span>
+        <span class="why">Urađeno 25.12.: build 57 ima sva četiri prava ID-ja i nijedan test ID. Ranije provjereno 25.12. u fajlovima buildova 24, 30, 36, 48, 49 i 54: svi imaju samo Googleove test ID-jeve, a u zapisu builda 54 secret je prazan. Bez toga produkcija nema zaradu.</span>
         <ol class="steps">
           <li>GitHub → <code>train-switcher</code> → <b>Settings</b> → <b>Secrets and variables</b> → <b>Actions</b> → kartica <b>Secrets</b>, dio <b>Repository secrets</b> (ne Variables, ne Environment).</li>
           <li><b>New repository secret</b>, ime tačno <code>ADMOB_ENV_JSON</code>, vrijednost kao <code>config/env.example.json</code> sa pravim ID-jevima iz AdMoba.</li>
