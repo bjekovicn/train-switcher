@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/common/domain/train_color.dart';
+import '/app/railway/domain/entities/train_color.dart';
 import '/core/theme/app_colors.dart';
 
 extension TrainColorValues on AppColors {

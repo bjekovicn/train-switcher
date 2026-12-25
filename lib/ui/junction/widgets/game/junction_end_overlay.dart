@@ -4,8 +4,8 @@ import '/core/extensions/context_extensions.dart';
 import '/ui/junction/state/junction/junction_state.dart';
 import '/ui/junction/widgets/gift_chips.dart';
 import '/ui/junction/widgets/stars_row.dart';
-import '/ui/shared/widgets/ad_button.dart';
-import '/ui/shared/widgets/big_button.dart';
+import '/ui/shared/widgets/buttons/ad_button.dart';
+import '/ui/shared/widgets/buttons/big_button.dart';
 
 /// The end of a Junction level: stars or the reason it failed, the gifts it gave, the rewarded offers (double the
 /// gifts, skip after 3 fails) and the way on. The buttons wait 0.8 s so a late tap does not skip it.

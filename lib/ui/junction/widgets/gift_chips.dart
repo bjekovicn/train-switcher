@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/ride/domain/ride_event.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/extensions/game_texts.dart';
-import '/ui/shared/widgets/gift_icon.dart';
+import '/ui/shared/widgets/gifts/gift_icon.dart';
 
 /// Stash gifts as icons with their names, side by side ([times] 2 once they were doubled).
 class GiftChips extends StatelessWidget {

@@ -5,7 +5,14 @@ Offline mobile game about trains and switches (Flutter, landscape), with two mod
 - **Endless**: set the switches and send every train to the station of its colour.
 - **Ride**: drive your own train and pick the right track at every junction.
 
-Decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md). Rules for the code: [`CLAUDE.md`](CLAUDE.md)
+## Architecture
+
+![How the app is put together](docs/architecture.svg)
+
+The picture is drawn from the code (`python3 guidelines/tool/make_architecture.py`).
+The rules behind it are in [`guidelines/`](guidelines/ARCHITECTURE.md).
+
+Decisions: [`docs/DECISIONS.html`](docs/DECISIONS.html). Rules for the code: [`CLAUDE.md`](CLAUDE.md)
 and the shared guidelines in `guidelines/` (git submodule).
 
 ## Setup

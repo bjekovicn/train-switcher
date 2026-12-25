@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -8,12 +9,12 @@ import 'package:games_services/games_services.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '/app/garage/domain/entities/locomotive.dart';
 import '/app/leaderboard/data/leaderboard_ids.dart';
-import '/app/leaderboard/data/mappers/leaderboard_cache_mapper.dart';
-import '/app/garage/domain/locomotive.dart';
-import '/app/leaderboard/domain/leaderboard_entry.dart';
-import '/app/leaderboard/domain/leaderboard_repository.dart';
-import '/app/leaderboard/domain/leaderboard_top.dart';
+import '/app/leaderboard/data/models/leaderboard_top_model.dart';
+import '/app/leaderboard/domain/entities/leaderboard_entry_entity.dart';
+import '/app/leaderboard/domain/entities/leaderboard_top_entity.dart';
+import '/app/leaderboard/domain/repositories/leaderboard_repository.dart';
 import '/core/diagnostics/diagnostics.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
@@ -28,10 +29,10 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
   static const String _cacheKey = 'leaderboard.cache';
   final SharedPreferences _prefs;
   String? _playerId;
-  late LeaderboardTop? _cached = LeaderboardCacheMapper.fromJson(_prefs.getString(_cacheKey));
+  late LeaderboardTopEntity? _cached = _readCache(_prefs.getString(_cacheKey));
 
   @override
-  LeaderboardTop? get cached => _cached;
+  LeaderboardTopEntity? get cached => _cached;
 
   /// Android: leaderboard reads straight from Play Games, without the avatars the games_services plugin
   /// loads one by one before it answers (see `MainActivity.kt`). Sign-in and sending stay in the plugin.
@@ -117,7 +118,7 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
       _isAndroid ? _android.invokeMethod<String>('playerId') : GamesServices.getPlayerID();
 
   @override
-  Future<Either<Failure, LeaderboardTop>> top({int count = 20}) async {
+  Future<Either<Failure, LeaderboardTopEntity>> top({int count = 20}) async {
     if (!isConfigured) {
       return left(const Failure(FailureType.notConfigured));
     }
@@ -125,32 +126,46 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
       if (!await _signedIn()) {
         return left(const Failure(FailureType.notSignedIn));
       }
-      final List<LeaderboardEntry> entries = await _topRows(count).timeout(_timeout);
-      final LeaderboardEntry? inList = entries.where((e) => e.isMe).firstOrNull;
+      final List<LeaderboardEntryEntity> entries = await _topRows(count).timeout(_timeout);
+      final LeaderboardEntryEntity? inList = entries.where((e) => e.isMe).firstOrNull;
       if (inList != null) {
-        return right(_kept(LeaderboardTop(entries: entries, me: inList)));
+        return right(_kept(LeaderboardTopEntity(entries: entries, me: inList)));
       }
-      final LeaderboardEntry? me = await _me();
+      final LeaderboardEntryEntity? me = await _me();
       // without the player ID the own row is found by its rank and points
-      final List<LeaderboardEntry> marked = [
-        for (final LeaderboardEntry e in entries) me != null && e.rank == me.rank && e.score == me.score ? me : e,
+      final List<LeaderboardEntryEntity> marked = [
+        for (final LeaderboardEntryEntity e in entries) me != null && e.rank == me.rank && e.score == me.score ? me : e,
       ];
-      return right(_kept(LeaderboardTop(entries: marked, me: me)));
+      return right(_kept(LeaderboardTopEntity(entries: marked, me: me)));
     } catch (e, st) {
       return left(_failureOf(e, st, 'top'));
     }
   }
 
+  /// Null when the text is missing or from an older, different format.
+  static LeaderboardTopEntity? _readCache(String? text) {
+    if (text == null) {
+      return null;
+    }
+    try {
+      return LeaderboardTopModel.fromJson(jsonDecode(text) as Map<String, Object?>).toEntity();
+    } catch (e, st) {
+      // a broken cache is only refetched, but it should never happen
+      Diagnostics.report(e, st, reason: 'caught: leaderboard cache');
+      return null;
+    }
+  }
+
   /// A loaded list replaces the cached one (saved only when it changed).
-  LeaderboardTop _kept(LeaderboardTop top) {
+  LeaderboardTopEntity _kept(LeaderboardTopEntity top) {
     if (top != _cached) {
       _cached = top;
-      unawaited(_prefs.setString(_cacheKey, LeaderboardCacheMapper.toJson(top)));
+      unawaited(_prefs.setString(_cacheKey, jsonEncode(LeaderboardTopModel.fromEntity(top).toJson())));
     }
     return top;
   }
 
-  Future<List<LeaderboardEntry>> _topRows(int count) async {
+  Future<List<LeaderboardEntryEntity>> _topRows(int count) async {
     if (_isAndroid) {
       final List<Object?> rows =
           await _android.invokeListMethod<Object?>('top', {'id': LeaderboardIds.android, 'count': count}) ?? [];
@@ -171,13 +186,13 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
 
   /// The signed-in player's own all-time best and rank; null when they have no score yet or it cannot be
   /// loaded, so the top list still shows.
-  Future<LeaderboardEntry?> _me() async {
+  Future<LeaderboardEntryEntity?> _me() async {
     try {
       if (_isAndroid) {
         final Map<Object?, Object?>? r = await _android
             .invokeMapMethod<Object?, Object?>('me', {'id': LeaderboardIds.android})
             .timeout(_timeout);
-        final LeaderboardEntry? me = r == null ? null : _fromMap(r, me: true);
+        final LeaderboardEntryEntity? me = r == null ? null : _fromMap(r, me: true);
         return me == null || me.score <= 0 ? null : me;
       }
       final LeaderboardScoreData? r = await Leaderboards.getPlayerScoreObject(
@@ -193,7 +208,7 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
   }
 
   /// A row from `MainActivity.kt`: rank, name, playerId, score, tag.
-  LeaderboardEntry _fromMap(Map<Object?, Object?> m, {bool me = false}) => LeaderboardEntry(
+  LeaderboardEntryEntity _fromMap(Map<Object?, Object?> m, {bool me = false}) => LeaderboardEntryEntity(
     rank: (m['rank'] as num?)?.toInt() ?? 0,
     name: m['name'] as String? ?? '',
     score: (m['score'] as num?)?.toInt() ?? 0,
@@ -202,7 +217,7 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
     isMe: me || (_playerId != null && m['playerId'] == _playerId),
   );
 
-  LeaderboardEntry _entry(LeaderboardScoreData r, {required bool isMe}) => LeaderboardEntry(
+  LeaderboardEntryEntity _entry(LeaderboardScoreData r, {required bool isMe}) => LeaderboardEntryEntity(
     rank: r.rank,
     name: r.scoreHolder.displayName,
     score: r.rawScore,

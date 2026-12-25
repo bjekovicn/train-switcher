@@ -2,9 +2,9 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '/app/ride/domain/ride_event.dart';
-import '/app/stats/domain/player_stats.dart';
-import '/app/stats/domain/stats_repository.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
+import '/app/stats/domain/entities/player_stats_entity.dart';
+import '/app/stats/domain/repositories/stats_repository.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
 
@@ -19,7 +19,7 @@ class StatsRepositoryImpl implements StatsRepository {
   double _d(String k) => _prefs.getDouble('$_prefix$k') ?? 0;
 
   @override
-  PlayerStats get stats => PlayerStats(
+  PlayerStatsEntity get stats => PlayerStatsEntity(
     games: _i('games'),
     stations: _i('stations'),
     passengers: _i('passengers'),
@@ -38,9 +38,9 @@ class StatsRepositoryImpl implements StatsRepository {
   );
 
   @override
-  Future<Either<Failure, Unit>> record(PlayerStats game) async {
+  Future<Either<Failure, Unit>> record(PlayerStatsEntity game) async {
     try {
-      final PlayerStats s = stats.add(game);
+      final PlayerStatsEntity s = stats.add(game);
       await Future.wait([
         _prefs.setInt('${_prefix}games', s.games),
         _prefs.setInt('${_prefix}stations', s.stations),

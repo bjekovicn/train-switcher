@@ -2,17 +2,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/core/ads/ad_banner.dart';
-import '/core/config/app_routes.dart';
 import '/core/extensions/context_extensions.dart';
-import '/ui/home/state/home/home_cubit.dart';
-import '/ui/home/state/home/home_state.dart';
-import '/ui/home/widgets/daily_reward_dialog.dart';
+import '/ui/home/state/home_cubit.dart';
+import '/ui/home/state/home_state.dart';
 import '/ui/home/widgets/daily_row.dart';
-import '/ui/home/widgets/home_app_bar.dart';
-import '/ui/home/widgets/junction_button.dart';
-import '/ui/home/widgets/leaderboard_panel.dart';
-import '/ui/home/widgets/play_button.dart';
-import '/ui/shared/widgets/menu_stage.dart';
+import '/ui/home/widgets/leaderboard/leaderboard_panel.dart';
+import '/ui/home/widgets/menu/home_app_bar.dart';
+import '/ui/home/widgets/menu/junction_button.dart';
+import '/ui/home/widgets/menu/play_button.dart';
+import '/ui/home/widgets/reward/daily_reward_dialog.dart';
+import '/ui/shared/navigation/app_navigation.dart';
+import '/ui/shared/navigation/app_route.dart';
+import '/ui/shared/widgets/layout/menu_stage.dart';
 
 /// Home, in portrait: the buttons, the title, the Play button, today's missions and the leaderboard under it. The daily
 /// reward pops up once a day.
@@ -21,7 +22,7 @@ class HomeView extends StatelessWidget {
 
   Future<void> _play(BuildContext context) async {
     final HomeCubit cubit = context.read<HomeCubit>();
-    await Navigator.of(context).pushNamed(AppRoutes.ride);
+    await context.nav.go(const RideRoute());
     await cubit.refresh();
   }
 

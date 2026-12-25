@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -8,16 +9,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
-import '/app/analytics/domain/analytics_event.dart';
-import '/app/analytics/domain/analytics_repository.dart';
-import '/app/reminder/domain/reminder_repository.dart';
+import '/app/reminder/domain/entities/reminder_text_entity.dart';
+import '/app/reminder/domain/repositories/reminder_repository.dart';
+import '/core/diagnostics/diagnostics.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
-import '/core/diagnostics/diagnostics.dart';
 
 @LazySingleton(as: ReminderRepository)
 class ReminderRepositoryImpl implements ReminderRepository {
-  ReminderRepositoryImpl(this._prefs, this._analytics);
+  ReminderRepositoryImpl(this._prefs);
 
   static const String _onKey = 'reminder.on';
   static const String _askedKey = 'reminder.permissionAsked';
@@ -25,7 +25,9 @@ class ReminderRepositoryImpl implements ReminderRepository {
   static const List<int> _ids = [18, 19, 20];
   static const int _hour = 18;
   final SharedPreferences _prefs;
-  final AnalyticsRepository _analytics;
+
+  // synchronous: an open is logged at the moment it happens
+  final StreamController<bool> _opens = StreamController<bool>.broadcast(sync: true);
   // the days of the last plan (defaults of AppBehaviorConfig until the home screen plans), used by setOn
   List<int> _lastDays = const [3, 7, 14];
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
@@ -41,20 +43,23 @@ class ReminderRepositoryImpl implements ReminderRepository {
     await _plugin.initialize(
       settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher_monochrome')),
       // a tap on the reminder while the app is running (in the background)
-      onDidReceiveNotificationResponse: (_) => _analytics.log(AnalyticsEvent.appOpenSource(reminder: true)),
+      onDidReceiveNotificationResponse: (_) => _opens.add(true),
     );
     _ready = true;
   }
 
   @override
-  Future<void> logLaunch() async {
+  Stream<bool> get opens => _opens.stream;
+
+  @override
+  Future<void> checkLaunch() async {
     if (!_android) {
       return;
     }
     try {
       await _init();
       final NotificationAppLaunchDetails? launch = await _plugin.getNotificationAppLaunchDetails();
-      _analytics.log(AnalyticsEvent.appOpenSource(reminder: launch?.didNotificationLaunchApp ?? false));
+      _opens.add(launch?.didNotificationLaunchApp ?? false);
     } catch (e, st) {
       // measuring must never stop the game
       Diagnostics.report(e, st, reason: 'caught: reminder.logLaunch');
@@ -65,7 +70,7 @@ class ReminderRepositoryImpl implements ReminderRepository {
   bool get on => _prefs.getBool(_onKey) ?? true;
 
   @override
-  Future<Either<Failure, Unit>> setOn(bool on, ReminderText text) async {
+  Future<Either<Failure, Unit>> setOn(bool on, ReminderTextEntity text) async {
     try {
       await _prefs.setBool(_onKey, on);
     } catch (e, st) {
@@ -76,7 +81,7 @@ class ReminderRepositoryImpl implements ReminderRepository {
 
   @override
   Future<Either<Failure, Unit>> plan(
-    ReminderText text, {
+    ReminderTextEntity text, {
     required List<int> afterDays,
     required bool askPermission,
   }) async {

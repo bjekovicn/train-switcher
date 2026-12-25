@@ -75,9 +75,9 @@
         <span class="what"><span class="num">P2</span><span class="tag">done</span>Zatvoreno testiranje: najmanje 12 testera, 14 dana zaredom</span>
         <span class="why">Uslov Googlea za nove lične naloge prije produkcije. Ispunjeno: Google je 25.12. odobrio pristup produkciji.</span>
       </li>
-      <li class="item" id="p3" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P3</span><span class="tag">high</span>Prekopirati ispravljene opise (13 jezika) u Play Console</span>
-        <span class="why">Nick 25.12.: nije urađeno. Umjesto kopiranja može workflow <b>Play Store Listing</b> (P3, P4 i izdanje iz P27 odjednom), uz dozvolu „Manage store presence“ za service account. Stari opisi kažu „bez reklama“, a igra ih ima: u produkciji je to pogrešno predstavljanje i razlog za odbijanje. Novi tekst („besplatno, bez kupovina u igri“ + red o Čvorištu) je u project files <code>play-store/listing/</code>. Hindski dugi opis ima 1.864 znaka (izbrojano 11.12.), ispod granice od 4.000, pa ide bez skraćivanja.</span>
+      <li class="item" id="p3" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P3</span><span class="tag">done</span>Prekopirati ispravljene opise (13 jezika) u Play Console</span>
+        <span class="why">Urađeno 25.12.: svih 13 jezika poslato na pregled preko workflowa Play Store Listing. Nick 25.12.: nije urađeno. Umjesto kopiranja može workflow <b>Play Store Listing</b> (P3, P4 i izdanje iz P27 odjednom), uz dozvolu „Manage store presence“ za service account. Stari opisi kažu „bez reklama“, a igra ih ima: u produkciji je to pogrešno predstavljanje i razlog za odbijanje. Novi tekst („besplatno, bez kupovina u igri“ + red o Čvorištu) je u project files <code>play-store/listing/</code>. Hindski dugi opis ima 1.864 znaka (izbrojano 11.12.), ispod granice od 4.000, pa ide bez skraćivanja.</span>
         <ol class="steps">
           <li>Play Console → igra → <b>Grow users</b> → <b>Store presence</b> → <b>Store listings</b> → <b>Default store listing</b>.</li>
           <li><b>Full description</b>: zalijepi tekst iz <code>en-US.txt</code> (od reda poslije <code>LONG</code> do kraja). Ako se <code>SHORT</code> razlikuje od postojećeg, zamijeni i <b>Short description</b>. <b>Save</b>.</li>
@@ -173,7 +173,7 @@
     <ul class="items">
       <li class="item" id="p27" data-status="open" data-prio="high">
         <span class="what"><span class="num">P27</span><span class="tag">high</span>Pustiti 1.0.0 (54) na open testing</span>
-        <span class="why">Isti kod kao <code>develop</code>, pa ne treba novi build. Ima Googleove test reklame (P28), što je za test u redu.</span>
+        <span class="why">Poslato na pregled 25.12.; čeka se odobrenje, pa link sa kartice <b>Testers</b>. Isti kod kao <code>develop</code>, pa ne treba novi build. Ima Googleove test reklame (P28), što je za test u redu.</span>
         <ol class="steps">
           <li><b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Testers</b> → kartica <b>Release tracks</b> → <b>Add tracks</b> → Open testing → <b>Add tracks</b>. Bez toga rang lista ne radi testerima.</li>
           <li><b>Test and release</b> → <b>Testing</b> → <b>Open testing</b> → <b>Countries / regions</b> (P18), pa <b>Testers</b> → mejl za povratne informacije → <b>Save changes</b>.</li>
@@ -183,16 +183,16 @@
       </li>
       <li class="item" id="p28" data-status="open" data-prio="high">
         <span class="what"><span class="num">P28</span><span class="tag">high</span>Popraviti secret <code>ADMOB_ENV_JSON</code>: nijedan pregledani build nema prave reklame</span>
-        <span class="why">Provjereno 25.12. u fajlovima buildova 24, 30, 36, 48, 49 i 54: svi imaju samo Googleove test ID-jeve, a u zapisu builda 54 secret je prazan. Bez toga produkcija nema zaradu.</span>
+        <span class="why">Nick je secret unio 25.12.; ostaje provjera ID-jeva u sljedećem buildu. Provjereno 25.12. u fajlovima buildova 24, 30, 36, 48, 49 i 54: svi imaju samo Googleove test ID-jeve, a u zapisu builda 54 secret je prazan. Bez toga produkcija nema zaradu.</span>
         <ol class="steps">
           <li>GitHub → <code>train-switcher</code> → <b>Settings</b> → <b>Secrets and variables</b> → <b>Actions</b> → kartica <b>Secrets</b>, dio <b>Repository secrets</b> (ne Variables, ne Environment).</li>
           <li><b>New repository secret</b>, ime tačno <code>ADMOB_ENV_JSON</code>, vrijednost kao <code>config/env.example.json</code> sa pravim ID-jevima iz AdMoba.</li>
           <li>Claude poslije sljedećeg builda provjeri ID-jeve u samom fajlu.</li>
         </ol>
       </li>
-      <li class="item" id="p29" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P29</span><span class="tag">high</span>Osvježiti guidelines da bi novi build uopšte prošao</span>
-        <span class="why">Release workflow pada dok <code>guidelines</code> nije na posljednjoj verziji; na <code>develop</code> kasni. PR #70 to rješava, ali mijenja 234 fajla, a i sama grana već kasni: dopuniti ga, probati na telefonu, pa merdžovati prije builda za produkciju.</span>
+      <li class="item" id="p29" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P29</span><span class="tag">done</span>Osvježiti guidelines da bi novi build uopšte prošao</span>
+        <span class="why">Urađeno 25.12. u istom PR-u koji sadrži i PR #70. Release workflow pada dok <code>guidelines</code> nije na posljednjoj verziji; na <code>develop</code> kasni. PR #70 to rješava, ali mijenja 234 fajla, a i sama grana već kasni: dopuniti ga, probati na telefonu, pa merdžovati prije builda za produkciju.</span>
       </li>
     </ul>
 
@@ -206,13 +206,13 @@
         <span class="what"><span class="num">P17</span><span class="tag">high</span><code>develop</code> → <code>main</code> i izdanje na produkciju</span>
         <span class="why">Tek poslije P27, P28 i P29. Na produkciju ide build sa pravim reklamama, provjeren na open testingu, nikako 1.0.0 (54). <b>Test and release</b> → <b>Production</b> → <b>Create new release</b> → <b>Add from library</b> → taj build → <b>Next</b> → <b>Start rollout to production</b>. Prvo izdanje ide svima odjednom (Google ne dozvoljava postepeno), svako sljedeće <code>production inProgress 0.2</code>. PR <code>develop</code> → <code>main</code> pravi Claude, Nick merdžuje.</span>
       </li>
-      <li class="item" id="p18" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P18</span><span class="tag">high</span>Sve zemlje</span>
-        <span class="why">Odluka 11.12.: ništa ne isključujemo. Podešava se posebno za svaku stazu: <b>Test and release</b> → <b>Testing</b> → <b>Open testing</b> → <b>Countries / regions</b> sada, i <b>Test and release</b> → <b>Production</b> → <b>Countries / regions</b> prije produkcije. Na obje: <b>Add countries / regions</b> → kvačica za sve → <b>Add</b> → sačuvaj.</span>
+      <li class="item" id="p18" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P18</span><span class="tag">done</span>Sve zemlje</span>
+        <span class="why">Urađeno 25.12. (Nick): 177 zemalja i ostatak svijeta za produkciju, open testing ih ima takođe. Odluka 11.12.: ništa ne isključujemo. Podešava se posebno za svaku stazu: <b>Test and release</b> → <b>Testing</b> → <b>Open testing</b> → <b>Countries / regions</b> sada, i <b>Test and release</b> → <b>Production</b> → <b>Countries / regions</b> prije produkcije. Na obje: <b>Add countries / regions</b> → kvačica za sve → <b>Add</b> → sačuvaj.</span>
       </li>
-      <li class="item" id="p19" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P19</span><span class="tag">high</span>Objaviti Play Games konfiguraciju (rang lista i dostignuća) prije produkcije</span>
-        <span class="why">Za open testing je dovoljno dodati stazu (P27, korak 1). Za produkciju mora biti objavljena najmanje 2 sata prije nego što igra izađe (<a href="https://developer.android.com/games/pgs/console/publish">Google</a>), znači prije slanja P17: <b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Publishing</b>, pa prati uputstvo na ekranu.</span>
+      <li class="item" id="p19" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P19</span><span class="tag">done</span>Objaviti Play Games konfiguraciju (rang lista i dostignuća) prije produkcije</span>
+        <span class="why">Urađeno 25.12. (Nick potvrdio): rang lista i dostignuća su objavljeni, Publishing kaže „No changes to publish“. Za open testing je dovoljno dodati stazu (P27, korak 1). Za produkciju mora biti objavljena najmanje 2 sata prije nego što igra izađe (<a href="https://developer.android.com/games/pgs/console/publish">Google</a>), znači prije slanja P17: <b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Publishing</b>, pa prati uputstvo na ekranu.</span>
       </li>
       <li class="item" id="p20" data-status="open" data-prio="mid">
         <span class="what"><span class="num">P20</span><span class="tag">mid</span>Zamoliti testere da ocijene igru na dan objave</span>
@@ -376,6 +376,10 @@
         <span class="what"><span class="tag">mid</span>Provjeriti R8 mapping i debug simbole za Play i Crashlytics</span>
         <span class="why">Igra koristi R8 (već je jednom pukla zbog njega), a workflow ne šalje <code>mappingFile</code> ni debug simbole, pa stack trace-ovi mogu biti zamućeni. Prvo provjeriti da li to Crashlytics Gradle plugin već radi sam.</span>
       </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Opšte widgete premjestiti u <code>ui/common/</code> sa prefiksom <code>Common</code></span>
+        <span class="why">Nova pravila traže odvojenu biblioteku za widgete koji ne znaju ništa o igri (dugmad, kartica, okvir strane); sada su u <code>ui/shared/widgets/</code>. Provjera pravila to ne hvata, a preimenovanje pred objavu nosi rizik bez koristi za igrača.</span>
+      </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Pravilo „sve kroz PR, nikad direktno na develop“ prebaciti u zajednički repozitorijum pravila</span>
         <span class="why">Pravilo važi za sve Flutter igre, pa mu je mjesto u <code>guidelines/docs/workflow.md</code> (repozitorijum <code>flutter-guidelines</code>, mijenja se tamo, pa <code>git submodule update --remote guidelines</code>). Dok se ne prebaci, stoji u <code>CLAUDE.md</code> ovog projekta.</span>
@@ -403,7 +407,7 @@
       </li>
       <li class="item" data-status="done" data-prio="mid">
         <span class="what"><span class="tag">done</span>Remote Config za vrijednosti reklama (A/B testovi)</span>
-        <span class="why">Nick je 7.12. odobrio Remote Config i A/B Testing. Sljedeći PR: <code>AdPolicyConfig</code> sa današnjim vrijednostima iz <code>AppBehaviorConfig</code> kao podrazumijevanim, aktivacija na sljedećem pokretanju, bez promjene ponašanja. Urađeno: <code>RemoteAdPolicyRepository</code>.</span>
+        <span class="why">Nick je 7.12. odobrio Remote Config i A/B Testing. Sljedeći PR: <code>AdPolicyConfig</code> sa današnjim vrijednostima iz <code>AppBehaviorConfig</code> kao podrazumijevanim, aktivacija na sljedećem pokretanju, bez promjene ponašanja. Urađeno: <code>RemoteAdPolicyRepository</code> (sada <code>AdPolicyRemoteConfigService</code>).</span>
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Prvi A/B test učestalosti reklama tek poslije 4 sedmice mjerenja u produkciji</span>
@@ -444,6 +448,14 @@
       <li class="item" data-status="open" data-prio="low">
         <span class="what"><span class="tag">low</span>Firebase Performance Monitoring nije dodat</span>
         <span class="why">Besplatan je, ali traži Gradle plugin koji usporava build, a za Flutter igru sa jednim ekranom daje malo više od <code>FrameWatch</code> (spori i zamrznuti frejmovi, zastoji). Odlučiti ako zatreba mjerenje pokretanja aplikacije ili mreže.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Poslije preuređenja koda (21.12.) provjeriti na telefonu otvaranje ekrana i događaje reklama</span>
+        <span class="why">Ekrani se otvaraju preko <code>AppRoute</code>, a događaje <code>reward_tap</code>, <code>reward_done</code>, <code>inter_result</code>, <code>ad_paid</code> i <code>app_open_source</code> sada bilježe <code>LogAdEvents</code> i <code>LogAppOpens</code>. Ponašanje treba da je isto; provjereno samo analizom i testovima, pa u DebugView vidjeti da događaji i dalje stižu, jednom po reklami.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Zaliha kao poseban feature, odvojeno od <code>daily</code></span>
+        <span class="why"><code>DailyRepository</code> drži nagradu, niz, zadatke i zalihu, a zalihu koriste i vožnja i Čvorište. Pravila traže jedan feature po sposobnosti, ali nagrada i zadaci upisuju u zalihu u istom koraku, pa razdvajanje traži pažljivu izmjenu upisa.</span>
       </li>
       <li class="item" data-status="open" data-prio="high">
         <span class="what"><span class="tag">high</span>Bljesak dijela ekrana odmah poslije tapa na desnoj strani</span>

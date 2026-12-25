@@ -2,11 +2,12 @@ import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '/app/garage/domain/garage_repository.dart';
-import '/app/garage/domain/locomotive.dart';
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/garage/domain/logic/garage_progress.dart';
+import '/app/garage/domain/repositories/garage_repository.dart';
+import '/core/diagnostics/diagnostics.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
-import '/core/diagnostics/diagnostics.dart';
 
 @LazySingleton(as: GarageRepository)
 class GarageRepositoryImpl implements GarageRepository {

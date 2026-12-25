@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '/app/ads/domain/ads_repository.dart';
-import '/app/daily/domain/daily_repository.dart';
-import '/app/garage/domain/garage_repository.dart';
-import '/app/junction/domain/junction_level.dart';
-import '/app/junction/domain/junction_levels.dart';
-import '/app/junction/domain/junction_repository.dart';
+import '/app/ads/domain/repositories/ads_repository.dart';
+import '/app/daily/domain/repositories/daily_repository.dart';
+import '/app/garage/domain/repositories/garage_repository.dart';
+import '/app/junction/domain/logic/junction_level.dart';
+import '/app/junction/domain/logic/junction_levels.dart';
+import '/app/junction/domain/repositories/junction_repository.dart';
 import '/ui/junction/state/junction_menu/junction_menu_state.dart';
 
 /// The Junction menu: chapters, extra lines and the daily level. [refresh] after a level.

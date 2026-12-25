@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/stats/domain/player_stats.dart';
+import '/app/stats/domain/entities/player_stats_entity.dart';
 import '/core/extensions/context_extensions.dart';
-import '/ui/shared/widgets/page_frame.dart';
+import '/ui/shared/widgets/layout/page_frame.dart';
 import '/ui/shared/widgets/stat_tile.dart';
-import '/ui/stats/state/stats/stats_cubit.dart';
-import '/ui/stats/state/stats/stats_state.dart';
+import '/ui/stats/state/stats_cubit.dart';
+import '/ui/stats/state/stats_state.dart';
 import '/ui/stats/widgets/gift_counts.dart';
 
 /// 8 numbers about every ride game on this phone, 4 in a row (2 in portrait), and the gifts taken by kind in a last
@@ -17,7 +17,7 @@ class StatsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final StatsState s = context.watch<StatsCubit>().state;
-    final PlayerStats st = s.stats;
+    final PlayerStatsEntity st = s.stats;
     final int minutes = st.seconds ~/ 60;
     final String time = minutes >= 60
         ? context.l10n.hoursMinutes(minutes ~/ 60, minutes % 60)

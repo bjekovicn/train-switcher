@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
 
-import '/app/common/domain/train_color.dart';
-import '/app/endless/domain/endless_event.dart';
-import '/app/garage/domain/locomotive.dart';
-import '/app/junction/domain/junction_level.dart';
-import '/app/ride/domain/ride_event.dart';
+import '/app/endless/domain/events/endless_event.dart';
+import '/app/garage/domain/entities/locomotive.dart';
+import '/app/junction/domain/logic/junction_level.dart';
+import '/app/railway/domain/entities/train_color.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
 
 /// What the HUD and the overlays of a Junction level show. The track is drawn straight from the simulation.
 class JunctionState extends Equatable {

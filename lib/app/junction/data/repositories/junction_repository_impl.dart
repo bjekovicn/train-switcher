@@ -1,10 +1,11 @@
 import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '/app/junction/domain/junction_level.dart';
-import '/app/junction/domain/junction_levels.dart';
-import '/app/junction/domain/junction_repository.dart';
-import '/app/ride/domain/ride_event.dart';
+import '/app/junction/domain/entities/junction_record_entity.dart';
+import '/app/junction/domain/logic/junction_level.dart';
+import '/app/junction/domain/logic/junction_levels.dart';
+import '/app/junction/domain/repositories/junction_repository.dart';
+import '/app/ride/domain/entities/gift_kind.dart';
 
 @LazySingleton(as: JunctionRepository)
 class JunctionRepositoryImpl implements JunctionRepository {
@@ -87,13 +88,13 @@ class JunctionRepositoryImpl implements JunctionRepository {
   int get games => _prefs.getInt(_games) ?? 0;
 
   @override
-  Future<JunctionRecord> record(JunctionLevel level, {required bool won, required int stars}) async {
+  Future<JunctionRecordEntity> record(JunctionLevel level, {required bool won, required int stars}) async {
     await _prefs.setInt(_games, games + 1);
     if (level.daily) {
       final Map<String, int> d = _map(_daily);
       final int? before = d[level.day!];
       if (!won) {
-        return const JunctionRecord();
+        return const JunctionRecordEntity();
       }
       d[level.day!] = stars > (before ?? 0) ? stars : before!;
       // keep a year of days, enough for any streak anyone will have
@@ -101,13 +102,13 @@ class JunctionRepositoryImpl implements JunctionRepository {
         d.remove(d.keys.first);
       }
       await _save(_daily, d);
-      return JunctionRecord(gifts: before == null ? level.gifts : const []);
+      return JunctionRecordEntity(gifts: before == null ? level.gifts : const []);
     }
     final Map<String, int> f = _map(_fails);
     if (!won) {
       f['${level.number}'] = (f['${level.number}'] ?? 0) + 1;
       await _save(_fails, f);
-      return const JunctionRecord();
+      return const JunctionRecordEntity();
     }
     f.remove('${level.number}');
     await _save(_fails, f);
@@ -135,7 +136,7 @@ class JunctionRepositoryImpl implements JunctionRepository {
         await _prefs.setStringList(_bonus, [...bonusDone, '$c']);
       }
     }
-    return JunctionRecord(
+    return JunctionRecordEntity(
       gifts: gift ? level.gifts : const [],
       chapterDone: chapter ? c : null,
       bonus: bonus,

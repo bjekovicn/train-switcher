@@ -1,4 +1,4 @@
-import '/app/achievements/domain/ride_achievement.dart';
+import '/app/achievements/domain/entities/ride_achievement.dart';
 
 /// Achievement IDs from Play Console (Play Games Services → Achievements → Get resources).
 /// Empty means "not set up yet": that achievement is not sent.

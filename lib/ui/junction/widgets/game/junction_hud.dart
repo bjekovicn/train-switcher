@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/junction/domain/junction_level.dart';
+import '/app/junction/domain/logic/junction_level.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/extensions/junction_texts.dart';
-import '/ui/shared/widgets/round_icon_button.dart';
+import '/ui/shared/widgets/buttons/round_icon_button.dart';
 
 /// Top of a Junction level: pause, the level and trains delivered toward the goal, the task, and the lives.
 class JunctionHud extends StatelessWidget {
