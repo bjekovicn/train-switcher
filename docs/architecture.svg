@@ -319,22 +319,26 @@
 <text x="672" y="160" font-size="11.5" font-weight="400" fill="#6c4bc4" text-anchor="start">builds screens, Blocs and routes</text>
 <rect x="130" y="1302" width="1336" height="140" rx="8" fill="#ffffff" stroke="#c07a12" stroke-width="1.5" stroke-dasharray="6 5"/>
 <text x="142" y="1322" font-size="13" font-weight="700" fill="#c07a12" text-anchor="start">core/  —  technical only: it could be copied into another app without a change</text>
-<rect x="142" y="1336" width="208" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
+<rect x="142" y="1336" width="177" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
 <text x="154" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">ads</text>
-<rect x="362" y="1336" width="208" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
-<text x="374" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">diagnostics</text>
-<rect x="582" y="1336" width="208" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
-<text x="594" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">error_handling</text>
-<text x="594" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">Failure and its mapper</text>
-<rect x="802" y="1336" width="208" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
-<text x="814" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">extensions</text>
-<text x="814" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">small helpers</text>
-<rect x="1022" y="1336" width="208" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
-<text x="1034" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">l10n</text>
-<text x="1034" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">texts of the UI</text>
-<rect x="1242" y="1336" width="208" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
-<text x="1254" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">theme</text>
-<text x="1254" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">colours, type, spacing</text>
+<rect x="331" y="1336" width="177" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
+<text x="343" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">diagnostics</text>
+<rect x="520" y="1336" width="177" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
+<text x="532" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">error_handling</text>
+<text x="532" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">Failure and its mapper</text>
+<rect x="709" y="1336" width="177" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
+<text x="721" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">extensions</text>
+<text x="721" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">small helpers</text>
+<rect x="898" y="1336" width="177" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
+<text x="910" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">gen</text>
+<text x="910" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">generated assets and texts</text>
+<text x="910" y="1394" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">l10n/</text>
+<rect x="1087" y="1336" width="177" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
+<text x="1099" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">l10n</text>
+<text x="1099" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">texts of the UI</text>
+<rect x="1276" y="1336" width="177" height="92" rx="8" fill="#fff4e0" stroke="#c07a12" stroke-width="1.5"/>
+<text x="1288" y="1358" font-size="13" font-weight="700" fill="#1f2433" text-anchor="start">theme</text>
+<text x="1288" y="1378" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">colours, type, spacing</text>
 <path d="M292 1266 L292 1302" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
 <text x="302" y="1290" font-size="11.5" font-weight="400" fill="#5b6478" text-anchor="start">data uses core</text>
 <path d="M1466 256 L1480 256 L1480 1282 L1304 1282 L1304 1302" fill="none" stroke="#8a93a6" stroke-width="1.6" marker-end="url(#arrow)"/>
