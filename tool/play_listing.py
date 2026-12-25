@@ -8,6 +8,7 @@ The service account key (JSON) is read from the file in PLAY_SERVICE_ACCOUNT_JSO
 permission "Manage store presence", and "Release apps to testing tracks" for --open-testing.
 
 store/listing/<locale>.txt     TITLE, SHORT and LONG, each on its own line above its text
+store/video.txt                the default language's YouTube link (public or unlisted, no ads)
 store/screenshots/*.png        the default language's phone and tablet screenshots, in file name order
 store/feature-graphic.png      1024 x 500, store/icon-512.png 512 x 512
 store/release-notes.txt        <locale>text</locale>, only for --open-testing
@@ -44,6 +45,14 @@ def read_listings(directory):
     return listings
 
 
+def read_video(path):
+    with open(path, encoding="utf-8") as file:
+        video = file.read().strip()
+    if not re.fullmatch(r"https://www\.youtube\.com/watch\?v=[\w-]{11}", video):
+        sys.exit(f"::error::{path}: expected https://www.youtube.com/watch?v=<id>, got '{video}'")
+    return video
+
+
 def read_release_notes(path):
     with open(path, encoding="utf-8") as file:
         notes = [
@@ -65,6 +74,8 @@ def main():
     args = parser.parse_args()
 
     listings = read_listings(os.path.join(args.store, "listing"))
+    # Without its own video a language shows the default language's one.
+    listings[DEFAULT_LANGUAGE]["video"] = read_video(os.path.join(args.store, "video.txt"))
     screenshots = sorted(glob.glob(os.path.join(args.store, "screenshots", "*.png")))
     if not 2 <= len(screenshots) <= 8:
         sys.exit(f"::error::Play takes 2 to 8 screenshots, found {len(screenshots)}")
@@ -84,10 +95,10 @@ def main():
         print(f"::warning::{extra} is on Play but not in {args.store}/listing; it stays as it is")
 
     for language, listing in listings.items():
-        changed = [field for field in LIMITS if live.get(language, {}).get(field, "").strip() != listing[field]]
+        changed = [field for field in listing if live.get(language, {}).get(field, "").strip() != listing[field]]
         print(f"{language}: {'changes ' + ', '.join(changed) if changed else 'same as on Play'}")
         if changed:
-            # PATCH keeps what is not named here (the video); a new language has nothing to patch.
+            # PATCH keeps what is not named here; a new language has nothing to patch.
             method = "PATCH" if language in live else "PUT"
             body = json.dumps({"language": language, **listing}).encode()
             call(method, f"{app}/{edit}/listings/{language}", body, token=token)
