@@ -1,0 +1,39 @@
+TITLE
+Train Switcher: Junapeli
+SHORT
+Valitse oikea raide, vie matkustajat perille ja kiidä jopa 400 km/h!
+LONG
+Junasi on jo liikkeellä, ja vain sinä käännät vipua!
+
+Train Switcher: Rail Rush on nopea ja värikäs peli rautatievaihteista. Juna kulkee itsestään, ja jokainen vaihde jakaa radan kahteen, kolmeen tai neljään raiteeseen, joilla kullakin on oma asemansa. Kyltti ennen vaihdetta näyttää jokaisen aseman värin. Valitse raide, jonka värisiä matkustajia junassasi on: he nousevat kyydistä, uusia tulee tilalle ja sinä saat pisteitä.
+
+NÄIN PELAAT
+• Napauta raidetta tai kyltin riviä, niin juna menee sille raiteelle.
+• Napauta mitä tahansa muuta kohtaa, niin vipu siirtyy seuraavalle raiteelle.
+• Napauta nopeusmittaria, niin vauhti kasvaa. Sen jälkeen juna kiihtyy itsestään aina 400 km/h:iin asti.
+• Väärä asema maksaa elämän. Niitä on kolme.
+
+LAHJOJA RAITEILLA
+• Elämä: yksi elämä lisää.
+• Raketti: kolminkertainen vauhti, ja jokainen raide on oikea.
+• Kilpi: muutaman sekunnin ajan mikään virhe ei maksa elämää.
+• Hidastus: puolet vauhdista ja enemmän aikaa miettiä.
+• Magneetti: oikea asema vetää puoleensa myös kaikki muilla laitureilla odottavat.
+• Lisävaunu: junaasi liittyy uudenvärinen vaunu.
+Varo: väärällä raiteella oleva lahja voi olla syötti!
+
+OLE TARKKANA
+Ratatyöt sulkevat raiteen, silta nousee veneen tieltä, ja pimeässä tunnelissa näet kyltin vasta, kun tulet ulos. Rush-osuuksilla vaihteita tulee toinen toisensa perään.
+
+REILU VIIMEISEEN RAITEESEEN ASTI
+Kyltti ei koskaan valehtele, ja aikaa reagoida on aina tarpeeksi, myös täydessä vauhdissa. Jokainen virhe on omasi, ja niin on jokainen ennätyskin.
+
+• Päivä ja yö, jokia, siltoja ja tunneleita
+• Kombokerroin jopa x5
+• Kaikkien aikojen tulostaulukko Google Play Gamesissa: 20 parasta ja oma sijoituksesi sekä huippunopeutesi
+• Junction: 30 tasoa, tähtiä ja lahjoja sekä uusi taso joka päivä
+• Toimii ilman nettiyhteyttä
+• Ilmainen pelata, ei sovelluksen sisäisiä ostoja
+• 13 kieltä, mukana englanti (ei vielä suomeksi)
+
+Kuinka kovaa pystyt ajamaan ohittamatta yhtäkään oikeaa asemaa?

@@ -1,5 +1,5 @@
 TITLE
-Train Switcher: Rail Rush
+Train Switcher: 火车游戏
 SHORT
 选对轨道，接送乘客，让你的列车飙到 400 公里/小时！
 LONG

@@ -7,7 +7,7 @@ The Android launcher icons in `android/app/src/main/res/mipmap-*` are drawn from
 
 ## Store listing
 
-The texts (`listing/`, 13 languages), screenshots (`screenshots/`) and first release notes (`release-notes.txt`) are
+The texts (`listing/`, 22 languages; the game itself has 13, and a listing in another language says so), screenshots (`screenshots/`) and first release notes (`release-notes.txt`) are
 sent to Play by the workflow **Play Store Listing** (`tool/play_listing.py`). `check` only lets Google validate them;
 `publish` sends them for review and, with a version code, releases that build on open testing. The service account needs
 the Play Console permission "Manage store presence".

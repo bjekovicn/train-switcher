@@ -1,5 +1,5 @@
 TITLE
-Train Switcher: Rail Rush
+Train Switcher: Eisenbahnspiel
 SHORT
 Wähle das richtige Gleis, bring Fahrgäste ans Ziel und rase mit 400 km/h!
 LONG
