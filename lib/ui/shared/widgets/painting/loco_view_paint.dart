@@ -41,6 +41,9 @@ class LocoViewPainter extends CustomPainter {
   /// How fast the train seems to roll (units a second).
   static const double _speed = 70;
 
+  /// The middle of a drawn locomotive is this far right of its own (0, 0): the drawings reach from about -20 to 35.
+  static const double _locoMiddle = 8;
+
   @override
   void paint(Canvas canvas, Size size) {
     final double t = time.value;
@@ -61,7 +64,7 @@ class LocoViewPainter extends CustomPainter {
       }
     }
     // the whole train is centred
-    canvas.translate(cars == 0 ? 0 : (_firstCar + (cars - 1) * _spacing) / 2, 0);
+    canvas.translate((cars == 0 ? 0 : (_firstCar + (cars - 1) * _spacing) / 2) - _locoMiddle, 0);
     final double bob = run ? math.sin(t * 13) * 0.3 : 0;
     if (run && loco.smokes) {
       for (int k = 0; k < 7; k++) {

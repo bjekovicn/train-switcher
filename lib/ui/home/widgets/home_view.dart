@@ -14,7 +14,7 @@ import '/ui/home/widgets/reward/daily_reward_dialog.dart';
 import '/ui/home/widgets/scene/home_scene.dart';
 import '/ui/shared/widgets/layout/menu_stage.dart';
 
-/// Home, in portrait: the scene behind, the open tab, the banner and the navigation bar. The daily reward pops up once
+/// Home, in portrait: the scene behind, the open tab, the navigation bar and the banner under it. The daily reward pops up once
 /// a day.
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -76,7 +76,7 @@ class HomeView extends StatelessWidget {
               builder: (context, box) {
                 final bool home = tab == HomeTab.home;
                 // on a short phone the scene leaves more room for the buttons under it
-                final double rail = home ? (box.maxHeight - 524).clamp(204, 370) : 84;
+                final double rail = home ? (box.maxHeight - 534).clamp(204, 370) : 84;
                 return Stack(
                   clipBehavior: Clip.none,
                   children: [
@@ -98,9 +98,9 @@ class HomeView extends StatelessWidget {
                                     child: const LeaderboardPanel(),
                                   ),
                           ),
-                          const HomeBanner(),
                           const SizedBox(height: 12),
                           const HomeNavBar(),
+                          const HomeBanner(),
                         ],
                       ),
                     ),
