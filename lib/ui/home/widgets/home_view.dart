@@ -12,12 +12,20 @@ import '/ui/home/widgets/leaderboard/leaderboard_panel.dart';
 import '/ui/home/widgets/menu/home_nav_bar.dart';
 import '/ui/home/widgets/reward/daily_reward_dialog.dart';
 import '/ui/home/widgets/scene/home_scene.dart';
+import '/ui/home/widgets/scene/home_scene_clip.dart';
 import '/ui/shared/widgets/layout/menu_stage.dart';
 
-/// Home, in portrait: the scene behind, the open tab, the banner and the navigation bar. The daily reward pops up once
+/// Home, in portrait: the scene behind, the open tab, the navigation bar and the banner under it. The daily reward pops up once
 /// a day.
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
+
+  /// What stands under the line of the scene on the home tab: the gap (20), Play (88), Junction (68), today's board
+  /// (112) with the link for a free power-up (60), the two gaps between them (24), and 8 to spare.
+  static const double _below = 380;
+
+  /// The line of the scene is never higher than this: the logo and the train need the room.
+  static const double _lowest = 204;
 
   // "Double the items": the dialog stays open when no ad could play, so "Take it" still works
   Future<void> _double(BuildContext context, BuildContext dialog) async {
@@ -75,32 +83,69 @@ class HomeView extends StatelessWidget {
             child: LayoutBuilder(
               builder: (context, box) {
                 final bool home = tab == HomeTab.home;
-                // on a short phone the scene leaves more room for the buttons under it
-                final double rail = home ? (box.maxHeight - 524).clamp(204, 370) : 84;
-                return Stack(
-                  clipBehavior: Clip.none,
+                return Column(
                   children: [
-                    Positioned.fill(
-                      child: BlocSelector<HomeCubit, HomeState, Locomotive>(
-                        selector: (s) => s.loco,
-                        builder: (context, loco) => HomeScene(loco: loco, rail: rail),
+                    Expanded(
+                      child: LayoutBuilder(
+                        // Home fits the screen without scrolling (Nick, 26.12.): the scene takes what is left over
+                        // the buttons, so it is lower when the banner is there (it glides to its new height when the
+                        // banner comes). Only on a phone too short even for the lowest scene does the whole screen
+                        // above the navigation bar scroll as one. The leaderboard scrolls its own list.
+                        builder: (context, area) => TweenAnimationBuilder<double>(
+                          tween: Tween<double>(end: home ? (area.maxHeight - _below).clamp(_lowest, 370) : 84),
+                          duration: const Duration(milliseconds: 260),
+                          curve: Curves.easeOut,
+                          builder: (context, rail, _) => ClipRect(
+                            clipper: HomeSceneClip(below: box.maxHeight - area.maxHeight),
+                            child: SingleChildScrollView(
+                              clipBehavior: Clip.none,
+                              physics: home ? const ClampingScrollPhysics() : const NeverScrollableScrollPhysics(),
+                              child: ConstrainedBox(
+                                constraints: home
+                                    ? BoxConstraints(minHeight: area.maxHeight)
+                                    : BoxConstraints.tightFor(height: area.maxHeight),
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    // the scene also lies behind the navigation bar and the banner
+                                    Positioned(
+                                      left: 0,
+                                      right: 0,
+                                      top: 0,
+                                      bottom: area.maxHeight - box.maxHeight,
+                                      child: BlocSelector<HomeCubit, HomeState, Locomotive>(
+                                        selector: (s) => s.loco,
+                                        builder: (context, loco) => HomeScene(loco: loco, rail: rail),
+                                      ),
+                                    ),
+                                    if (home)
+                                      Padding(
+                                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                                        child: HomePage(rail: rail - 12),
+                                      )
+                                    else
+                                      Positioned.fill(
+                                        child: Padding(
+                                          padding: EdgeInsets.fromLTRB(16, rail + 16, 16, 0),
+                                          child: const LeaderboardPanel(),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Expanded(
-                            child: home
-                                ? HomePage(rail: rail - 12)
-                                : Padding(
-                                    padding: EdgeInsets.only(top: rail + 4),
-                                    child: const LeaderboardPanel(),
-                                  ),
-                          ),
-                          const HomeBanner(),
-                          const SizedBox(height: 12),
                           const HomeNavBar(),
+                          // 12 above the banner; what is left when the scene is at its lowest
+                          HomeBanner(maxHeight: box.maxHeight - HomeNavBar.height - 22 - 12 - _below - _lowest),
                         ],
                       ),
                     ),

@@ -13,8 +13,7 @@ import '/ui/shared/navigation/app_navigation.dart';
 import '/ui/shared/navigation/app_route.dart';
 
 /// The home tab: the buttons and the title over the scene, and under its line ([rail] from the top) Play, Junction and
-/// today's
-/// board.
+/// today's board. It is as high as its parts; the screen scrolls it when it does not fit.
 class HomePage extends StatelessWidget {
   const HomePage({required this.rail, super.key});
 
@@ -31,6 +30,7 @@ class HomePage extends StatelessWidget {
     // room for the train between the logo and the line
     final double logo = (rail - 46 - 8 - 56).clamp(72, 124);
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         const HomeAppBar(),
         SizedBox(
@@ -44,24 +44,14 @@ class HomePage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Expanded(
-          // it scrolls only when a tall banner on a short phone leaves too little room
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                BlocSelector<HomeCubit, HomeState, int>(
-                  selector: (s) => s.best,
-                  builder: (context, best) =>
-                      PlayButton(label: context.l10n.play, best: best, onPressed: () => _play(context)),
-                ),
-                const SizedBox(height: 12),
-                const JunctionButton(),
-                const SizedBox(height: 12),
-                const DailyBoard(),
-              ],
-            ),
-          ),
+        BlocSelector<HomeCubit, HomeState, int>(
+          selector: (s) => s.best,
+          builder: (context, best) => PlayButton(label: context.l10n.play, best: best, onPressed: () => _play(context)),
         ),
+        const SizedBox(height: 12),
+        const JunctionButton(),
+        const SizedBox(height: 12),
+        const DailyBoard(),
       ],
     );
   }
