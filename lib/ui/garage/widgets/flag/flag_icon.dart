@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
-import '/ui/garage/widgets/flag_painter.dart';
+import '/ui/garage/widgets/flag/flag_painter.dart';
 
 /// The small flag of a national locomotive, before its name ([width] wide).
 class FlagIcon extends StatelessWidget {
