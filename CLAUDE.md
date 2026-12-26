@@ -88,7 +88,7 @@ are only breadcrumbs. Nothing there may call a platform channel per frame.
 | `reminder` | flutter_local_notifications | a local notification at 6 PM only after 3, 7 and 14 days without opening the game, then none (Remote Config) |
 | `ads` | google_mobile_ads (AdMob + UMP), shared_preferences, Firebase Remote Config | rewarded, full-screen and banner ads from 1.1 (the banner widget is `core/ads/ad_banner.dart`); IDs from `config/env.json`; ad timing from Remote Config within fixed ranges (`ad_policy_remote_config_service.dart`, defaults `AppBehaviorConfig`) |
 | `analytics` | Firebase Analytics | own events for the ad model (rides, rewarded ads, revenue per impression); list in `DECISIONS.html` section 14. `ads` and `reminder` only report what happened (synchronous streams); `LogAdEvents` and `LogAppOpens`, started in `main.dart`, log it |
-| `sharing` | none | share a record (share_plus) |
+| `sharing` | none | share a record with the game's Play link (share_plus) |
 | `review` | shared_preferences | ask for a review at most once in 30 days (in_app_review) |
 
 The simulations (`EndlessGame`, `RideGame` and their trains and junctions) are mutable engines
