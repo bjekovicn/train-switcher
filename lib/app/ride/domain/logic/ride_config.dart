@@ -135,7 +135,7 @@ class RideConfig {
     this.drawbridgesFrom = 20,
     this.drawbridgeChance = 0.45,
     this.riverWidth = 46,
-    this.drawbridgeAt = 72,
+    this.drawbridgeAt = 118,
     this.stages = defaultStages,
   });
 

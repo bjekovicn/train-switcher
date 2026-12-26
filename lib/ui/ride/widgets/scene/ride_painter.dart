@@ -11,6 +11,7 @@ import '/ui/ride/widgets/scene/junction_paint.dart';
 import '/ui/ride/widgets/scene/particle.dart';
 import '/ui/ride/widgets/scene/ride_scene.dart';
 import '/ui/ride/widgets/scene/ride_train_paint.dart';
+import '/ui/ride/widgets/scene/river_paint.dart';
 import '/ui/ride/widgets/scene/tunnel_paint.dart';
 import '/ui/shared/extensions/train_color_values.dart';
 import '/ui/shared/widgets/painting/effect_paint.dart';
@@ -96,7 +97,6 @@ class RidePainter extends CustomPainter {
     paintHills(canvas, f);
     onGround(() {
       paintGround(canvas, f, clear: _isBuilt);
-      _ponds(canvas, f);
       _tracks(canvas, f);
     });
     final List<Offset> lamps = JunctionPaint.caveLamps(f, game);
@@ -125,7 +125,7 @@ class RidePainter extends CustomPainter {
 
   bool _isJunction(double x) => game.junctions.any((j) => x > j.split + 40 && x < j.join - 40);
 
-  // Where no tree grows: under the tracks of a junction, on a tunnel's mountain, by a pond.
+  // Where no tree grows: under the tracks of a junction, on a tunnel's mountain, by a river.
   bool _isBuilt(double x) => game.junctions.any((j) {
     final (double, double)? t = j.tunnel;
     final double? river = j.river;
@@ -143,67 +143,97 @@ class RidePainter extends CustomPainter {
       if (j.split > f.to + 20) {
         break;
       }
-      TrackArt.straight(canvas, colors, f.x(from), f.x(j.split + 1), SceneFrame.rail);
-      JunctionPaint.sprite(
-        f,
-        game,
-        j,
-      ).paint(canvas, f.x(j.split) - TrackArt.marginX, SceneFrame.rail - TrackArt.marginTop, colors: colors);
+      final Sprite sprite = JunctionPaint.sprite(f, game, j);
+      final Offset at = Offset(f.x(j.split) - TrackArt.marginX, SceneFrame.rail - TrackArt.marginTop);
+      if (j.drawbridge && f.sees(f.x(game.barrierX(j)), 120)) {
+        _crossing(canvas, f, j, () => sprite.paint(canvas, at.dx, at.dy, colors: colors));
+      } else {
+        sprite.paint(canvas, at.dx, at.dy, colors: colors);
+      }
       from = j.join - 1;
+    }
+    // a river under the plain line: the stream behind it, the water in front, and a bridge
+    final RiverPaint river = RiverPaint(canvas, f, game.cfg.riverWidth);
+    for (final Junction j in game.junctions) {
+      final double? at = j.river;
+      if (at != null && f.sees(f.x(at), 90)) {
+        river.far(f.x(at));
+      }
     }
     TrackArt.straight(canvas, colors, f.x(from), f.x(f.to + 10), SceneFrame.rail);
     for (final Junction j in game.junctions) {
-      final double? river = j.river;
-      if (river != null && f.sees(f.x(river), 90)) {
-        _bridge(canvas, f.x(river));
+      final double? at = j.river;
+      if (at != null && f.sees(f.x(at), 90)) {
+        final double x = f.x(at);
+        river.near(x);
+        _bridge(canvas, x);
+        river.boat(river.middle(x, RiverPaint.shore + 58), RiverPaint.shore + 58);
       }
     }
   }
 
-  void _ponds(Canvas canvas, SceneFrame f) {
-    for (final Junction j in game.junctions) {
-      final double? river = j.river;
-      if (river == null || !f.sees(f.x(river), 90)) {
-        continue;
+  // A river crosses a junction with a drawbridge: the stream behind the line shows through an opening in the wall of
+  // the highest track, the water in front lies over the cave, and every track below the ground crosses it on a
+  // bridge. The closed track has an opening instead (its leaves are drawn with the junction).
+  void _crossing(Canvas canvas, SceneFrame f, Junction j, void Function() paintJunction) {
+    final RiverPaint river = RiverPaint(canvas, f, game.cfg.riverWidth);
+    final double at = game.barrierX(j);
+    final double x = f.x(at);
+    // once the train has run into it (a shield), the bridge is down again
+    final int? open = j.revealed && !j.hit ? j.closed : null;
+    double Function(double) rail(int arm) =>
+        (sx) => game.armY(j, arm, sx + f.camera);
+    river.far(x);
+    final Path holes = Path();
+    Path? opening;
+    final int top = j.offsets.indexOf(j.offsets.reduce(math.min));
+    if (j.offsets[top] < -20) {
+      final double g = river.gap(RiverPaint.shore) - 5;
+      opening = river.wallOpening(x, rail(top)(x - g) + 12, rail(top)(x + g) + 12);
+      holes.addPath(opening, Offset.zero);
+    }
+    final List<int> below = [
+      for (int a = 0; a < j.arms; a++)
+        if (game.armY(j, a, at) > SceneFrame.rail + 4) a,
+    ];
+    if (open != null && !below.contains(open)) {
+      // the opened track is part of the junction's picture: cut it out
+      final double g = river.gap(RiverPaint.shore);
+      holes.addPolygon([
+        for (double sx = x - g; sx <= x + g; sx += 4) Offset(sx, rail(open)(sx) - 5),
+        for (double sx = x + g; sx >= x - g; sx -= 4) Offset(sx, rail(open)(sx) + 14),
+      ], true);
+    }
+    canvas
+      ..save()
+      ..clipPath(Path.combine(PathOperation.difference, Path()..addRect(f.view.inflate(400)), holes));
+    paintJunction();
+    canvas.restore();
+    if (opening != null) {
+      river.wallEdges(opening);
+    }
+    river.near(x);
+    for (final int a in below) {
+      final double y = game.armY(j, a, at);
+      final (double from, double to) = river.ends(x, y);
+      if (a == open) {
+        final double m = river.middle(x, y);
+        river
+          ..span(from, m - river.gap(y), rail(a))
+          ..span(m + river.gap(y), to, rail(a));
+      } else {
+        river.span(from, to, rail(a));
       }
-      final double x = f.x(river);
-      final Path bed = Path()
-        ..moveTo(x - 58, 229)
-        ..quadraticBezierTo(x - 46, 268, x, 270)
-        ..quadraticBezierTo(x + 46, 268, x + 58, 229)
-        ..close();
-      final Path water = Path()..moveTo(x - 70, 280);
-      for (double i = -70; i <= 70; i += 7) {
-        water.lineTo(x + i, 241 + math.sin(i * 0.13 + f.time * 2.5) * 1.6);
-      }
-      water
-        ..lineTo(x + 70, 280)
-        ..close();
-      canvas
-        ..fillPath(bed, colors.ink)
-        ..save()
-        ..clipPath(bed)
-        ..fillPath(water, colors.scene.water);
-      for (int i = 0; i < 4; i++) {
-        canvas.box(
-          x - 34 + i * 18 + math.sin(f.time + i) * 4,
-          247.0 + i % 2 * 6,
-          11,
-          1.6,
-          colors.white.withValues(alpha: 0.55),
-        );
-      }
-      canvas.restore();
     }
   }
 
   void _bridge(Canvas canvas, double x) {
     final Path truss = Path()
-      ..moveTo(x - 60, 230)
-      ..lineTo(x + 60, 230)
-      ..moveTo(x - 48, 210)
-      ..lineTo(x + 48, 210);
-    for (double i = -60; i < 60; i += 24) {
+      ..moveTo(x - 36, 230)
+      ..lineTo(x + 36, 230)
+      ..moveTo(x - 24, 210)
+      ..lineTo(x + 24, 210);
+    for (double i = -36; i < 36; i += 24) {
       truss
         ..moveTo(x + i, 230)
         ..lineTo(x + i + 12, 210)

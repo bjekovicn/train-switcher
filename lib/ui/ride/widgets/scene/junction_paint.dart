@@ -4,6 +4,7 @@ import 'dart:ui';
 import '/app/railway/domain/entities/train_color.dart';
 import '/app/ride/domain/logic/ride_game.dart';
 import '/ui/ride/widgets/scene/ride_scene.dart';
+import '/ui/ride/widgets/scene/river_paint.dart';
 import '/ui/shared/widgets/painting/board/board_switch_paint.dart';
 import '/ui/shared/widgets/painting/gift_icon_paint.dart';
 import '/ui/shared/widgets/painting/scene/scene_frame.dart';
@@ -247,8 +248,8 @@ class JunctionPaint {
     canvas.restore();
   }
 
-  // Roadworks: a striped barricade with two warning lamps and a cone drops onto the track; at a raised bridge a stop
-  // sign stands beside it. The track behind is dashed red.
+  // Roadworks: a striped barricade with two warning lamps and a cone drops onto the track. A drawbridge opens
+  // instead: its two leaves go up and a boat sails through. The track behind is dashed red.
   void _barrier(Junction j) {
     final int? arm = j.closed;
     if (!j.revealed || arm == null || j.hit) {
@@ -269,16 +270,27 @@ class JunctionPaint {
     if (!f.sees(x, 60)) {
       return;
     }
+    if (j.drawbridge) {
+      final RiverPaint river = RiverPaint(canvas, f, game.cfg.riverWidth);
+      final bool low = y > SceneFrame.rail + 4;
+      // the boat comes through the opening; under a track above the ground it sails out from under the line
+      final double keel = (low ? y + 9 : RiverPaint.shore - 1) + math.min(age * 4, 6);
+      final double open = (age / 0.6).clamp(0.0, 1.0);
+      river
+        ..boat(river.middle(x, keel), keel, scale: 0.6 + 0.4 * open)
+        ..leaves(x, y, open, (sx) => game.armY(j, arm, sx + f.camera), lit: lit);
+      return;
+    }
     canvas
       ..save()
       ..translate(x, y);
-    _barricade(age, lit, stop: j.drawbridge);
+    _barricade(age, lit);
     canvas.restore();
     paintGlow(canvas, c, x, y - 34, 34, c.scene.lamp, lit ? 0.9 : 0.35);
   }
 
   // It falls from above and lands with a small bounce.
-  void _barricade(double age, bool lit, {required bool stop}) {
+  void _barricade(double age, bool lit) {
     final double fall = (age * 4.5).clamp(0.0, 1.0);
     final double bounce = age < 0.5 ? math.sin(((age - 0.22) * 11).clamp(0.0, math.pi)) * 3 : 0;
     canvas.translate(0, -(1 - fall * fall) * 70 - bounce);
@@ -314,15 +326,6 @@ class JunctionPaint {
         canvas.disc(side * 15 - 1.2, -38.2, 1.3, c.white);
       }
     }
-    if (stop) {
-      // a raised bridge: a stop sign instead of the cone
-      canvas
-        ..box(-31.5, -30, 5, 30, c.ink)
-        ..box(-30.3, -29, 2.6, 28, c.scene.leverRod)
-        ..inkedDisc(-29, -33, 9, c.scene.hurt, c.ink, 1.8)
-        ..box(-34.5, -35, 11, 4, c.white, 1.2);
-      return;
-    }
     final Path cone = polygon(const [(-33, -2), (-25, -2), (-27.6, -16), (-30.4, -16)]);
     canvas
       ..inked(cone, c.car(TrainColor.orange), c.ink, 1.6)
@@ -337,7 +340,10 @@ class JunctionPaint {
   static List<Offset> caveLamps(SceneFrame f, RideGame game) => [
     for (final Junction j in game.junctions)
       if (j.split < f.to + 20 && j.join > f.from)
-        for (final Offset l in sprite(f, game, j).marks.lamps) Offset(f.x(j.split + l.dx), SceneFrame.rail + l.dy),
+        for (final Offset l in sprite(f, game, j).marks.lamps)
+          // no lamp hangs over the river of a drawbridge
+          if (!j.drawbridge || (l.dx - game.cfg.drawbridgeAt).abs() > 50)
+            Offset(f.x(j.split + l.dx), SceneFrame.rail + l.dy),
   ];
 
   static Sprite sprite(SceneFrame f, RideGame game, Junction j) =>
