@@ -4,11 +4,13 @@ import '/app/daily/domain/entities/mission_progress_entity.dart';
 import '/app/garage/domain/entities/locomotive.dart';
 import '/app/leaderboard/domain/entities/leaderboard_top_entity.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
+import '/ui/home/state/home_tab.dart';
 
 enum LeaderboardStatus { loading, ready, notConfigured, notSignedIn, offline, unavailable }
 
 class HomeState extends Equatable {
   const HomeState({
+    this.tab = HomeTab.home,
     this.best = 0,
     this.status = LeaderboardStatus.loading,
     this.top,
@@ -28,6 +30,9 @@ class HomeState extends Equatable {
     this.junctionDaily = false,
     this.banner,
   });
+
+  /// Open in the navigation bar.
+  final HomeTab tab;
 
   /// Best points on this device.
   final int best;
@@ -70,6 +75,7 @@ class HomeState extends Equatable {
   final String? banner;
 
   HomeState copyWith({
+    HomeTab? tab,
     int? best,
     LeaderboardStatus? status,
     LeaderboardTopEntity? top,
@@ -89,6 +95,7 @@ class HomeState extends Equatable {
     bool? junctionDaily,
     String? Function()? banner,
   }) => HomeState(
+    tab: tab ?? this.tab,
     best: best ?? this.best,
     status: status ?? this.status,
     top: top ?? this.top,
@@ -111,6 +118,7 @@ class HomeState extends Equatable {
 
   @override
   List<Object?> get props => [
+    tab,
     best,
     status,
     top,

@@ -4,10 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/common/common_plate_button.dart';
 import '/ui/home/state/home_cubit.dart';
+import '/ui/home/widgets/menu/mode_disc.dart';
 import '/ui/shared/navigation/app_navigation.dart';
 import '/ui/shared/navigation/app_route.dart';
 
-/// Under Play: the Junction levels, with what they give, or a note while today's daily level waits.
+/// Under Play and built like it, in blue: the Junction levels, with what they give, or a note while today's daily level waits.
 class JunctionButton extends StatelessWidget {
   const JunctionButton({super.key});
 
@@ -22,39 +23,45 @@ class JunctionButton extends StatelessWidget {
     final bool daily = context.select<HomeCubit, bool>((c) => c.state.junctionDaily);
     final TextTheme t = context.textTheme;
     return SizedBox(
-      height: 62,
+      height: 68,
       child: CommonPlateButton(
-        radius: 18,
+        face: context.colors.junctionGradient,
+        radius: 22,
+        rim: 3,
         onPressed: () => _open(context),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(
             children: [
-              Icon(Icons.alt_route_rounded, color: context.colors.accent, size: 30),
+              const ModeDisc(icon: Icons.alt_route_rounded, size: 44),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.l10n.junctionTitle, style: t.titleMedium),
+                    Text(context.l10n.junctionTitle, style: t.titleLarge?.copyWith(height: 1.15)),
                     Text(
                       daily ? context.l10n.junctionDailyReady : context.l10n.junctionHomeHint,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: t.titleSmall?.copyWith(color: daily ? context.colors.accent : context.colors.textMuted),
+                      style: t.titleSmall,
                     ),
                   ],
                 ),
               ),
               if (daily)
                 Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(color: context.colors.danger, shape: BoxShape.circle),
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: context.colors.danger,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: context.colors.rim, width: 2),
+                  ),
                 ),
               const SizedBox(width: 6),
-              Icon(Icons.chevron_right_rounded, color: context.colors.textMuted),
+              Icon(Icons.chevron_right_rounded, color: context.colors.rim),
             ],
           ),
         ),

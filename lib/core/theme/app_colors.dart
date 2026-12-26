@@ -60,6 +60,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.trainWhite,
     required this.trainBlack,
     required this.playGradient,
+    required this.junctionGradient,
     required this.reward,
     required this.plate,
     required this.rim,
@@ -123,6 +124,7 @@ class AppColors extends ThemeExtension<AppColors> {
     trainWhite: AppPalette.carWhite,
     trainBlack: AppPalette.carBlack,
     playGradient: [AppPalette.goldLight, AppPalette.goldDeep],
+    junctionGradient: [AppPalette.blueLight, AppPalette.blueDeep],
     reward: AppPalette.green,
     plate: AppPalette.night,
     rim: AppPalette.white,
@@ -217,6 +219,9 @@ class AppColors extends ThemeExtension<AppColors> {
   /// The Play button on the home screen.
   final List<Color> playGradient;
 
+  /// The Junction button under it.
+  final List<Color> junctionGradient;
+
   /// A button that plays a rewarded ad, on every background.
   final Color reward;
 
@@ -298,6 +303,7 @@ class AppColors extends ThemeExtension<AppColors> {
     trainWhite: trainWhite,
     trainBlack: trainBlack,
     playGradient: playGradient,
+    junctionGradient: junctionGradient,
     reward: reward,
     plate: plate,
     rim: rim,
