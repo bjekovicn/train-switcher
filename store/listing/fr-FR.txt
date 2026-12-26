@@ -15,7 +15,7 @@ COMMENT JOUER
 
 CADEAUX SUR LES VOIES
 • Vie : une vie de plus.
-• Fusée : trois fois plus vite, et toutes les voies sont bonnes.
+• Fusée : une grosse accélération, et toutes les voies sont bonnes.
 • Bouclier : pendant quelques secondes, aucune erreur ne coûte de vie.
 • Ralenti : vitesse divisée par deux et plus de temps pour réfléchir.
 • Aimant : la bonne gare attire aussi tous ceux qui attendent sur les autres quais.
@@ -28,6 +28,7 @@ Des travaux ferment une voie, un pont se lève pour laisser passer un bateau, et
 ÉQUITABLE JUSQU'À LA DERNIÈRE VOIE
 Le panneau ne ment jamais et tu as toujours assez de temps pour réagir, même à pleine vitesse. Chaque erreur est la tienne, et chaque record aussi.
 
+• Six mondes : printemps, été, désert, automne, hiver et ville
 • Jour et nuit, rivières, ponts et tunnels
 • Multiplicateur de combo jusqu'à x5
 • Classement de tous les temps sur Google Play Games : le top 20 et ta place, avec ta vitesse maximale

@@ -11,7 +11,7 @@ import '/ui/home/widgets/menu/home_nav_item.dart';
 class HomeNavBar extends StatelessWidget {
   const HomeNavBar({super.key});
 
-  static const double height = 66;
+  static const double height = 76;
 
   @override
   Widget build(BuildContext context) {

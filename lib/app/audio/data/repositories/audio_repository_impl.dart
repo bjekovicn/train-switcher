@@ -51,6 +51,34 @@ class AudioRepositoryImpl implements AudioRepository {
   set effectsOn(bool value) {
     _effectsOn = value;
     _applyHum();
+    _applyRoar();
+  }
+
+  AudioPlayer? _roar;
+  bool _roarWanted = false;
+  bool _roarPlaying = false;
+
+  @override
+  void roar({required bool on}) {
+    if (_roarWanted == on) {
+      return;
+    }
+    _roarWanted = on;
+    _applyRoar();
+  }
+
+  void _applyRoar() {
+    final AudioPlayer? r = _roar;
+    final bool play = _roarWanted && _effectsOn;
+    if (r == null || play == _roarPlaying) {
+      return;
+    }
+    _roarPlaying = play;
+    _log('roar ${play ? 'on' : 'off'}');
+    // every rocket starts at the start of the loop
+    (play ? r.seek(Duration.zero).then((_) => r.resume()) : r.pause()).catchError(
+      (Object e, StackTrace st) => _report(e, st, 'roar'),
+    );
   }
 
   AudioPlayer? _hum;
@@ -191,6 +219,17 @@ class AudioRepositoryImpl implements AudioRepository {
     } catch (e, st) {
       // No hum is fine.
       _report(e, st, 'load hum');
+    }
+    try {
+      final AudioPlayer r = _player('roar');
+      await r.setReleaseMode(ReleaseMode.loop);
+      await r.setVolume(0.55);
+      await r.setSource(DeviceFileSource(await _write(dir, 'roar', synth.buildRoar()), mimeType: 'audio/wav'));
+      _roar = r;
+      _applyRoar();
+    } catch (e, st) {
+      // No roar is fine.
+      _report(e, st, 'load roar');
     }
   }
 

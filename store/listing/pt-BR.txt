@@ -15,7 +15,7 @@ COMO JOGAR
 
 PRESENTES NOS TRILHOS
 • Vida: uma vida a mais.
-• Foguete: três vezes mais rápido, e todos os trilhos estão certos.
+• Foguete: um grande impulso de velocidade, e todos os trilhos estão certos.
 • Escudo: por alguns segundos nenhum erro custa uma vida.
 • Câmera lenta: metade da velocidade e mais tempo para pensar.
 • Ímã: a estação certa também puxa todos que esperam nas outras plataformas.
@@ -28,6 +28,7 @@ Obras fecham um trilho, uma ponte sobe para um barco passar e, num túnel escuro
 JUSTO ATÉ O ÚLTIMO TRILHO
 A placa nunca mente e sempre há tempo suficiente para reagir, mesmo em velocidade máxima. Cada erro é seu, e cada recorde também.
 
+• Seis mundos: primavera, verão, deserto, outono, inverno e cidade
 • Dia e noite, rios, pontes e túneis
 • Multiplicador de combo até x5
 • Ranking de todos os tempos no Google Play Games: o top 20 e a sua posição, com sua velocidade máxima

@@ -19,7 +19,6 @@ import '/ui/ride/widgets/missions/mission_note.dart';
 import '/ui/ride/widgets/scene/ride_painter.dart';
 import '/ui/ride/widgets/scene/ride_scene.dart';
 import '/ui/ride/widgets/tip_line.dart';
-import '/ui/ride/widgets/tutorial/tutorial_intro.dart';
 import '/ui/ride/widgets/tutorial/tutorial_layer.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/navigation/app_navigation.dart';
@@ -107,9 +106,6 @@ class _RideViewState extends State<RideView> {
     if (loss.reason == RideLifeReason.closedTrack) {
       return context.l10n.lossTrackClosed;
     }
-    if (loss.reason == RideLifeReason.bridgeUp) {
-      return context.l10n.lossBridgeUp;
-    }
     return context.l10n.lossNoPassengers(loss.station == null ? '' : context.l10n.colorName(loss.station!));
   }
 
@@ -119,7 +115,6 @@ class _RideViewState extends State<RideView> {
     RideTip.threeTracks => context.l10n.tipThreeTracks,
     RideTip.fourTracks => context.l10n.tipFourTracks,
     RideTip.roadworks => context.l10n.tipRoadworks,
-    RideTip.bridge => context.l10n.tipBridge,
     RideTip.tunnel => context.l10n.tipTunnel,
     RideTip.combo => context.l10n.tipCombo,
     RideTip.tutorialMiss => context.l10n.tipTutorialMiss,
@@ -144,7 +139,7 @@ class _RideViewState extends State<RideView> {
       focusNode: _focus,
       autofocus: true,
       onKeyEvent: (_, e) => _onKey(cubit, e),
-      // pause and the intro cover the whole screen, also the scene painted past the stage edges
+      // pause covers the whole screen, also the scene painted past the stage edges
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -379,9 +374,7 @@ class _RideViewState extends State<RideView> {
           BlocBuilder<RideCubit, RideState>(
             buildWhen: (a, b) =>
                 a.paused != b.paused || a.intro != b.intro || a.stageIdx != b.stageIdx || a.missions != b.missions,
-            builder: (context, state) => state.intro
-                ? TutorialIntro(onGo: cubit.startTutorial)
-                : state.paused
+            builder: (context, state) => state.paused
                 ? PauseOverlay(
                     levels: levels,
                     current: state.stageIdx,

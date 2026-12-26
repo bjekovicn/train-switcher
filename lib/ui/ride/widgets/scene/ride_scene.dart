@@ -9,6 +9,7 @@ import '/app/ride/domain/logic/ride_config.dart';
 import '/app/ride/domain/logic/ride_game.dart';
 import '/ui/ride/widgets/scene/particle.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
+import '/ui/shared/widgets/painting/side/loco_side_paint.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 import '/ui/shared/widgets/painting/side/track_art.dart';
@@ -53,6 +54,7 @@ class RideScene {
 
   /// 0..1: inside a tunnel, slow motion, a rocket, the bright moment after a tunnel.
   double dark = 0;
+
   double slow = 0;
   double rocket = 0;
 
@@ -197,9 +199,19 @@ class RideScene {
       _tunnel = now;
       _swapped = false;
     }
-    dark = now != null ? math.min(1, dark + dt * 3) : math.max(0, dark - dt * 5);
+    // As it always was (Nick, 26.12.): in a tunnel the whole screen is dark and only the headlight shows the line.
+    // It gets dark and light again over a fifth of a second at any speed (at least 50 units), and it is light again
+    // a little after the exit.
+    dark = 0;
+    for (final Junction j in game.junctions) {
+      final (double, double)? t = j.tunnel;
+      if (t != null && game.headX > t.$1 - 10 && game.headX < t.$2 + 40) {
+        final double fade = math.max(50, game.speed * 0.2);
+        dark = math.min(1, math.min((game.headX - t.$1 + 10) / fade, (t.$2 + 40 - game.headX) / fade));
+      }
+    }
     if (now != null && !_swapped && dark >= 1) {
-      // nobody sees the change: deep inside, the mountain fills the whole screen
+      // nobody sees the change: it is dark
       _swapped = true;
       final World old = world;
       world = world.next;
@@ -209,7 +221,6 @@ class RideScene {
     }
     if (now == null && _tunnel != null) {
       _tunnel = null;
-      flash = 0.45;
     }
   }
 
@@ -389,11 +400,12 @@ class RideScene {
     final double cos = math.cos(head.angle);
     final double sin = math.sin(head.angle);
     if (loco.smokes && _rnd.nextDouble() < dt * 12) {
+      final Offset chimney = locoChimney(loco);
       _spark(
         Particle(
           ParticleKind.smoke,
-          x: head.x + 15 * cos + sin * 38,
-          y: head.y - 38 * cos + sin * 15,
+          x: head.x + chimney.dx * cos - chimney.dy * sin,
+          y: head.y + chimney.dy * cos + chimney.dx * sin,
           vx: game.speed * 0.55,
           vy: -34 - _rnd.nextDouble() * 18,
           life: 0.9 + _rnd.nextDouble() * 0.3,
