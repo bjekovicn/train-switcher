@@ -1,19 +1,19 @@
 """Puts the store texts and pictures from store/ on Google Play and, when asked, releases a version code that is
-already on Play on open testing. Everything goes into one Play edit, so either all of it arrives or nothing does.
+already on Play on open testing or production. Everything goes into one Play edit, so either all of it arrives or nothing does.
 
-Usage: python3 tool/play_listing.py --package com.nb.trainswitcher [--open-testing 54] [--publish]
+Usage: python3 tool/play_listing.py --package com.nb.trainswitcher [--open-testing 54] [--production 54] [--publish]
        python3 tool/play_listing.py --package com.nb.trainswitcher --status
 --status only prints which build is on which track.
 Without --publish Google only validates the edit, then it is deleted: nothing changes on Play.
 --publish commits it, and Google takes the changes into review on its own.
 The service account key (JSON) is read from the file in PLAY_SERVICE_ACCOUNT_JSON. It needs the Play Console
-permission "Manage store presence", and "Release apps to testing tracks" for --open-testing.
+permission "Manage store presence", "Release apps to testing tracks" for --open-testing and "Release to production" for --production.
 
 store/listing/<locale>.txt     TITLE, SHORT and LONG, each on its own line above its text
 store/video.txt                the default language's YouTube link (public or unlisted, no ads)
 store/screenshots/*.png        the default language's phone and tablet screenshots, in file name order
 store/feature-graphic.png      1024 x 500, store/icon-512.png 512 x 512
-store/release-notes.txt        <locale>text</locale>, only for --open-testing
+store/release-notes.txt        <locale>text</locale>, only for --open-testing and --production
 """
 import argparse
 import glob
@@ -77,6 +77,10 @@ def print_tracks(app, token):
                 share = f", share {release['userFraction']}" if "userFraction" in release else ""
                 codes = ", ".join(release.get("versionCodes", [])) or "none"
                 print(f"  {release.get('name')}: version codes {codes}, {release.get('status')}{share}")
+        for track in ("beta", "production"):
+            available = call("GET", f"{app}/{edit}/countryAvailability/{track}", token=token)
+            rest = ", and the rest of the world" if available.get("restOfWorld") else ""
+            print(f"Countries on {track}: {len(available.get('countries', []))}{rest}")
     finally:
         call("DELETE", f"{app}/{edit}", token=token)
     print("Status only: nothing changed on Play")
@@ -87,6 +91,7 @@ def main():
     parser.add_argument("--package", required=True)
     parser.add_argument("--store", default="store")
     parser.add_argument("--open-testing", default="", help="version code to release on open testing")
+    parser.add_argument("--production", default="", help="version code to release on production, to everyone")
     parser.add_argument("--publish", action="store_true")
     parser.add_argument("--status", action="store_true", help="only print the tracks")
     args = parser.parse_args()
@@ -103,7 +108,7 @@ def main():
     screenshots = sorted(glob.glob(os.path.join(args.store, "screenshots", "*.png")))
     if not 2 <= len(screenshots) <= 8:
         sys.exit(f"::error::Play takes 2 to 8 screenshots, found {len(screenshots)}")
-    notes = read_release_notes(os.path.join(args.store, "release-notes.txt")) if args.open_testing else []
+    notes = read_release_notes(os.path.join(args.store, "release-notes.txt")) if args.open_testing or args.production else []
 
     with open(os.environ["PLAY_SERVICE_ACCOUNT_JSON"], encoding="utf-8") as file:
         token = access_token(json.load(file))
@@ -143,11 +148,12 @@ def main():
     replace_images(DEFAULT_LANGUAGE, "featureGraphic", [os.path.join(args.store, "feature-graphic.png")])
     replace_images(DEFAULT_LANGUAGE, "icon", [os.path.join(args.store, "icon-512.png")])
 
-    if args.open_testing:
-        release = {"versionCodes": [args.open_testing], "status": "completed", "releaseNotes": notes}
-        body = json.dumps({"track": "beta", "releases": [release]}).encode()
-        call("PUT", f"{app}/{edit}/tracks/beta", body, token=token)
-        print(f"Open testing: version code {args.open_testing}")
+    for track, name, code in (("beta", "Open testing", args.open_testing), ("production", "Production", args.production)):
+        if code:
+            release = {"versionCodes": [code], "status": "completed", "releaseNotes": notes}
+            body = json.dumps({"track": track, "releases": [release]}).encode()
+            call("PUT", f"{app}/{edit}/tracks/{track}", body, token=token)
+            print(f"{name}: version code {code}")
 
     call("POST", f"{app}/{edit}:validate", b"", token=token)
     print("Google accepts the edit")
