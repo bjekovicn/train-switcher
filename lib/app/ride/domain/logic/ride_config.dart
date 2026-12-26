@@ -115,7 +115,7 @@ class RideConfig {
     this.rocketMinKmh = 600,
     this.rocketRamp = 1,
     this.rocketBrake = 1.5,
-    this.rocketDuration = 10,
+    this.rocketDuration = 7,
     this.rocketMaxSpeed = 1500,
     this.shieldDuration = 8,
     this.slowSpeedMul = 0.5,
