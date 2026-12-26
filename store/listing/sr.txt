@@ -15,7 +15,7 @@ KAKO SE IGRA
 
 POKLONI NA PRUZI
 • Život: jedan život više.
-• Raketa: tri puta brže, i svaka pruga je ispravna.
+• Raketa: voz naglo ubrza, i svaka pruga je ispravna.
 • Štit: nekoliko sekundi nijedna greška ne košta život.
 • Usporenje: pola brzine i više vremena za razmišljanje.
 • Magnet: prava stanica povuče i sve putnike sa ostalih perona.
@@ -28,6 +28,7 @@ Radovi zatvore prugu, most se podigne da prođe čamac, a u mračnom tunelu tabl
 FER DO POSLEDNJEG KOLOSEKA
 Tabla nikad ne laže i uvek ima dovoljno vremena za reakciju, čak i punom brzinom. Svaka greška je tvoja, a tvoj je i svaki rekord.
 
+• Šest svetova: proleće, leto, pustinja, jesen, zima i grad
 • Dan i noć, reke, mostovi i tuneli
 • Kombo množilac do x5
 • Rang lista svih vremena na Google Play Games: top 20 i tvoje mesto, sa tvojom najvećom brzinom

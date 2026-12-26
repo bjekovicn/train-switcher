@@ -15,7 +15,7 @@ COME SI GIOCA
 
 REGALI SUI BINARI
 • Vita: una vita in più.
-• Razzo: tre volte più veloce, e ogni binario è giusto.
+• Razzo: una grande spinta di velocità, e ogni binario è giusto.
 • Scudo: per qualche secondo nessun errore costa una vita.
 • Rallentatore: metà velocità e più tempo per pensare.
 • Calamita: la stazione giusta attira anche chi aspetta sugli altri binari.
@@ -28,6 +28,7 @@ I lavori chiudono un binario, un ponte si alza per far passare una barca e in un
 GIUSTO FINO ALL'ULTIMO BINARIO
 Il cartello non mente mai e c'è sempre abbastanza tempo per reagire, anche a tutta velocità. Ogni errore è tuo, e anche ogni record.
 
+• Sei mondi: primavera, estate, deserto, autunno, inverno e città
 • Giorno e notte, fiumi, ponti e gallerie
 • Moltiplicatore combo fino a x5
 • Classifica di sempre su Google Play Games: la top 20 e la tua posizione, con la tua velocità massima
