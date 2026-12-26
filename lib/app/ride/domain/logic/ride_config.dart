@@ -58,9 +58,9 @@ class RideConfig {
     this.carSpacing = 44,
     this.armLength = 470,
     this.armOffsets = const {
-      2: [-66, 66],
-      3: [-84, 0, 94],
-      4: [-108, -36, 36, 108],
+      2: [-58, 74],
+      3: [-76, 0, 96],
+      4: [-102, -34, 38, 110],
     },
     this.curve = 155,
     this.signLead = 150,
