@@ -37,9 +37,7 @@ class RideTrainPaint {
     final TrackPoint head = _cars.first;
     _at(head, () {
       // the beam keeps its length and starts at the nose of the smaller locomotive
-      const Offset lamp = Offset(27, -19);
-      final Offset moved = onRideLoco(lamp) - lamp;
-      canvas.translate(moved.dx, moved.dy);
+      canvas.translate(trainLampShift.dx, trainLampShift.dy);
       paintBeam(canvas, c, (1.15 - f.light).clamp(0.0, 1.0) + scene.dark);
     });
     _bodies();
@@ -85,7 +83,7 @@ class RideTrainPaint {
         ..rotate(p.angle);
       final double bob = math.sin(p.x * 0.09 + i) * 0.35;
       if (i == 0) {
-        paintRideLoco(canvas, c, loco, x: p.x, bob: bob, ghost: ghost);
+        paintTrainLoco(canvas, c, loco, x: p.x, bob: bob, ghost: ghost);
       } else {
         paintSideCar(canvas, c, game.cars[i - 1], x: p.x, bob: bob, alpha: ghost ?? 1);
         if (ghost == null && i == last && game.extra?.color == game.cars[i - 1]) {

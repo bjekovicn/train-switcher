@@ -398,7 +398,7 @@ class RideScene {
     final double cos = math.cos(head.angle);
     final double sin = math.sin(head.angle);
     if (loco.smokes && _rnd.nextDouble() < dt * 12) {
-      final Offset chimney = onRideLoco(locoChimney(loco));
+      final Offset chimney = onTrainLoco(locoChimney(loco));
       _spark(
         Particle(
           ParticleKind.smoke,
