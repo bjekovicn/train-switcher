@@ -76,7 +76,7 @@ class HomeView extends StatelessWidget {
               builder: (context, box) {
                 final bool home = tab == HomeTab.home;
                 // on a short phone the scene leaves more room for the buttons under it
-                final double rail = home ? (box.maxHeight - 492).clamp(204, 370) : 84;
+                final double rail = home ? (box.maxHeight - 524).clamp(204, 370) : 84;
                 return Stack(
                   clipBehavior: Clip.none,
                   children: [

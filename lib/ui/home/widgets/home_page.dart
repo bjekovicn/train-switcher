@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/home/state/home_cubit.dart';
 import '/ui/home/state/home_state.dart';
-import '/ui/home/widgets/daily_row.dart';
+import '/ui/home/widgets/daily_board.dart';
 import '/ui/home/widgets/menu/home_app_bar.dart';
 import '/ui/home/widgets/menu/home_logo.dart';
 import '/ui/home/widgets/menu/junction_button.dart';
@@ -13,7 +13,8 @@ import '/ui/shared/navigation/app_navigation.dart';
 import '/ui/shared/navigation/app_route.dart';
 
 /// The home tab: the buttons and the title over the scene, and under its line ([rail] from the top) Play, Junction and
-/// today's row.
+/// today's
+/// board.
 class HomePage extends StatelessWidget {
   const HomePage({required this.rail, super.key});
 
@@ -55,8 +56,8 @@ class HomePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 const JunctionButton(),
-                const SizedBox(height: 14),
-                const DailyRow(),
+                const SizedBox(height: 12),
+                const DailyBoard(),
               ],
             ),
           ),
