@@ -4,39 +4,49 @@ import 'dart:ui';
 import '/app/ride/domain/logic/ride_game.dart';
 import '/ui/ride/widgets/scene/ride_scene.dart';
 import '/ui/shared/widgets/painting/scene/scene_frame.dart';
-import '/ui/shared/widgets/painting/scene/sky_paint.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
 import '/ui/shared/widgets/painting/side/track_art.dart';
 
-/// A tunnel is a whole mountain cut open; the next world waits behind it. Deep inside, the mountain fills the screen,
-/// so the new world stays a surprise until the exit. The canvas is on the ground.
+/// A tunnel is a whole mountain cut open, from above the screen down to its bottom, and the next world waits behind
+/// it. The mountain is the same from outside and from inside: it never grows. The canvas is on the ground.
 void paintTunnels(Canvas canvas, SceneFrame f, RideGame game, RideScene scene, {required double slowLeft}) {
-  final ArtPalette c = f.colors;
   for (final Junction j in game.junctions) {
     final (double, double)? t = j.tunnel;
     if (t == null || t.$1 > f.to + 160 || t.$2 < f.from - 160) {
       continue;
     }
-    _mountain(canvas, f, f.x(t.$1), f.x(t.$2), ends: true);
-    if (scene.tunnel != t || scene.dark <= 0) {
-      continue;
-    }
-    final Rect all = Rect.fromLTRB(f.view.left - 10, f.view.top - 60, f.view.right + 10, f.view.bottom + 60);
-    canvas.saveLayer(all, Paint()..color = c.white.withValues(alpha: scene.dark));
-    canvas.drawRect(
-      Rect.fromLTRB(all.left, SceneFrame.rail + 9, all.right, all.bottom),
-      Paint()..color = c.scene.tunnelDark.withValues(alpha: 0.66),
-    );
-    _mountain(canvas, f, f.view.left - 400, f.view.right + 400, ends: false);
-    canvas.restore();
-    paintSkyClock(canvas, f, Offset(f.view.left + f.view.width * 0.52, 88), scene.slow, slowLeft);
+    _mountain(canvas, f, f.x(t.$1), f.x(t.$2));
   }
 }
 
-void _mountain(Canvas canvas, SceneFrame f, double from, double to, {required bool ends}) {
+/// Inside a tunnel it is dark, as it always was (Nick, 26.12.): the whole screen, and only the headlight shows the
+/// line round the locomotive at [head] (screen). So the junction behind the tunnel is not seen before the train is
+/// out. [dark] 0..1.
+void paintTunnelDark(Canvas canvas, SceneFrame f, Offset head, double dark) {
+  if (dark <= 0) {
+    return;
+  }
+  final Color night = f.colors.scene.tunnelDark;
+  final Offset centre = head.translate(44, -12);
+  // how far the headlight shines
+  const double r = 170;
+  canvas.drawRect(
+    f.view.inflate(80),
+    Paint()
+      ..shader = Gradient.radial(
+        centre,
+        r,
+        [night.withValues(alpha: 0), night.withValues(alpha: 0.5 * dark), night.withValues(alpha: 0.95 * dark)],
+        [18 / r, 0.7, 1],
+      ),
+  );
+}
+
+void _mountain(Canvas canvas, SceneFrame f, double from, double to) {
   final ArtPalette c = f.colors;
   final double top = f.view.top - f.lift - 20;
+  final double bottom = f.view.bottom - f.lift + 20;
   final double a = math.max(from, f.view.left - 200);
   final double b = math.min(to, f.view.right + 200);
   const double foot = 178;
@@ -66,6 +76,12 @@ void _mountain(Canvas canvas, SceneFrame f, double from, double to, {required bo
       c.scene.mountainHaze,
     )
     ..restore()
+    // the rock under the line, down to the bottom of the screen
+    ..box(a - 2.5, SceneFrame.rail + 9, b - a + 5, bottom - SceneFrame.rail, c.ink)
+    ..drawRect(
+      Rect.fromLTRB(a, SceneFrame.rail + 9, b, bottom),
+      Paint()..shader = verticalShade(SceneFrame.rail, bottom, [c.scene.mountain, c.scene.tunnelDark]),
+    )
     // the bore with its ribs and lamps
     ..box(a, 172, b - a, 12, c.ink)
     ..box(a, 174, b - a, 7, c.scene.tunnelEdge)
@@ -81,9 +97,6 @@ void _mountain(Canvas canvas, SceneFrame f, double from, double to, {required bo
     canvas.box(x + 48, 183, 14, 4, c.scene.lampLight, 2);
   }
   TrackArt.straight(canvas, c, a, b, SceneFrame.rail);
-  if (!ends) {
-    return;
-  }
   for (final (double x, double side) in [(from, 1.0), (to, -1.0)]) {
     if (!f.sees(x, 40)) {
       continue;

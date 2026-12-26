@@ -161,14 +161,14 @@ class JunctionPaint {
       ..translate(-w / 2, -box.height)
       ..box(w / 2 - 4, box.height, 8, 56, c.ink)
       ..box(w / 2 - 2, box.height, 4, 55, c.scene.signPost)
-      ..box(-4, -4, w + 8, box.height + 8, c.ink, 14)
-      ..box(-2.5, -2.5, w + 5, box.height + 5, c.white, 13)
-      ..box(0, 0, w, box.height, c.scene.signPanel, 11);
+      ..box(-3.5, -3.5, w + 7, box.height + 7, c.ink, 12)
+      ..box(-2.2, -2.2, w + 4.4, box.height + 4.4, c.white, 11)
+      ..box(0, 0, w, box.height, c.scene.signPanel, 9);
     for (int a = 0; a < j.arms; a++) {
       _signRow(j, a, 5 + row * (a + 0.5), row, all: all);
     }
     if (!active) {
-      canvas.box(0, 0, w, box.height, c.scene.signPanel.withValues(alpha: 0.3), 11);
+      canvas.box(0, 0, w, box.height, c.scene.signPanel.withValues(alpha: 0.3), 9);
     }
     canvas.restore();
   }
@@ -178,17 +178,17 @@ class JunctionPaint {
     final TrainColor color = j.stations[a];
     final bool on = all || j.current == a;
     if (on) {
-      canvas.box(3.5, y - row / 2 + 1, w - 7, row - 2, c.scene.gold, 8);
+      canvas.box(3, y - row / 2 + 1, w - 6, row - 2, c.scene.gold, 7);
     }
     final double d = (a - (j.arms - 1) / 2) * 5.5 * 0.7;
     canvas.drawPath(
       Path()
-        ..moveTo(10, y - d)
-        ..cubicTo(17, y - d, 18, y + d, 26, y + d),
-      pen(on ? c.ink : c.scene.signLine, 3),
+        ..moveTo(8, y - d)
+        ..cubicTo(14, y - d, 15, y + d, 21, y + d),
+      pen(on ? c.ink : c.scene.signLine, 2.6),
     );
     final double r = row * 0.36;
-    const double x = w - 17;
+    const double x = w - 14;
     paintGlow(canvas, c, x, y, r * 2.5, c.glow(color), 0.55);
     canvas
       ..inkedDisc(x, y, r, c.car(color), color == TrainColor.black ? c.white : c.ink, 1.7)
@@ -198,21 +198,21 @@ class JunctionPaint {
       );
     if (all) {
       final Path tick = Path()
-        ..moveTo(w - 22, y)
-        ..lineTo(w - 18, y + 4)
-        ..lineTo(w - 11, y - 5);
+        ..moveTo(w - 18.5, y)
+        ..lineTo(w - 15, y + 3.4)
+        ..lineTo(w - 9, y - 4.2);
       canvas
-        ..drawPath(tick, pen(c.ink, 5))
-        ..drawPath(tick, pen(c.scene.correct, 2.6));
+        ..drawPath(tick, pen(c.ink, 4.4))
+        ..drawPath(tick, pen(c.scene.correct, 2.2));
     } else if (j.revealed && j.closed == a) {
       final Path cross = Path()
-        ..moveTo(w - 25, y - 7)
-        ..lineTo(w - 9, y + 7)
-        ..moveTo(w - 9, y - 7)
-        ..lineTo(w - 25, y + 7);
+        ..moveTo(w - 20, y - 6)
+        ..lineTo(w - 8, y + 6)
+        ..moveTo(w - 8, y - 6)
+        ..lineTo(w - 20, y + 6);
       canvas
-        ..drawPath(cross, pen(c.ink, 7))
-        ..drawPath(cross, pen(c.scene.hurt, 4));
+        ..drawPath(cross, pen(c.ink, 6))
+        ..drawPath(cross, pen(c.scene.hurt, 3.4));
     }
   }
 
@@ -247,8 +247,8 @@ class JunctionPaint {
     canvas.restore();
   }
 
-  // Roadworks: a striped barricade with two warning lamps and a cone drops onto the track; at a raised bridge a stop
-  // sign stands beside it. The track behind is dashed red.
+  // Roadworks: a striped barricade with two warning lamps and a cone drops onto the track. The track behind is dashed
+  // red.
   void _barrier(Junction j) {
     final int? arm = j.closed;
     if (!j.revealed || arm == null || j.hit) {
@@ -272,13 +272,13 @@ class JunctionPaint {
     canvas
       ..save()
       ..translate(x, y);
-    _barricade(age, lit, stop: j.drawbridge);
+    _barricade(age, lit);
     canvas.restore();
     paintGlow(canvas, c, x, y - 34, 34, c.scene.lamp, lit ? 0.9 : 0.35);
   }
 
   // It falls from above and lands with a small bounce.
-  void _barricade(double age, bool lit, {required bool stop}) {
+  void _barricade(double age, bool lit) {
     final double fall = (age * 4.5).clamp(0.0, 1.0);
     final double bounce = age < 0.5 ? math.sin(((age - 0.22) * 11).clamp(0.0, math.pi)) * 3 : 0;
     canvas.translate(0, -(1 - fall * fall) * 70 - bounce);
@@ -313,15 +313,6 @@ class JunctionPaint {
       if (on) {
         canvas.disc(side * 15 - 1.2, -38.2, 1.3, c.white);
       }
-    }
-    if (stop) {
-      // a raised bridge: a stop sign instead of the cone
-      canvas
-        ..box(-31.5, -30, 5, 30, c.ink)
-        ..box(-30.3, -29, 2.6, 28, c.scene.leverRod)
-        ..inkedDisc(-29, -33, 9, c.scene.hurt, c.ink, 1.8)
-        ..box(-34.5, -35, 11, 4, c.white, 1.2);
-      return;
     }
     final Path cone = polygon(const [(-33, -2), (-25, -2), (-27.6, -16), (-30.4, -16)]);
     canvas
