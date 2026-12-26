@@ -8,7 +8,10 @@ import '/ui/home/state/home_state.dart';
 /// The banner under the navigation bar, the same one on both tabs, with a gap so that no tap on the bar lands on the
 /// ad. It takes no space without an ad.
 class HomeBanner extends StatelessWidget {
-  const HomeBanner({super.key});
+  const HomeBanner({required this.maxHeight, super.key});
+
+  /// How high the banner may be so that home still fits on the screen without scrolling.
+  final double maxHeight;
 
   @override
   Widget build(BuildContext context) => BlocSelector<HomeCubit, HomeState, String?>(
@@ -17,7 +20,12 @@ class HomeBanner extends StatelessWidget {
         ? const SizedBox.shrink()
         : Padding(
             padding: const EdgeInsets.only(top: 12),
-            child: AdBanner(key: ValueKey(unit), unitId: unit, onPaid: context.read<HomeCubit>().bannerPaid),
+            child: AdBanner(
+              key: ValueKey(unit),
+              unitId: unit,
+              maxHeight: maxHeight,
+              onPaid: context.read<HomeCubit>().bannerPaid,
+            ),
           ),
   );
 }
