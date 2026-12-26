@@ -9,6 +9,7 @@ import '/app/ride/domain/logic/ride_config.dart';
 import '/app/ride/domain/logic/ride_game.dart';
 import '/ui/ride/widgets/scene/particle.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
+import '/ui/shared/widgets/painting/side/loco_side_paint.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 import '/ui/shared/widgets/painting/side/track_art.dart';
@@ -389,11 +390,12 @@ class RideScene {
     final double cos = math.cos(head.angle);
     final double sin = math.sin(head.angle);
     if (loco.smokes && _rnd.nextDouble() < dt * 12) {
+      final Offset chimney = locoChimney(loco);
       _spark(
         Particle(
           ParticleKind.smoke,
-          x: head.x + 15 * cos + sin * 38,
-          y: head.y - 38 * cos + sin * 15,
+          x: head.x + chimney.dx * cos - chimney.dy * sin,
+          y: head.y + chimney.dy * cos + chimney.dx * sin,
           vx: game.speed * 0.55,
           vy: -34 - _rnd.nextDouble() * 18,
           life: 0.9 + _rnd.nextDouble() * 0.3,
