@@ -1,0 +1,40 @@
+TITLE
+Train Switcher: Tren Oyunu
+SHORT
+Doğru rayı seç, yolcuları taşı ve treninle 400 km/s hıza ulaş!
+LONG
+Trenin çoktan yola çıktı ve makası sadece sen değiştiriyorsun!
+
+Train Switcher: Rail Rush, demiryolu makasları üzerine hızlı ve renkli bir oyun. Trenin kendi kendine gider; her kavşak hattı iki, üç ya da dört raya ayırır ve her rayın kendi istasyonu vardır. Kavşaktan önceki tabela her istasyonun rengini gösterir. Treninde yolcusu olan rengin rayını seç: yolcular iner, yenileri biner ve puan kazanırsın.
+
+NASIL OYNANIR
+• O raya girmek için raya ya da tabeladaki satıra dokun.
+• Kolu bir sonraki raya almak için başka herhangi bir yere dokun.
+• Hızlanmak için hız göstergesine dokun. Sonra tren kendi kendine 400 km/s'ye kadar hızlanır.
+• Yanlış istasyon bir cana mal olur. Üç canın var.
+
+RAYLARDAKİ HEDİYELER
+• Can: bir can daha.
+• Roket: tren çok daha hızlanır ve her ray doğru.
+• Kalkan: birkaç saniye boyunca hiçbir hata can götürmez.
+• Ağır çekim: yarı hız ve düşünmek için daha fazla zaman.
+• Mıknatıs: doğru istasyon diğer perondakileri de çeker.
+• Ek vagon: trenine yeni renkte bir vagon eklenir.
+Dikkat: yanlış raydaki hediye bir tuzak olabilir!
+
+DİKKAT ET
+Yol çalışması bir rayı kapatır ve karanlık tünelde tabelayı çıkana kadar göremezsin. Rush bölümlerinde kavşaklar art arda gelir.
+
+SON RAYA KADAR ADİL
+Tabela asla yalan söylemez ve tam hızda bile tepki vermek için her zaman yeterli zaman vardır. Her hata senin, her rekor da öyle.
+
+• Altı dünya: ilkbahar, yaz, çöl, sonbahar, kış ve şehir
+• Gece ve gündüz, yol çalışmaları ve tüneller
+• x5'e kadar kombo çarpanı
+• Google Play Oyunlar'da tüm zamanlar sıralaması: ilk 20 ve senin yerin, en yüksek hızınla birlikte
+• Kavşak: yıldızlı ve hediyeli 30 bölüm, her gün yeni bir bölüm
+• İnternetsiz oynanır
+• Ücretsiz, uygulama içi satın alma yok
+• 23 dil
+
+Hiçbir istasyonu kaçırmadan ne kadar hızlı gidebilirsin?

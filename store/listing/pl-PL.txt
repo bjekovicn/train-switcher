@@ -1,0 +1,40 @@
+TITLE
+Train Switcher: Gra w pociągi
+SHORT
+Wybierz właściwy tor, dowieź pasażerów i rozpędź pociąg do 400 km/h!
+LONG
+Twój pociąg już jedzie, a dźwignię przestawiasz tylko ty!
+
+Train Switcher: Rail Rush to szybka i kolorowa gra o zwrotnicach kolejowych. Pociąg jedzie sam, a każde rozwidlenie dzieli linię na dwa, trzy lub cztery tory, każdy z własną stacją. Tablica przed rozwidleniem pokazuje kolor każdej stacji. Wybierz tor w kolorze pasażerów, których wieziesz: oni wysiądą, wsiądą nowi, a ty zdobędziesz punkty.
+
+JAK GRAĆ
+• Dotknij toru lub wiersza na tablicy, aby pojechać tym torem.
+• Dotknij w dowolnym innym miejscu, aby przestawić dźwignię na następny tor.
+• Dotknij prędkościomierza, aby przyspieszyć. Potem pociąg przyspiesza sam, aż do 400 km/h.
+• Zła stacja kosztuje życie. Masz trzy.
+
+PREZENTY NA TORACH
+• Życie: jedno życie więcej.
+• Rakieta: pociąg mocno przyspiesza, a każdy tor jest właściwy.
+• Tarcza: przez kilka sekund żaden błąd nie kosztuje życia.
+• Zwolnione tempo: połowa prędkości i więcej czasu do namysłu.
+• Magnes: właściwa stacja przyciąga też wszystkich czekających na innych peronach.
+• Dodatkowy wagon: do pociągu dołącza wagon w nowym kolorze.
+Uważaj: prezent na złym torze może być przynętą!
+
+MIEJ OCZY OTWARTE
+Roboty zamykają tor, a w ciemnym tunelu nie widać tablicy, dopóki z niego nie wyjedziesz. Na odcinkach rush rozwidlenia pojawiają się jedno po drugim.
+
+UCZCIWIE DO OSTATNIEGO TORU
+Tablica nigdy nie kłamie i zawsze masz dość czasu na reakcję, nawet przy pełnej prędkości. Każdy błąd jest twój i każdy rekord też.
+
+• Sześć światów: wiosna, lato, pustynia, jesień, zima i miasto
+• Dzień i noc, roboty na torach i tunele
+• Mnożnik kombo do x5
+• Ranking wszech czasów w Google Play Games: najlepsza dwudziestka i twoje miejsce, z twoją najwyższą prędkością
+• Junction: 30 poziomów z gwiazdkami i prezentami oraz nowy poziom każdego dnia
+• Działa bez internetu
+• Gra za darmo, bez zakupów w aplikacji
+• 23 języki, w tym polski
+
+Jak szybko potrafisz jechać, nie myląc żadnej stacji?

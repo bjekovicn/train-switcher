@@ -1,0 +1,40 @@
+TITLE
+Train Switcher: Igra vozova
+SHORT
+Izaberi pravu prugu, prevezi putnike i jurni vozom do 400 km/h!
+LONG
+Tvoj voz je već krenuo, a polugu povlačiš samo ti!
+
+Train Switcher: Rail Rush je brza i šarena igra o železničkim skretnicama. Voz vozi sam, a svaka raskrsnica deli prugu na dva, tri ili četiri koloseka, i na svakom je po jedna stanica. Tabla pred raskrsnicom pokazuje boju svake stanice. Izaberi prugu čija boja ima putnike u tvom vozu: oni izađu, novi uđu, a ti dobiješ poene.
+
+KAKO SE IGRA
+• Tapni prugu ili red na tabli, i voz ide tom prugom.
+• Tap bilo gde drugo pomera polugu na sledeću prugu.
+• Tapni brzinomer da ubrzaš. Posle toga voz sam ubrzava, sve do 400 km/h.
+• Pogrešna stanica košta život. Imaš tri.
+
+POKLONI NA PRUZI
+• Život: jedan život više.
+• Raketa: voz naglo ubrza, i svaka pruga je ispravna.
+• Štit: nekoliko sekundi nijedna greška ne košta život.
+• Usporenje: pola brzine i više vremena za razmišljanje.
+• Magnet: prava stanica povuče i sve putnike sa ostalih perona.
+• Vagon: vozu se priključi vagon nove boje.
+Pazi: poklon na pogrešnoj pruzi može biti mamac!
+
+OPREZ
+Radovi zatvore prugu, a u mračnom tunelu tablu ne vidiš dok ne izađeš. U rush deonicama raskrsnice stižu jedna za drugom.
+
+FER DO POSLEDNJEG KOLOSEKA
+Tabla nikad ne laže i uvek ima dovoljno vremena za reakciju, čak i punom brzinom. Svaka greška je tvoja, a tvoj je i svaki rekord.
+
+• Šest svetova: proleće, leto, pustinja, jesen, zima i grad
+• Dan i noć, radovi i tuneli
+• Kombo množilac do x5
+• Rang lista svih vremena na Google Play Games: top 20 i tvoje mesto, sa tvojom najvećom brzinom
+• Čvorište: 30 nivoa sa zvezdicama i poklonima, i novi nivo svaki dan
+• Radi bez interneta
+• Besplatno, bez kupovine u igri
+• 23 jezika
+
+Koliko brzo možeš da voziš, a da ne promašiš stanicu?

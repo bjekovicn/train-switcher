@@ -1,0 +1,40 @@
+TITLE
+Train Switcher: Jeu de Train
+SHORT
+Choisis la bonne voie, livre les passagers et pousse ton train à 400 km/h !
+LONG
+Ton train roule déjà, et toi seul actionnes le levier !
+
+Train Switcher: Rail Rush est un jeu rapide et coloré d'aiguillages. Ton train avance tout seul, et chaque bifurcation sépare la ligne en deux, trois ou quatre voies, chacune avec sa gare. Un panneau avant la bifurcation montre la couleur de chaque gare. Prends la voie dont la couleur a des passagers dans ton train : ils descendent, d'autres montent et tu marques des points.
+
+COMMENT JOUER
+• Touche une voie ou une ligne du panneau pour prendre cette voie.
+• Touche n'importe où ailleurs pour passer le levier à la voie suivante.
+• Touche le compteur de vitesse pour accélérer. Ensuite le train accélère tout seul, jusqu'à 400 km/h.
+• Une mauvaise gare coûte une vie. Tu en as trois.
+
+CADEAUX SUR LES VOIES
+• Vie : une vie de plus.
+• Fusée : une grosse accélération, et toutes les voies sont bonnes.
+• Bouclier : pendant quelques secondes, aucune erreur ne coûte de vie.
+• Ralenti : vitesse divisée par deux et plus de temps pour réfléchir.
+• Aimant : la bonne gare attire aussi tous ceux qui attendent sur les autres quais.
+• Wagon en plus : un wagon d'une nouvelle couleur rejoint ton train.
+Attention : un cadeau sur une mauvaise voie peut être un piège !
+
+PRUDENCE
+Des travaux ferment une voie, et dans un tunnel sombre tu ne vois le panneau qu'à la sortie. Dans les sections rush, les bifurcations s'enchaînent.
+
+ÉQUITABLE JUSQU'À LA DERNIÈRE VOIE
+Le panneau ne ment jamais et tu as toujours assez de temps pour réagir, même à pleine vitesse. Chaque erreur est la tienne, et chaque record aussi.
+
+• Six mondes : printemps, été, désert, automne, hiver et ville
+• Jour et nuit, travaux et tunnels
+• Multiplicateur de combo jusqu'à x5
+• Classement de tous les temps sur Google Play Games : le top 20 et ta place, avec ta vitesse maximale
+• Aiguillage : 30 niveaux avec étoiles et cadeaux, et un nouveau niveau chaque jour
+• Se joue hors ligne
+• Gratuit, sans achats intégrés
+• 23 langues
+
+Jusqu'à quelle vitesse peux-tu aller sans rater une gare ?

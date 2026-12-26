@@ -1,0 +1,798 @@
+{
+  "@@locale": "en",
+  "appTitle": "Train Switcher",
+  "bestScore": "Best {score}",
+  "play": "Play",
+  "score": "SCORE",
+  "levelOf": "Level {level} of {total}",
+  "pause": "Pause",
+  "resume": "Resume",
+  "restart": "Restart",
+  "mainMenu": "Main menu",
+  "levels": "LEVELS",
+  "levelNow": "now",
+  "lives": "{count} lives left",
+  "wrongStationTitle": "Wrong station!",
+  "crashTitle": "Crash!",
+  "outOfLivesTitle": "Out of lives!",
+  "lossWrongStation": "The {train} train went to the {station} station.",
+  "lossNoPassengers": "No passengers for {station}!",
+  "lossTrackClosed": "Track closed!",
+  "trainColours": "{first} and {second}",
+  "rainbowTrain": "rainbow",
+  "statScore": "Score",
+  "statTrains": "Trains",
+  "statJunctions": "Junctions",
+  "statBest": "Best",
+  "statNewBest": "New best!",
+  "playAgain": "Play again",
+  "bannerExtraCar": "Extra car",
+  "extraCar": "+1 car",
+  "speedTap": "TAP +",
+  "topSpeed": "Top speed {kmh} km/h",
+  "@topSpeed": {
+    "placeholders": {
+      "kmh": {
+        "type": "int"
+      }
+    }
+  },
+  "kmh": "km/h",
+  "rideHint": "Tap a track (or anywhere to switch to the next one). Take the track whose station colour is on your train.",
+  "endlessHint": "Tap a switch to change its way. Every train goes to the station of its colour.",
+  "bannerExpress": "Express trains!",
+  "bannerFreight": "Freight trains!",
+  "bannerEightStations": "8 stations!",
+  "bannerRush": "Rush!",
+  "bannerRoadworks": "Roadworks!",
+  "bannerThreeTracks": "Three tracks!",
+  "bannerFourTracks": "Four tracks!",
+  "bannerRocket": "Rocket!",
+  "extraLife": "+1 life",
+  "trap": "Trap!",
+  "bannerShield": "Shield!",
+  "bannerSlowMotion": "Slow motion!",
+  "bannerMagnet": "Magnet!",
+  "shieldSaved": "Shield saved you!",
+  "levelStart": "Start",
+  "levelExpress": "Express trains",
+  "levelFreight": "Freight trains",
+  "levelEightColours": "8 colours",
+  "levelRoadworks": "Roadworks",
+  "levelThreeTracks": "Three tracks",
+  "levelRush": "Rush",
+  "levelFourTracks": "Four tracks",
+  "colorRed": "red",
+  "colorBlue": "blue",
+  "colorYellow": "yellow",
+  "colorGreen": "green",
+  "colorPink": "pink",
+  "colorOrange": "orange",
+  "colorWhite": "white",
+  "colorBlack": "black",
+  "errorStorage": "Could not save your score on this device.",
+  "errorAudio": "Sound could not be played.",
+  "errorUnexpected": "Something went wrong. Try again.",
+  "@bestScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "@levelOf": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@lives": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@lossWrongStation": {
+    "placeholders": {
+      "train": {
+        "type": "String"
+      },
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "@lossNoPassengers": {
+    "placeholders": {
+      "station": {
+        "type": "String"
+      }
+    }
+  },
+  "@trainColours": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "back": "Back",
+  "infoTitle": "How to play",
+  "infoGoalTitle": "Goal",
+  "infoGoal": "You are the switchman. Your train drives on its own, ever faster, and you set the switches. The passengers on board want the station of their own colour. Every passenger who gets off scores points.",
+  "infoControlsTitle": "Controls",
+  "infoControls": "Before every junction a sign shows the colour of each track's station. Pick the track whose colour has passengers on your train. Tap that track or its row on the sign. A tap anywhere else moves the lever to the next track. A wrong station costs a life, and you have three.",
+  "infoSpeed": "Tap the speedometer to speed up to 100 km/h; after that the train speeds up on its own, up to 400 km/h.",
+  "infoGiftsTitle": "Gifts on the tracks",
+  "infoGiftsHow": "Pick them up by driving over them.",
+  "giftLife": "Life: one more life.",
+  "giftRocket": "Rocket ({seconds} s): faster and faster, and every track is right.",
+  "@giftRocket": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "giftShield": "Shield ({seconds} s): a mistake costs neither a life nor the combo.",
+  "@giftShield": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "giftSlow": "Slow motion ({seconds} s): half speed, more time to decide.",
+  "@giftSlow": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "giftMagnet": "Magnet ({seconds} s): the right station also picks up the passengers from the other platforms.",
+  "@giftMagnet": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "giftCar": "Extra car ({seconds} s): a car in a new colour, so more tracks are right.",
+  "@giftCar": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "infoBait": "Careful: a gift on a wrong track is bait.",
+  "infoHazardsTitle": "Watch out",
+  "infoHazards": "Roadworks close a track. A tunnel is not an obstacle: inside it you just cannot see the sign, which shows up as you come out.",
+  "infoOptionsTitle": "Options",
+  "infoOptions": "In the settings you choose the music, sound effects, vibration, the daily reminder and the language, and “Replay tutorial” starts the introduction and the guided ride again. The leaderboard shows the top 20 players of all time and your own place.",
+  "suggestTitle": "Suggestions",
+  "suggestText": "Have an idea for the game or found a bug? Write to us. We read every message.",
+  "suggestHint": "Your suggestion",
+  "suggestSend": "Send",
+  "suggestSending": "Sending…",
+  "suggestSent": "Thank you! Your suggestion was sent.",
+  "settingsTitle": "Settings",
+  "settingsMusic": "Music",
+  "settingsEffects": "Sound effects",
+  "settingsLanguage": "Language",
+  "languageSystem": "Phone language",
+  "navHome": "Home",
+  "leaderboard": "Leaderboard",
+  "periodAllTime": "All time",
+  "lbPlayer": "Player",
+  "lbTrain": "Train",
+  "lbTopSpeed": "Top speed",
+  "lbPoints": "Points",
+  "lbYou": "you",
+  "lbComingSoon": "The leaderboard is coming soon.",
+  "lbSignInHint": "Sign in with your games account to see the leaderboard. Your nickname comes from that account.",
+  "lbSignIn": "Sign in",
+  "lbOffline": "No internet. Your score will be sent when you are back online.",
+  "lbEmpty": "No scores yet. Be the first!",
+  "lbNoScoreYet": "You are not on the list yet. Finish a ride to get your place.",
+  "retry": "Try again",
+  "errorNetwork": "No internet connection. Try again later.",
+  "errorServiceUnavailable": "The leaderboard is not available right now. Try again later.",
+  "errorNotSignedIn": "You are not signed in.",
+  "errorNotConfigured": "This is not available yet.",
+  "comboLabel": "Combo x{multiplier}",
+  "@comboLabel": {
+    "placeholders": {
+      "multiplier": {
+        "type": "int"
+      }
+    }
+  },
+  "comboBanner": "Combo x{multiplier}!",
+  "@comboBanner": {
+    "placeholders": {
+      "multiplier": {
+        "type": "int"
+      }
+    }
+  },
+  "comboLost": "Combo lost",
+  "tipGift": "A gift! Ride over it to take it.",
+  "tipBait": "Careful: a gift on a wrong track is a trap.",
+  "tipThreeTracks": "Three tracks now. The sign never lies.",
+  "tipFourTracks": "Four tracks! Find your colour on the sign.",
+  "tipRoadworks": "Track closed! Take the other right track.",
+  "tipTunnel": "Tunnel! A junction waits right after the exit. Get ready.",
+  "tipCombo": "A streak with no mistake multiplies your points.",
+  "tipTutorialMiss": "No passengers for that station. Watch the colours on your train.",
+  "tutorialSign": "Your passengers ride to the station of their colour. Tap that row on the sign.",
+  "tutorialAnywhere": "Tap anywhere to move the lever to the next track.",
+  "tutorialYourTurn": "Your turn! Pick the track with your colour.",
+  "tutorialSpeedometer": "Tap the speedometer to go faster.",
+  "tutorialSkip": "Skip tutorial",
+  "recordTitle": "New record!",
+  "recordGain": "+{points} more than your old best ({old})",
+  "@recordGain": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "old": {
+        "type": "int"
+      }
+    }
+  },
+  "recordDetails": "Top speed {kmh} km/h · best streak {streak}",
+  "@recordDetails": {
+    "placeholders": {
+      "kmh": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "rankSending": "Sending to the leaderboard…",
+  "rankOffline": "Your score goes to the leaderboard as soon as you are online.",
+  "rankFirst": "You're #1 in the world!",
+  "rankBehind": "You're #{rank} in the world. {points} more points to #{next}.",
+  "@rankBehind": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      },
+      "next": {
+        "type": "int"
+      }
+    }
+  },
+  "rankToList": "{points} more points to #{rank}.",
+  "@rankToList": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "shortOfBest": "{points} short of your best",
+  "@shortOfBest": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "share": "Share",
+  "shareText": "I just scored {points} points at {kmh} km/h in Train Switcher: Rail Rush! Can you beat it?",
+  "@shareText": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "kmh": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsVibration": "Vibration",
+  "settingsReplayTutorial": "Replay tutorial",
+  "settingsReplayTutorialDone": "The tutorial starts in your next game.",
+  "infoComboTitle": "Combo",
+  "infoCombo": "Every 5 right stations in a row raise the points multiplier: x2, x3, all the way to x5. A mistake drops the combo back to x1, unless you have a shield.",
+  "achievementsTitle": "Achievements",
+  "achievementsSoon": "Achievements are coming soon.",
+  "statsTitle": "Statistics",
+  "statsNote": "Only on this phone.",
+  "statGames": "Games",
+  "statStations": "Right stations",
+  "statDistance": "Distance",
+  "statRideTime": "Ride time",
+  "statBestScore": "Best score",
+  "statBestStreak": "Best streak",
+  "statTopSpeed": "Top speed",
+  "statFarthest": "Farthest junction",
+  "statGifts": "Gifts",
+  "kmValue": "{km} km",
+  "@kmValue": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesShort": "{minutes} min",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutes": "{hours} h {minutes} min",
+  "@hoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "missionsTitle": "Today's missions",
+  "missionsNote": "Finish all three for a free item in your stash. You can swap one mission a day with a short ad. Stars unlock locomotives in the garage.",
+  "missionDone": "Done",
+  "missionPassengers": "Bring {goal} passengers home",
+  "@missionPassengers": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionShields": "Take {goal} shields",
+  "@missionShields": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionSpeed": "Reach {goal} km/h",
+  "@missionSpeed": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionCombo": "Reach combo x{multiplier}",
+  "missionTunnels": "Ride through {goal} tunnels",
+  "@missionTunnels": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionGifts": "Take {goal} gifts",
+  "@missionGifts": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionBaits": "Ride past {goal} bait gifts",
+  "@missionBaits": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionScore": "Score {goal} in one game",
+  "@missionScore": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionJunction": "Reach junction {goal}",
+  "@missionJunction": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionGames": "Play {goal} games",
+  "@missionGames": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "missionDistance": "Ride {goal} km",
+  "@missionDistance": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyTitle": "Daily reward · day {day}",
+  "@dailyTitle": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyDay": "Day {day}",
+  "@dailyDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyText": "It goes into your stash: use it during a ride when you need it. Come back tomorrow for day {next}.",
+  "@dailyText": {
+    "placeholders": {
+      "next": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyTake": "Take it",
+  "giftNameLife": "Life",
+  "giftNameRocket": "Rocket",
+  "giftNameShield": "Shield",
+  "giftNameSlow": "Slow motion",
+  "giftNameMagnet": "Magnet",
+  "giftNameCar": "Extra car",
+  "settingsReminder": "Daily reminder at 6 PM",
+  "reminderTitle": "Your daily reward is waiting",
+  "reminderBody": "New missions are ready. One quick ride?",
+  "reminderChannel": "Daily reminder",
+  "continueWithLife": "Continue with 1 life",
+  "continueNote": "Watch a short ad. Your combo starts over. Once per game.",
+  "noThanks": "No thanks",
+  "dailyDouble": "Double the items",
+  "stashAdLink": "Free power-up for your stash",
+  "stashAdsLeft": "{count} today",
+  "stashPickNote": "Pick one and watch a short ad. Turn it on during a ride, when it helps most.",
+  "@stashAdsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adUnavailable": "No ad right now. Try again in a moment.",
+  "settingsAdPrivacy": "Ad privacy",
+  "introDoTitle": "What you do",
+  "introReady": "Now a short guided ride begins.",
+  "introGo": "Go",
+  "introScroll": "Scroll down and read everything to start.",
+  "garageTitle": "Garage",
+  "garageCount": "{owned} of {total} unlocked · same points with every locomotive",
+  "@garageCount": {
+    "placeholders": {
+      "owned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "garageChoose": "Choose",
+  "garageDriving": "Driving",
+  "garageStartsAt": "starts at {kmh} km/h",
+  "@garageStartsAt": {
+    "placeholders": {
+      "kmh": {
+        "type": "int"
+      }
+    }
+  },
+  "garageLocked": "Locked",
+  "garagePrevious": "Previous locomotive",
+  "garageNext": "Next locomotive",
+  "unlockPassengers": "Bring {goal} passengers home",
+  "@unlockPassengers": {
+    "placeholders": {
+      "goal": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "unlockGames": "Play {goal} games",
+  "@unlockGames": {
+    "placeholders": {
+      "goal": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "unlockTopKmh": "Reach {goal} km/h",
+  "@unlockTopKmh": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "unlockTunnels": "Ride through {goal} tunnels",
+  "@unlockTunnels": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "unlockStars": "Collect {goal} stars in daily missions",
+  "@unlockStars": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "unlockWeek": "Claim day 7 of the daily reward",
+  "unlockOthers": "Unlock all the other locomotives",
+  "unlockOr": "or: {way}",
+  "@unlockOr": {
+    "placeholders": {
+      "way": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockProgress": "{value} / {goal}",
+  "@unlockProgress": {
+    "placeholders": {
+      "value": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "goal": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "newLocomotive": "New locomotive!",
+  "seeIt": "See it",
+  "loading": "Loading",
+  "locoClassic": "Classic",
+  "locoSteam": "Steam",
+  "locoDiesel": "Diesel",
+  "locoElectric": "Electric",
+  "locoSoko": "Soko",
+  "locoNight": "Night Express",
+  "locoStreamliner": "Blue Streamliner",
+  "locoUsa": "American Giant",
+  "locoTurkey": "Anatolian Express",
+  "locoSwiss": "Alpine Crocodile",
+  "locoAustrian": "Alpine Express",
+  "locoGerman": "Rhine Express",
+  "locoItalian": "Roman Arrow",
+  "locoKorea": "Korean High-Speed",
+  "locoSpain": "Duck-Bill Express",
+  "locoFrench": "French High-Speed",
+  "locoBullet": "Bullet Train",
+  "locoChina": "Dragon High-Speed",
+  "locoMaglev": "Maglev",
+  "locoGold": "Gold",
+  "hornClassic": "Two-note horn",
+  "hornSteam": "Whistle and chuffs",
+  "hornDiesel": "Deep horn",
+  "hornElectric": "Two tones",
+  "hornSoft": "Soft horn",
+  "hornTwoTone": "Two-tone horn",
+  "hornThreeChime": "Three-chime whistle",
+  "hornChimeBell": "Deep chime whistle and bell",
+  "hornAlpine": "Alpine two-tone",
+  "hornBright": "Bright two-tone",
+  "hornClear": "Clear two-tone",
+  "hornHighAir": "High air horn",
+  "hornLong": "Long horn",
+  "hornElectronic": "Electronic chime",
+  "hornFanfare": "Festive fanfare",
+  "factClassic": "The grey workhorse every switchman starts with.",
+  "factSteam": "Steam locomotives pulled the world's trains for more than 150 years.",
+  "factDiesel": "From the 1950s diesels took over from steam on most lines.",
+  "factElectric": "Electric trains take their power from a wire above the track.",
+  "factSoko": "Since 2022 a fast train takes you from Belgrade to Novi Sad in about 36 minutes.",
+  "factNight": "Night trains let you sleep while you travel across a country.",
+  "factStreamliner": "In 1938 a streamlined British steam engine reached 202 km/h, still the record for steam.",
+  "factUsa": "The biggest steam engines ever built ran in America: over 40 m long with the tender.",
+  "factTurkey": "Turkey opened its first high-speed line in 2009; today fast trains link Ankara, Istanbul and Konya.",
+  "factSwiss": "Swiss mountain lines climb through spiral tunnels and over tall stone viaducts.",
+  "factAustrian": "Austria's mountain railway over the Semmering pass, opened in 1854, is a UNESCO World Heritage Site.",
+  "factGerman": "Germany's high-speed trains run at up to 300 km/h.",
+  "factItalian": "Italy's high-speed trains link Milan and Rome at up to 300 km/h.",
+  "factKorea": "Korea's high-speed trains cross the country from Seoul to Busan in under three hours.",
+  "factSpain": "Spain has the longest high-speed network in Europe.",
+  "factFrench": "In 2007 a French high-speed train set the record on wheels: 574.8 km/h.",
+  "factBullet": "Japan opened the world's first high-speed line in 1964.",
+  "factChina": "China has the largest high-speed network in the world, with trains at 350 km/h.",
+  "factMaglev": "A Japanese maglev holds the world record for trains: 603 km/h in 2015.",
+  "factGold": "For true collectors.",
+  "@missionCombo": {
+    "placeholders": {
+      "multiplier": {
+        "type": "int"
+      }
+    }
+  },
+  "missionTierEasy": "Easy",
+  "missionTierMedium": "Medium",
+  "missionTierHard": "Hard",
+  "missionSwap": "Swap",
+  "missionsAllDone": "All three done. New missions tomorrow.",
+  "missionNoteTitle": "Mission done!",
+  "missionsBonus": "All three missions done: +1 {item} in your stash",
+  "@missionsBonus": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "streakDay": "Day {day}/7",
+  "@streakDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "streakMissedTitle": "You missed a day!",
+  "streakMissedText": "Your streak was heading for day {day}. Save it with a short ad (once a week) or start again from day 1.",
+  "@streakMissedText": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "streakSave": "Save my streak",
+  "streakRestart": "Start from day 1",
+  "dailyChestTitle": "Day 7: the chest!",
+  "dailyChestBonus": "+{stars} stars and the gold locomotive",
+  "@dailyChestBonus": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "stashLabel": "Your stash: use it during a ride",
+  "stashEmpty": "Your stash is empty. Daily rewards and missions fill it.",
+  "stashUse": "Use {name}",
+  "@stashUse": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "endGift": "Gift for your stash",
+  "endGiftTaken": "+1 {item} in your stash",
+  "@endGift": {
+    "description": "Rewarded ad on the end screen: one random item (shield, magnet or extra car) for the stash."
+  },
+  "@endGiftTaken": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "junctionTitle": "Junction",
+  "junctionHomeHint": "Levels with gifts for your rides",
+  "junctionDailyReady": "Daily level ready",
+  "junctionLevel": "Level {number}",
+  "@junctionLevel": {"placeholders": {"number": {"type": "int"}}},
+  "junctionPlayLevel": "Play level {number}",
+  "@junctionPlayLevel": {"placeholders": {"number": {"type": "int"}}},
+  "junctionDaily": "Daily level",
+  "junctionDailyDone": "Done today. A new one tomorrow.",
+  "junctionDailyGifts": "2 gifts",
+  "junctionStreak": "Streak: {count}",
+  "@junctionStreak": {"placeholders": {"count": {"type": "int"}}},
+  "junctionChapter1": "Village line",
+  "junctionChapter2": "Freight yard",
+  "junctionChapter3": "Big city",
+  "junctionExtra": "Extra lines",
+  "junctionExtraNote": "never ends",
+  "junctionExtraLocked": "after level 30",
+  "junctionChapterLoco": "Clear all 10:",
+  "junctionChapterBonus": "All 30 stars: 3 gifts",
+  "junctionExtraRewards": "A gift for every new level, 2 for every boss.",
+  "junctionGoal": "Deliver {count} trains",
+  "@junctionGoal": {"placeholders": {"count": {"type": "int"}}},
+  "junctionGoalColor": "Deliver {count} trains of this colour: {color}",
+  "@junctionGoalColor": {"placeholders": {"count": {"type": "int"}, "color": {"type": "String"}}},
+  "junctionTwistNight": "at night",
+  "junctionTwistExpress": "express trains only",
+  "junctionTwistThree": "three tunnels",
+  "junctionBoss": "Boss level",
+  "junctionTagTrains": "{count} trains",
+  "@junctionTagTrains": {"placeholders": {"count": {"type": "int"}}},
+  "junctionTagColor": "{count} × {color}",
+  "@junctionTagColor": {"placeholders": {"count": {"type": "int"}, "color": {"type": "String"}}},
+  "junctionTagNight": "Night",
+  "junctionTagExpress": "Express",
+  "junctionTagThree": "3 tunnels",
+  "junctionLocked": "locked",
+  "junctionComplete": "Level complete!",
+  "junctionBossBeaten": "Boss level beaten!",
+  "junctionDailyComplete": "Daily level done!",
+  "junctionFailed": "Level failed",
+  "junctionNoPenalty": "No penalty, just try again.",
+  "junctionGifts": "Gifts for your stash",
+  "junctionDouble": "Double the gifts",
+  "junctionSkip": "Skip this level",
+  "junctionNext": "Next level",
+  "junctionReplay": "Replay for 3 ★",
+  "junctionContinued": "Continued with an ad: 1 star.",
+  "junctionReplayNote": "Gifts come with the first clear only.",
+  "junctionBonus": "All 30 stars! 3 bonus gifts",
+  "junctionExtraOpen": "Extra lines are open: the levels never end.",
+  "junctionStash": "Stash",
+  "locoShunter": "Gecko",
+  "locoHauler": "Hauler",
+  "locoComet": "Comet",
+  "factShunter": "Small, spotted and quick, it darts between the wagons at every junction.",
+  "factHauler": "Built for the longest freight trains.",
+  "factComet": "The pride of the big city line.",
+  "unlockJunction": "Clear Junction chapter {goal}",
+  "@unlockJunction": {"placeholders": {"goal": {"type": "int"}}},
+  "junctionTwistDusk": "day turns to night",
+  "junctionTagDusk": "Dusk",
+  "junctionLevels": "Levels",
+  "junctionTwistSwap": "stations change colours",
+  "junctionTagSwap": "Changes",
+  "junctionChangeSwap": "CHANGE! Two stations swap",
+  "junctionChangeBorrow": "CHANGE! 3 × {color}",
+  "@junctionChangeBorrow": {"placeholders": {"color": {"type": "String"}}},
+  "junctionChangeBack": "Stations go back",
+  "junctionMistake": "One mistake!",
+  "junctionContinueStar": "Continue (1 ★)",
+  "junctionContinueNote": "Watch a short ad and the level goes on. Once per level.",
+  "junctionRetryStars": "Try again for 3 ★",
+  "junctionChangeShuffle": "CHANGE! Stations shuffle",
+  "worldSpring": "Spring",
+  "worldSummer": "Summer",
+  "worldDesert": "Desert",
+  "worldAutumn": "Autumn",
+  "worldWinter": "Winter",
+  "worldCity": "City",
+  "@worldSpring": {"description": "A world the train rides through, shown big when it comes out of a tunnel"},
+  "@switchTrack": {"description": "Read aloud: the big lever button in the ride"}
+}

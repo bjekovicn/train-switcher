@@ -1,0 +1,7 @@
+arb-dir: lib/core/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-dir: lib/core/gen/l10n
+nullable-getter: false
+# Without this the list is alphabetical and a phone in any other language gets German, the first one.
+preferred-supported-locales: [en]

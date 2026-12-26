@@ -1,0 +1,40 @@
+TITLE
+Train Switcher: Jogo de Trem
+SHORT
+Escolha o trilho certo, leve passageiros e acelere seu trem até 400 km/h!
+LONG
+Seu trem já está andando, e só você puxa a alavanca!
+
+Train Switcher: Rail Rush é um jogo rápido e colorido sobre chaves ferroviárias. Seu trem anda sozinho, e cada entroncamento divide a linha em dois, três ou quatro trilhos, cada um com sua estação. Uma placa antes do entroncamento mostra a cor de cada estação. Pegue o trilho cuja cor tem passageiros no seu trem: eles descem, novos sobem e você ganha pontos.
+
+COMO JOGAR
+• Toque em um trilho ou em uma linha da placa para pegar esse trilho.
+• Toque em qualquer outro lugar para mover a alavanca para o próximo trilho.
+• Toque no velocímetro para ir mais rápido. Depois o trem acelera sozinho, até 400 km/h.
+• Uma estação errada custa uma vida. Você tem três.
+
+PRESENTES NOS TRILHOS
+• Vida: uma vida a mais.
+• Foguete: um grande impulso de velocidade, e todos os trilhos estão certos.
+• Escudo: por alguns segundos nenhum erro custa uma vida.
+• Câmera lenta: metade da velocidade e mais tempo para pensar.
+• Ímã: a estação certa também puxa todos que esperam nas outras plataformas.
+• Vagão extra: um vagão de uma cor nova se junta ao seu trem.
+Cuidado: um presente no trilho errado pode ser uma armadilha!
+
+ATENÇÃO
+Obras fecham um trilho e, num túnel escuro, você só vê a placa quando sai. Nos trechos de rush os entroncamentos chegam um atrás do outro.
+
+JUSTO ATÉ O ÚLTIMO TRILHO
+A placa nunca mente e sempre há tempo suficiente para reagir, mesmo em velocidade máxima. Cada erro é seu, e cada recorde também.
+
+• Seis mundos: primavera, verão, deserto, outono, inverno e cidade
+• Dia e noite, obras e túneis
+• Multiplicador de combo até x5
+• Ranking de todos os tempos no Google Play Games: o top 20 e a sua posição, com sua velocidade máxima
+• Entroncamento: 30 fases com estrelas e presentes, e uma fase nova todo dia
+• Funciona offline
+• Grátis, sem compras no app
+• 23 idiomas
+
+Quão rápido você consegue ir sem errar nenhuma estação?

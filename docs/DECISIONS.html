@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odluke – Train Switcher: Rail Rush</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #ffffff; --text: #1d2433; --muted: #5b6577; --line: #e2e6ef;
+    --accent: #e8590c; --accent-soft: #fff1e8; --code: #eef1f7; --good: #2b8a3e; --warn: #c92a2a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151c; --card: #1b2030; --text: #e8ecf5; --muted: #9aa5bb; --line: #2c3347;
+      --accent: #ff8a4c; --accent-soft: #2a2018; --code: #252c40; --good: #69db7c; --warn: #ff8787;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1280px; margin: 0 auto; }
+  nav { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 24px 16px 24px 24px; border-right: 1px solid var(--line); }
+  nav .brand { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  nav .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+  nav a { display: block; padding: 6px 10px; margin: 1px 0; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 14px; }
+  nav a:hover { background: var(--accent-soft); color: var(--accent); }
+  nav .grp { margin: 14px 10px 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  main { padding: 32px 32px 96px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+  .truth { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 12px; padding: 14px 18px; margin: 0 0 28px; }
+  .truth b { color: var(--accent); }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 26px; margin: 0 0 22px; }
+  h2 { font-size: 22px; margin: 0 0 4px; }
+  h2 .no { display: inline-block; min-width: 30px; color: var(--accent); }
+  .intro { color: var(--muted); margin: 0 0 14px; }
+  h3 { font-size: 16px; margin: 22px 0 6px; color: var(--accent); }
+  ul { padding-left: 22px; margin: 6px 0; }
+  li { margin: 4px 0; }
+  code { background: var(--code); border-radius: 5px; padding: 1px 6px; font: 13.5px ui-monospace, Consolas, monospace; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 6px; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--code); color: var(--muted); }
+  .no-go { color: var(--warn); font-weight: 600; }
+  details { margin: 6px 0; }
+  summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--line); }
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    main { padding: 20px 14px 80px; }
+  }
+  @media print { nav { display: none; } .layout { display: block; } section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <div class="brand">Train Switcher: Rail Rush</div>
+  <div class="sub">Odluke – trenutno stanje</div>
+  <div class="grp">Igra</div>
+  <a href="#identitet">1 · Identitet i izdanje</a>
+  <a href="#tok">2 · Tok vožnje</a>
+  <a href="#kontrole">3 · Kontrole</a>
+  <a href="#bodovi">4 · Bodovi, životi, kombo</a>
+  <a href="#pokloni">5 · Pokloni</a>
+  <a href="#prepreke">6 · Prepreke</a>
+  <a href="#tezina">7 · Brzina i težina</a>
+  <a href="#garancije">8 · Garancije</a>
+  <div class="grp">Izgled i zvuk</div>
+  <a href="#izgled">9 · Izgled</a>
+  <a href="#zvuk">10 · Zvuk i vibracija</a>
+  <div class="grp">Aplikacija</div>
+  <a href="#ekrani">11 · Ekrani</a>
+  <a href="#napredak">12 · Napredak i nagrade</a>
+  <a href="#ranglista">13 · Rang lista i Play Games</a>
+  <a href="#servisi">14 · Šta ide na mrežu</a>
+  <a href="#reklame">15 · Reklame</a>
+  <a href="#jezici">16 · Jezici</a>
+  <div class="grp">Ostalo</div>
+  <a href="#cvoriste">17 · Čvorište</a>
+  <a href="#endless">18 · Beskonačni mod (skriven)</a>
+  <a href="#kasnije">19 · Za kasnije</a>
+</nav>
+
+<main>
+  <h1>Odluke igre</h1>
+  <p class="lead">Train Switcher: Rail Rush · mobilna igra o vozovima i skretnicama: vožnja u landscape, meniji (početni ekran, garaža i ostali ekrani) u portretu, potpuno offline.</p>
+
+  <div class="truth">
+    <b>Ovaj fajl je jedini izvor istine</b> za pravila igre i poslovne odluke. Opisuje samo trenutno stanje,
+    bez istorije. Kad se nešto promijeni, mijenja se ovdje i u kodu, i ništa drugo. Tehnička pravila (arhitektura,
+    stil koda, tok rada) nisu ovdje: ona su u <code>guidelines/</code>, a činjenice o projektu u <code>CLAUDE.md</code>.
+  </div>
+
+  <section id="identitet">
+    <h2><span class="no">1</span>Identitet i izdanje</h2>
+    <p class="intro">Ime, paket, šta je u prvom izdanju.</p>
+    <ul>
+      <li>Naziv na storeu: <b>Train Switcher: Rail Rush</b> na engleskom; na ostalim jezicima „Train Switcher“ ostaje, a drugi dio je prevedeno „igra o vozovima“, onako kako se traži (npr. „Train Switcher: Eisenbahnspiel“; Nick, 25.12.). Opis u prodavnici postoji na 25 jezika i varijanti (<code>store/listing/</code>); igra je na svima. Na ekranu telefona i u igri piše kraće <b>Train Switcher</b>, na svim jezicima.</li>
+      <li>Package / bundle ID: <code>com.nb.trainswitcher</code>. Ne mijenja se poslije objave.</li>
+      <li>Jedna aplikacija, dva moda: <b>Vožnja</b> (jedini vidljivi) i <b>Beskonačni</b> (skriven, vidi sekciju 17).</li>
+      <li>Igra je globalna: izvorni tekst je engleski, ostali jezici idu preko prevoda (sekcija 16).</li>
+      <li>Palete, grafika i zvuci su vlastiti. Ništa se ne kopira iz drugih igara.</li>
+      <li>Ikonica (Nick, 26.12.): gornji dio početnog ekrana kakav je u igri, 2D: logo TRAIN SWITCHER RAIL RUSH i ispod njega parna lokomotiva sa crvenim, žutim i plavim vagonom, proljeće po danu. Crta je sama igra (<code>HomeLogo</code> i <code>HomeScenePainter</code>), pa kad se početna promijeni, ikonica se izveze ponovo. Ista slika je na Google Play (512, pun kvadrat bez okvira) i na telefonu, sa natpisom. Feature grafika 1024×500 je isti prizor. Jednobojna ikonica (teme i obavještenja): silueta lokomotive sa vagonom.</li>
+    </ul>
+  </section>
+
+  <section id="tok">
+    <h2><span class="no">2</span>Tok vožnje</h2>
+    <p class="intro">Šta igrač vidi i radi u jednoj partiji.</p>
+    <ul>
+      <li>Igračev voz (lokomotiva + 3 putnička vagona) vozi sam s lijeva na desno. Kamera ga prati, a pruga se stvara ispred njega.</li>
+      <li><b>Raskrsnica:</b> pruga se dijeli na 2, 3 ili 4 kraka (najviše 4). Svaki krak prolazi pored jedne stanice, pa se krakovi spoje. Bez ukrštanja.</li>
+      <li>Svaki vagon nosi putnike jedne boje (vagon je te boje). Prije raskrsnice stoji <b>tabla</b>: po jedan red za svaki krak, odozgo prema dolje, sa bojom stanice tog kraka.</li>
+      <li>Tačno jedan krak vodi do stanice čija je boja u vozu. Tamo putnici izađu, uđu novi druge boje (vagon promijeni boju) i igrač dobija bodove.</li>
+      <li>Pogrešna stanica = gubi se život.</li>
+      <li>Na svakoj stanici čeka 1 do 3 putnika. Ukrcaju se kad stanicu poslužiš.</li>
+      <li>Tabla se nikad ne mijenja i nikad ne laže (vidi „Garancije“).</li>
+    </ul>
+  </section>
+
+  <section id="kontrole">
+    <h2><span class="no">3</span>Kontrole</h2>
+    <p class="intro">Kako igrač bira krak.</p>
+    <ul>
+      <li><b>Tap na krak ili na red table</b> bira baš taj krak.</li>
+      <li><b>Tap bilo gdje drugo</b> pomjera polugu na sljedeći krak, odozgo prema dolje, pa ukrug. Na računaru: Space i strelice gore/dolje.</li>
+      <li>Na skretnici je bijeli krug sa strelicom smjera, a pored mala poluga sa žutom kuglom koja se pomjeri pri tapu, kao prije redizajna. Veliko dugme poluge u donjem desnom uglu je probano i izbačeno (Nick, 26.12.). Prebacivanje ima zvuk mehaničke poluge (metalni „klak“).</li>
+      <li>Na tabli je žutim okvirom označen krak na koji poluga trenutno pokazuje.</li>
+      <li>Vrijeme za reakciju računa se kao da igrač tapka ukrug, pa je uvijek dovoljno.</li>
+      <li><b>Tap na brzinomjer</b> dodaje 10 km/h, ručno najviše do 100 km/h (vidi sekciju 7).</li>
+    </ul>
+  </section>
+
+  <section id="bodovi">
+    <h2><span class="no">4</span>Bodovi, životi, kombo</h2>
+    <ul>
+      <li><b>3 života.</b> Gubi se samo na pogrešnoj stanici ili zatvorenom kraku.</li>
+      <li><b>Bodovi po stanici</b> = 10 × broj putnika × kombo.</li>
+      <li><b>Kombo:</b> svakih 5 tačnih stanica zaredom množilac raste, do x5. Štit čuva niz. Pri rastu bedž iskoči uz akord, pri gubitku piše „Kombo izgubljen“ uz silazni ton.</li>
+      <li>Najveća brzina partije pamti se i prikazuje na kraju.</li>
+      <li>Nastavak sa 1 životom (nagradna reklama): jednom po partiji, kombo kreće od nule, 3 s štita (vidi sekciju 15).</li>
+    </ul>
+  </section>
+
+  <section id="pokloni">
+    <h2><span class="no">5</span>Pokloni</h2>
+    <p class="intro">Pokloni se pojavljuju od 3. raskrsnice. Stoje na ispravnom kraku ili kao mamac na pogrešnom.</p>
+
+    <h3>Gdje se pojavljuju</h3>
+    <ul>
+      <li>Ponekad su <b>dvije pruge ispravne</b> (obje boje su u vozu) i na jednoj čeka poklon (30% raskrsnica).</li>
+      <li><b>Mamac</b> (12%): poklon na pogrešnom kraku. Ko ga uzme, gubi život, a poklon nestaje („Trap!“). Štit i raketa ga poništavaju.</li>
+      <li>Na raskrsnici sa poklonom nema radova.</li>
+    </ul>
+
+    <h3>Vrste</h3>
+    <table>
+      <tr><th>Poklon</th><th>Šansa</th><th>Šta radi</th></tr>
+      <tr><td><b>Život</b></td><td>20%</td><td>+1 život. <b>Pojavljuje se samo kad životi nisu puni</b> (računaju se i životi sa poklona koji još čekaju na stazi). Ako se ipak uzme sa punim životima (npr. mamac koji raketa pretvori u pravi), daje +50 bodova.</td></tr>
+      <tr><td><b>Raketa</b></td><td>20%</td><td>Voz ubrza do 350 km/h više, a najmanje do 600 km/h (oko 930 px/s), za oko 1 s (Nick, 26.12.: raketa mora odmah biti mnogo brža; ranije +120, najmanje 200, za 3,2 s), traje najmanje 7 s (Nick, 26.12.: 10 s je bilo predugo), i u zadnjih 1,5 s se vrati. Brzinomjer tada stoji na 400. Čuje se samo kratak zvuk kad se raketa uzme; dok traje nema posebnog zvuka (Nick, 26.12.: i češće trubljenje i neprekidan zvuk jurnjave su probani i izbačeni). Dok traje, sve pruge su zlatne sa kvačicom, da se vidi da se ne može pogriješiti. Zlatne linije vjetra krenu tek kad voz stvarno ubrza; nema dodatnih efekata, iza voza nema vatre ni iskri (Nick, 26.12.): brzinu pokazuje sama brzina. Svaki krak je ispravan, ništa ne oduzima život, barijere se razbijaju, bodovi teku. Gasi se tek odmah poslije skretnice, pa sljedeća raskrsnica dobija puno vrijeme pri normalnoj brzini. Poslije rakete sljedeće dvije raskrsnice imaju polugu već na ispravnom kraku, a radovi na njima ne zatvaraju krak sa polugom. <b>Nikad raketa u raketi</b> (Nick, 9.12.): nova raketa se ne pojavljuje dok raketa traje, ni dok druga raketa još čeka na pruzi ispred.</td></tr>
+      <tr><td><b>Štit</b></td><td>17%</td><td>8 s (pred kraj blinka). Nijedna greška ne oduzima život (pogrešna stanica, zatvorena pruga). Novi štit produžava trajanje. Greška ne gasi štit: traje do kraja svog vremena.</td></tr>
+      <tr><td><b>Dodatni vagon</b></td><td>17%</td><td>Na kraj voza se doda vagon u boji koja fali, pa je više krakova ispravno. Ikonica je putnički vagon sa prozorima, točkovima i značkom „+“. Vidi pravilo ispod.</td></tr>
+      <tr><td><b>Usporavanje</b></td><td>13%</td><td>8 s voz ide upola sporije (samo više vremena, nikad manje). Na nebu se otvori veliki sat, a okolina izgubi boju. <b>Pojavljuje se samo kad je brzina na toj raskrsnici najmanje 200 km/h</b>, jer ispod toga ne pomaže.</td></tr>
+      <tr><td><b>Magnet</b></td><td>13%</td><td>7 s. Pravi krak i dalje moraš izabrati, ali na pravoj stanici magnet povuče u voz putnike sa svih perona te raskrsnice (bodovi za sve).</td></tr>
+    </table>
+    <p class="intro">Šanse su težine među poklonima koji u tom trenutku imaju smisla. Ako vagon, usporavanje ili život nisu mogući (vidi gore), ostali dijele šansu.</p>
+
+    <h3>Dodatni vagon: tačno pravilo</h3>
+    <ul>
+      <li>Poklon vagona se <b>uopšte ne pojavljuje</b> ako ne može zaista da doda vagon. Ikonica poklona se nikad ne mijenja dok je na stazi.</li>
+      <li>Vagon dobija <b>jednu rezervisanu boju</b>: boju koju voz nema, koja nije „board“ boja nijedne neposlužene raskrsnice i nije stanica te ili neke ranije raskrsnice. Dok poklon čeka na stazi, nijedna kasnija raskrsnica ne koristi tu boju kao „board“.</li>
+      <li>Poklon vagona se ne pojavljuje dok već vozi dodatni vagon, dok čeka drugi poklon vagona ili dok je u redu početni bonus vagona.</li>
+      <li>Posljedica: poklon vagona je rjeđi, naročito u prvoj fazi (6 boja). To je svjesna cijena garancije.</li>
+      <li>Vagon traje 14 s. Odlazi kad njegovi putnici izađu (jednom) ili kad mu istekne vrijeme. Tada se otkači čim nijedna stanica ispred više nema njegovu boju (tabla se nikad ne mijenja ispod igrača).</li>
+      <li>Svaka stanica ispred u boji dodatnog vagona postaje ispravan krak.</li>
+    </ul>
+
+    <h3>Tajmeri efekata</h3>
+    <ul>
+      <li>Svaki poklon sa trajanjem (raketa, štit, usporavanje, magnet, vagon) ima isti čip ispod bodova: ikonica poklona + traka koja ističe u boji efekta.</li>
+      <li>Više efekata stoji jedno do drugog, uvijek istim redom: raketa, štit, usporavanje, magnet, vagon.</li>
+      <li>Zadnje 2 s čip treperi, a na 2 s i 1 s čuje se tih „tik“ (samo ako su zvučni efekti uključeni).</li>
+      <li>Novi isti poklon samo napuni traku. Raketa čeka do sljedećeg grananja, pa joj čip stoji na nuli dok ne završi.</li>
+    </ul>
+
+    <h3>Izgled štita</h3>
+    <p>Energetska kapsula koja prati voz i po krivini: svijetli rub, blago saće unutra, svjetlosni talas od kraja ka lokomotivi i jači sjaj ispred lokomotive. Crta se ispod voza, pa vagoni ostaju jasni. Pri uzimanju se kratko raširi, a zadnju sekundu treperi.</p>
+  </section>
+
+  <section id="prepreke">
+    <h2><span class="no">6</span>Prepreke</h2>
+
+    <h3>Radovi</h3>
+    <ul>
+      <li>Dolaze <b>samo na raskrsnicu sa dvije ispravne pruge</b>. U zadnji čas (ali na vrijeme) na jedan krak padne barijera uz zvuk upozorenja, a na tabli se ta boja precrta.</li>
+      <li>Zatvara se jedna od dvije ispravne pruge (druga ostaje slobodna) ili neka pogrešna, da zbuni. Jedina ispravna pruga se nikad ne zatvara.</li>
+      <li>Izgled (Nick, 26.12.): prugasta crveno-bijela rampa na nogarima sa dvije lampe koje trepću naizmjenično i čunjem; padne na prugu odozgo.</li>
+      <li>Ulazak u zatvoren krak = gubi se život.</li>
+    </ul>
+
+    <h3>Rijeke i pokretni most</h3>
+    <ul>
+      <li><b>Nema ih (Nick, 26.12.).</b> Rijeke su izbačene iz igre: nema rijeke ispod pruge prije raskrsnice ni pokretnog mosta. Radovi su jedina prepreka koja zatvara prugu. Tekstovi „Bridge up!“ i savjet o mostu su obrisani na svih 13 jezika.</li>
+    </ul>
+
+    <h3>Tuneli</h3>
+    <ul>
+      <li>Prije svake 10. raskrsnice, a iza tunela počinje novi svijet (Nick, 26.12.; sekcija 9). Dug mrak: tunel uvijek traje bar 2,5 s na brzini za koju je napravljen, pa je na velikoj brzini duži (na 400 km/h oko 1.570 px; Nick 9.12.: duži tuneli). Mrak se pali i gasi za petinu sekunde na svakoj brzini (9.12.: prije je tunel na velikoj brzini bio kratak komadić i mrak je samo bljesnuo preko desne strane ekrana).</li>
+      <li>Tabla se <b>nikad</b> ne vidi prije ulaska ni u tunelu. Stoji iza izlaza. Ulaz je dovoljno daleko da je tabla van ekrana kad voz uđe.</li>
+      <li>Poslije izlaza igrač ima 95% uobičajenog vremena (nikad manje od toga).</li>
+      <li><b>Izgled (Nick, 26.12.):</b> planina je jedna i ista spolja i iznutra: stoji od vrha ekrana do dna (stijena i ispod pruge) i ne raste kad voz uđe. U tunelu je mrak preko cijelog ekrana, kao prije redizajna: vidi se samo ono što far osvijetli oko lokomotive (oko 170), pa se raskrsnica iza tunela ne vidi dok voz ne izađe. Mrak se pali i gasi za petinu sekunde na svakoj brzini i nestane malo iza izlaza. Nema bljeska ni jakog svjetla na izlazu. Novi svijet se mijenja dok je mrak.</li>
+      <li><b>Tekst u tunelu (Nick, 26.12.):</b> u svakom tunelu, ne samo prvi put, na vrhu piše „Tunel! Odmah iza izlaza čeka raskrsnica. Spremi se.“, jer je iza tunela manje vremena za odluku.</li>
+      <li>U tunelu nema radova ni rusha. Raskrsnica odmah iza tunela ima samo 2 kraka.</li>
+      <li>Na info ekranu tunel je posebna rečenica i jasno piše da nije prepreka (samo se u njemu ne vidi tabla).</li>
+    </ul>
+
+    <h3>Rush dionice</h3>
+    <ul>
+      <li>5 raskrsnica zaredom skoro bez razmaka, uz natpis „Rush!“. Od 30. raskrsnice ponavlja se na svakih 12.</li>
+    </ul>
+  </section>
+
+  <section id="tezina">
+    <h2><span class="no">7</span>Brzina i težina</h2>
+
+    <h3>Brzinomjer</h3>
+    <ul>
+      <li>Gore desno, mali (ne smije zaklanjati vagone).</li>
+      <li>Voz kreće sa <b>50 km/h</b>. Svaki tap na brzinomjer dodaje 10 km/h, ručno najviše do 100 km/h (do prvog tapa svijetli i piše „TAP +“).</li>
+      <li>Sam ubrzava po raskrsnici, <b>sve sporije što je brži</b>, do <b>400 km/h</b> (Nick, 9.12. kasno: svaki dio 20% duži nego prije, bez naglih prelaza). Ubrzanje po raskrsnici se <b>postepeno</b> smanjuje između tačaka (prava linija), nema stepenika na granici dijela:
+        <table>
+          <tr><th>km/h</th><td>50</td><td>100</td><td>150</td><td>200</td><td>250</td><td>300</td><td>350</td><td>400</td></tr>
+          <tr><th>+ km/h po raskrsnici</th><td>4</td><td>3,3</td><td>2,5</td><td>1,7</td><td>1,12</td><td>0,75</td><td>0,5</td><td>0,34</td></tr>
+        </table>
+        <table>
+          <tr><th>Brzina</th><th>Raskrsnica za taj dio</th><th>Savršen igrač od 100 km/h stiže za oko</th></tr>
+          <tr><td>100 – 150 km/h</td><td>18</td><td>0:45 min</td></tr>
+          <tr><td>150 – 200 km/h</td><td>24</td><td>1:55 min</td></tr>
+          <tr><td>200 – 250 km/h</td><td>36</td><td>2:55 min</td></tr>
+          <tr><td>250 – 300 km/h</td><td>54</td><td>4:25 min</td></tr>
+          <tr><td>300 – 350 km/h</td><td>81</td><td>6:30 min</td></tr>
+          <tr><td>350 – 400 km/h</td><td>120</td><td>9:35 min</td></tr>
+        </table>
+        Ukupno oko 330 raskrsnica od 100 do 400 km/h. Tap na brzinomjer preskače početak penjanja (npr. 100 km/h znači da se kreće od 100).</li>
+      <li>Skala (Nick, 9.12.): px/s raste brže od km/h, prave linije između tačaka. U odnosu na staru skalu <code>78 + 0,875 × km/h</code>: +15% na 50 i 100 km/h, +20% na 150, +30% na 200, +47% na 400.
+        <table>
+          <tr><th>km/h</th><td>50</td><td>100</td><td>150</td><td>200</td><td>250</td><td>300</td><td>350</td><td>400</td></tr>
+          <tr><th>px/s</th><td>140</td><td>190</td><td>251</td><td>329</td><td>404</td><td>478</td><td>553</td><td>629</td></tr>
+        </table>
+        Raketa najviše 1500 px/s. Prva raskrsnica partije stoji dalje kad partija krene brzo, da i ona da puno vrijeme.</li>
+      <li>Svaka raskrsnica se gradi za trenutnu brzinu + 30 km/h, a voz nikad ne ide brže nego što je raskrsnica ispred građena. Zato tap na brzinomjer nikad ne pravi nepravednu situaciju. Pri velikoj brzini tabla stoji dalje od skretnice.</li>
+    </ul>
+
+    <h3>Leveli (po broju raskrsnica)</h3>
+    <table>
+      <tr><th>Od raskrsnice</th><th>Level</th><th>Šta se mijenja</th></tr>
+      <tr><td>1</td><td>Start</td><td>2 kraka, 6 boja.</td></tr>
+      <tr><td>8</td><td>Tri pruge</td><td>Ponekad 3 kraka (otprilike svaka četvrta raskrsnica).</td></tr>
+      <tr><td>16</td><td>Radovi na pruzi</td><td>Počinju radovi.</td></tr>
+      <tr><td>30</td><td>Rush</td><td>Rush dionice.</td></tr>
+      <tr><td>45</td><td>Četiri pruge</td><td>8 boja. Raskrsnice sa 2, 3 i 4 kraka (60% / 30% / 10%). Četiri kraka su rijetka jer su složena. Prva raskrsnica ovog levela uvijek ima 4 kraka, da igrač vidi novost.</td></tr>
+    </table>
+    <ul>
+      <li>Za 4 kraka treba 8 boja: 4 boje koje mogu biti u vozu i po jedna za svaki pogrešan krak.</li>
+      <li>Brzina i gustina raskrsnica rastu sve vrijeme.</li>
+    </ul>
+
+    <h3>Svjetlo</h3>
+    <ul>
+      <li>Vožnja <b>uvijek počinje po danu, nikad po noći</b>, a dan i noć se smjenjuju sami, po vremenu igre (Nick, 26.12.): 70 s dana, 12 s sumraka, 40 s noći, 12 s svitanja, pa ispočetka. Na to ne utiču ni greške, ni tačne stanice, ni tunel, i nema indikatora (traka od mjeseca do sunca je izbačena). U sumrak se prozori kuća pale jedan po jedan. Tačna stanica i dalje pusti talas svjetla. Samo izgled: tabla, voz i stanice se uvijek jasno vide.</li>
+    </ul>
+  </section>
+
+  <section id="garancije">
+    <h2><span class="no">8</span>Garancije</h2>
+    <p class="intro">Ovo su pravila koja se nikad ne smiju prekršiti. Testiraju se.</p>
+    <ul>
+      <li>Tabla nikad ne laže i nikad se ne mijenja.</li>
+      <li>Uvijek postoji tačno jedan tačan krak (osim kad su dvije pruge ispravne zbog poklona ili vagona).</li>
+      <li>Igrač uvijek ima dovoljno vremena: najmanje osnovno vrijeme za reakciju plus 0,25 s za svaki dodatni krak (više tapova), od trenutka kad poluga pređe na tu raskrsnicu i tabla je na ekranu. Važi i kad igrač tapka brzinomjer.</li>
+      <li>Ništa se ne generiše na ekranu.</li>
+      <li>Savršen igrač nikad ne gubi život.</li>
+      <li>Radovi samo gdje su dvije pruge ispravne.</li>
+      <li>Poklon se nikad ne prikazuje ako ne može da djeluje (vagon bez slobodne boje, usporavanje ispod 200 km/h, život pri punim životima).</li>
+      <li>Nikad sudar i nikad nemoguća situacija (važi i za beskonačni mod).</li>
+    </ul>
+  </section>
+
+  <section id="izgled">
+    <h2><span class="no">9</span>Izgled</h2>
+
+    <h3>Opšte</h3>
+    <ul>
+      <li>Tamna tema, Fredoka font, jake boje vozova. Svijet se prikazuje u okviru 720×400 i skalira na ekran, a scena se crta i preko ivica, pa na širem ekranu ispunjava cijelu širinu.</li>
+      <li><b>Pogled sa strane (Nick, 26.12., redizajn u 2D):</b> vožnja se gleda sa strane, a krakovi idu na mostove ili ispod zemlje. Vagoni su 39 (razmak 44), krakovi dugi 470, pa je cijeli voz uvijek u kadru i sa dodatnim vagonom. Scena je mirna: malo detalja, da se odmah vide tabla, voz i stanice.</li>
+      <li><b>Orijentacija (Nick, 6.12.):</b> vožnja je u landscape, a početni ekran, garaža i ostali meniji su u portretu. Telefon se okrene pri ulasku u vožnju i pri izlasku iz nje; garaža otvorena sa kraja partije je takođe u portretu. Početni ekran i garaža se crtaju u okviru širine 400 i skaliraju na ekran.</li>
+      <li><b>Veličina teksta je fiksna (Nick, 6.12.):</b> igra ne prati sistemsku veličinu fonta, jer veći font kvari raspored ekrana.</li>
+      <li>Boje vagona moraju biti jasno različite: crvena, žuta, bijela, crna, plava, zelena, a za 4 kraka još narandžasta i roze. Crni vozovi i stanice imaju svijetli obrub da se vide na tamnoj pozadini.</li>
+    </ul>
+
+    <h3>Voz</h3>
+    <ul>
+      <li>Sve 23 lokomotive iz garaže i vagoni crtani su sa strane, sa tamnim obrubom. U vožnji i na početnoj lokomotiva ispred voza je samo malo veća od vagona (82% pune veličine; Nick, 26.12.), a u garaži i na sličicama pune je veličine. Vagon ima boju svojih putnika. Razmak između lokomotive i prvog vagona isti je kao između vagona, a u svakom razmaku je spojnica: ruda sa klinom i odbojnici (Nick, 26.12.).</li>
+    </ul>
+
+    <h3>Svjetovi</h3>
+    <ul>
+      <li>Razmak krakova (Nick, 26.12.): most je niži nego što je usjek dubok, jer je isti razmak oku izgledao veći gore. Kod 2 pruge 58 gore i 74 dolje, kod 3 pruge 76 gore i 96 dolje, kod 4 pruge 102 i 34 gore, 38 i 110 dolje.</li>
+      <li>Na nebu su oblaci koji polako plove. Lampiona poslije tačne stanice nema (Nick, 26.12.).</li>
+      <li>Šest svjetova redom: proljeće, ljeto, pustinja, jesen, zima i grad, pa ispočetka. Tunel vodi u sljedeći (prije svake 10. raskrsnice), uz natpis sa imenom svijeta. Samo izgled, pravila su ista. U proljeće je sve drveće zeleno: nema roze krošnji ni roze latica u vazduhu (Nick, 26.12.).</li>
+      <li>Boje vagona i stanica su iste u svakom svijetu i na svakom svjetlu.</li>
+    </ul>
+
+    <h3>Skretnica i stanice</h3>
+    <ul>
+      <li>Tabla je uvijek iste veličine: nema više animacije pojavljivanja, jer se na širokom ekranu vidjela kao smanjivanje (Nick, 26.12.). Tabla i njen stub stoje iza šina (Nick, 26.12.): šine, zlatna linija i voz prelaze preko njih. Tabla pred raskrsnicom je mala (Nick, 26.12., smanjena dva puta): široka 40 (prvo 62, pa 50), red visok 17,6 kod 2 pruge i 14,4 kod 3 ili 4. Tap na red table radi isto, a računa se i do 14 oko table (ranije 8), da se mala tabla lako pogodi.</li>
+      <li>Izabrana pruga je svijetla, ostale su tamnije. Skretnica je bijeli krug sa strelicom i poluga pored njega (sekcija 3).</li>
+      <li>Stanica je zgrada u svojoj boji sa satom; prozori se upale kad je poslužena.</li>
+    </ul>
+
+    <h3>Brojevi na karticama</h3>
+    <ul>
+      <li>Važni brojevi su kartice koje se preklapaju kao na aerodromu (Nick, 25.12.): bodovi, km/h, vozovi u Čvorištu (02/16), kraj partije, rekord, statistika, rang lista, garaža, zvjezdice Čvorišta. Mali brojevi (zaliha, zadaci) su obični.</li>
+      <li>Kraj partije, pauza i ponuda za nastavak su nacrtani kao karta za voz.</li>
+      <li>Isti papir imaju i uputstvo, postavke, predlozi, dnevna nagrada, zadaci i izbor pojačanja. Pločice (statistika, nivoi Čvorišta, garaža, rang lista) imaju tamni obrub i kratku sjenku kao dugmad (Nick, 26.12.: bez ostataka starog izgleda).</li>
+    </ul>
+
+    <h3>Čvorište</h3>
+    <ul>
+      <li>Gleda se odozgo, kao i prije (Nick, 25.12.): tuneli lijevo, stanice sa satom desno, strelica i poluga na svakoj skretnici. Podloga je tamna i mirna, sa blagom nijansom po poglavlju, bez drveća.</li>
+    </ul>
+  </section>
+
+  <section id="zvuk">
+    <h2><span class="no">10</span>Zvuk i vibracija</h2>
+    <ul>
+      <li>Muzika u pozadini (vrti se dok se igra). Od 16.12. dvije muzike koje se smjenjuju, jedna po partiji, a svaka nastavlja gdje je stala (Nick): prva, „klasična“ petlja od 18 s (C – G – Am – F, 104 bpm), i razigrana od oko 50 s u tri dijela (116 bpm, „um-pa“ bas, akordi na kontra-dobu, arpeđo, šuškalica i zvončić sa melodijom). Prva partija poslije pokretanja igre počinje nasumičnom. Jačina 0,3 i povremena truba voza (svakih 18–35 s). Svaka lokomotiva iz garaže ima svoju trubu.</li>
+      <li>Muzika i zvučni efekti se isključuju <b>posebno</b>, u postavkama.</li>
+      <li>Poluga ima metalni „klak“. Kombo ima akord (x2 do x5) i silazni ton pri gubitku. Rekord ima fanfaru.</li>
+      <li>Vibracija: gubitak života, kraj igre, rekord, poklon, štit koji spasi, rast komba. U postavkama se isključuje, podrazumijevano je uključena.</li>
+    </ul>
+  </section>
+
+  <section id="ekrani">
+    <h2><span class="no">11</span>Ekrani</h2>
+
+    <h3>Početni ekran</h3>
+    <ul>
+      <li>Portret. Gore red ikonica: <b>Garaža</b> (sličica lokomotive koja vozi, crvena tačka za novu), <b>Dostignuća</b>, <b>Statistika</b>, <b>Kako se igra</b>, <b>Predlozi</b>, <b>Postavke</b>. Ispod je logo igre, a iza svega voz igrača vozi kroz godišnje doba po kalendaru, od svitanja do noći.</li>
+      <li><b>Igraj</b> i <b>Čvorište</b> su par iste širine (Nick, 26.12.): lijevo okrugli znak, pa naziv. Igraj je zlatno i veće, sa rekordom na karticama desno; Čvorište je plavo, sa crvenom tačkom dok dnevni nivo čeka.</li>
+      <li>Ispod je <b>jedna tabla</b> u istom stilu (Nick, 26.12.): niz dana („Dan 3/7“ i traka od 7 dijelova), „Današnji zadaci“ sa 6 zvjezdica (zlatne su osvojene; tap otvara zadatke) i zaliha (štit, magnet, vagon, život sa brojem na kartici; samo prikaz). Ispod table je, poslije tutorijala, zeleno dugme „Besplatno pojačanje za zalihu“ (nagradna reklama, sekcija 15).</li>
+      <li><b>Donja navigacija (Nick, 26.12.):</b> <b>Početna</b> i <b>Rang lista</b>; otvorena stavka je na zlatnoj podlozi, a ikona i natpis imaju razmak od ivica (visina trake 76). <b>Početna se ne skroluje (Nick, 26.12.):</b> scena uzme visinu koja ostane iznad dugmadi, pa je niža kad je baner tu (linija scene nikad nije iznad 204) i glatko se pomjeri kad baner stigne. Samo na telefonu koji je prekratak i za najnižu scenu skroluje se cijeli ekran iznad navigacije, nikad samo jedan dio. Rang lista (sekcija 13) nije više na početnoj, nego na svojoj kartici preko cijele visine, a iznad nje vozi voz igrača. Dugme nazad sa rang liste vraća na početnu.</li>
+    </ul>
+
+    <h3>Kako se igra</h3>
+    <p>Cilj, kontrole, pokloni, na šta paziti, opcije.</p>
+
+    <h3>Predlozi</h3>
+    <p>Tekst do 1000 znakova šalje se u zbirku predloga (anonimno, uz jezik, platformu i vrijeme). Ako slanje ne uspije, igra radi i dalje, a slanje se pokuša ponovo. Kad je poslat, ekran se zatvara i na početnom ekranu iskoči obavještenje da je predlog poslat; dugme Pošalji je zaključano dok se šalje i poslije, pa brzi dupli tap ne šalje dva puta (Nick, 8.12.).</p>
+
+    <h3>Postavke</h3>
+    <ul>
+      <li>Muzika, zvučni efekti (odvojeno), vibracija.</li>
+      <li>Jezik (jezik telefona ili izabran).</li>
+      <li>Ponovi uputstvo.</li>
+      <li>Podsjetnik uključen/isključen.</li>
+      <li>„Privatnost reklama“, kad je zakonski obavezna.</li>
+    </ul>
+
+    <h3>Pauza</h3>
+    <p>Dijalog pauze pokriva cijeli ekran (i dio scene koji se crta izvan pozornice) i jako zamućuje igru iza sebe, da se pauza ne može koristiti za gledanje table unaprijed (Nick, 6.12.).</p>
+    <p>Lijevo su <b>današnji zadaci</b> sa trakama (sa napretkom ove partije) i red sa levelom; u tutorijalu spisak levela (Nick, 6.12.).</p>
+
+    <h3>Zaliha u vožnji (Nick, 6.12.)</h3>
+    <ul>
+      <li>Dolje lijevo stoje dugmad zalihe (štit, magnet, dodatni vagon, život) sa brojem. Tap uključi efekat <b>odmah</b>, kao da je igrač uzeo poklon; dugme tada dobije ✓.</li>
+      <li>Najviše <b>jedan od svake vrste po partiji</b>. Dugme radi (zlatni okvir) samo kad efekat ima smisla: štit i magnet kad već ne traju, život kad igrač nema sve živote, vagon kad nijedan dodatni vagon ne vozi niti čeka na pruzi i ima slobodna boja. Nikad u tutorijalu.</li>
+      <li>Zaliha se ne pali prije partije. Raketa nikad nije u zalihi, jer donosi mnogo bodova i kvarila bi rang listu.</li>
+      <li>Kad se zadatak završi u toku vožnje, gore se na oko 2,5 s pokaže „Zadatak urađen!“ sa zvjezdicama (zvuk table i vibracija).</li>
+    </ul>
+
+    <h3>Tutorijal (prva partija)</h3>
+    <p><b>Uvod (Nick, 6.12.):</b> prije vožnje sa uputstvom (prva partija i „Ponovi uputstvo“) cijeli ekran pokazuje kratak tekst: cilj, šta igrač radi, kombo i svi pokloni sa trajanjem u sekundama (iz <code>ride_config.dart</code>) i upozorenjem o mamcu. Voz čeka dok igrač ne tapne „Kreni“; dugme je uvijek vidljivo, tekst iznad se skroluje. Isti tekstovi su na ekranu „Kako se igra“. <b>Od 26.12. (Nick):</b> uvod se čita uspravno, kao meniji, u jednoj koloni koja se skroluje. Dugme „Kreni“ radi tek kad igrač skroluje do kraja (ili kad sve stane na ekran); do tada iznad njega piše „Skroluj do kraja i pročitaj sve, pa kreni.“ Kad igrač krene, telefon se okrene u položeno i počinje vožnja sa uputstvom.</p>
+    <p>Ima 12 vođenih raskrsnica, sve sa 2 pruge, bez tunela, radova i mamaca. Greška u tutorijalu ne oduzima život. Dugme „Preskoči uputstvo“ stoji sve dok traju vođene raskrsnice.</p>
+    <ul>
+      <li><b>Raskrsnice 1–3: poluga.</b> Na prva dva voz čeka dok poluga nije na pravoj pruzi (prsten oko reda na tabli i prst), treća je igračeva.</li>
+      <li><b>Raskrsnice 4–12: pokloni i pauze (Nick, 6.12.).</b> Na 4., 6., 8., 10. i 12. je jedan poklon na <b>ispravnoj</b> pruzi; između njih je po jedna mirna raskrsnica bez poklona, da igrač stigne pročitati šta poklon radi (tekst poklona ostaje na dnu i na njoj). Igrač poklon odmah uzima i vidi kako djeluje. Redom: štit, usporavanje, magnet, dodatni vagon i <b>raketa zadnja</b>: dok raketa radi svaki krak je ispravan, pa igrač više ne bi morao da ide ka poklonima poslije nje i preskočio bi ih. Život nije među njima, jer igrač u tutorijalu ima pune živote (život se uči iz „Kako se igra“).</li>
+      <li>Dok je poklon ispred, pri dnu piše jedan red o tom poklonu (isti tekst kao u „Kako se igra“: koji je poklon i šta radi).</li>
+      <li>U tutorijalu se pokazuju svi pokloni koji mogu da djeluju, i usporavanje (iako je voz sporiji od 200 km/h) i vagon. Vagon uvijek može da se doda: za tutorijal je od početka rezervisana jedna boja koju nijedna vođena raskrsnica ne koristi.</li>
+      <li>Poslije dvanaeste raskrsnice na red dolazi savjet o brzinomjeru („Tapni brzinomjer da ide brže“).</li>
+    </ul>
+
+    <h3>Savjeti</h3>
+    <p>Prvi put kad se pojavi poklon, mamac, 3 ili 4 pruge, radovi, kombo ili greška, jednom se pokaže kratak red na vrhu ekrana. Red o tunelu se pokaže u svakom tunelu.</p>
+
+    <h3>Kraj partije i rekord</h3>
+    <ul>
+      <li><b>Novi rekord:</b> konfete, fanfara i vibracija, „+N više od starog rekorda“, najveća brzina i najduži niz, pa mjesto na rang listi i koliko bodova fali do sljedećeg mjesta. Bez interneta piše da rezultat ide čim bude interneta. Dugme Podijeli (tekst sa bodovima i brzinom).</li>
+      <li><b>Bez rekorda:</b> ispod bodova „Do rekorda je falilo N“.</li>
+      <li>Dugmad na kraju rade tek 0,8 s poslije kraja, da slučajni tap ne pokrene novu partiju.</li>
+      <li>Ocjena u Google Playu: pita se poslije novog rekorda, tek od 5. partije i najviše jednom u 30 dana.</li>
+      <li><b>Zadaci na kraju (Nick, 6.12.):</b> tri kartice jedna do druge; traka pokazuje zeleno ono od ranije i žuto ono što je dodala ova partija (animacija), a zadatak koji je ova partija završila ima zlatni okvir. Ako su sva tri urađena, ispod piše šta je stiglo u zalihu. Dugmad su tada u jednom redu.</li>
+    </ul>
+  </section>
+
+  <section id="napredak">
+    <h2><span class="no">12</span>Napredak i nagrade</h2>
+
+    <h3>Statistika</h3>
+    <ul>
+      <li>8 pločica, sve iste širine, <b>po 2 u redu</b> u portretu (po 4 na širem ekranu): partije, tačne stanice, pređeni put, vrijeme vožnje, rekord, najduži niz, najveća brzina, najdalja raskrsnica. Zadnji red preko cijele širine: pokloni, svih 6 vrsta u jednom redu. Putnici, tuneli i izbjegnuti mamci se ne prikazuju (Nick, 6.12.), ali se i dalje broje (garaža, dostignuća).</li>
+      <li>U svakoj pločici je naziv u prostoru za dva reda, pa su brojevi pločica jedne do druge na istoj liniji.</li>
+      <li>Pločica „Pokloni“ pokazuje ukupan broj i, ispod, po poklonu ikonicu i broj, uvijek u <b>dva reda po tri</b> (život, raketa, štit / usporavanje, magnet, vagon).</li>
+      <li>Ikonice poklona su svuda <b>iste veličine</b> (najveća strana je jednaka za svaki poklon i svaka je centrirana): na stazi, na tajmeru efekata, u dnevnoj nagradi i u statistici.</li>
+      <li>Samo na telefonu.</li>
+    </ul>
+
+    <h3>Dostignuća</h3>
+    <ul>
+      <li>17 dostignuća (ukupno 1.000 bodova). Ciljevi rastu postepeno (Nick, 9.12.): uz oko 5 partija dnevno neka se osvoje prvi dan, neka za 3, 5 i 10 dana, mjesec i dva.
+        <table>
+          <tr><th>Kad</th><th>Dostignuća</th></tr>
+          <tr><td>prvi dan</td><td>Svi u voz (prvi putnici), Majstor skretnica (40 tačnih stanica u partiji), Brza pruga (200 km/h)</td></tr>
+          <tr><td>oko 3 dana</td><td>U zaletu (30 tačnih zaredom), Visok rezultat (3.000 poena u partiji), Oštro oko (50 mamaca ukupno)</td></tr>
+          <tr><td>oko 5 dana</td><td>Kroz brda (30 tunela ukupno), Daleki put (raskrsnica 75)</td></tr>
+          <tr><td>oko 10 dana</td><td>Grom (300 km/h), Sakupljač poklona (300 ukupno), Prometna linija (5.000 putnika ukupno), Savršena linija (100 zaredom)</td></tr>
+          <tr><td>oko mjesec</td><td>Šampion (15.000 poena u partiji), Najveća brzina (400 km/h)</td></tr>
+          <tr><td>dva mjeseca i više</td><td>Magistralna pruga (30.000 putnika ukupno)</td></tr>
+          <tr><td>sreća, skrivena</td><td>Za dlaku (štit spasi 3 puta u partiji), Puna stanica (magnet 10 putnika odjednom)</td></tr>
+        </table>
+        Nazivi, opisi i broj koraka postepenih su u Play Consoleu i moraju se slagati sa <code>ride_achievement.dart</code>. Stara 17 (8.12.) su arhivirana i drže stara imena, pa su nova uvezena 9.12. pod novim imenima (srpski / engleski: Svi u voz / All Aboard itd.). Play Games prima najviše 10.000 koraka: Magistralna pruga ima 10.000 koraka u Playu, a igra šalje putnike / 3.</li>
+      <li>Šalju se na kraju partije. Postepena dobijaju ukupan broj iz statistike. Ono što nije poslato (npr. bez interneta) šalje se poslije sljedeće partije.</li>
+      <li>ID-jevi iz Play Consolea su u <code>achievement_ids.dart</code> (Nick, 8.12.). Dok su dostignuća u draftu, rade samo za testere Play Games Services; svima tek kad se objave. Bez ID-ja piše „Dostignuća stižu uskoro“.</li>
+    </ul>
+
+    <h3>Dnevna nagrada (refaktor, Nick 6.12.)</h3>
+    <ul>
+      <li>Nagrada se uzima <b>prvi put kad igrač otvori igru u danu</b>, poslije tutorijala. Prozor pokazuje svih 7 dana, a današnji je uokviren.</li>
+      <li>Nagrada ide u <b>zalihu</b>, a igrač je koristi tokom vožnje kad mu zatreba (sekcija 11, „Zaliha u vožnji“). Zaliha ne ističe.</li>
+      <li><b>7 dana zaredom.</b> Poslije dana 7 opet dolazi dan 1. Ako dan prođe bez ulaska, niz kreće od dana 1, osim ako igrač <b>sačuva niz</b> nagradnom reklamom: samo kad je propušten tačno jedan dan i najviše jednom u 7 dana. Prozor tada prvo pita „Sačuvaj niz“ ili „Kreni od dana 1“.</li>
+      <li><b>„Udvostruči nagradu“</b> (nagradna reklama): dvostruko više predmeta. Ako reklama ne može da se pusti, prozor ostaje i „Uzmi“ radi.</li>
+      <li>Nagrada iz starije verzije koja je čekala sljedeću partiju prelazi u zalihu (raketa i usporavanje postaju štit).</li>
+    </ul>
+    <table>
+      <tr><th>Dan</th><th>U zalihu</th></tr>
+      <tr><td>1</td><td>Štit</td></tr>
+      <tr><td>2</td><td>Magnet</td></tr>
+      <tr><td>3</td><td>Dodatni vagon</td></tr>
+      <tr><td>4</td><td>Štit</td></tr>
+      <tr><td>5</td><td>Magnet</td></tr>
+      <tr><td>6</td><td>Dodatni vagon</td></tr>
+      <tr><td>7</td><td><b>Škrinja:</b> štit + magnet, <b>+5 zvjezdica</b> i zlatna lokomotiva u garaži</td></tr>
+    </table>
+
+    <h3>Dnevni zadaci (refaktor, Nick 6.12.)</h3>
+    <ul>
+      <li>Svaki dan <b>jedan lak, jedan srednji i jedan težak</b> zadatak (3 različite vrste od 11), isti cijeli dan, biraju se po datumu. Daju <b>1, 2 i 3 zvjezdice</b> (do 6 dnevno).</li>
+      <li>Kad su <b>sva tri</b> urađena, u zalihu stiže jedan nasumičan predmet (štit, magnet ili vagon), jednom dnevno.</li>
+      <li><b>Zamjena:</b> jedan zadatak dnevno koji nije urađen može se zamijeniti drugim iste težine, uz nagradnu reklamu („Zameni“ u prozoru zadataka). Napredak zamijenjenog zadatka se briše.</li>
+      <li>Zvjezdice otključavaju lokomotive u garaži. <b>Ne troše se</b>, samo se broje (prag).</li>
+      <li>Zadaci se računaju samo za partije odigrane tog dana. Poslije ponoći kreću novi zadaci i nula napretka. Zadatak „skupa“ sabira sve današnje partije, „u jednoj partiji“ traži cilj u jednoj partiji.</li>
+      <li>Napredak se vidi u toku vožnje („Zadatak urađen!“), na pauzi i na kraju partije (sekcija 11). Ispod zadataka u prozoru je i traka sa 7 dana dnevne nagrade.</li>
+    </ul>
+    <table>
+      <tr><th>Zadatak</th><th>Lak</th><th>Srednji</th><th>Težak</th><th>Računa se</th></tr>
+      <tr><td>Dovedi putnike kući</td><td>30</td><td>60</td><td>120</td><td>skupa za dan</td></tr>
+      <tr><td>Uzmi štitove</td><td>2</td><td>3</td><td>4</td><td>skupa za dan</td></tr>
+      <tr><td>Dostigni brzinu (km/h)</td><td>150</td><td>180</td><td>220</td><td>u jednoj partiji</td></tr>
+      <tr><td>Dostigni kombo</td><td>x2 (niz 5)</td><td>x3 (niz 10)</td><td>x4 (niz 15)</td><td>u jednoj partiji</td></tr>
+      <tr><td>Prođi kroz tunele</td><td>2</td><td>3</td><td>6</td><td>skupa za dan</td></tr>
+      <tr><td>Uzmi poklone</td><td>3</td><td>5</td><td>10</td><td>skupa za dan</td></tr>
+      <tr><td>Mimoiđi mamce</td><td>2</td><td>3</td><td>5</td><td>skupa za dan</td></tr>
+      <tr><td>Osvoji bodove</td><td>800</td><td>1.500</td><td>3.000</td><td>u jednoj partiji</td></tr>
+      <tr><td>Stigni do raskrsnice</td><td>20</td><td>30</td><td>45</td><td>u jednoj partiji</td></tr>
+      <tr><td>Odigraj partije</td><td>2</td><td>3</td><td>5</td><td>skupa za dan</td></tr>
+      <tr><td>Pređi put (km)</td><td>3</td><td>5</td><td>10</td><td>skupa za dan</td></tr>
+    </table>
+
+    <h3>Izgled kartica</h3>
+    <ul>
+      <li>Kartice dana dnevne nagrade su <b>iste visine</b> (najviša određuje visinu, dan 7 ima dodatni red sa zvjezdicama i zlatnom lokomotivom). Dan, ikonice i imena su poravnati na istim linijama, ikonice su u redu iste visine.</li>
+      <li>Kartice zadataka su <b>jednake</b>: ista najmanja visina (za dva reda teksta), iznad teksta težina (lak zeleno, srednji žuto, težak crveno), zvjezdice u koloni širine tri zvjezdice, traka napretka iste dužine, „x / cilj“ u koloni iste širine i desno poravnato, pa „Zameni“.</li>
+    </ul>
+
+    <h3>Garaža lokomotiva (Nick, 6.12.)</h3>
+    <ul>
+      <li><b>20 lokomotiva</b> (i još 3 iz Čvorišta), nikad se ne kupuju: svaka se otključa prekretnicom (bilo koji od njenih uslova je dovoljan). Otključana ostaje otključana.</li>
+      <li>Lokomotiva mijenja samo izgled, trubu, najavu i startnu brzinu, nikad pravila ni bodove.</li>
+      <li><b>Startna brzina</b> je isto što i nekoliko tapova na brzinomjer (najviše 100 km/h), pa rang lista ostaje fer. Tutorijal uvijek kreće normalnom brzinom.</li>
+      <li>Zaključana lokomotiva pokazuje <b>pravi izgled</b>, samo zatamnjen, sa katancem. Na ikonici Garaža u gornjem redu početnog ekrana je crvena tačka dok nova lokomotiva nije pogledana.</li>
+      <li>Garaža je u portretu: gore lokomotiva na pruzi, ispod ime, opis i dugme Izaberi (ili uslov), na dnu svih 20 lokomotiva kao kartice po 3 u redu, u listi koja se skroluje (Nick, 8.12.): lokomotiva na komadu pruge, ispod ime sa malom zastavicom za nacionalne. Lokomotiva na sceni ima žut okvir, zaključane su zatamnjene sa katancem, ona koja vozi ima zelenu kvačicu, nova crvenu tačku.</li>
+      <li>Imena su generička (bez TGV, Shinkansen, ICE, Fuxing, Railjet, Frecciarossa, AVE, KTX, YHT), bez logotipa i pravih džinglova. Soko je jedini sa pravim imenom (Nick).</li>
+      <li><b>Svaka lokomotiva ima svoj oblik</b> (Nick, 26.12.): nijedne dvije ne dijele siluetu, pa se svaka prepozna i kao mala sličica. Klasična sa okruglim krovom i prozorima, parna sa lijevkom i mesinganim kupolama, dizel sa oblim nosom, električna sa dvije kabine i munjom, noćni ekspres sa mjesecom, krokodil sa kabinom u sredini, Roman Arrow sa kabinom na krovu, Duck-Bill sa dugim ravnim kljunom, francuska na sprat, zmaj sa zlatnom krijestom i plamenom, gušter sa pjegama, raketa Kometa, zlatna kao uglačan kraljevski ekspres sa krunom na boku.</li>
+      <li><b>Lokomotiva nikad nema boju vagona</b> (Nick, 26.12.): glavna boja nije nijedna od osam boja vagona (crvena, plava, žuta, zelena, roze, narandžasta, bijela, crna), da se ne pomisli da je vagon sa putnicima. Boja vagona smije biti samo na sitnom ukrasu.</li>
+      <li><b>Soko</b> je siv kao soko, sa kukastim kljunom, oštrim okom i krilom od tri pera u bojama zastave (26.12.; prije toga cijeli crven, plav i bijel, što su boje vagona). Vagoni ostaju sa običnim tankim obrubom; trobojni vagoni i povremeno zujanje struje kod električne lokomotive su probani i vraćeni, jer previše boja zbunjuje (Nick, 9.12.).</li>
+      <li>Kartice u garaži i velika scena pokazuju lokomotivu na pruzi pod ljetnim nebom, pa se i tamne dobro vide (26.12.).</li>
+      <li>Nacionalne lokomotive imaju <b>zastavicu samo uz ime u garaži</b>, ne na krovu. Pozadina vožnje se ne mijenja (bez znamenitosti).</li>
+      <li><b>Najave</b>: naš zvon, pa glas telefona na jeziku zemlje, na startu i svaka 12. tačna stanica (najviše jednom u 40 s). Bez glasa za taj jezik ide samo zvon. <b>Soko nema govor</b> (glasovi telefona loše čitaju srpski), samo zvon.</li>
+      <li>Maglev nema točkove, ima ujednačen plavi sjaj i tiho električno zujanje dok vozi.</li>
+      <li>Vagoni zadržavaju boju putnika i dobijaju tanak obrub u stilu lokomotive. Parne i dizel lokomotive puštaju dim.</li>
+      <li>Na kraju partije kartica „Nova lokomotiva!“ sa dugmetom „Pogledaj“. Stari napredak (prije garaže) otključava pri prvom otvaranju početnog ekrana.</li>
+    </ul>
+    <table>
+      <tr><th>Lokomotiva</th><th>Uslov</th><th>Start</th></tr>
+      <tr><td>Klasična</td><td>od početka</td><td>10</td></tr>
+      <tr><td>Parna</td><td>1.000 putnika</td><td>10</td></tr>
+      <tr><td>Dizel</td><td>25 partija</td><td>10</td></tr>
+      <tr><td>Električna</td><td>150 km/h</td><td>10</td></tr>
+      <tr><td>Soko (RS)</td><td>200 km/h</td><td>20</td></tr>
+      <tr><td>Noćni ekspres</td><td>25 tunela</td><td>10</td></tr>
+      <tr><td>Blue Streamliner (GB)</td><td>20 zvjezdica</td><td>10</td></tr>
+      <tr><td>American Giant (US)</td><td>5.000 putnika</td><td>10</td></tr>
+      <tr><td>Anatolian Express (TR)</td><td>10.000 putnika</td><td>30</td></tr>
+      <tr><td>Alpine Crocodile (CH)</td><td>40 zvjezdica</td><td>10</td></tr>
+      <tr><td>Alpine Express (AT)</td><td>75 partija</td><td>30</td></tr>
+      <tr><td>Rhine Express (DE)</td><td>120 partija</td><td>30</td></tr>
+      <tr><td>Roman Arrow (IT)</td><td>60 zvjezdica</td><td>30</td></tr>
+      <tr><td>Korean High-Speed (KR)</td><td>80 zvjezdica</td><td>40</td></tr>
+      <tr><td>Duck-Bill Express (ES)</td><td>200 partija</td><td>40</td></tr>
+      <tr><td>French High-Speed (FR)</td><td>250 km/h</td><td>30</td></tr>
+      <tr><td>Bullet Train (JP)</td><td>300 km/h</td><td>40</td></tr>
+      <tr><td>Dragon High-Speed (CN)</td><td>350 km/h</td><td>50</td></tr>
+      <tr><td>Maglev (JP)</td><td>400 km/h</td><td>60</td></tr>
+      <tr><td>Zlatna</td><td>svih 18 ostalih ili 7. dan dnevne nagrade</td><td>10</td></tr>
+    </table>
+
+    <h3>Podsjetnik</h3>
+    <p>Podsjetnik samo za igrača koji se ne vraća, nikad svaki dan (Nick, 8.12.): lokalna notifikacija u 18 h poslije 3, 7 i 14 dana bez otvaranja igre, pa ništa dok se igrač ne vrati. Svako otvaranje igre počinje brojanje iz početka. Dani i broj podsjetnika dolaze iz Remote Configa (sekcija 14). Dozvola (Android 13+) traži se jednom, poslije prve partije. Isključuje se u postavkama.</p>
+  </section>
+
+  <section id="ranglista">
+    <h2><span class="no">13</span>Rang lista i Play Games</h2>
+
+    <h3>Šta igrač vidi</h3>
+    <ul>
+      <li>Jedna lista, samo bodovi vožnje, <b>samo za sva vremena</b> (bez sedmične).</li>
+      <li>Top 20, igrač je istaknut. Ako je izvan top 20, ispod liste je njegov red sa mjestom.</li>
+      <li>Najveća brzina i lokomotiva idu kao oznaka uz rezultat (<code>312.maglev</code>). U listi je lokomotiva <b>posebna kolona „Voz“</b> (Nick, 6.12.), kao brzina i poeni: #, igrač, voz, najveća brzina, poeni. Stari rezultati imaju klasičnu.</li>
+      <li><b>Keš (Nick, 6.12.):</b> posljednja učitana lista se čuva na telefonu i prikazuje odmah, bez čekanja. U pozadini se provjeri nova lista i prikaže samo ako se nešto promijenilo. Indikator učitavanja ide samo prije prvog učitavanja. Ako provjera ne uspije (bez interneta), ostaje sačuvana lista; bez prijave piše da se prijavi.</li>
+      <li><b>Učitavanje (Nick, 8.12.):</b> mala raskrsnica kao u meniju web prototipa: pruga se razdvoji i spoji, a obična lokomotiva (ne iz garaže) sa tri vagona projuri; svaki prolaz ide drugim krakom.</li>
+      <li><b>Povuci za osvježavanje (Nick, 8.12.):</b> povlačenje liste nadolje pokazuje istu raskrsnicu iznad liste; pušteno dovoljno daleko, lista se učita ponovo, a raskrsnica ostaje bar 1,5 s.</li>
+      <li>Bez interneta (a bez sačuvane liste) ili bez prijave piše da rang lista nije dostupna. Najbolji neposlati rezultat se čuva i šalje kad ima interneta.</li>
+      <li>Kad servis odbije, ekran pokazuje kod greške koji je vratio Play Games.</li>
+      <li>Dok ID-jevi nisu uneseni, piše „Rang lista stiže uskoro“ i ništa se ne šalje.</li>
+    </ul>
+
+    <h3>Podešavanje u Play Consoleu (važno)</h3>
+    <ul>
+      <li>Play Games projekat (Application ID): <code>69616041892</code>. Rang lista „Score“: <code>CgkIpP_Bq4MCEAIQAQ</code>.</li>
+      <li><b>Svaki ključ kojim Google potpisuje igru treba svoj OAuth client</b> (Authorization → OAuth client) za <code>com.nb.trainswitcher</code>. Prijava puca sa DEVELOPER_ERROR ako otisak (SHA-1) ključa kojim je igra potpisana nema client.</li>
+      <li>Trenutno potpisuje ključ sa otiskom <code>39:74:D6:5E:E6:48:F0:E8:32:91:7F:C5:7C:E0:83:8D:9F:65:45:E1</code>. Stari ključ <code>67:96:09:70:50:88:94:65:DB:13:23:82:7F:42:D0:33:00:40:A6:DD</code> ostaje registrovan. Lokalni debug ključ ima svoj client.</li>
+      <li>Kad Play promijeni ključ za potpisivanje: dodati novi OAuth client sa novim otiskom i povezati ga u Authorization.</li>
+      <li>Dok je PGS konfiguracija <b>Draft</b>, prijava radi samo za naloge sa liste <b>Play Games Services testers</b> (to nije lista testera internal testinga). Prije javnog izdanja konfiguraciju treba objaviti.</li>
+    </ul>
+  </section>
+
+  <section id="servisi">
+    <h2><span class="no">14</span>Šta ide na mrežu</h2>
+    <p class="intro">Igra je offline. Ovo su jedine dozvoljene veze. Ništa drugo se ne dodaje bez dogovora.</p>
+    <table>
+      <tr><th>Šta</th><th>Za šta</th></tr>
+      <tr><td>Rang lista (Game Center, Google Play Games)</td><td>Jedna lista, samo bodovi vožnje, sva vremena.</td></tr>
+      <tr><td>Dostignuća (Play Games)</td><td>17 dostignuća, šalju se na kraju partije.</td></tr>
+      <tr><td>Predlozi igrača (Firebase Firestore)</td><td>Tekst do 1000 znakova, anonimno.</td></tr>
+      <tr><td>Firebase Analytics</td><td>Automatski događaji, prikazi ekrana i vlastiti događaji za model reklama (Nick, 7.12.): <code>ride_start</code>, <code>ride_end</code>, <code>junction_end</code> (nivo, pobjeda, zvjezdice, trajanje, nastavak, zaokret; Nick 10.12.), <code>tutorial_complete</code>, <code>daily_claim</code>, <code>mission_done</code>, <code>loco_unlock</code>, <code>reward_offer</code>, <code>reward_tap</code>, <code>reward_done</code>, <code>stash_pick_open</code> / <code>stash_pick</code> (<code>kind</code>) / <code>stash_pick_skip</code> (koliko igrača dodirne „Besplatno pojačanje za zalihu“, šta bira i ko odustane; Nick 11.12.), <code>inter_result</code> (i <code>spared</code>), <code>ad_paid</code> (prihod po prikazu iz AdMob-a, i za banere), <code>app_open_source</code> (<code>source</code>: <code>reminder</code> ili <code>icon</code>, da li podsjetnik vraća igrače; Nick 8.12.) i korisnička svojstva <code>rides_bucket</code>, <code>streak_bucket</code>. Nikakav lični podatak, lokacija ni lista aplikacija. Ne čita Advertising ID za personalizaciju.</td></tr>
+      <tr><td>Firebase Remote Config i A/B Testing</td><td>Samo vrijeme reklama i podsjetnika (Nick, 7.12. i 8.12.): <code>inter_first_after_rides</code> 5 (3–10), <code>inter_every_rides</code> 3 (2–5), <code>inter_min_gap_s</code> 180 (90–600), <code>inter_after_reward_s</code> 60 (60–600), <code>shield_ads_per_day</code> 3 (1–5; „Besplatno pojačanje za zalihu“, ime ključa ostaje od ranije), <code>continue_offer_s</code> 5 (4–8); od 8.12. i <code>end_gift_ads_per_day</code> 2 (0–5, 0 sakriva ponudu), <code>inter_skip_after_rewards</code> 0 (0–10, 0 isključeno), <code>banners_on</code> 1 (0–1); od 8.12. i podsjetnici: <code>reminder_first_after_days</code> 3 (2–7; sljedeći poslije 2d+1 i 4d+2 dana) i <code>reminder_count</code> 3 (0–3, 0 isključuje podsjetnike). Vrijednost van opsega igra pomjeri na najbližu granicu. Nove vrijednosti važe od sljedećeg pokretanja. Nikad težina, bodovi, vrijeme ni znak vožnje.</td></tr>
+      <tr><td>Firebase Crashlytics</td><td>Sve greške (i asinhrone). U debug buildu isključeno.</td></tr>
+      <tr><td>AdMob reklame</td><td>Vidi sekciju 15.</td></tr>
+    </table>
+    <p><span class="no-go">Ne dodaje se:</span> dnevni izazov na serveru, vlastiti backend, novčići, novi modovi igre. Formati reklama su od 8.12. svi dozvoljeni (Nick), vidi sekciju 15.</p>
+    <ul>
+      <li>Firebase je samo za Android. Ako se ne pokrene, igra radi bez njega.</li>
+      <li>Politika privatnosti i stranica podrške su na Firebase Hostingu (<code>train-switcher-9a86f.web.app/privacy</code>).</li>
+    </ul>
+  </section>
+
+  <section id="reklame">
+    <h2><span class="no">15</span>Reklame</h2>
+    <p class="intro">Od verzije 1.1. Prvo izdanje je bez reklama.</p>
+
+    <h3>Pristanak</h3>
+    <ul>
+      <li>Pri svakom pokretanju prvo UMP pristanak, pa reklame samo kad pristanak dozvoli.</li>
+      <li>Kad je zakonski obavezno, u postavkama je „Privatnost reklama“.</li>
+    </ul>
+
+    <h3>Nagradne (samo kad igrač izabere, zeleno dugme sa ▶)</h3>
+    <ul>
+      <li><b>Nastavak:</b> kad padne zadnji život, poslije 1,1 s nudi se 5 s „Nastavi sa 1 životom“. Jednom po partiji, nikad u tutorijalu, samo kad je reklama spremna. Kombo od nule, 3 s štita, ista partija ide dalje.</li>
+      <li><b>Dnevna nagrada „Udvostruči nagradu“:</b> dvostruko više predmeta u zalihi. Ako reklama ne može, prozor ostaje i „Uzmi“ radi.</li>
+      <li><b>„Sačuvaj niz“:</b> poslije tačno jednog propuštenog dana, najviše jednom u 7 dana.</li>
+      <li><b>„Zameni“ zadatak:</b> jednom dnevno, zadatak koji nije urađen.</li>
+      <li><b>„Besplatno pojačanje za zalihu“</b> (Nick, 11.12., umjesto „Kreni sa štitom“: početak je najsporiji dio, pojačanje tu ne vrijedi): ispod „Igraj“ poslije tutorijala, najviše 3 dnevno. Igrač bira štit, magnet, vagon ili <b>život</b>, gleda reklamu, i izabrano ide u zalihu; koristi se u vožnji kao ostala zaliha (jedno od svake vrste po partiji). Život iz zalihe dolazi samo odavde (nasumični pokloni ostaju štit, magnet, vagon).</li>
+      <li><b>„Poklon u zalihu“</b> (Nick, 8.12.): na kraju partije, iznad dugmadi, kad je reklama spremna; najviše 2 dnevno (Remote Config). Daje jedan nasumičan predmet u zalihu (štit, magnet ili vagon), pa piše „+1 … u zalihi“. Nikad poslije partije tutorijala.</li>
+      <li><b>Čvorište</b> (Nick, 10.12.): „Nastavi“ poslije greške jednom po nivou (onda 1 zvjezdica), „Udvostruči poklone“ poslije prvog prelaska, „Preskoči nivo“ poslije 3 neuspjeha zaredom. Sekcija 17.</li>
+    </ul>
+
+    <h3>Preko cijelog ekrana</h3>
+    <ul>
+      <li>Samo kad se napušta kraj partije („Igraj ponovo“ ili „Meni“), i kraj nivoa Čvorišta. Vožnje i nivoi Čvorišta se broje zajedno (isti brojač i pravila).</li>
+      <li>Najviše svaka 3. partija, najmanje 3 minuta razmaka, nikad u prvih 5 partija ni minut poslije nagradne.</li>
+      <li>Ovo su podrazumijevane vrijednosti; Remote Config ih može mijenjati samo u opsegu iz sekcije 14, za A/B testove.</li>
+      <li>Poluga za A/B test (isključena): ko danas pogleda N nagradnih reklama, do sutra nema reklame preko cijelog ekrana (<code>inter_skip_after_rewards</code>).</li>
+      <li>Nikad tokom vožnje.</li>
+    </ul>
+
+    <h3>Baneri (Nick, 8.12.)</h3>
+    <ul>
+      <li>Svi formati reklama su dozvoljeni (Nick, 6.12.), u skladu sa pravilima AdMob-a i Google Playa. Za sada postoje nagradne, preko cijelog ekrana i baneri.</li>
+      <li>Baner je uključen odmah, samo u menijima: dolje na početnom ekranu (ispod donje navigacije, Nick 26.12.; isti na obje kartice, cijela širina, sa razmakom od 12 do navigacije, da dodir ne padne na oglas; ako je prilagodljivi baner viši od mjesta koje početna ima bez skrolovanja, traži se obični 320 × 50), dolje na meniju Čvorišta i ispod ekrana kraja partije (320 × 50, ispod scene, nikad preko dugmadi). Nikad tokom vožnje i ne prije kraja partije tutorijala.</li>
+      <li>Remote Config ga gasi bez novog izdanja (<code>banners_on</code> 0).</li>
+    </ul>
+
+    <h3>Advertising ID</h3>
+    <p>Dozvola za Advertising ID je uključena zbog reklama. Analitika ga ne koristi.</p>
+  </section>
+
+  <section id="jezici">
+    <h2><span class="no">16</span>Jezici</h2>
+    <ul>
+      <li>23 jezika: engleski (izvorni), srpski (latinica, <b>ekavica</b>), španski, portugalski, francuski, njemački, italijanski, ruski, turski, kineski (pojednostavljeni), japanski, korejski, hindi, a od 26.12. (Nick: još 10, bogatije zemlje zbog reklama) i holandski, švedski, danski, norveški, finski, poljski, češki, tradicionalni kineski (Tajvan, Hongkong), hebrejski i arapski.</li>
+      <li>Arapski i hebrejski: meniji idu zdesna nalijevo; vožnja, brojači i red na vrhu vožnje ostaju slijeva nadesno.</li>
+      <li>Font Fredoka je dopunjen slovima koja nije imao (č, ć, đ, ą, ę, ř, ğ, ş i slična; <code>tool/font/add_latin_letters.py</code>). Arapski, kineski, japanski, korejski, ruski i hindi crta font telefona.</li>
+      <li>Svaki novi tekst mora postojati na svih 23 jezika.</li>
+      <li>Srpski: latinica i ekavica (reka, mleko, vreme), i u igri i u sadržaju.</li>
+    </ul>
+  </section>
+
+  <section id="cvoriste">
+    <h2><span class="no">17</span>Čvorište (nivoi sa poklonima)</h2>
+    <p class="intro">Nick, 10.12.: drugi mod, bez takmičenja i rang liste, da igrač dobija poklone za vožnju i ima razlog da se vraća. Ide u 1.1 prije objave. Koristi mapu i planer beskonačnog moda (sekcija 18), pa važe iste garancije: sudara nema, savršena igra ne gubi život.</p>
+    <h3>Gdje i kako</h3>
+    <ul>
+      <li>Na početnom ekranu plavo dugme ispod „Igraj“ (EN „Junction“). Crvena tačka i „Dnevni nivo te čeka“ dok dnevni nivo nije pređen.</li>
+      <li>Nivo = dostavi N vozova. Jedan život (Nick 11.12.): jedna greška i nivo je gotov. Bez bodova. Kad je cilj dostignut, novi vozovi ne izlaze, a nivo je pređen kad se pruga isprazni.</li>
+      <li>Zvjezdice: 3 za nivo pređen bez greške, 1 kad ga spasi nastavak reklamom. Neuspjeh nema kaznu.</li>
+      <li>Vozovi su veći nego u beskonačnom modu (vagon 22, razmak 26, Nick 10.12.).</li>
+      <li>Brzi voz je zaista brz: 2,4× brzine običnog (u beskonačnom 1,55×; Nick 11.12.). Sam je na pruzi, a planer i dalje daje dovoljno vremena.</li>
+      <li>Tunel prije izlaska voza trepće neutralno bijelo, ne bojom voza: boja se vidi tek kad voz izađe (Nick 10.12.). Vrijeme za reakciju se i tako računa od izlaska.</li>
+    </ul>
+    <h3>Nivoi</h3>
+    <ul>
+      <li>30 fiksnih nivoa u 3 poglavlja: Seoska pruga (1–10), Teretna stanica (11–20), Veliki grad (21–30, 8 stanica). Svaki 5. je šef nivo (više vozova, rush, 2 poklona).</li>
+      <li>Zaokreti: zadatak u boji (broje se samo vozovi jedne boje), noć (mapa tamna, vozovi nose svjetlo), sumrak (dan pa noć pa dan), samo brzi vozovi, tri tunela, promjene stanica.</li>
+      <li><b>Promjene stanica</b> (Nick 10.12., „iznenada, često“): svakih 10–15 s, uz natpis „PROMENA!“ i treptanje 1,5 s, ili dvije stanice zamijene boje, ili se sve slobodne stanice premjeste (svaka dobije boju druge, Nick 11.12.), ili dvije uzmu boju treće (npr. 3 crvene) na 10 s pa se vrate. Zamjene i premještanja su češći (oko 3 od 4 promjene). Fer: mijenjaju se samo boje koje nijedan voz na pruzi ne nosi, tokom najave ne izlazi novi voz, a vraćanje čeka da nijedan voz pozajmljene boje nije na pruzi. Nivoi 7, 17, 20, 21, 30 i dio dodatnih linija.</li>
+      <li>Magla je probana i izbačena (Nick 10.12.).</li>
+      <li>Poslije 30: „Dodatne linije“ bez kraja, nivoi se prave iz broja nivoa (isti za sve), svaki 5. šef.</li>
+      <li>Dnevni nivo: offline, isti za sve po datumu, 2 poklona za prvi prelazak, niz dana. Nije dnevni izazov na mreži.</li>
+    </ul>
+    <h3>Nagrade</h3>
+    <ul>
+      <li>Prvi prelazak nivoa: 1 poklon u zalihu za vožnju (2 za šefa i dnevni nivo). Samo štit, magnet ili vagon, nikad raketa (fer rang lista).</li>
+      <li>Pređeno poglavlje otključa lokomotivu koja se dobija samo ovdje: Gušter (EN Gecko; ime Manevarka promijenjeno, Nick 11.12.), Teretnjak, Kometa. Sve 30 zvjezdica poglavlja: 3 poklona.</li>
+      <li>Pređen nivo 30 otvara dodatne linije.</li>
+    </ul>
+    <h3>Reklame</h3>
+    <ul>
+      <li>Nagradne: nastavak poslije greške (jednom po nivou, onda 1 zvjezdica), udvostruči poklone, preskoči nivo poslije 3 neuspjeha. Iste jedinice kao vožnja (mjesta <code>junction_continue</code>, <code>junction_double</code>, <code>junction_skip</code>).</li>
+      <li>Preko cijelog ekrana: samo pri napuštanju kraja nivoa, po pravilima vožnje i sa zajedničkim brojačem. Baner na meniju Čvorišta. Nikad tokom nivoa.</li>
+      <li>Remote Config ne mijenja nivoe ni zaokrete (pravilo iz guidelines: samo vrijeme reklama).</li>
+    </ul>
+  </section>
+
+  <section id="endless">
+    <h2><span class="no">18</span>Beskonačni mod (skriven, osnova Čvorišta)</h2>
+    <p class="intro">U prvom izdanju nije vidljiv. Kod i testovi ostaju, rutu treba samo uključiti.</p>
+    <details>
+      <summary>Pravila beskonačnog moda</summary>
+
+      <h3>Cilj i mapa</h3>
+      <ul>
+        <li>Vozovi izlaze iz tunela, a igrač tapom prebacuje skretnice da svaki voz stigne na stanicu svoje boje.</li>
+        <li>Landscape, tuneli lijevo, stanice desno, vozovi idu s lijeva na desno. Bez križanja pruga.</li>
+        <li>Ista šansa: do svake stanice vodi isti broj skretnica, pa je broj stanica uvijek 2, 4 ili 8 (bez trosmjernih).</li>
+        <li><b>4 stanice:</b> glavni tunel lijevo na sredini, prva skretnica, pa po jedna za gornji i donji par. Stanice odozgo: crvena, žuta, plava, zelena.</li>
+        <li><b>8 stanica:</b> do svake vode 3 skretnice. Odozgo: crvena, bijela, žuta, ljubičasta, plava, narandžasta, zelena, crna. Susjedne stanice nikad nisu slične. Mreža izgleda kao razgranato stablo sa izraženom krošnjom. Prelaz sa 4 na 8 ide uz animaciju širenja mape, kad se pruga isprazni.</li>
+        <li>Gornja i donja grana su simetrične. Pruga od tunela do prve skretnice je duga, a vrijeme za reakciju se računa od izlaska voza iz tunela.</li>
+      </ul>
+
+      <h3>Skretnica</h3>
+      <ul>
+        <li>Skretnica se nikad ne zaključava. Voz koji je prešao skretnicu ide svojim putem, pa tap utiče samo na sljedeći voz.</li>
+      </ul>
+
+      <h3>Pravila</h3>
+      <ul>
+        <li>3 života. Život se gubi samo kad voz uđe u pogrešnu stanicu.</li>
+        <li>Sudara nikad nema (voz unaprijed rezerviše sve puteve kojima bi mogao proći, pa ni greška ne izaziva sudar). Voz se pušta tek kad postoji raspored tapova jednim prstom sa dovoljno vremena. Ako ne može fer da izađe, poslije 2 s bira se drugi voz.</li>
+        <li>Voz koji je skrenuo pogrešno trepće i ide do stanice u koju ga pruga vodi.</li>
+        <li>Brzina i gustina rastu sa brojem dostavljenih vozova. Svakih 5 tačnih dostava zaredom diže množilac (do x5).</li>
+        <li>Gore su samo bodovi, životi i „Level N of 4“. Na pauzi je spisak levela.</li>
+        <li>Bez semafora, novčića i reklama.</li>
+      </ul>
+
+      <h3>Leveli</h3>
+      <table>
+        <tr><th>Level</th><th>Od dostavljenih</th><th>Šta</th></tr>
+        <tr><td>1 Start</td><td>0</td><td>Jedan tunel, 4 stanice. Obični, dvobojni i rijetki dugini vozovi.</td></tr>
+        <tr><td>2 Brzi vozovi</td><td>10</td><td>Pojavljuju se brzi vozovi.</td></tr>
+        <tr><td>3 Teretni vozovi</td><td>20</td><td>Pojavljuju se teretni vozovi.</td></tr>
+        <tr><td>4 Osam boja</td><td>35</td><td>Mapa se proširi na 8 stanica. Igra tada kreće sporije (brzina 65%, razmak između vozova 160%, više vremena za reakciju) i kroz 20 vozova se vraća na normalnu krivu.</td></tr>
+      </table>
+
+      <h3>Vozovi</h3>
+      <ul>
+        <li>Obični: 3 vagona. Teretni: dug (6 vagona) i spor, otvoreni vagoni sa teretom. Brzi: kratak (2 vagona) i brz.</li>
+        <li>Dvobojni voz smije u bilo koju od svoje 2 boje. Dugin voz je rijedak i smije svugdje.</li>
+        <li>Brzi voz ima oštriji nos i bijele pruge.</li>
+      </ul>
+
+      <h3>Brzi voz</h3>
+      <ul>
+        <li>Pauza (2 s bez novog voza), pa tunel blica neutralnom bijelom bojom (oko 1,8 s), pa brzi voz izleti. Dok god ne uđe u stanicu, nijedan drugi voz ne izlazi.</li>
+        <li>Boja brzog voza se ne zna unaprijed i nikad nije ista kao boja voza prije njega.</li>
+        <li>Dok je brzi voz najavljen ili na pruzi, čuje se samo njegov zvuk (upozorenje + sirena). Ostali zvukovi, i poluga, tada ćute. Nema zvuka kad voz uđe u stanicu.</li>
+      </ul>
+
+      <h3>Rush sesije</h3>
+      <ul>
+        <li>Uz animaciju i natpis „Rush!“ uključi se dodatni tunel, gore ili dole lijevo. Pošalje 5 vozova, sačeka da njegov posljednji voz izađe na glavnu prugu, pa nestane.</li>
+        <li>Od 30 dostavljenih rush ponekad uključi oba dodatna tunela odjednom (šansa 40%).</li>
+        <li>Prvi rush poslije 8 vozova, pa na svakih 14 vozova. Dodatni tuneli se spajaju u glavnu prugu prije prve skretnice, pa nema ukrštanja.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="kasnije">
+    <h2><span class="no">19</span>Za kasnije</h2>
+    <ul>
+      <li>Karijera sa oko 100 nivoa (tek kad je beskonačni mod gotov).</li>
+      <li>Garaža sa izgledima voza (zlatni izgled iz 7. dana dnevne nagrade; zvjezdice iz zadataka).</li>
+      <li>Ekran statistike proširen i dalje.</li>
+      <li>Noćna vožnja (vidi se samo dio pruge pod farom), teretni zadatak.</li>
+      <li>Ranžiranje kao poseban mod.</li>
+      <li>Novčići.</li>
+    </ul>
+  </section>
+
+</main>
+</div>
+</body>
+</html>

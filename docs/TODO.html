@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TODO – Train Switcher: Rail Rush</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --text:#1d2433; --muted:#5b6577; --line:#e2e6ef; --accent:#e8590c; --soft:#fff1e8;
+          --high:#c92a2a; --mid:#e67700; --low:#5b6577; --done:#2b8a3e; --code:#eef1f7; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151c; --card:#1b2030; --text:#e8ecf5; --muted:#9aa5bb; --line:#2c3347; --accent:#ff8a4c; --soft:#2a2018;
+            --high:#ff8787; --mid:#ffc078; --low:#9aa5bb; --done:#69db7c; --code:#252c40; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 20px 96px; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+  .rules { background: var(--soft); border: 1px solid var(--accent); border-radius: 12px; padding: 14px 18px; margin: 0 0 24px; }
+  .rules b { color: var(--accent); }
+  .rules ul { margin: 6px 0 0; padding-left: 20px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 24px; margin: 0 0 20px; }
+  h2 { font-size: 20px; margin: 0 0 4px; }
+  .intro { color: var(--muted); margin: 0 0 8px; font-size: 14px; }
+  ul.items { list-style: none; padding: 0; margin: 8px 0 0; }
+  li.item { padding: 10px 0 10px 34px; border-top: 1px solid var(--line); position: relative; }
+  li.item:first-child { border-top: 0; }
+  li.item::before { content: "☐"; position: absolute; left: 4px; top: 8px; font-size: 20px; color: var(--muted); }
+  li.item[data-status="done"]::before { content: "☑"; color: var(--done); }
+  li.item[data-status="done"] .what { text-decoration: line-through; color: var(--muted); }
+  .what { font-weight: 600; }
+  .why { color: var(--muted); font-size: 14px; display: block; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+         border-radius: 999px; padding: 1px 8px; margin-right: 6px; border: 1px solid currentColor; }
+  li.item[data-prio="high"] .tag { color: var(--high); }
+  li.item[data-prio="mid"] .tag { color: var(--mid); }
+  li.item[data-prio="low"] .tag { color: var(--low); }
+  li.item[data-status="done"] .tag { color: var(--done); }
+  code { background: var(--code); border-radius: 5px; padding: 1px 6px; font: 13.5px ui-monospace,Consolas,monospace; }
+  .empty { color: var(--muted); font-style: italic; }
+  .num { display:inline-block; min-width: 36px; font-weight: 800; color: var(--accent); }
+  h3 { font-size: 16px; margin: 18px 0 0; color: var(--accent); }
+  ol.steps { margin: 6px 0 0; padding-left: 22px; font-size: 14px; }
+  ol.steps li { margin: 2px 0; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>TODO</h1>
+  <p class="lead">Sve što smo našli da treba popraviti, provjeriti ili dodati, da nam ne promakne.</p>
+
+  <div class="rules">
+    <b>Kako se koristi ovaj fajl</b> (važi i za Claude, vidi <code>CLAUDE.md</code>):
+    <ul>
+      <li>Svaka stavka je jedan <code>&lt;li class="item" data-status="open|done" data-prio="high|mid|low"&gt;</code> u svojoj sekciji.</li>
+      <li><b>Claude ovaj fajl čita na početku posla</b>, i kad naiđe na nešto što treba popraviti ili dodati, a ne radi se u istoj izmjeni, odmah to <b>dopiše ovdje</b> (jedna rečenica šta, jedna zašto).</li>
+      <li>Kad izmjena završi neku stavku, u istom commitu je označi <code>data-status="done"</code>. Stavke se ne brišu bez tvog odobrenja.</li>
+      <li>Prioritet: <b>high</b> = prije javnog izdanja ili kvari igru, <b>mid</b> = treba uskoro, <b>low</b> = kad stignemo.</li>
+      <li>Ovdje su stvari koje tek treba odraditi. <b>Odluke</b> o igri su u <code>DECISIONS.html</code>.</li>
+    </ul>
+  </div>
+
+  <section id="produkcija">
+    <h2>Puštanje na produkciju: numerisan plan</h2>
+    <p class="intro">Sve što mora da se uradi da igra izađe javno, po redu, sa uputstvom za konzole korak po korak (radi i sa telefona u Chromeu). Broj (P1, P2 …) se ne mijenja, pa se u razgovoru može reći „P12 urađeno“. Plan tržišta i jezika: <a href="https://claude.ai/artifact/XCnp9QE8H8KrBMG82hihBG">Strategija tržišta za produkciju</a> (11.12.). Fajlovi iz <i>project files</i> su u Claude projektu, ne u repou.</p>
+
+    <h3>A. Sada, dok traje zatvoreno testiranje</h3>
+    <ul class="items">
+      <li class="item" id="p1" data-status="open" data-prio="high">
+        <span class="what"><span class="num">P1</span><span class="tag">high</span>Igra na telefonu: proći sve stavke „Na telefonu provjeriti“ iz ovog fajla</span>
+        <span class="why">Čvorište, zaliha, portret meniji, baneri, dodatni vagon, kartice i statistika provjereni su samo testovima i renderom. Stavke su u sekcijama <a href="#izdanje">Prije javnog izdanja</a>, <a href="#igra">Igra i balans</a>, <a href="#izgled">Izgled</a> i <a href="#repo">Projekat</a>. Ono što pukne na telefonu mora biti popravljeno prije P16.</span>
+      </li>
+      <li class="item" id="p2" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P2</span><span class="tag">done</span>Zatvoreno testiranje: najmanje 12 testera, 14 dana zaredom</span>
+        <span class="why">Uslov Googlea za nove lične naloge prije produkcije. Ispunjeno: Google je 25.12. odobrio pristup produkciji.</span>
+      </li>
+      <li class="item" id="p3" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P3</span><span class="tag">done</span>Prekopirati ispravljene opise (13 jezika) u Play Console</span>
+        <span class="why">Urađeno 25.12.: svih 13 jezika poslato na pregled preko workflowa Play Store Listing. Nick 25.12.: nije urađeno. Umjesto kopiranja može workflow <b>Play Store Listing</b> (P3, P4 i izdanje iz P27 odjednom), uz dozvolu „Manage store presence“ za service account. Stari opisi kažu „bez reklama“, a igra ih ima: u produkciji je to pogrešno predstavljanje i razlog za odbijanje. Novi tekst („besplatno, bez kupovina u igri“ + red o Čvorištu) je u project files <code>play-store/listing/</code>. Hindski dugi opis ima 1.864 znaka (izbrojano 11.12.), ispod granice od 4.000, pa ide bez skraćivanja.</span>
+        <ol class="steps">
+          <li>Play Console → igra → <b>Grow users</b> → <b>Store presence</b> → <b>Store listings</b> → <b>Default store listing</b>.</li>
+          <li><b>Full description</b>: zalijepi tekst iz <code>en-US.txt</code> (od reda poslije <code>LONG</code> do kraja). Ako se <code>SHORT</code> razlikuje od postojećeg, zamijeni i <b>Short description</b>. <b>Save</b>.</li>
+          <li>Na istoj strani gore <b>Manage translations</b> → jezik (npr. German) → isto iz <code>de-DE.txt</code> → <b>Save</b>. Ponovi za ostalih 11 jezika.</li>
+          <li><b>Publishing overview</b> → <b>Send changes for review</b>.</li>
+        </ol>
+      </li>
+      <li class="item" id="p4" data-status="open" data-prio="high">
+        <span class="what"><span class="num">P4</span><span class="tag">high</span>Poslati slike novog izgleda (v4, 8 slika), novi video i ispravljene opise</span>
+        <span class="why">Na Playu su slike v3 i video starog izgleda. Slike v4 i opisi (raketa, šest svjetova) su u <code>store/</code>; čeka se Nickov YouTube link za <code>store/video.txt</code>. Šalje ih workflow <b>Play Store Listing</b> (ručni koraci ispod nisu potrebni), i to zajedno sa buildom novog izgleda na open testingu, da prodavnica i igra izgledaju isto.</span>
+        <ol class="steps">
+          <li><b>Grow users</b> → <b>Store presence</b> → <b>Store listings</b> → <b>Default store listing</b> → <b>Graphics</b> → <b>Phone screenshots</b>.</li>
+          <li>Obriši stare (kanta), <b>Add assets</b> → <b>Upload</b> → <code>01</code> do <code>08</code> redom.</li>
+          <li>Isto za <b>7-inch</b> i <b>10-inch tablet screenshots</b>. <b>Save</b>, pa <b>Send changes for review</b>.</li>
+        </ol>
+      </li>
+      <li class="item" id="p5" data-status="open" data-prio="high">
+        <span class="what"><span class="num">P5</span><span class="tag">high</span>Nova ikonica: potvrda izgleda, novi build i slanje na Play</span>
+        <span class="why">Nick je 26.12. izabrao ikonicu sa početnog ekrana (logo i vozić sa tri vagona); slike su u <code>store/</code> i Android ikonicama. Na Play ih šalje workflow <b>Play Store Listing</b>, zajedno sa buildom novog izgleda. Kraj videa i YouTube thumbnail još imaju staru ikonicu i mijenjaju se kad se video ponovo snimi. Ikonica na telefonu stiže novim buildom.</span>
+      </li>
+      <li class="item" id="p6" data-status="done" data-prio="mid">
+        <span class="what"><span class="num">P6</span><span class="tag">done</span>Opisi za nove jezike prodavnice: zh-TW, nl, sv, da, no, fi, pl, cs, es-419</span>
+        <span class="why">Urađeno 25.12.: opisi za svih 9 jezika i prevedeni nazivi za postojeće jezike su u <code>store/listing/</code> i idu na Play preko workflowa Play Store Listing. Bogata tržišta (grupa A i B) sa malo posla: mijenja se samo opis, ne igra. Claude piše prevode, Nick ih lijepi:</span>
+        <ol class="steps">
+          <li><b>Store listings</b> → <b>Default store listing</b> → <b>Manage translations</b> → <b>Add your own translations</b>.</li>
+          <li>Štikliraj jezike (Chinese (Traditional) – zh-TW, Dutch – nl-NL, Swedish – sv-SE, Danish – da-DK, Norwegian – no-NO, Finnish – fi-FI, Polish – pl-PL, Czech – cs-CZ, Spanish (Latin America) – es-419) → <b>Apply</b>.</li>
+          <li>Za svaki popuni <b>App name</b>, <b>Short description</b>, <b>Full description</b>. Slike preskoči (Play pokazuje engleske). <b>Save</b> → <b>Send changes for review</b>.</li>
+        </ol>
+      </li>
+      <li class="item" id="p7" data-status="open" data-prio="mid">
+        <span class="what"><span class="num">P7</span><span class="tag">mid</span>Snimiti 2 videa (Nick) i postaviti ih</span>
+        <span class="why">Video na stranici prodavnice i kratki snimci (TikTok, YouTube Shorts) su najjači besplatni kanal za casual igru. Video u Playu: postavi ga na YouTube (javno ili Unlisted, bez reklama), pa <b>Default store listing</b> → <b>Graphics</b> → <b>Video</b> → zalijepi YouTube link → <b>Save</b>. Prvi video (30 s, landscape, za Play) je napravljen 25.12.: project files <code>play-store/screenshots-v3/train-switcher-video.mp4</code>, koraci u README. Nick ga je postavio 25.12. (<code>https://youtu.be/o4i-Ew5nEag</code>); link je u <code>store/video.txt</code> i šalje ga workflow <b>Play Store Listing</b> zajedno sa slikama (P4), kad Google završi pregled. Ostaje uspravni kratki snimak za TikTok i Shorts.</span>
+      </li>
+      <li class="item" id="p8" data-status="open" data-prio="high">
+        <span class="what"><span class="num">P8</span><span class="tag">high</span>Poslati formu Google Play Indie Games Corner</span>
+        <span class="why">Forma traži prosječnu ocjenu 3,8 ili više, a ocjena postoji tek kad je igra na produkciji (testeri ne mogu ostaviti javnu). Zato ide poslije prvih ocjena, ne prije objave; Google ističe igre 1 do 2 mjeseca poslije izlaska.</span>
+        <ol class="steps">
+          <li>Otvori <a href="https://support.google.com/googleplay/contact/indie_corners?hl=en">formu</a> → <b>Indie Games Corner</b>.</li>
+          <li>Business model <b>Free to Play, Ads-Supported</b>, Development stage <b>Released</b>, datum objave, Optimized for <b>Phone</b>.</li>
+          <li>U „upcoming updates“: Čvorište (nivoi) i nove lokomotive. <b>Submit</b>.</li>
+        </ol>
+      </li>
+      <li class="item" id="p9" data-status="open" data-prio="high">
+        <span class="what"><span class="num">P9</span><span class="tag">high</span>Prijaviti trader status (rok 1. 2. 2027.)</span>
+        <span class="why">Obavezno za sve postojeće naloge (<a href="https://support.google.com/googleplay/android-developer/answer/17594752?hl=en">Google</a>). Ko zarađuje od aplikacije (reklame) je po pravilu trader; tada se za lični nalog javno prikazuju adresa i telefon. Odluku donosi Nick.</span>
+        <ol class="steps">
+          <li>Play Console, na nivou naloga (ne igre): <b>Manage account</b> (ili Settings) → <b>Account details</b> → <b>About you</b> → prati korake za trader status.</li>
+          <li>Ako je trader: igra → <b>Monitor and improve</b> → <b>Policy and programs</b> → <b>App content</b> → potvrdi trader status za igru i daj link na uslove korišćenja.</li>
+        </ol>
+      </li>
+      <li class="item" id="p10" data-status="open" data-prio="mid">
+        <span class="what"><span class="num">P10</span><span class="tag">mid</span>Play Games: drugi SHA-1 credential za post-quantum ključ (ako nije urađeno)</span>
+        <span class="why">5.12. je predloženo, nije potvrđeno da je urađeno. Ako Play nekad potpiše drugim ključem, prijava u Play Games bez njega daje DEVELOPER_ERROR (vidi stavku o OAuth clientu u <a href="#izdanje">Prije javnog izdanja</a>).</span>
+        <ol class="steps">
+          <li>Igra → <b>Test and release</b> → <b>App integrity</b> → <b>App signing</b>: prepiši SHA-1 drugog (post-quantum) ključa.</li>
+          <li><b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Configuration</b> → <b>Credentials</b>: ako tog SHA-1 nema, <b>Add credential</b> → Android → OAuth client sa tim SHA-1 → <b>Save</b>.</li>
+        </ol>
+      </li>
+      <li class="item" id="p11" data-status="open" data-prio="mid">
+        <span class="what"><span class="num">P11</span><span class="tag">mid</span>GA4: dimenzija <code>kind</code> za događaj <code>stash_pick</code> (PR #65)</span>
+        <span class="why">Bez nje se vidi broj izbora, ali ne šta igrači biraju (štit, magnet, vagon, život).</span>
+        <ol class="steps">
+          <li><a href="https://console.firebase.google.com">console.firebase.google.com</a> → <b>train-switcher-9a86f</b> (nalog b3rg3r.apps) → <b>Analytics</b> → <b>Dashboard</b> → dolje <b>View more in Google Analytics</b>.</li>
+          <li><b>Admin</b> (zupčanik dolje lijevo) → <b>Data display</b> → <b>Custom definitions</b> → <b>Custom dimensions</b> → <b>Create custom dimension</b>.</li>
+          <li>Name <code>Stash kind</code>, Scope <b>Event</b>, Event parameter <code>kind</code> → <b>Save</b>.</li>
+        </ol>
+      </li>
+      <li class="item" id="p12" data-status="open" data-prio="mid">
+        <span class="what"><span class="num">P12</span><span class="tag">mid</span>GA4: dimenzije i metrike za Čvorište (<code>junction_end</code>)</span>
+        <span class="why">Da se vidi koji nivo i koji zaokret igrači ne prelaze. Izvor: project files <code>cvoriste/konzole-cvoriste.md</code>. Isti ekran kao P11:</span>
+        <ol class="steps">
+          <li><b>Custom dimensions</b> → <b>Create custom dimension</b>, Scope <b>Event</b>, tri puta: <code>Junction twist</code> / <code>twist</code>, <code>Junction won</code> / <code>won</code>, <code>Junction continued</code> / <code>continued</code>.</li>
+          <li><b>Custom metrics</b> → <b>Create custom metric</b>, Scope <b>Event</b>, Unit <b>Standard</b>, dva puta: <code>Junction level</code> / <code>level</code>, <code>Junction stars</code> / <code>stars</code>. (<code>duration_s</code> već postoji.)</li>
+          <li>Podaci se pojavljuju za oko 24 sata.</li>
+        </ol>
+      </li>
+      <li class="item" id="p13" data-status="open" data-prio="mid">
+        <span class="what"><span class="num">P13</span><span class="tag">mid</span>GA4: provjeriti da postojeće dimenzije i metrike postoje i da događaji stižu</span>
+        <span class="why">8.12. su napravljene 9 dimenzija i 4 metrike, ali spisak nije upoređen sa kodom. Na istom ekranu kao P11 moraju postojati dimenzije <code>place</code>, <code>result</code>, <code>end</code>, <code>format</code>, <code>loco</code>, <code>tier</code>, <code>mission</code> i metrike <code>value_micros</code>, <code>score</code>, <code>ride_n</code>, <code>duration_s</code>; poslati screenshot spiska Claudeu. Pa provjera uživo: <b>Admin</b> → <b>DebugView</b> uz <code>adb shell setprop debug.firebase.analytics.app com.nb.trainswitcher</code>, odigrati vožnju i nivo Čvorišta, treba da se vide <code>ride_start</code>, <code>ride_end</code>, <code>junction_end</code>, <code>inter_result</code>, <code>ad_paid</code>.</span>
+      </li>
+      <li class="item" id="p14" data-status="open" data-prio="high">
+        <span class="what"><span class="num">P14</span><span class="tag">high</span>Managed publishing prije produkcije (ako ga Play ponudi)</span>
+        <span class="why">Google ga ne dozvoljava kad se aplikacija objavljuje prvi put (<a href="https://support.google.com/googleplay/android-developer/answer/9859654?hl=en">pravilo</a>), pa bez njega izdanje izlazi samo čim ga Google odobri: sve ostalo mora biti spremno prije slanja. Kad open testing bude objavljen, provjeriti da li se može uključiti: <b>Publishing overview</b> → <b>Managed publishing</b> → uključi → <b>Save</b>.</span>
+      </li>
+      <li class="item" id="p15" data-status="done" data-prio="mid">
+        <span class="what"><span class="num">P15</span><span class="tag">done</span>Napomene o izdanju za prvo izdanje (Claude)</span>
+        <span class="why">Tekst na 13 jezika, spreman za lijepljenje u polje Release notes: project files <code>play-store/release-notes/prvo-izdanje.txt</code> (25.12.). <code>whatsnew/</code> ostaje za kasnije ispravke.</span>
+      </li>
+    </ul>
+
+    <h3>Prvo open testing (Nick, 25.12.)</h3>
+    <p class="intro">Za open testing trebaju samo P3, P4, P18 (staza Open testing) i P27. Ostalo čeka produkciju.</p>
+    <ul class="items">
+      <li class="item" id="p27" data-status="open" data-prio="high">
+        <span class="what"><span class="num">P27</span><span class="tag">high</span>Pustiti 1.0.0 (57) na open testing</span>
+        <span class="why">Build 57 sa pravim reklamama poslat 25.12.; čeka se odobrenje, pa link sa kartice <b>Testers</b>. Zamijenio je 54, koji nije izašao dok je staza bila pauzirana. Koraci ispod su za ručno slanje; stanje staza pokazuje workflow <b>Play Store Listing</b>, <code>status</code>.</span>
+        <ol class="steps">
+          <li><b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Testers</b> → kartica <b>Release tracks</b> → <b>Add tracks</b> → Open testing → <b>Add tracks</b>. Bez toga rang lista ne radi testerima.</li>
+          <li><b>Test and release</b> → <b>Testing</b> → <b>Open testing</b> → <b>Countries / regions</b> (P18), pa <b>Testers</b> → mejl za povratne informacije → <b>Save changes</b>.</li>
+          <li><b>Create new release</b> → <b>Add from library</b> → 54 (1.0.0) → napomene iz P15 → <b>Next</b> → potvrdi.</li>
+          <li><b>Publishing overview</b> → pošalji na pregled. Link za testere je na kartici <b>Testers</b>.</li>
+        </ol>
+      </li>
+      <li class="item" id="p28" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P28</span><span class="tag">done</span>Popraviti secret <code>ADMOB_ENV_JSON</code>: nijedan pregledani build nema prave reklame</span>
+        <span class="why">Urađeno 25.12.: build 57 ima sva četiri prava ID-ja i nijedan test ID. Ranije provjereno 25.12. u fajlovima buildova 24, 30, 36, 48, 49 i 54: svi imaju samo Googleove test ID-jeve, a u zapisu builda 54 secret je prazan. Bez toga produkcija nema zaradu.</span>
+        <ol class="steps">
+          <li>GitHub → <code>train-switcher</code> → <b>Settings</b> → <b>Secrets and variables</b> → <b>Actions</b> → kartica <b>Secrets</b>, dio <b>Repository secrets</b> (ne Variables, ne Environment).</li>
+          <li><b>New repository secret</b>, ime tačno <code>ADMOB_ENV_JSON</code>, vrijednost kao <code>config/env.example.json</code> sa pravim ID-jevima iz AdMoba.</li>
+          <li>Claude poslije sljedećeg builda provjeri ID-jeve u samom fajlu.</li>
+        </ol>
+      </li>
+      <li class="item" id="p29" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P29</span><span class="tag">done</span>Osvježiti guidelines da bi novi build uopšte prošao</span>
+        <span class="why">Urađeno 25.12. u istom PR-u koji sadrži i PR #70. Release workflow pada dok <code>guidelines</code> nije na posljednjoj verziji; na <code>develop</code> kasni. PR #70 to rješava, ali mijenja 234 fajla, a i sama grana već kasni: dopuniti ga, probati na telefonu, pa merdžovati prije builda za produkciju.</span>
+      </li>
+    </ul>
+
+    <h3>B. Zahtjev za produkciju i dan objave</h3>
+    <ul class="items">
+      <li class="item" id="p16" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P16</span><span class="tag">done</span>Poslati zahtjev za produkciju (14. dan testa)</span>
+        <span class="why">Poslato 24.12., Google odobrio 25.12.2026.</span>
+      </li>
+      <li class="item" id="p17" data-status="open" data-prio="high">
+        <span class="what"><span class="num">P17</span><span class="tag">high</span><code>develop</code> → <code>main</code> i izdanje na produkciju</span>
+        <span class="why">Tek poslije P27, P28 i P29. Na produkciju ide build sa pravim reklamama, provjeren na open testingu, nikako 1.0.0 (54). <b>Test and release</b> → <b>Production</b> → <b>Create new release</b> → <b>Add from library</b> → taj build → <b>Next</b> → <b>Start rollout to production</b>. Prvo izdanje ide svima odjednom (Google ne dozvoljava postepeno), svako sljedeće <code>production inProgress 0.2</code>. PR <code>develop</code> → <code>main</code> pravi Claude, Nick merdžuje.</span>
+      </li>
+      <li class="item" id="p18" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P18</span><span class="tag">done</span>Sve zemlje</span>
+        <span class="why">Urađeno 25.12. (Nick): 177 zemalja i ostatak svijeta za produkciju, open testing ih ima takođe. Odluka 11.12.: ništa ne isključujemo. Podešava se posebno za svaku stazu: <b>Test and release</b> → <b>Testing</b> → <b>Open testing</b> → <b>Countries / regions</b> sada, i <b>Test and release</b> → <b>Production</b> → <b>Countries / regions</b> prije produkcije. Na obje: <b>Add countries / regions</b> → kvačica za sve → <b>Add</b> → sačuvaj.</span>
+      </li>
+      <li class="item" id="p19" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P19</span><span class="tag">done</span>Objaviti Play Games konfiguraciju (rang lista i dostignuća) prije produkcije</span>
+        <span class="why">Urađeno 25.12. (Nick potvrdio): rang lista i dostignuća su objavljeni, Publishing kaže „No changes to publish“. Za open testing je dovoljno dodati stazu (P27, korak 1). Za produkciju mora biti objavljena najmanje 2 sata prije nego što igra izađe (<a href="https://developer.android.com/games/pgs/console/publish">Google</a>), znači prije slanja P17: <b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Publishing</b>, pa prati uputstvo na ekranu.</span>
+      </li>
+      <li class="item" id="p20" data-status="open" data-prio="mid">
+        <span class="what"><span class="num">P20</span><span class="tag">mid</span>Zamoliti testere da ocijene igru na dan objave</span>
+        <span class="why">Prve ocjene najviše dižu igru, a za Indie Games Corner treba prosjek 3,8 ili više.</span>
+      </li>
+    </ul>
+
+    <h3>C. Poslije objave</h3>
+    <ul class="items">
+      <li class="item" id="p21" data-status="open" data-prio="high">
+        <span class="what"><span class="num">P21</span><span class="tag">high</span>AdMob: povezati aplikaciju sa Google Playem (Link to store)</span>
+        <span class="why">Tek tada AdMob pregleda aplikaciju (2 do 3 dana), pušta pune reklame i <code>app-ads.txt</code> postaje zelen. Google traži da je igra javna, pa open testing vjerovatno nije dovoljan. AdMob je nađe tek 24 do 48 sati poslije objave, nekad i sedmicu.</span>
+        <ol class="steps">
+          <li><a href="https://admob.google.com">admob.google.com</a> (nalog b3rg3r.apps) → <b>Apps</b> → <b>Rail Rush</b> → <b>App settings</b>.</li>
+          <li><b>App stores</b> → <b>Add store</b> → pretraži <code>com.nb.trainswitcher</code> → <b>Add</b> → <b>Continue</b> → <b>Add app</b>.</li>
+        </ol>
+      </li>
+      <li class="item" id="p22" data-status="open" data-prio="high">
+        <span class="what"><span class="num">P22</span><span class="tag">high</span>Prva sedmica: stabilnost i recenzije svaki dan</span>
+        <span class="why">Play Console → <b>Monitor and improve</b> → <b>Android vitals</b> (padovi ispod 1,09%, ANR ispod 0,47%, inače Google sakriva igru) i Firebase → <b>Crashlytics</b>. <b>Ratings and reviews</b> → odgovoriti na svaku lošu recenziju.</span>
+      </li>
+      <li class="item" id="p23" data-status="open" data-prio="mid">
+        <span class="what"><span class="num">P23</span><span class="tag">mid</span>Sedmice 1 do 3: kratki snimci, Reddit, YouTuberi</span>
+        <span class="why">Snimak dnevno (TikTok, Shorts, Reels), r/AndroidGaming, r/playmygame, r/IndieGaming (prvo pravila), mejl za 20 do 30 manjih kanala na engleskom i njemačkom. Detalji u planu tržišta.</span>
+      </li>
+      <li class="item" id="p24" data-status="open" data-prio="mid">
+        <span class="what"><span class="num">P24</span><span class="tag">mid</span>Poslije 2 sedmice: zadržavanje i odluka o malom budžetu</span>
+        <span class="why">Firebase → <b>Analytics</b> → <b>Retention</b>. Ako je D1 iznad 35% i D7 iznad 12%: Google Ads, kampanja za instalacije, 5 do 10 € dnevno, 2 sedmice, Kanada, Australija, UK, Njemačka. Isto vrijeme: provjeriti da li baneri obaraju zadržavanje (stavka u <a href="#repo">Projekat</a>).</span>
+      </li>
+      <li class="item" id="p25" data-status="open" data-prio="mid">
+        <span class="what"><span class="num">P25</span><span class="tag">mid</span>Poslije 4 sedmice: prvi A/B test reklama</span>
+        <span class="why"><code>inter_every_rides</code> 3 naspram 2, cilj procijenjeni AdMob prihod, uz D1/D7. Koraci su u stavkama o A/B testu u <a href="#repo">Projekat</a>.</span>
+      </li>
+      <li class="item" id="p26" data-status="open" data-prio="mid">
+        <span class="what"><span class="num">P26</span><span class="tag">mid</span>Poslije 4 sedmice: brojevi po zemljama i ASO</span>
+        <span class="why">AdMob → <b>Reports</b> → Country (zamijeniti procjene u planu); Play Console → <b>Store performance</b> → <b>Search terms</b> (prave ključne riječi u opise); eksperiment sa ikonicom (<b>Store listing experiments</b>, kad ima 100 posjeta dnevno); odluka o novom jeziku u igri i o opisima prioriteta 3 (indonežanski, vijetnamski, tajlandski, arapski).</span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="izdanje">
+    <h2>Prije javnog izdanja</h2>
+    <p class="intro">Bez ovoga igra nije spremna za sve igrače.</p>
+    <ul class="items">
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">high</span>Uskladiti 17 dostignuća u Play Consoleu sa novim ciljevima (9.12.)</span>
+        <span class="why">Igra od 9.12. traži više (npr. 30 tunela, 5.000 putnika). Postepenim dostignućima broj koraka u Play Consoleu mora biti isti kao u <code>ride_achievement.dart</code>, inače se otključaju prerano; i nazivi i opisi moraju odgovarati. Uputstvo i fajlovi: project files <code>play-store/dostignuca/</code>.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">high</span>Uskladiti Play Console izjavu o Advertising ID sa reklamama</span>
+        <span class="why">U prvom izdanju je bila izjava „Ne“ (bez reklama). Od verzije 1.1 postoji AD_ID dozvola zbog reklama, pa izjava mora odgovarati. Provjeriti prije objave 1.1. Urađeno 8.12. (Nick): Ads, Advertising ID i Data safety izjave u Play Consoleu.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Na telefonu provjeriti Čvorište (meni, nivoi, kraj nivoa, promjene stanica)</span>
+        <span class="why">Novi mod (10.12.) je provjeren testovima i renderom kraja nivoa i pločica u testu, ali ne na uređaju: treba vidjeti okretanje portret/landscape, natpise „PROMENA!“, noć i sumrak, nagradne reklame (nastavak, dupli pokloni, preskok) i otključavanje lokomotiva.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Noćni nivoi Čvorišta: svjetlije trake lijevo i desno na širokim telefonima</span>
+        <span class="why"><code>NightPainter</code> zatamnjuje samo scenu 720 × 400, a na ekranu širem od 16:9 sa strane ostaje obična pozadina, pa se vidi oštra ivica (nađeno 25.12. renderom nivoa 9). Urađeno 25.12.: zatamnjenje ide i preko ivica scene.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Podsjetnik: novi OAuth client kad Play promijeni ključ za potpisivanje</span>
+        <span class="why">Igra se potpisuje Googleovim ključem; svaki novi otisak (SHA-1) treba svoj OAuth client u Play Games Authorization, inače je prijava DEVELOPER_ERROR. Postupak je u <code>DECISIONS.html</code>, sekcija Rang lista.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="igra">
+    <h2>Igra i balans</h2>
+    <p class="intro">Odluke koje se vide tek kad se igra igra.</p>
+    <ul class="items">
+      <li class="item" data-status="done" data-prio="mid">
+        <span class="what"><span class="tag">done</span>Smisliti drugačiju dnevnu nagradu</span>
+        <span class="why">Sadašnji bonus se aktivira sam 1,5 s poslije starta i često se ne primijeti. Ideja sa zalihom i dugmetom u igri je odložena zbog rang liste (raketa daje velike bodove) i količina. Treba nova ideja ili odluka o ograničenjima. Urađeno 6.12.: nagrada ide u zalihu, a igrač je pali dugmetom u vožnji kad mu treba (jedan od svake vrste po partiji); raketa nije u zalihi zbog rang liste.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">done</span>Refaktorisati dnevnu nagradu i dnevne zadatke (Nick, 6.12.)</span>
+        <span class="why">Nick: ovako nije dobro. Prijedlozi za dogovor: (1) dnevna nagrada ide u zalihu i igrač je sam uključi dugmetom prije partije, umjesto da se sama upali 1,5 s poslije starta; (2) napredak zadataka vidljiv na pauzi i na kraju partije, uz kratko obavještenje kad se zadatak završi; (3) zadaci laki, srednji i teški, sa većom nagradom za teži, i jedna zamjena zadatka dnevno uz nagradnu reklamu; (4) niz dana vidljiv na početnom ekranu i škrinja za 7 dana zaredom; (5) zvjezdice moraju nešto kupovati (garaža), inače nemaju smisla. Prvo plan i Nickova odluka, pa implementacija. Urađeno 6.12. (Nick odobrio sve, pa zalihu dugmadima u vožnji): zaliha, napredak zadataka u vožnji, na pauzi i na kraju, laki/srednji/teški zadaci sa zamjenom uz reklamu, niz dana na početnom ekranu, škrinja dana 7 i čuvanje niza uz reklamu. Zvjezdice se i dalje ne troše (garaža ih broji).</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Na telefonu provjeriti nove lokomotive i kartice u garaži</span>
+        <span class="why">Sve 23 su ponovo nacrtane 26.12. i provjerene samo renderom u testu. Treba vidjeti oštrinu na velikoj sceni, glatko skrolovanje garaže i da se nijedna noću i u tunelu ne miješa sa vagonima.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Na telefonu provjeriti dugmad zalihe u vožnji i nove kartice zadataka</span>
+        <span class="why">Dugmad zalihe (dolje lijevo), traka „Zadatak urađen!“, zadaci na pauzi i na kraju partije provjereni su samo renderom u testu. Treba vidjeti da dugmad ne smetaju tapu na prugu i da se tekstovi na svim jezicima ne sijeku na malom ekranu.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Podesiti ciljeve lakih, srednjih i teških zadataka igranjem</span>
+        <span class="why">Ciljevi (npr. težak: 3.000 bodova, raskrsnica 45, 10 km) su procjena. Ako su teški zadaci rijetko urađeni ili laki prelaki, nagrada za sva tri se gotovo nikad ili prečesto dobija; vrijednosti su u <code>daily_mission.dart</code>.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Provjeriti novu skalu brzine igranjem</span>
+        <span class="why">Nick je 9.12. na telefonu tražio da svaki dio traje 20% duže i bez naglih prelaza: ubrzanje sada klizi od 4 km/h po raskrsnici na 50 do 0,34 na 400 (oko 330 raskrsnica od 100 do 400), skala px/s je do 47% brža (629 px/s na 400). Ostaje da se osjeti na telefonu da li je prosječan igrač zadovoljan, pa podesiti u <code>ride_config.dart</code>.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Odlučiti da li poklon vagona treba biti češći</span>
+        <span class="why">Sada se pojavljuje samo kad zaista može da se doda, pa je rijedak u prvoj fazi (6 boja). Opcije: ostaviti, vagon tek od 8 boja, veća paleta od starta.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Na telefonu provjeriti da li se dodatni vagon vidi na ekranu</span>
+        <span class="why">Prijavljeno je da se nikad ne pojavi. Kôd i simulacija kažu da se dodaje i crta, ali na uređaju nije provjereno (vagon se kači pozadi, četvrti iza lokomotive, blizu lijeve ivice).</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Provjeriti trajanje tutoriala i preklapanje teksta poklona sa savjetima</span>
+        <span class="why">Tutorial sada ima uvodni tekst i 12 vođenih raskrsnica (3 poluga + 5 poklona + 4 pauze). Na uređaju provjeriti da li je predug i da li savjet „RideTip.gift“ prekriva tekst na dnu.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="izgled">
+    <h2>Izgled i ekrani</h2>
+    <ul class="items">
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Na telefonu provjeriti portret menija i okretanje u vožnju</span>
+        <span class="why">Početni ekran i garaža su u portretu, vožnja u landscape (6.12.). Provjereno samo renderom u testu: treba vidjeti da se telefon okrene pri ulasku i izlasku iz vožnje, da garaža sa kraja partije ide u portret i nazad, i da statistika, postavke i dijalozi nagrade izgledaju dobro na uskom ekranu.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Provjeriti nove kartice i statistiku na pravom telefonu</span>
+        <span class="why">Kartice dnevne nagrade, zadaci, statistika (3×4, pokloni u 2 reda) i ikonice poklona iste veličine provjereni su samo renderom u testu, ne na uređaju i ne na malim ekranima.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Ažurirati „Kako se igra“ za nova pravila</span>
+        <span class="why">Pokloni se pojavljuju samo kad imaju smisla (vagon, usporavanje od 200 km/h, život ispod punih života), 4 kraka su rijetka, a tutorial pokazuje poklone. Tekstovi moraju na svih 13 jezika. Urađeno 6.12.: novi tekstovi na 13 jezika, pokloni sa sekundama i pravim ikonicama, isti tekst u uvodu tutorijala.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Redizajn u 2D (26.12.): na telefonu provjeriti brzinu crtanja, skretnice i male ekrane</span>
+        <span class="why">Nova scena vožnje, Čvorište i početni ekran provjereni su samo testovima i renderom, ne na uređaju. Provjeriti da ništa ne koči (svjetlo se množi preko cijele scene), da se skretnica (krug sa strelicom i poluga) dobro vidi i da početni ekran stane na mali telefon. Od 26.12. i: nova raketa (najmanje 200 km/h, preko 280 km/h ide iznad 400, a brzinomjer tada stoji na 400) i papirni ekrani (uputstvo, postavke, predlozi, dnevna nagrada, zadaci, izbor pojačanja), i donja navigacija (Početna, Rang lista): baner ispod nje (od 26.12.) ne smije gurati dugmad ni na malom telefonu: početna sad stane bez skrolovanja jer se scena skrati za visinu banera. Pogledati sa pravim banerom koliko je visok, da li se scena lijepo pomjeri kad baner stigne i da lokomotiva stoji u sredini dugmeta Garaža.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">high</span>Novi YouTube link prije slanja na Play</span>
+        <span class="why">Novi video (26.12.) je u <code>store/video.txt</code>, a slike u <code>store/screenshots/</code> su nove.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Na malom telefonu provjeriti veću scenu i novu muziku (16.12.)</span>
+        <span class="why">Scena je 26.12. ponovo nacrtana (vidi stavku o redizajnu); ovdje ostaje muzika. Uz staru muziku je dodata razigrana (smjenjuju se po partiji), po komentarima testera; provjereno samo renderom i snimkom zvuka. Provjeriti da donja stanica kod 4 pruge nije odsječena na telefonu 20:9 i pitati testere kako im je muzika.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="low">
+        <span class="what"><span class="tag">low</span>Font Fredoka nema slovo „đ“</span>
+        <span class="why">U srpskom tekstu (npr. „izađe“, „uređaju“) telefon crta „đ“ drugim, sistemskim fontom, pa slovo odskače. Dodati font sa „đ“ ili verziju Fredoke koja ga ima. Urađeno 26.12.: slova č, ć, đ i ostala su dodata u font (<code>tool/font/add_latin_letters.py</code>).</span>
+      </li>
+      <li class="item" data-status="open" data-prio="med">
+        <span class="what"><span class="tag">med</span>Uvod pred prvu vožnju na telefonu: uspravno, pa okretanje ekrana</span>
+        <span class="why">Od 26.12. uvod je uspravan i „Kreni“ radi tek na kraju teksta; provjereno samo testom. Na telefonu pogledati okretanje iz uspravnog u položeno kad se krene (i nazad kad se uputstvo ponovi iz postavki) i da nema praznog ekrana duže od sekunde.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Vožnja na telefonu: novi tunel i nova raketa</span>
+        <span class="why">Od 26.12. planina tunela je ista spolja i iznutra, a u tunelu je mrak sa farom kao prije redizajna; raketa ide do +350 km/h (najmanje 600), za 1 s, traje 7 s; table pred raskrsnicom su manje. Provjereno samo testovima i renderom. Pogledati izlaz iz tunela u pokretu, promjenu svijeta, da li je raketa sad dovoljno brza, da li se mala tabla (široka 40) dobro čita i pogađa prstom, i da bodovi sa rakete nisu preveliki za rang listu (prođe više raskrsnica nego prije).</span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="repo">
+    <h2>Projekat i repozitorijum</h2>
+    <ul class="items">
+      <li class="item" data-status="done" data-prio="mid">
+        <span class="what"><span class="tag">done</span>Provjeriti lokalne nekomitovane izmjene koje nisu iz razvoja igre</span>
+        <span class="why"><code>.metadata</code>, <code>pubspec.lock</code> i <code>web/</code> više se ne pojavljuju u <code>git status</code>.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">done</span>Aplikacija je u Play Consoleu još u statusu „draft“: izdanja idu samo kao draft</span>
+        <span class="why">Objava na closed testing sa statusom „completed“ pada sa „Only releases with status draft may be created on draft app“. Dok se ne objavi prvo izdanje i ne završe obavezna podešavanja aplikacije, koristiti <code>tool/release.sh closed-testing draft</code> i poslije ručno poslati izdanje na pregled u Play Consoleu. Više ne važi: 12. i 17.12. izdanja sa statusom „completed“ su prošla na closed testing.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">done</span>Politika privatnosti pominje nedeljnu rang listu, a igra ima samo listu za sva vremena</span>
+        <span class="why">U <code>hosting/public/privacy/index.html</code> (engleski i srpski) piše „weekly and all-time leaderboard“, a odluka je samo sva vremena. Ispraviti tekst, pa ponovo <code>firebase deploy --only hosting --project train-switcher-9a86f --account b3rg3r.apps@gmail.com</code> (projekat pripada nalogu b3rg3r.apps, ne n.bjekovic97). Ispravljeno (rang lista samo za sva vremena, dodata dostignuća, datum 6. decembar 2026) i ponovo objavljeno.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Provjeriti prvu objavu sa novim workflowom (zaštita grane, tag, sažetak)</span>
+        <span class="why">Zaštita grane (closed/open/production samo sa develop ili main), red objava, sažetak sa otvorenim <code>high</code> stavkama i automatski tag + GitHub Release sa .aab dodani su u <code>android-release.yml</code>, ali su provjereni samo kao YAML i lokalno. Poslije prve stvarne objave pogledati da li se pojavio tag <code>v&lt;verzija&gt;+&lt;build&gt;</code> i Release. Workflow je 7.12. prebačen na šablon iz <code>guidelines/templates/ci</code> (ulaz <code>track</code> umjesto <code>deploy_to_play</code>, staged rollout, rani pad na pogrešnom ulazu ili secretu), pa provjeriti i to. Od 9.12. objava ide preko <code>guidelines/tool/play_upload.py</code> (umjesto r0adkll), a nova staza <code>internal+closed-testing</code> jednim buildom puni obje staze: na prvoj takvoj objavi provjeriti da je ista verzija na internal i closed testing, sa napomenama iz <code>whatsnew/</code>.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Podsjetnik po novom pravilu iz guidelines: rastući razmak bez kraja umjesto 3, 7 i 14 dana pa stop</span>
+        <span class="why"><code>guidelines/docs/monetization.md</code> (sekcija 7) od 9.12. traži 3, 7, 14, 20, 28 … dana (faktor 1,4, Remote Config <code>reminder_growth_pct</code>, bez <code>reminder_count</code>), a igra i <code>DECISIONS.html</code> još imaju tri podsjetnika pa kraj. Nick treba da potvrdi promjenu za ovu igru prije izmjene koda.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Release build: R8 je oko polovine vremena i ne može iz Gradle keša</span>
+        <span class="why">Izmjereno 9.12.: od ~5–8 min Gradlea R8 je 1,5–5 min (besplatni runner za privatni repo ima 2 jezgra, pa vrijeme jako varira). R8 ulazi u ključ keša preko broja builda (i bez smanjivanja resursa), pa se svaki put radi iznova. Besplatno ubrzanje bi bio javni repo (runner sa 4 jezgra), ali to otvara kod; isključiti R8 bi povećalo aplikaciju. Ostaje dok se ne odluči drugačije.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Provjeriti R8 mapping i debug simbole za Play i Crashlytics</span>
+        <span class="why">Igra koristi R8 (već je jednom pukla zbog njega), a workflow ne šalje <code>mappingFile</code> ni debug simbole, pa stack trace-ovi mogu biti zamućeni. Prvo provjeriti da li to Crashlytics Gradle plugin već radi sam.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Opšte widgete premjestiti u <code>ui/common/</code> sa prefiksom <code>Common</code></span>
+        <span class="why">Nova pravila traže odvojenu biblioteku za widgete koji ne znaju ništa o igri (dugmad, kartica, okvir strane); sada su u <code>ui/shared/widgets/</code>. Provjera pravila to ne hvata, a preimenovanje pred objavu nosi rizik bez koristi za igrača.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Pravilo „sve kroz PR, nikad direktno na develop“ prebaciti u zajednički repozitorijum pravila</span>
+        <span class="why">Pravilo važi za sve Flutter igre, pa mu je mjesto u <code>guidelines/docs/workflow.md</code> (repozitorijum <code>flutter-guidelines</code>, mijenja se tamo, pa <code>git submodule update --remote guidelines</code>). Dok se ne prebaci, stoji u <code>CLAUDE.md</code> ovog projekta.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Potvrditi da stara odluka o React prototipu više ne važi</span>
+        <span class="why">Stara odluka je bila „nove stvari prvo u testnu React aplikaciju, Flutter tek kad se odobri“. Izbačena je iz <code>DECISIONS.html</code> kao zastarjela; potvrditi.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">high</span>Podesiti Firebase konzolu za vlastite događaje reklama</span>
+        <span class="why">Bez toga se događaji šalju, ali se ne vide po mjestu i A/B Testing ne može da mjeri prihod. Koraci (projekat <code>train-switcher-9a86f</code>, nalog b3rg3r.apps, aplikacija <code>com.nb.trainswitcher</code>):
+          (1) AdMob → Apps → Rail Rush → App settings → „Link to Firebase“ i izabrati ovaj projekat. Tek tada Analytics dobija <code>ad_impression</code>, a A/B Testing cilj „Estimated AdMob revenue“.
+          (2) Firebase → Project settings → Integrations → Google Analytics: provjeriti da je Analytics uključen za projekat.
+          (3) Analytics (GA4) → Admin → Data collection and modification → Data retention: event data na 14 mjeseci (politika privatnosti već kaže 14).
+          (4) Analytics → Admin → Custom definitions → Create custom dimension (scope Event) za parametre <code>place</code>, <code>result</code>, <code>end</code>, <code>format</code>, <code>loco</code>, <code>tier</code>, <code>mission</code>, i custom metric za <code>value_micros</code>, <code>score</code>, <code>ride_n</code>, <code>duration_s</code>. Korisnička svojstva <code>rides_bucket</code> i <code>streak_bucket</code> kao custom dimension sa scope User. GA4 broji samo od trenutka kad je definicija napravljena.
+          (5) Provjera na telefonu: <code>adb shell setprop debug.firebase.analytics.app com.nb.trainswitcher</code>, odigrati vožnju i pogledati Analytics → DebugView (treba da se vide <code>ride_start</code>, <code>ride_end</code>, <code>inter_result</code>, <code>ad_paid</code>). Na kraju <code>adb shell setprop debug.firebase.analytics.app .none.</code> Urađeno 8.12. (Nick): AdMob ↔ Firebase veza, čuvanje 14 mjeseci, 9 dimenzija i 4 metrike. Provjera spiska i DebugView je <a href="#p13">P13</a>.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">high</span>Ažurirati Data Safety u Play Consoleu zbog vlastitih događaja</span>
+        <span class="why">Analitika sad bilježi interakcije u aplikaciji (vožnje, nagradne reklame, prihod po prikazu). „App interactions“, „Diagnostics“ i „Device or other IDs“ moraju biti prijavljeni za analitiku i reklame, inače Play može odbiti izdanje. Urađeno 8.12. (Nick), zajedno sa izjavama Ads i Advertising ID.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Dodati događaj <code>streak_lost</code></span>
+        <span class="why">Otvaranje iz podsjetnika se od 8.12. mjeri događajem <code>app_open_source</code> (pravilo iz <code>guidelines/docs/monetization.md</code>). Model reklama predviđa i <code>streak_lost</code> kao znak da igrač odlazi i za vrijednost podsjetnika, ali traži izmjene u dnevnom nizu, pa nije u prvom PR-u analitike.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="mid">
+        <span class="what"><span class="tag">done</span>Remote Config za vrijednosti reklama (A/B testovi)</span>
+        <span class="why">Nick je 7.12. odobrio Remote Config i A/B Testing. Sljedeći PR: <code>AdPolicyConfig</code> sa današnjim vrijednostima iz <code>AppBehaviorConfig</code> kao podrazumijevanim, aktivacija na sljedećem pokretanju, bez promjene ponašanja. Urađeno: <code>RemoteAdPolicyRepository</code> (sada <code>AdPolicyRemoteConfigService</code>).</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Prvi A/B test učestalosti reklama tek poslije 4 sedmice mjerenja u produkciji</span>
+        <span class="why">Bez osnovne linije ne znamo varijaciju prihoda ni koliko korisnika treba. Prvi test: <code>inter_every_rides</code> 3 naspram 2, cilj procijenjeni AdMob prihod, zaštita D1/D7 zadržavanje. U closed testingu je igrača premalo.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">high</span>Uključiti Remote Config u Firebase konzoli i objaviti parametre reklama</span>
+        <span class="why">Igra radi i bez toga (podrazumijevane vrijednosti u kodu), ali A/B Testing traži Remote Config u projektu. Firebase → Run → Remote Config → „Create configuration“, dodati 9 parametara tipa Number sa istim vrijednostima kao u kodu: <code>inter_first_after_rides</code> 5, <code>inter_every_rides</code> 3, <code>inter_min_gap_s</code> 180, <code>inter_after_reward_s</code> 60, <code>shield_ads_per_day</code> 3, <code>continue_offer_s</code> 5, <code>end_gift_ads_per_day</code> 2, <code>inter_skip_after_rewards</code> 0, <code>banners_on</code> 1, pa „Publish changes“. Vrijednost van opsega iz <code>DECISIONS.html</code> (sekcija 14) igra sama pomjeri na granicu. Nove vrijednosti stižu najranije 12 h poslije i važe od sljedećeg pokretanja.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Dodati ID-jeve AdMob jedinica (i baner) u secret <code>ADMOB_ENV_JSON</code></span>
+        <span class="why">Bez nje izdanje prikazuje Googleove testne banere (i u produkciji, a to AdMob ne dozvoljava). AdMob → Apps → Rail Rush → Ad units → Add ad unit → Banner, ime „banner_menu“; pa u GitHub secret <code>ADMOB_ENV_JSON</code> dodati <code>"ADMOB_BANNER_ID": "ca-app-pub-…/…"</code> (isto kao u <code>config/env.example.json</code>). Vođeno kao urađeno 8.12., ali buildovi ga ne vide, vidi <a href="#p28">P28</a>.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Na telefonu provjeriti banere i „Poklon u zalihu“</span>
+        <span class="why">Provjereno samo renderom u testu (720 × 400 scena, baner ispod nje): treba vidjeti da baner na kraju partije ne prekriva dugmad ni na malom ekranu, da se početni ekran ne gura, i da poslije poklona ne dođe odmah reklama preko cijelog ekrana.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Pratiti da li baneri smanjuju zadržavanje</span>
+        <span class="why">Baneri su uključeni bez A/B testa (Nick, 8.12.). Poslije 2 do 4 sedmice u produkciji uporediti D1/D7 sa periodom prije; ako padne, A/B test sa <code>banners_on</code> 0 naspram 1.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">high</span>Objaviti dopunjenu politiku privatnosti (vlastiti događaji, Remote Config, baneri)</span>
+        <span class="why">Tekst je dopunjen 8.12. (engleski i srpski, verzija 1.2), ali stranica važi tek kad se objavi: iz foldera <code>hosting</code> pokrenuti <code>firebase deploy --only hosting --project train-switcher-9a86f --account b3rg3r.apps@gmail.com</code>. Mora biti prije izdanja sa reklamama, uz Data Safety. Objavljeno 8.12. (Nick), zajedno sa <code>app-ads.txt</code>.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Napraviti prvi A/B test u Firebase konzoli kad dođe vrijeme</span>
+        <span class="why">Firebase → Run → A/B Testing → Create experiment → Remote Config. Ciljanje: aplikacija <code>com.nb.trainswitcher</code>, 100% korisnika; parametar <code>inter_every_rides</code>: kontrola 3, varijanta 2; primarni cilj „Estimated AdMob revenue“, dodatni „Retention (1 day)“ i „Retention (7 days)“. Ne prije 4 sedmice mjerenja u produkciji (vidi stavku o prvom A/B testu).</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Poslije prvog builda sa dijagnostikom pogledati Crashlytics</span>
+        <span class="why">Od 9.12. idu non-fatali <code>performance: frozen frame</code>, <code>performance: stutter</code>, <code>performance: main thread stall</code>, <code>memory</code> i <code>caught: ...</code>, uz ključeve (<code>scene_kmh</code>, <code>scene_junction</code>, <code>screen</code>, <code>rss_mb</code>, <code>frames_slow</code>) i logove. Provjereno samo analizom i testovima; na telefonu vidjeti da stižu, da ih nema previše i podesiti pragove u <code>core/diagnostics/frame_watch.dart</code>.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Crtanje vožnje: zamućeni sjaji i mnogo krugova po frejmu</span>
+        <span class="why">Brojevi su od prije redizajna (26.12.), izmjeriti ponovo. Izmjereno 9.12.: oko 690 poziva crtanja po frejmu (prije ~1000; pragovi spojeni u jednu putanju), od toga ~230 krugova (drveće, zvijezde) i ~6 sjaja sa blur filterom koji su skupi za GPU. Ako Crashlytics pokaže zastoje na raster niti, keširati pozadinu (brda, drveće) ili smanjiti blur.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Firebase Performance Monitoring nije dodat</span>
+        <span class="why">Besplatan je, ali traži Gradle plugin koji usporava build, a za Flutter igru sa jednim ekranom daje malo više od <code>FrameWatch</code> (spori i zamrznuti frejmovi, zastoji). Odlučiti ako zatreba mjerenje pokretanja aplikacije ili mreže.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Poslije preuređenja koda (21.12.) provjeriti na telefonu otvaranje ekrana i događaje reklama</span>
+        <span class="why">Ekrani se otvaraju preko <code>AppRoute</code>, a događaje <code>reward_tap</code>, <code>reward_done</code>, <code>inter_result</code>, <code>ad_paid</code> i <code>app_open_source</code> sada bilježe <code>LogAdEvents</code> i <code>LogAppOpens</code>. Ponašanje treba da je isto; provjereno samo analizom i testovima, pa u DebugView vidjeti da događaji i dalje stižu, jednom po reklami.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Zaliha kao poseban feature, odvojeno od <code>daily</code></span>
+        <span class="why"><code>DailyRepository</code> drži nagradu, niz, zadatke i zalihu, a zalihu koriste i vožnja i Čvorište. Pravila traže jedan feature po sposobnosti, ali nagrada i zadaci upisuju u zalihu u istom koraku, pa razdvajanje traži pažljivu izmjenu upisa.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Bljesak dijela ekrana odmah poslije tapa na desnoj strani</span>
+        <span class="why">Nick 9.12.: poslije tapa za skretnicu desno dio ekrana na trenutak promijeni boju. Crtež igre je provjeren (slike prije i poslije tapa: mijenjaju se samo šine izabrane pruge), pa je uzrok vjerovatno van crteža (sistemski gest ili panel uz ivicu, GPU na tom telefonu). Treba snimak ekrana sa telefona i model telefona; od #54 svaki tap i spori frejmovi su u Crashlytics logu.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">high</span>Ogromna crveno-bijela rampa preko pola ekrana poslije tapa; animacije sjeckaju</span>
+        <span class="why">Nick 9.12. (snimci): crtač vožnje je dobijao vrijeme igre samo kad se stanje promijeni, pa je kasnio i po nekoliko sekundi. Rampa radova koja se pojavi poslije tapa imala je negativno vrijeme animacije i skalirala se ogromno; sve animacije (dim, poluga, rijeke) skakale su. Popravljeno: crtač čita vrijeme igre pri svakom frejmu (i u beskonačnom modu).</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Android: preći na Built-in Kotlin kad <code>flutter_tts</code> i <code>in_app_review</code> izdaju verziju koja ga podržava</span>
+        <span class="why">Flutter 3.50 upozorava da će build ubuduće padati dok aplikacija i ta dva plugina primenjuju Kotlin Gradle Plugin; 26.12. su oba na najnovijoj verziji, pa se <code>org.jetbrains.kotlin.android</code> i <code>android.builtInKotlin=false</code> još ne mogu ukloniti. Proveriti pre svake nadogradnje Fluttera.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Tema: obrisati boje rijeke i mosta koje više niko ne koristi</span>
+        <span class="why">Poslije izbacivanja rijeka (26.12.) ostale su <code>water</code> i <code>bridge</code> u <code>SceneColors</code>, te <code>water</code> i boja stijena izvora u <code>AppColors</code> i <code>AppPalette.riverBlue</code>.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="high">
+        <span class="what"><span class="tag">high</span>Opis u prodavnici: izbaciti most, čamac i rijeke</span>
+        <span class="why">Rijeke i pokretni most su 26.12. izbačeni iz igre, a <code>store/listing/*.txt</code> (svi jezici) i dalje kažu „a bridge rises for a passing boat“ i „rivers, bridges“. Nije dirano ovdje jer je otvoren PR #88 sa novim tekstovima za prodavnicu; ispraviti tamo ili odmah poslije njega, prije sljedećeg slanja opisa na Play. Urađeno 26.12. u svim opisima; na Play idu sljedećim slanjem.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section id="kasnije">
+    <h2>Kasnije (ideje)</h2>
+    <p class="intro">Nije za sada. Zapisano da se ne zaboravi.</p>
+    <ul class="items">
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Workflow: obavijest kad objava završi, automatski internal na merge u develop, postepeno uvođenje production</span>
+        <span class="why">Obavijest (Telegram/Slack/mail) traži secret. Automatski <code>internal</code> na svaki merge u develop, a closed testing ostaje ručan. Postepeno uvođenje production je urađeno 7.12. (<code>tool/release.sh production inProgress 0.1</code>); ostaju obavijest i automatski internal.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Na telefonu provjeriti arapski i hebrejski (zdesna nalijevo) i tradicionalni kineski</span>
+        <span class="why">Dodati 26.12. sa još 7 jezika; provjereni su samo renderom u testu, a prevode je pisao Claude i nije ih čitao izvorni govornik. Arapski i kineski crta font telefona, pa širina teksta može biti drugačija.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="med">
+        <span class="what"><span class="tag">med</span>Garaža na telefonu: provjeriti najave na svim jezicima i izgled 20 lokomotiva</span>
+        <span class="why">Glasovi zavise od telefona (flutter_tts); treba čuti da se jezik bez glasa tiho preskoči i da zvon i zujanje Magleva ne smetaju muzici.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Garaža: prevesti imena nacionalnih lokomotiva</span>
+        <span class="why">Imena kao „Blue Streamliner“ ili „Bullet Train“ su za sada ista na svih 23 jezika.</span>
+      </li>
+      <li class="item" data-status="done" data-prio="low">
+        <span class="what"><span class="tag">low</span>Garaža: lokomotive otključane zvjezdicama i zlatni izgled (dan 7)</span>
+        <span class="why">Zvjezdice iz dnevnih zadataka i zlatni izgled već se skupljaju, ali garaža ne postoji.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Vratiti beskonačni mod, karijera, noćna vožnja, ranžiranje</span>
+        <span class="why">Beskonačni mod je skriven (kod i testovi postoje). Ostalo je u „Za kasnije“ u <code>DECISIONS.html</code>.</span>
+      </li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

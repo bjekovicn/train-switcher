@@ -1,0 +1,75 @@
+# Store texts and pictures (store/) to Google Play, and a build that is already on Play to open testing or production.
+# Started by hand. "status" and "check" change nothing on Play. See tool/play_listing.py.
+name: Play Store Listing
+run-name: "Play listing: ${{ inputs.action }}${{ inputs.open_testing_build && format(', open testing {0}', inputs.open_testing_build) || '' }}${{ inputs.production_build && format(', production {0}', inputs.production_build) || '' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "status = which build is on which track; check = Google validates, nothing changes; publish = send to Google for review"
+        required: true
+        default: check
+        type: choice
+        options: [status, check, publish]
+      open_testing_build:
+        description: "Version code to release on open testing (e.g. 54). Empty = only texts and pictures"
+        required: false
+        type: string
+      production_build:
+        description: "Version code to release on production, to everyone. Only when the user named production"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+# Never next to a release: two Play edits at once cancel each other.
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check the inputs
+        shell: bash
+        env:
+          ACTION: ${{ inputs.action }}
+          BUILD: ${{ inputs.open_testing_build }}
+          PRODUCTION: ${{ inputs.production_build }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$ACTION" = "publish" ] && [ "$BRANCH" != "develop" ] && [ "$BRANCH" != "main" ]; then
+            echo "::error::publish runs only from develop or main, not from '$BRANCH'." && exit 1
+          fi
+          if ! [[ "$BUILD" =~ ^[0-9]*$ ]]; then
+            echo "::error::open_testing_build must be a number, got '$BUILD'." && exit 1
+          fi
+          if ! [[ "$PRODUCTION" =~ ^[0-9]*$ ]]; then
+            echo "::error::production_build must be a number, got '$PRODUCTION'." && exit 1
+          fi
+
+      # flutter-guidelines (the Play client) is private: the default token cannot read the submodule.
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+          token: ${{ secrets.GUIDELINES_TOKEN || github.token }}
+
+      - name: Google Play
+        shell: bash
+        env:
+          ACTION: ${{ inputs.action }}
+          BUILD: ${{ inputs.open_testing_build }}
+          PRODUCTION: ${{ inputs.production_build }}
+          KEY_B64: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64 }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ runner.temp }}/play-service-account.json
+        run: |
+          [ -n "$KEY_B64" ] || { echo "::error::Missing secret GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64"; exit 1; }
+          echo "$KEY_B64" | base64 --decode > "$PLAY_SERVICE_ACCOUNT_JSON"
+          args=(--package com.nb.trainswitcher --open-testing "$BUILD" --production "$PRODUCTION")
+          [ "$ACTION" = "publish" ] && args+=(--publish)
+          [ "$ACTION" = "status" ] && args+=(--status)
+          python3 tool/play_listing.py "${args[@]}"
