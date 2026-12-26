@@ -138,11 +138,100 @@ enum Locomotive {
     unlock: [UnlockWayEntity(UnlockKind.topKmh, 400)],
     announcement: AnnouncementEntity('ja-JP', 'リニア列車、まもなく発車いたします。', 'まもなく、次の駅に到着します。'),
   ),
+  // Famous trains of the world (Nick, 26.12.)
+  bullet64(
+    AudioSound.hornBullet,
+    country: 'jp',
+    startKmh: 30,
+    unlock: [UnlockWayEntity(UnlockKind.topKmh, 275)],
+    announcement: AnnouncementEntity('ja-JP', 'まもなく発車いたします。ドアが閉まります。ご注意ください。', 'まもなく、次の駅に到着します。'),
+  ),
+  kyoto(
+    AudioSound.hornNight,
+    country: 'jp',
+    startKmh: 20,
+    unlock: [UnlockWayEntity(UnlockKind.stars, 100)],
+    announcement: AnnouncementEntity('ja-JP', 'まもなく発車いたします。ドアが閉まります。ご注意ください。', 'まもなく、次の駅に到着します。'),
+  ),
+  chrome(
+    AudioSound.hornDiesel,
+    country: 'us',
+    startKmh: 20,
+    unlock: [UnlockWayEntity(UnlockKind.tunnels, 60)],
+    announcement: AnnouncementEntity(
+      'en-US',
+      'All aboard! The train is now departing.',
+      'Next stop coming up. Please watch your step.',
+    ),
+  ),
+  titan(
+    AudioSound.hornUsa,
+    country: 'us',
+    startKmh: 30,
+    unlock: [UnlockWayEntity(UnlockKind.passengers, 20000)],
+    announcement: AnnouncementEntity(
+      'en-US',
+      'All aboard! The train is now departing.',
+      'Next stop coming up. Please watch your step.',
+    ),
+  ),
+  manhattan(
+    AudioSound.hornStreamliner,
+    country: 'us',
+    startKmh: 20,
+    unlock: [UnlockWayEntity(UnlockKind.games, 160)],
+    announcement: AnnouncementEntity(
+      'en-US',
+      'All aboard! The train is now departing.',
+      'Next stop coming up. Please watch your step.',
+    ),
+  ),
+  pioneer(
+    AudioSound.hornSteam,
+    country: 'gb',
+    unlock: [UnlockWayEntity(UnlockKind.passengers, 2500)],
+    announcement: AnnouncementEntity(
+      'en-GB',
+      'The train is now departing. Please stand clear of the doors.',
+      'The next station is coming up. Please mind the step.',
+    ),
+  ),
+  zeppelin(
+    AudioSound.hornGerman,
+    country: 'de',
+    startKmh: 30,
+    unlock: [UnlockWayEntity(UnlockKind.stars, 30)],
+    announcement: AnnouncementEntity(
+      'de-DE',
+      'Bitte einsteigen und Türen schließen. Der Zug fährt ab.',
+      'Nächster Halt. Bitte rechtzeitig aussteigen.',
+    ),
+  ),
+  himalaya(
+    AudioSound.hornSteam,
+    country: 'in',
+    unlock: [UnlockWayEntity(UnlockKind.games, 50)],
+    announcement: AnnouncementEntity(
+      'hi-IN',
+      'कृपया ध्यान दें, ट्रेन चलने वाली है।',
+      'अगला स्टेशन आने वाला है। कृपया उतरने के लिए तैयार रहें।',
+    ),
+  ),
+  fjord(
+    AudioSound.hornStreamliner,
+    country: 'no',
+    unlock: [UnlockWayEntity(UnlockKind.tunnels, 100)],
+    announcement: AnnouncementEntity(
+      'nb-NO',
+      'Toget er klart til avgang. Vennligst hold avstand til dørene.',
+      'Neste stasjon nærmer seg. Gjør dere klare til å gå av.',
+    ),
+  ),
   // Junction (Nick 10.12.): one for each chapter cleared, only from there
   shunter(AudioSound.hornDiesel, unlock: [UnlockWayEntity(UnlockKind.junction, 1)]),
   hauler(AudioSound.hornUsa, unlock: [UnlockWayEntity(UnlockKind.junction, 2)]),
   comet(AudioSound.hornStreamliner, unlock: [UnlockWayEntity(UnlockKind.junction, 3)]),
-  gold(AudioSound.hornGold, unlock: [UnlockWayEntity(UnlockKind.others, 18), UnlockWayEntity(UnlockKind.week, 1)]);
+  gold(AudioSound.hornGold, unlock: [UnlockWayEntity(UnlockKind.others, 27), UnlockWayEntity(UnlockKind.week, 1)]);
 
   const Locomotive(this.horn, {this.country, this.startKmh = 0, this.unlock = const [], this.announcement});
 
@@ -164,7 +253,20 @@ enum Locomotive {
   bool get chimes => announcement != null || this == soko;
 
   /// Smoke comes out of its chimney or exhaust.
-  bool get smokes => const {steam, diesel, streamliner, usa, shunter, hauler, gold}.contains(this);
+  bool get smokes => const {
+    steam,
+    diesel,
+    streamliner,
+    usa,
+    shunter,
+    hauler,
+    titan,
+    manhattan,
+    pioneer,
+    himalaya,
+    fjord,
+    gold,
+  }.contains(this);
 
   /// Unlocked in Junction, not by a ride milestone (Gold does not wait for these).
   bool get fromJunction => unlock.any((w) => w.kind == UnlockKind.junction);

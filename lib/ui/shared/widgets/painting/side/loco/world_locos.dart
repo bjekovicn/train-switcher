@@ -166,59 +166,69 @@ extension WorldLocos on LocoPen {
     lamp(24.6, -15.8, 2.5);
   }
 
-  /// The biggest streamlined steam engine: the prow of a shark, its gills and its fin.
-  void steelShark() {
+  /// The last great streamlined steam engine: a sharp prow with bright bands round it, portholes and two sets of driving
+  /// wheels.
+  void steelTitan() {
     chassis(-24, 25);
-    // the fin
+    // the low cowl round the chimney
     part(
       Path()
-        ..moveTo(-1, -29)
-        ..quadraticBezierTo(-2, -36, -8, -39)
-        ..quadraticBezierTo(4, -39, 9, -29)
+        ..moveTo(-3, -31)
+        ..lineTo(0, -37)
+        ..lineTo(11, -37)
+        ..quadraticBezierTo(15, -36, 17.4, -30)
         ..close(),
-      main,
+      second,
     );
+    // the long streamlined casing, ending in a sharp prow like the bow of a ship
     part(
       Path()
         ..moveTo(-28, -8)
-        ..lineTo(-28, -31)
-        ..quadraticBezierTo(-28, -33, -26, -33)
-        ..lineTo(-13, -33)
-        ..quadraticBezierTo(-10, -30.6, -6, -30.6)
-        ..lineTo(9, -30.6)
-        ..cubicTo(20, -30.6, 28, -26, 34.5, -19.4)
-        ..quadraticBezierTo(30, -17, 28.6, -13)
-        ..quadraticBezierTo(29.4, -10, 32, -7)
-        ..lineTo(24, -7)
+        ..lineTo(-28, -30.6)
+        ..quadraticBezierTo(-28, -33, -25.6, -33)
+        ..lineTo(8, -33)
+        ..cubicTo(15, -33, 19.6, -30.6, 23, -26.6)
+        ..lineTo(34.6, -9.4)
+        ..quadraticBezierTo(35.4, -7.6, 33.4, -7.4)
+        ..lineTo(22, -7.4)
+        ..lineTo(20.4, -11)
+        ..lineTo(-26, -11)
+        ..lineTo(-26, -8)
         ..close(),
       main,
       detail: () {
-        // the pale belly
+        // the dark roof runs down into the prow
         canvas.fillPath(
           Path()
-            ..moveTo(-30, -14)
-            ..cubicTo(-6, -14, 10, -13, 20, -18.6)
-            ..quadraticBezierTo(27, -21, 40, -20)
-            ..lineTo(40, -4)
-            ..lineTo(-30, -4)
+            ..moveTo(-30, -36)
+            ..lineTo(8, -36)
+            ..cubicTo(17, -36, 22, -32, 26, -27)
+            ..lineTo(21, -24.6)
+            ..cubicTo(17, -28.4, 13, -29.6, 8, -29.6)
+            ..lineTo(-30, -29.6)
             ..close(),
           second,
         );
-        box(-13.4, -36, 1.2, 20, ink.withValues(alpha: 0.35));
-        for (int i = 0; i < 4; i++) {
+        // bright bands sweep along the side and wrap the prow
+        for (int i = 0; i < 3; i++) {
+          final double y = -18.4 + i * 2.7;
           canvas.drawPath(
             Path()
-              ..moveTo(6.0 + i * 3, -25.4)
-              ..quadraticBezierTo(3.4 + i * 3, -21.6, 6.0 + i * 3, -18),
-            pen(ink.withValues(alpha: 0.75), 1.2),
+              ..moveTo(9.0 - i * 3, y)
+              ..lineTo(40, y),
+            pen(trim, 1.4),
           );
         }
-        box(-9, -26.4, 12, 1.4, trim);
-        box(-9, -23.6, 10, 1.4, trim);
+        box(-30, -13, 52, 1.5, accent);
+        box(-14.4, -36, 1.2, 23, ink.withValues(alpha: 0.35));
       },
     );
-    glass(roundedPath(-24.6, -29, 9, 8, 1.6));
-    lamp(23.6, -22.4, 2.2);
+    for (int i = 0; i < 4; i++) {
+      porthole(-8.6 + i * 6.6, -24, 1.7);
+    }
+    glass(roundedPath(-25, -28.4, 8.6, 7.6, 1.6));
+    canvas.inkedDisc(23.4, -22.4, 3.7, trim, ink, 1.1);
+    lamp(23.4, -22.4, 2.2);
   }
 
   /// The art deco express: a copper bullet with a blade over its nose and a rising sun on its side.
@@ -453,5 +463,63 @@ extension WorldLocos on LocoPen {
       }
     }
     lamp(27, -18.6, 3.1);
+  }
+
+  /// The mountain giant of the north: a long high boiler, big smoke deflectors and a snow plough.
+  void fjordGiant() {
+    chassis(-26, 27);
+    // the plough
+    part(
+      Path()
+        ..moveTo(25, -12)
+        ..lineTo(30, -12)
+        ..quadraticBezierTo(31.4, -6, 36, -1.6)
+        ..lineTo(25, -1.6)
+        ..close(),
+      accent,
+      line: 1.2,
+    );
+    part(polygon([(13, -30), (21.6, -30), (20.4, -37.6), (14.2, -37.6)]), second);
+    block(12.8, -40, 9, 3.4, trim, 1.4);
+    block(-5.6, -34, 7, 6, trim, 3);
+    block(4, -33.4, 6, 5, second, 2.6);
+    // the boiler, dark at the smokebox
+    part(
+      roundedPath(-15, -30.6, 42.6, 17.6, 5),
+      main,
+      detail: () {
+        box(12.6, -32, 20, 22, second);
+        for (final double x in const [-7, 2.4, 11.4]) {
+          box(x, -32, 1.6, 22, trim);
+        }
+      },
+    );
+    part(
+      Path()
+        ..moveTo(-27.4, -9)
+        ..lineTo(-27.4, -33)
+        ..lineTo(-11.6, -33)
+        ..lineTo(-11.6, -14)
+        ..lineTo(24, -14)
+        ..lineTo(28, -9)
+        ..close(),
+      main,
+      detail: () {
+        box(-30, -12.6, 70, 1.5, trim);
+      },
+    );
+    block(-30, -36, 20.6, 3.8, second, 1.6);
+    // the smoke deflector
+    part(
+      polygon([(12.6, -27.4), (26, -29.4), (27.6, -15.2), (12.6, -15.2)]),
+      main,
+      detail: () {
+        canvas
+          ..fillPath(polygon([(13.4, -15), (18.2, -23.6), (23, -15)]), c.white)
+          ..fillPath(polygon([(18.6, -15), (22.6, -21), (27, -15)]), trim);
+      },
+    );
+    glass(roundedPath(-24.4, -29.6, 9.4, 8.2, 1.4));
+    lamp(29, -22, 2.6);
   }
 }

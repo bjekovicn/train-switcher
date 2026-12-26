@@ -80,6 +80,24 @@ class FlagPainter extends CustomPainter {
           ..beginPath()
           ..arc(w / 2, h / 2, h * 0.3)
           ..fill();
+      case 'in':
+        bands([c.flagInSaffron, c.white, c.flagInGreen], across: true);
+        s
+          ..strokeStyle = c.flagInNavy
+          ..lineWidth = h * 0.05
+          ..beginPath()
+          ..arc(w / 2, h / 2, h * 0.13)
+          ..stroke();
+      case 'no':
+        s
+          ..fillStyle = c.flagNoRed
+          ..fillRect(0, 0, w, h)
+          ..fillStyle = c.white
+          ..fillRect(w * 0.27, 0, w * 0.18, h)
+          ..fillRect(0, h * 0.375, w, h * 0.25)
+          ..fillStyle = c.flagNoBlue
+          ..fillRect(w * 0.315, 0, w * 0.09, h)
+          ..fillRect(0, h * 0.4375, w, h * 0.125);
       case 'cn':
         s
           ..fillStyle = c.flagCnRed
