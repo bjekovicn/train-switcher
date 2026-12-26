@@ -140,38 +140,62 @@ extension SteamLocos on LocoPen {
     block(-30, -37.5, 20, 3.8, accent, 1.8);
   }
 
-  /// The prize of the garage: a royal engine in old gold with a crown for a dome.
+  /// The prize of the garage: a smooth royal express in polished gold, a crown on its side.
   void royal() {
-    chassis(-24, 24);
-    pilot(22, 32.5, accent);
-    // the chimney with a flared top
-    part(polygon(const [(15, -25), (16, -33), (13, -38), (24, -38), (21, -33), (22, -25)]), second);
-    block(12.5, -39.5, 12, 2.8, trim, 1.4);
-    // the crown
+    final Path collar = Path()
+      ..moveTo(12, -34)
+      ..quadraticBezierTo(20.5, -25, 20.5, -12);
+    chassis(-24, 26);
+    pilot(23, 33.5, trim);
+    block(8, -35, 9, 5, accent, 2.2);
     part(
-      polygon(const [
-        (-4, -25), (-5.5, -37), (-1.2, -32), (2, -39), (5.2, -32), (9.5, -37), (8, -25), //
-      ]),
-      trim,
-      detail: () => box(-6, -29, 16, 5, accent),
-    );
-    for (final (double x, double y) in const [(-5.5, -37.4), (2, -39.2), (9.5, -37.4)]) {
-      canvas.inkedDisc(x, y, 1.3, accent, ink, 0.8);
-    }
-    part(
-      roundedPath(-11, -27.5, 39, 17.5, 8),
+      Path()
+        ..moveTo(-27, -8)
+        ..lineTo(-27, -31)
+        ..quadraticBezierTo(-27, -33, -25, -33)
+        ..lineTo(-11, -33)
+        ..quadraticBezierTo(-8, -31, -4, -31)
+        ..lineTo(13, -31)
+        ..cubicTo(26, -31, 32, -23, 32, -12)
+        ..lineTo(32, -8)
+        ..close(),
       main,
       detail: () {
-        // polished metal
-        box(-12, -24.5, 42, 2.6, trim);
-        box(-12, -21, 42, 1, trim.withValues(alpha: 0.6));
-        for (final double x in const [10.0, 20.0]) {
-          box(x, -28, 2.6, 20, accent);
-        }
+        // polished metal: bands of light and shade
+        canvas.drawRect(
+          const Rect.fromLTRB(-30, -34, 36, -13),
+          Paint()
+            ..shader = Gradient.linear(
+              const Offset(0, -33),
+              const Offset(0, -13),
+              [trim, main, second, main, trim, main],
+              const [0, 0.3, 0.52, 0.64, 0.76, 1],
+            ),
+        );
+        box(-30, -14, 70, 12, accent);
+        box(-30, -14.6, 70, 1.5, trim);
+        box(-11.4, -36, 1.2, 22, ink.withValues(alpha: 0.4));
+        // the collar round its nose
+        canvas
+          ..drawPath(collar, pen(trim, 5.6))
+          ..drawPath(collar, pen(accent, 3));
       },
     );
-    _cab(-27, 17, -32.5, main);
-    canvas.fillPath(polygon(const [(-22.5, -28), (-18, -28), (-22.5, -20)]), accent);
-    lamp(28, -19, 3);
+    block(-29.5, -35.4, 20, 3.4, accent, 1.6);
+    glass(roundedPath(-23.5, -29.5, 9, 8.5, 1.6));
+    // the crown
+    canvas.inked(
+      polygon(const [
+        (-5.4, -17.5), (-7, -26.5), (-2.4, -22.6), (1, -28), (4.4, -22.6), (9, -26.5), (7.4, -17.5), //
+      ]),
+      trim,
+      ink,
+      1.3,
+    );
+    box(-5.4, -19.8, 12.8, 1.6, accent);
+    for (final (double x, double y) in const [(-7, -26.5), (1, -28), (9, -26.5)]) {
+      canvas.inkedDisc(x, y, 1.1, accent, ink, 0.8);
+    }
+    lamp(28.4, -19, 3);
   }
 }

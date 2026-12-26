@@ -84,7 +84,7 @@ Sprite _locoBody(ArtPalette c, Locomotive l) =>
 Offset locoChimney(Locomotive l) {
   final Offset top = switch (l) {
     Locomotive.steam => const Offset(17, -39),
-    Locomotive.gold => const Offset(18.5, -39),
+    Locomotive.gold => const Offset(12.5, -35),
     Locomotive.usa => const Offset(17.5, -36),
     Locomotive.streamliner => const Offset(9, -34),
     Locomotive.shunter => const Offset(6, -27),

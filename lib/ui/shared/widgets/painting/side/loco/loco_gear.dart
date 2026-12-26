@@ -24,7 +24,11 @@ class LocoGear {
 
   static LocoGear of(Locomotive l) => switch (l) {
     Locomotive.steam => const LocoGear([(-14, 7.4), (2, 7.4), (14.5, 3.6), (22, 3.6)], rods: [(-14, 2)], front: true),
-    Locomotive.gold => const LocoGear([(-20, 4), (-8, 7), (7, 7), (19.5, 3.8)], rods: [(-8, 7)], front: true),
+    Locomotive.gold => const LocoGear(
+      [(-20.5, 3.8), (-9, 6), (3, 6), (15, 6), (25, 3.2)],
+      rods: [(-9, 15)],
+      front: true,
+    ),
     Locomotive.streamliner => const LocoGear(
       [(-21, 3.8), (-10, 6), (2, 6), (14, 6), (24, 3.4)],
       rods: [(-10, 14)],

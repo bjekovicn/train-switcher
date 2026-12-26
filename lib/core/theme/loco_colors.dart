@@ -190,8 +190,8 @@ class LocoColors extends ThemeExtension<LocoColors> {
     ),
     spain: LocoLivery(
       main: Color(0xFF74307F),
-      second: Color(0xFFC9A8DC),
-      accent: Color(0xFFE3BF85),
+      second: Color(0xFFDDC9E6),
+      accent: Color(0xFFE0A95A),
       trim: Color(0xFFD7DEEF),
     ),
     french: LocoLivery(
@@ -238,8 +238,8 @@ class LocoColors extends ThemeExtension<LocoColors> {
       trim: Color(0xFFE0B45A),
     ),
     gold: LocoLivery(
-      main: Color(0xFFA67B2E),
-      second: Color(0xFF8A5F1C),
+      main: Color(0xFFBF9036),
+      second: Color(0xFFA06F1E),
       accent: Color(0xFF7B1F3D),
       trim: Color(0xFFF5DC92),
       wheel: Color(0xFF7B1F3D),

@@ -194,51 +194,51 @@ extension FastLocos on LocoPen {
     lamp(28.4, -15.2, 1.5);
   }
 
-  /// The duck: a round head, then a long flat bill.
+  /// The duck: a high forehead that runs down into a long flat bill, with one ribbon from the back to its tip.
   void duckBill() {
     chassis();
-    pantograph(-17, -28.5);
+    pantograph(-17, -29);
     part(
-      _back(-3, -28.5)
-        ..cubicTo(4, -31, 12, -28, 14, -21)
-        ..quadraticBezierTo(15.5, -15.5, 21, -14.5)
-        ..lineTo(31, -13.2)
-        ..quadraticBezierTo(35, -11.5, 33, -8.5)
-        ..quadraticBezierTo(31, -5.5, 25, -5.5)
+      _back(-6, -29)
+        ..cubicTo(6, -29, 11, -24.5, 15.5, -18.5)
+        ..cubicTo(18.5, -14.8, 24, -14.6, 30, -13.6)
+        ..quadraticBezierTo(35.5, -12.4, 35, -9)
+        ..quadraticBezierTo(34, -5.5, 27, -5.5)
         ..close(),
       main,
       detail: () {
         canvas
           ..fillPath(
             Path()
-              ..moveTo(17, -20)
-              ..quadraticBezierTo(14, -10, 19, -3)
+              ..moveTo(-30, -14)
+              ..cubicTo(-10, -14, 4, -12.6, 14, -10.6)
+              ..quadraticBezierTo(24, -8.8, 40, -10.4)
               ..lineTo(40, -3)
-              ..lineTo(40, -20)
+              ..lineTo(-30, -3)
               ..close(),
-            accent,
+            second,
           )
-          ..line(20, -9.6, 34, -9.6, ink.withValues(alpha: 0.55), 1.2);
-        canvas.fillPath(
-          Path()
-            ..moveTo(-30, -16)
-            ..quadraticBezierTo(-4, -17, 13, -8)
-            ..lineTo(15, -4)
-            ..quadraticBezierTo(-6, -13, -30, -11)
-            ..close(),
-          second,
-        );
+          ..drawPath(
+            Path()
+              ..moveTo(-30, -14.6)
+              ..cubicTo(-10, -14.6, 4, -13.2, 14, -11.2)
+              ..quadraticBezierTo(24, -9.4, 40, -11),
+            pen(accent, 2.2),
+          );
       },
     );
-    windows(-22, -23.8, 3);
+    windows(-22, -23.6, 3);
+    // the windscreen wraps round the forehead
     glass(
       Path()
-        ..moveTo(3, -25.5)
-        ..quadraticBezierTo(9.5, -25.5, 11, -18)
-        ..lineTo(3, -18)
+        ..moveTo(0.5, -25.6)
+        ..cubicTo(6.5, -25.4, 10, -22, 13.4, -17)
+        ..lineTo(3.5, -17)
+        ..quadraticBezierTo(0.5, -17.4, 0.5, -20)
         ..close(),
+      shine: 0.3,
     );
-    lamp(21.6, -12.2, 1.6);
+    lamp(26.6, -12.2, 1.5);
   }
 
   /// Two decks of windows, a steep short nose.
@@ -336,68 +336,67 @@ extension FastLocos on LocoPen {
     lamp(24, -12.6, 1.6);
   }
 
-  /// The dragon: a golden mane and scales, a burning eye, an open mouth.
+  /// The dragon: a fast train with a golden crest swept back over its roof, a sharp brow over its windscreen and
+  /// golden flames blown back from its nose.
   void dragon() {
     chassis();
-    // the mane
+    // the crest: three flames blown back by the wind
+    for (final (double x, double h) in const [(-13, 5.5), (-3, 7), (8, 8.5)]) {
+      part(
+        Path()
+          ..moveTo(x + 5, -26)
+          ..quadraticBezierTo(x + 1, -28 - h * 0.8, x - 9, -28 - h)
+          ..quadraticBezierTo(x - 5, -30, x - 7, -26)
+          ..close(),
+        second,
+        line: 1.3,
+      );
+    }
     part(
-      polygon(const [
-        (-25, -26), (-21, -34), (-16, -28), (-11, -35.5), (-6, -28), (-1, -36), (4, -28), (8, -24), //
-      ]),
-      second,
-    );
-    part(
-      _back(4, -28)
-        ..cubicTo(14, -28, 20, -24, 24, -20)
-        ..quadraticBezierTo(29, -20.5, 33, -16.5)
-        ..lineTo(32, -13.4)
-        ..lineTo(23, -11.4)
-        ..lineTo(32, -9.6)
-        ..quadraticBezierTo(32, -5.5, 26, -5.5)
+      _back(4, -28.5)
+        ..cubicTo(18, -28.5, 26, -20.5, 33, -11.5)
+        ..quadraticBezierTo(35, -5.5, 28, -5.5)
         ..close(),
       main,
       detail: () {
-        // scales
-        for (int row = 0; row < 2; row++) {
-          for (double x = -27.0 + row * 3.5; x < 17 - row * 3; x += 7) {
-            canvas
-              ..disc(x, -12.6 + row * 3.6, 4.2, ink)
-              ..disc(x, -13 + row * 3.6, 3.5, row == 0 ? trim : second);
-          }
+        box(-30, -8, 70, 3, second);
+        // the flame: tongues that start at the nose and end in a point, the brightest one in front
+        for (final (double tip, double y, double w, Color color) in [
+          (-4.0, -15.4, 4.4, second),
+          (-23.0, -11.4, 4.6, second),
+          (4.0, -10.2, 3.4, accent),
+        ]) {
+          canvas.fillPath(
+            Path()
+              ..moveTo(40, -9 - w)
+              ..cubicTo(26, -10 - w, tip + 18, y + 2.6 - w, tip, y)
+              ..cubicTo(tip + 14, y + 0.4, 20, y + w, 40, -9 + w)
+              ..close(),
+            color,
+          );
         }
-        box(-30, -18, 52, 5.4, main);
-        box(-30, -13.6, 49, 1.2, trim);
-        // the snout
-        canvas
-          ..disc(29.4, -16.8, 1, ink)
-          ..fillPath(polygon(const [(26, -12.2), (27.2, -9.6), (28.4, -12.6)]), accent)
-          ..fillPath(polygon(const [(29.4, -12.8), (30.4, -10.4), (31.4, -13.4)]), accent);
       },
     );
-    windows(-22, -23.6, 4, h: 3.8);
+    windows(-22, -24.2, 4, h: 3.8);
+    glass(
+      Path()
+        ..moveTo(7, -24)
+        ..cubicTo(15, -23.4, 20.6, -20.6, 25, -15.6)
+        ..lineTo(13, -16)
+        ..close(),
+    );
+    // the brow
     canvas.inked(
       Path()
-        ..moveTo(10, -24.5)
-        ..quadraticBezierTo(18, -24.5, 22, -18)
-        ..quadraticBezierTo(14, -16, 10, -24.5)
+        ..moveTo(3.6, -27.2)
+        ..cubicTo(14, -27, 21.6, -22.8, 27.4, -15.6)
+        ..cubicTo(19.6, -21.4, 13, -24, 6.6, -24.6)
         ..close(),
       accent,
       ink,
-      1.3,
+      0.9,
     );
-    canvas
-      ..disc(16.4, -20.6, 1.7, ink)
-      // the horn
-      ..inked(
-        Path()
-          ..moveTo(19, -23.8)
-          ..quadraticBezierTo(18, -31, 9.5, -33.5)
-          ..quadraticBezierTo(12, -28, 12.6, -25.6)
-          ..close(),
-        accent,
-        ink,
-        1.2,
-      );
+    lamp(29.4, -11.4, 1.7);
   }
 
   /// No wheels: it floats on a glow, with the longest and flattest nose of all.
