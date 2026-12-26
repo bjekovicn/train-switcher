@@ -111,12 +111,12 @@ class RideConfig {
       GiftKind.car: 0.17,
     },
     this.fullLifePoints = 50,
-    this.rocketAddKmh = 120,
-    this.rocketMinKmh = 200,
-    this.rocketRamp = 3.2,
-    this.rocketBrake = 0.9,
-    this.rocketDuration = 7,
-    this.rocketMaxSpeed = 950,
+    this.rocketAddKmh = 350,
+    this.rocketMinKmh = 600,
+    this.rocketRamp = 1,
+    this.rocketBrake = 1.5,
+    this.rocketDuration = 10,
+    this.rocketMaxSpeed = 1500,
     this.shieldDuration = 8,
     this.slowSpeedMul = 0.5,
     this.slowDuration = 8,
@@ -131,11 +131,6 @@ class RideConfig {
     this.tunnelReactMul = 0.95,
     this.tunnelSignGap = 30,
     this.tunnelMinTime = 2.5,
-    this.riverChance = 0.25,
-    this.drawbridgesFrom = 20,
-    this.drawbridgeChance = 0.45,
-    this.riverWidth = 46,
-    this.drawbridgeAt = 72,
     this.stages = defaultStages,
   });
 
@@ -228,7 +223,7 @@ class RideConfig {
   final int fullLifePoints;
 
   /// Rocket: the train builds up to [rocketAddKmh] km/h more, and to at least [rocketMinKmh] (Nick, 26.12.: a
-  /// rocket early in a ride must still be fast), over [rocketRamp] s, and eases off in the last
+  /// rocket must be fast at once, clearly faster than the ride, and last), over [rocketRamp] s, and eases off in the last
   /// [rocketBrake] s (Nick, 25.12.: never straight to the top). It runs for at least [rocketDuration] s, every
   /// track is right and nothing costs a life. It ends right after a split, so the next junction
   /// gets its full time at normal speed.
@@ -241,7 +236,7 @@ class RideConfig {
   /// The rocket never goes faster than this (px/s).
   final double rocketMaxSpeed;
 
-  /// Shield: for [shieldDuration] s no mistake (wrong station, closed track, raised bridge) costs a
+  /// Shield: for [shieldDuration] s no mistake (wrong station, closed track) costs a
   /// life, then it is gone. Another shield makes it last longer.
   final double shieldDuration;
 
@@ -284,16 +279,6 @@ class RideConfig {
   /// A tunnel is always at least this many seconds of darkness at the speed it was built for. Without it a tunnel
   /// at high speed shrank to a 40-unit stub and its darkness only flashed over the screen for a split second.
   final double tunnelMinTime;
-
-  /// Bridges. A river sometimes crosses the plain line before a junction ([riverChance], looks
-  /// only). From [drawbridgesFrom], some roadworks are a drawbridge instead ([drawbridgeChance]): a
-  /// river crosses the junction [drawbridgeAt] after the split and the bridge on one track goes up.
-  /// Same rules and timing as roadworks.
-  final double riverChance;
-  final int drawbridgesFrom;
-  final double drawbridgeChance;
-  final double riverWidth;
-  final double drawbridgeAt;
 
   final List<RideStage> stages;
 
