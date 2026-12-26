@@ -50,7 +50,7 @@ class LevelTile extends StatelessWidget {
                 children: [
                   if (level.boss)
                     Padding(
-                      padding: const EdgeInsets.only(right: 2),
+                      padding: const EdgeInsetsDirectional.only(end: 2),
                       child: Icon(Icons.local_fire_department_rounded, size: 14, color: context.colors.danger),
                     ),
                   if (locked)
@@ -62,11 +62,14 @@ class LevelTile extends StatelessWidget {
               const SizedBox(height: 2),
               StarsRow(count: stars ?? 0, size: 12),
               const SizedBox(height: 2),
-              Text(
-                context.l10n.junctionTag(level),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: t.labelSmall?.copyWith(color: context.colors.textMuted),
+              // a long word shrinks, so it is never cut
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  context.l10n.junctionTag(level),
+                  maxLines: 1,
+                  style: t.labelSmall?.copyWith(color: context.colors.textMuted),
+                ),
               ),
             ],
           ),

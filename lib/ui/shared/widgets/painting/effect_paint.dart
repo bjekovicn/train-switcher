@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
 
 import '/core/theme/app_colors.dart';
@@ -7,20 +8,21 @@ import '/ui/shared/widgets/painting/paint_kit.dart';
 
 /// Text floating up and fading out (points, "Detour").
 void paintFloatingText(Canvas canvas, AppColors colors, String text, TextStyle style, Offset at, double k) {
+  final TextDirection direction = Bidi.detectRtlDirectionality(text) ? TextDirection.rtl : TextDirection.ltr;
   final double a = math.max(0, 1 - k);
   final TextPainter outline = TextPainter(
     text: TextSpan(
       text: text,
       style: style.copyWith(foreground: PaintKit.stroke(colors.background, 4, 0.8 * a)),
     ),
-    textDirection: TextDirection.ltr,
+    textDirection: direction,
   )..layout();
   final TextPainter fill = TextPainter(
     text: TextSpan(
       text: text,
       style: style.copyWith(color: style.color!.withValues(alpha: a)),
     ),
-    textDirection: TextDirection.ltr,
+    textDirection: direction,
   )..layout();
   final Offset o = Offset(at.dx - fill.width / 2, at.dy - k * 26 - fill.height);
   outline.paint(canvas, o);

@@ -20,6 +20,16 @@
 		<string>ja</string>
 		<string>ko</string>
 		<string>hi</string>
+		<string>zh-Hant</string>
+		<string>nl</string>
+		<string>sv</string>
+		<string>da</string>
+		<string>nb</string>
+		<string>fi</string>
+		<string>pl</string>
+		<string>cs</string>
+		<string>he</string>
+		<string>ar</string>
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>

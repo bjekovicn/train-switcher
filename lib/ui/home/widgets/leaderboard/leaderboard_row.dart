@@ -38,12 +38,12 @@ class LeaderboardRow extends StatelessWidget {
             width: LeaderboardRow.rankWidth,
             child: entry.rank >= 1 && entry.rank <= 3
                 ? Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: Icon(Icons.emoji_events_rounded, size: 18, color: medals[entry.rank - 1]),
                   )
                 : FittedBox(
                     fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: Text(
                       entry.rank > 0 ? '${entry.rank}' : '–',
                       style: t.labelLarge?.copyWith(color: entry.isMe ? main : context.colors.textMuted),
@@ -84,7 +84,7 @@ class LeaderboardRow extends StatelessWidget {
             width: LeaderboardRow.pointsWidth,
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: CommonFlap.number(entry.score, style: t.bodyMedium!),
             ),
           ),

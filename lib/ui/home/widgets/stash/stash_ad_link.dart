@@ -30,7 +30,7 @@ class StashAdLink extends StatelessWidget {
               Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(context.l10n.stashAdLink, style: t.titleSmall?.copyWith(color: ink)),
                 ),
               ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/common/common_panel.dart';
 import '/ui/shared/extensions/junction_texts.dart';
+import '/ui/shared/widgets/whole_words_text.dart';
 
 /// The three chapters and the extra lines, one of them open.
 class ChapterTabs extends StatelessWidget {
@@ -30,11 +31,8 @@ class ChapterTabs extends StatelessWidget {
                   child: Center(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Text(
+                      child: WholeWordsText(
                         context.l10n.junctionChapter(i),
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                         style: context.textTheme.labelMedium?.copyWith(
                           color: i == tab ? context.colors.onAccent : context.colors.text,
                         ),

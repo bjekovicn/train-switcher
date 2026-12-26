@@ -80,7 +80,7 @@ class JunctionHud extends StatelessWidget {
             ),
           ),
           Align(
-            alignment: Alignment.topRight,
+            alignment: AlignmentDirectional.topEnd,
             child: Semantics(
               label: context.l10n.lives(lives),
               child: Row(

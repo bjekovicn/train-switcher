@@ -36,7 +36,7 @@ class StreakBadge extends StatelessWidget {
                 Expanded(
                   child: Container(
                     height: 6,
-                    margin: const EdgeInsets.only(right: 3),
+                    margin: const EdgeInsetsDirectional.only(end: 3),
                     decoration: BoxDecoration(color: d <= day ? on : off, borderRadius: BorderRadius.circular(3)),
                   ),
                 ),

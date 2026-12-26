@@ -24,7 +24,7 @@ class MissionsButton extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onPressed,
         child: Padding(
-          padding: const EdgeInsets.only(left: 12, right: 6),
+          padding: const EdgeInsetsDirectional.only(start: 12, end: 6),
           child: Row(
             children: [
               Expanded(

@@ -10,6 +10,9 @@ import '/core/gen/l10n/app_localizations.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
 
 extension GameTexts on AppLocalizations {
+  /// Keeps "x / goal" left to right inside Arabic and Hebrew text (an invisible left-to-right mark).
+  static const String _ltr = '\u200E';
+
   String colorName(TrainColor c) => switch (c) {
     TrainColor.red => colorRed,
     TrainColor.blue => colorBlue,
@@ -118,9 +121,9 @@ extension GameTexts on AppLocalizations {
     }
     final double v = p.value.clamp(0, p.goal.toDouble());
     return switch (p.mission) {
-      DailyMission.combo => 'x${DailyMission.comboOf(v)} / x${DailyMission.comboOf(p.goal)}',
-      DailyMission.distance => '${v.toStringAsFixed(1)} / ${p.goal}',
-      _ => '${v.floor()} / ${p.goal}',
+      DailyMission.combo => '${_ltr}x${DailyMission.comboOf(v)} / x${DailyMission.comboOf(p.goal)}',
+      DailyMission.distance => '$_ltr${v.toStringAsFixed(1)} / ${p.goal}',
+      _ => '$_ltr${v.floor()} / ${p.goal}',
     };
   }
 }

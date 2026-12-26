@@ -31,7 +31,7 @@ class MissionNote extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Container(
-              padding: const EdgeInsets.fromLTRB(10, 6, 14, 6),
+              padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 14, 6),
               decoration: BoxDecoration(
                 color: context.colors.plate,
                 borderRadius: BorderRadius.circular(12),

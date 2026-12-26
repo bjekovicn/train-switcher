@@ -350,9 +350,9 @@
         <span class="what"><span class="tag">mid</span>Na malom telefonu provjeriti veću scenu i novu muziku (16.12.)</span>
         <span class="why">Scena je 26.12. ponovo nacrtana (vidi stavku o redizajnu); ovdje ostaje muzika. Uz staru muziku je dodata razigrana (smjenjuju se po partiji), po komentarima testera; provjereno samo renderom i snimkom zvuka. Provjeriti da donja stanica kod 4 pruge nije odsječena na telefonu 20:9 i pitati testere kako im je muzika.</span>
       </li>
-      <li class="item" data-status="open" data-prio="low">
+      <li class="item" data-status="done" data-prio="low">
         <span class="what"><span class="tag">low</span>Font Fredoka nema slovo „đ“</span>
-        <span class="why">U srpskom tekstu (npr. „izađe“, „uređaju“) telefon crta „đ“ drugim, sistemskim fontom, pa slovo odskače. Dodati font sa „đ“ ili verziju Fredoke koja ga ima.</span>
+        <span class="why">U srpskom tekstu (npr. „izađe“, „uređaju“) telefon crta „đ“ drugim, sistemskim fontom, pa slovo odskače. Dodati font sa „đ“ ili verziju Fredoke koja ga ima. Urađeno 26.12.: slova č, ć, đ i ostala su dodata u font (<code>tool/font/add_latin_letters.py</code>).</span>
       </li>
       <li class="item" data-status="open" data-prio="med">
         <span class="what"><span class="tag">med</span>Uvod pred prvu vožnju na telefonu: uspravno, pa okretanje ekrana</span>
@@ -493,9 +493,9 @@
         <span class="what"><span class="tag">low</span>Tema: obrisati boje rijeke i mosta koje više niko ne koristi</span>
         <span class="why">Poslije izbacivanja rijeka (26.12.) ostale su <code>water</code> i <code>bridge</code> u <code>SceneColors</code>, te <code>water</code> i boja stijena izvora u <code>AppColors</code> i <code>AppPalette.riverBlue</code>.</span>
       </li>
-      <li class="item" data-status="open" data-prio="high">
+      <li class="item" data-status="done" data-prio="high">
         <span class="what"><span class="tag">high</span>Opis u prodavnici: izbaciti most, čamac i rijeke</span>
-        <span class="why">Rijeke i pokretni most su 26.12. izbačeni iz igre, a <code>store/listing/*.txt</code> (svi jezici) i dalje kažu „a bridge rises for a passing boat“ i „rivers, bridges“. Nije dirano ovdje jer je otvoren PR #88 sa novim tekstovima za prodavnicu; ispraviti tamo ili odmah poslije njega, prije sljedećeg slanja opisa na Play.</span>
+        <span class="why">Rijeke i pokretni most su 26.12. izbačeni iz igre, a <code>store/listing/*.txt</code> (svi jezici) i dalje kažu „a bridge rises for a passing boat“ i „rivers, bridges“. Nije dirano ovdje jer je otvoren PR #88 sa novim tekstovima za prodavnicu; ispraviti tamo ili odmah poslije njega, prije sljedećeg slanja opisa na Play. Urađeno 26.12. u svim opisima; na Play idu sljedećim slanjem.</span>
       </li>
     </ul>
   </section>
@@ -508,13 +508,17 @@
         <span class="what"><span class="tag">low</span>Workflow: obavijest kad objava završi, automatski internal na merge u develop, postepeno uvođenje production</span>
         <span class="why">Obavijest (Telegram/Slack/mail) traži secret. Automatski <code>internal</code> na svaki merge u develop, a closed testing ostaje ručan. Postepeno uvođenje production je urađeno 7.12. (<code>tool/release.sh production inProgress 0.1</code>); ostaju obavijest i automatski internal.</span>
       </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Na telefonu provjeriti arapski i hebrejski (zdesna nalijevo) i tradicionalni kineski</span>
+        <span class="why">Dodati 26.12. sa još 7 jezika; provjereni su samo renderom u testu, a prevode je pisao Claude i nije ih čitao izvorni govornik. Arapski i kineski crta font telefona, pa širina teksta može biti drugačija.</span>
+      </li>
       <li class="item" data-status="open" data-prio="med">
         <span class="what"><span class="tag">med</span>Garaža na telefonu: provjeriti najave na svim jezicima i izgled 20 lokomotiva</span>
         <span class="why">Glasovi zavise od telefona (flutter_tts); treba čuti da se jezik bez glasa tiho preskoči i da zvon i zujanje Magleva ne smetaju muzici.</span>
       </li>
       <li class="item" data-status="open" data-prio="low">
         <span class="what"><span class="tag">low</span>Garaža: prevesti imena nacionalnih lokomotiva</span>
-        <span class="why">Imena kao „Blue Streamliner“ ili „Bullet Train“ su za sada ista na svih 13 jezika.</span>
+        <span class="why">Imena kao „Blue Streamliner“ ili „Bullet Train“ su za sada ista na svih 23 jezika.</span>
       </li>
       <li class="item" data-status="done" data-prio="low">
         <span class="what"><span class="tag">low</span>Garaža: lokomotive otključane zvjezdicama i zlatni izgled (dan 7)</span>

@@ -9,8 +9,10 @@ import '/app/reminder/domain/repositories/reminder_repository.dart';
 import '/core/config/app_router.dart';
 import '/core/config/dependencies_config.dart';
 import '/core/config/firebase_config.dart';
+import '/core/config/supported_language.dart';
 import '/core/gen/l10n/app_localizations.dart';
 import '/core/theme/app_theme.dart';
+import '/core/theme/app_typography.dart';
 import '/ui/shared/state/settings_cubit.dart';
 import '/ui/shared/state/settings_state.dart';
 
@@ -43,12 +45,23 @@ class TrainSwitcherApp extends StatelessWidget {
           onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.dark,
-          locale: code == null ? null : Locale(code),
+          locale: SupportedLanguage.fromCode(code)?.locale,
           localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
           supportedLocales: AppLocalizations.supportedLocales,
           navigatorObservers: firebaseNavigatorObservers,
           // Text keeps its size whatever the phone's font size setting is: the layouts are drawn for it.
-          builder: (context, child) => MediaQuery.withNoTextScaling(child: child!),
+          builder: (context, child) {
+            final ThemeData theme = Theme.of(context);
+            final bool joined = Localizations.localeOf(context).languageCode == SupportedLanguage.ar.code;
+            return MediaQuery.withNoTextScaling(
+              child: joined
+                  ? Theme(
+                      data: theme.copyWith(textTheme: AppTypography.joined(theme.textTheme)),
+                      child: child!,
+                    )
+                  : child!,
+            );
+          },
           initialRoute: AppRouter.first.name,
           onGenerateRoute: AppRouter.onGenerateRoute,
         ),
