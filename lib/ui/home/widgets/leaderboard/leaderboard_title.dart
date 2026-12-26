@@ -18,7 +18,7 @@ class LeaderboardTitle extends StatelessWidget {
       width: width,
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        alignment: end ? Alignment.centerRight : Alignment.center,
+        alignment: end ? AlignmentDirectional.centerEnd : Alignment.center,
         child: Text(text, maxLines: 1, style: context.textTheme.labelSmall?.copyWith(color: context.colors.textMuted)),
       ),
     );

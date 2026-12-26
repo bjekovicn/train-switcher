@@ -6,7 +6,7 @@ import '/app/ride/domain/entities/gift_kind.dart';
 import '/core/extensions/context_extensions.dart';
 import '/core/theme/app_typography.dart';
 import '/ui/home/widgets/fit_line.dart';
-import '/ui/home/widgets/reward/gift_name_text.dart';
+import '/ui/shared/widgets/whole_words_text.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/gifts/gift_icon.dart';
 import '/ui/shared/widgets/loco_view.dart';
@@ -103,7 +103,7 @@ class RewardTile extends StatelessWidget {
                           ),
                         ],
                       )
-                    : GiftNameText(names, style: small),
+                    : WholeWordsText(names, style: small),
               ),
             ),
           ],

@@ -65,7 +65,7 @@ class MissionRow extends StatelessWidget {
           ),
           if (onSwap != null)
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: TextButton.icon(
                 onPressed: onSwap,
                 style: TextButton.styleFrom(

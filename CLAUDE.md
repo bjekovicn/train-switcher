@@ -120,8 +120,12 @@ A game is recorded when it ends: best score on the device, statistics, daily mis
 ## UI languages
 
 `app_en.arb` (template), `app_sr.arb` (Latin script, Ekavian), and `es`, `pt`, `fr`, `de`, `it`, `ru`,
-`tr`, `zh`, `ja`, `ko`, `hi`. A new key goes into all 13 files. The list is `core/config/supported_language.dart`
-(and `CFBundleLocalizations` in `ios/Runner/Info.plist`).
+`tr`, `zh`, `ja`, `ko`, `hi`, `nl`, `sv`, `da`, `nb`, `fi`, `pl`, `cs`, `zh_Hant` (Traditional Chinese), `he`, `ar`. A new
+key goes into all 23 files. The list is `core/config/supported_language.dart` (and `CFBundleLocalizations` in
+`ios/Runner/Info.plist`).
+
+Arabic and Hebrew read right to left: use `EdgeInsetsDirectional` and `AlignmentDirectional` in menus and text rows;
+the ride's top row and every counter stay left to right.
 
 ## Tests
 

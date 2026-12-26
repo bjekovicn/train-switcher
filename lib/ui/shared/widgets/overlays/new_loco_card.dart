@@ -29,20 +29,22 @@ class NewLocoCard extends StatelessWidget {
         children: [
           LocoView(loco: locos.first, width: 76, height: 36, scale: 1.2, run: true),
           const SizedBox(width: 8),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 260),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.l10n.newLocomotive, style: t.labelSmall?.copyWith(color: context.colors.accent)),
-                Text(
-                  locos.map((l) => l.name(context.l10n)).join(', '),
-                  style: t.titleSmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 260),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(context.l10n.newLocomotive, style: t.labelSmall?.copyWith(color: context.colors.accent)),
+                  Text(
+                    locos.map((l) => l.name(context.l10n)).join(', '),
+                    style: t.titleSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(width: 12),

@@ -47,13 +47,13 @@ class MissionBar extends StatelessWidget {
               duration: const Duration(milliseconds: 1100),
               curve: Curves.easeOutCubic,
               builder: (context, v, _) => FractionallySizedBox(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 widthFactor: v,
                 child: ColoredBox(color: context.colors.accent),
               ),
             ),
             FractionallySizedBox(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               widthFactor: from,
               child: ColoredBox(color: context.colors.success),
             ),
@@ -95,7 +95,7 @@ class MissionBar extends StatelessWidget {
                 // the same width on every row, so the bars end on one line
                 SizedBox(
                   width: 76,
-                  child: Align(alignment: Alignment.centerRight, child: amount),
+                  child: Align(alignment: AlignmentDirectional.centerEnd, child: amount),
                 ),
               ],
             ),

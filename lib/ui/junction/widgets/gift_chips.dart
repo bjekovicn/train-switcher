@@ -21,7 +21,7 @@ class GiftChips extends StatelessWidget {
       children: [
         for (final GiftKind g in gifts)
           Container(
-            padding: const EdgeInsets.fromLTRB(6, 4, 10, 4),
+            padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 10, 4),
             decoration: BoxDecoration(color: context.colors.panel, borderRadius: BorderRadius.circular(12)),
             child: Row(
               mainAxisSize: MainAxisSize.min,

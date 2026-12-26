@@ -15,7 +15,10 @@ abstract final class AppTypography {
       );
 
   /// [s] with tight letter spacing, for small text in narrow tiles (the daily reward).
-  static TextStyle? tight(TextStyle? s) => s?.copyWith(letterSpacing: 0.4);
+  static TextStyle? tight(TextStyle? s) => s?.letterSpacing == 0 ? s : s?.copyWith(letterSpacing: 0.4);
+
+  /// [t] for Arabic: its letters are joined, and spacing would tear them apart.
+  static TextTheme joined(TextTheme t) => t.copyWith(labelSmall: t.labelSmall?.copyWith(letterSpacing: 0));
 
   static TextTheme build(TextTheme base) => base.copyWith(
     displayMedium: _w(base.displayMedium, 46, 700),

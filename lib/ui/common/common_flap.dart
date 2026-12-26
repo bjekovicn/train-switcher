@@ -20,12 +20,28 @@ class CommonFlap extends StatelessWidget {
   /// Colour of what stands between the cards.
   final Color? color;
 
-  static bool _isDigit(String c) => c.compareTo('0') >= 0 && c.compareTo('9') <= 0;
+  static final RegExp _digit = RegExp('[0-9]');
+
+  Widget _number(String word, double size, TextStyle plain) => Row(
+    mainAxisSize: MainAxisSize.min,
+    textDirection: TextDirection.ltr,
+    children: [
+      for (int i = 0; i < word.length; i++)
+        Padding(
+          // counted from the right, so a card keeps its place when the number gets longer
+          key: ValueKey(word.length - i),
+          padding: EdgeInsets.symmetric(horizontal: size * 0.045),
+          child: _digit.hasMatch(word[i]) ? CommonFlapCard(text: word[i], style: style) : Text(word[i], style: plain),
+        ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
     final String all = text.padLeft(digits, '0');
     final double size = style.fontSize ?? 16;
+    final TextStyle plain = style.copyWith(color: color ?? context.colors.onFlap, height: 1);
+    final List<String> words = all.split(' ');
     return Semantics(
       label: text,
       excludeSemantics: true,
@@ -33,18 +49,15 @@ class CommonFlap extends StatelessWidget {
         decoration: BoxDecoration(color: context.colors.ink, borderRadius: BorderRadius.circular(size * 0.28)),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: size * 0.09, vertical: size * 0.13),
+          // words follow the language (a unit stands left of its number in Arabic and Hebrew), digits always read
+          // left to right
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (int i = 0; i < all.length; i++)
-                Padding(
-                  // counted from the right, so a card keeps its place when the number gets longer
-                  key: ValueKey(all.length - i),
-                  padding: EdgeInsets.symmetric(horizontal: size * 0.045),
-                  child: _isDigit(all[i])
-                      ? CommonFlapCard(text: all[i], style: style)
-                      : Text(all[i], style: style.copyWith(color: color ?? context.colors.onFlap, height: 1)),
-                ),
+              for (final (int i, String word) in words.indexed) ...[
+                if (i > 0) Text(' ', style: plain),
+                if (word.contains(_digit)) _number(word, size, plain) else Text(word, style: plain),
+              ],
             ],
           ),
         ),

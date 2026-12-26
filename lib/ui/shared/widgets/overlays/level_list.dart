@@ -29,7 +29,7 @@ class LevelList extends StatelessWidget {
                   Container(
                     width: 14,
                     height: 14,
-                    margin: const EdgeInsets.only(right: 10),
+                    margin: const EdgeInsetsDirectional.only(end: 10),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: i < current ? context.colors.accent : context.colors.background,

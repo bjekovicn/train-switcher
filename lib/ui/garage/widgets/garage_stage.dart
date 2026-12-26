@@ -34,7 +34,9 @@ class _GarageStageState extends State<GarageStage> {
         onHorizontalDragUpdate: (d) => _dx += d.delta.dx,
         onHorizontalDragEnd: (_) {
           if (_dx.abs() > 40) {
-            cubit.next(_dx < 0 ? 1 : -1);
+            // the next one comes from the side the language reads toward
+            final bool ltr = Directionality.of(context) == TextDirection.ltr;
+            cubit.next((_dx < 0) == ltr ? 1 : -1);
           }
         },
         child: Container(

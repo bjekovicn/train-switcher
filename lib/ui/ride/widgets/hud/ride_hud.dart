@@ -23,68 +23,72 @@ class RideHud extends StatelessWidget {
 
   final VoidCallback onPause;
 
+  // the speedometer and the stash stand at fixed sides of the scene, so this row does too, in every language
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-    child: Stack(
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                RoundIconButton(icon: Icons.pause_rounded, label: context.l10n.pause, onPressed: onPause),
-                const SizedBox(width: 8),
-                Semantics(
-                  label: context.l10n.lives(state.lives),
-                  child: Row(
-                    children: [
-                      for (int i = 0; i < state.maxLives; i++)
-                        Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            Icon(Icons.favorite_rounded, size: 31, color: context.colors.ink),
-                            Icon(
-                              Icons.favorite_rounded,
-                              size: 23,
-                              color: i < state.lives ? context.colors.danger : context.colors.lifeOff,
-                            ),
-                          ],
-                        ),
-                    ],
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: Stack(
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  RoundIconButton(icon: Icons.pause_rounded, label: context.l10n.pause, onPressed: onPause),
+                  const SizedBox(width: 8),
+                  Semantics(
+                    label: context.l10n.lives(state.lives),
+                    child: Row(
+                      children: [
+                        for (int i = 0; i < state.maxLives; i++)
+                          Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Icon(Icons.favorite_rounded, size: 31, color: context.colors.ink),
+                              Icon(
+                                Icons.favorite_rounded,
+                                size: 23,
+                                color: i < state.lives ? context.colors.danger : context.colors.lifeOff,
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              EffectChips(effects: state.effects),
+            ],
+          ),
+          Align(
+            alignment: Alignment.topCenter,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // as wide as the badge on the other side, so the score stays in the middle
+                const SizedBox(width: 54),
+                Semantics(
+                  label: context.l10n.score,
+                  child: CommonFlap.number(state.score, digits: 4, style: context.textTheme.headlineSmall!),
+                ),
+                const SizedBox(width: 10),
+                ComboBadge(
+                  multiplier: state.multiplier,
+                  seg: state.comboSeg,
+                  every: comboEvery,
+                  max: comboMax,
+                  upId: state.comboUpId,
+                  lostId: state.comboLostId,
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-            EffectChips(effects: state.effects),
-          ],
-        ),
-        Align(
-          alignment: Alignment.topCenter,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // as wide as the badge on the other side, so the score stays in the middle
-              const SizedBox(width: 54),
-              Semantics(
-                label: context.l10n.score,
-                child: CommonFlap.number(state.score, digits: 4, style: context.textTheme.headlineSmall!),
-              ),
-              const SizedBox(width: 10),
-              ComboBadge(
-                multiplier: state.multiplier,
-                seg: state.comboSeg,
-                every: comboEvery,
-                max: comboMax,
-                upId: state.comboUpId,
-                lostId: state.comboLostId,
-              ),
-            ],
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }

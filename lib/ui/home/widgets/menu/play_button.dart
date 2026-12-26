@@ -83,7 +83,7 @@ class _PlayButtonState extends State<PlayButton> with SingleTickerProviderStateM
                     Expanded(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
+                        alignment: AlignmentDirectional.centerStart,
                         child: Text(widget.label, style: t.displaySmall?.copyWith(color: ink)),
                       ),
                     ),

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// A gift's name on up to two lines, smaller when its longest word would not fit the tile (so no word is broken).
-class GiftNameText extends StatelessWidget {
-  const GiftNameText(this.text, {this.style, super.key});
+/// A name on up to two lines, smaller when its longest word would not fit the tile (so no word is broken).
+class WholeWordsText extends StatelessWidget {
+  const WholeWordsText(this.text, {this.style, super.key});
 
   final String text;
   final TextStyle? style;
@@ -15,7 +15,7 @@ class GiftNameText extends StatelessWidget {
         for (final String word in text.split(' ')) {
           final TextPainter p = TextPainter(
             text: TextSpan(text: word, style: style),
-            textDirection: TextDirection.ltr,
+            textDirection: Directionality.of(context),
             textScaler: MediaQuery.textScalerOf(context),
           )..layout();
           widest = widest < p.width ? p.width : widest;
