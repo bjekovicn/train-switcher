@@ -138,8 +138,10 @@ class RideCubit extends Cubit<RideState> {
   /// A timed gift blinks and ticks once a second in its last this many seconds.
   static const double endingSeconds = 2;
 
-  /// Game time of the next horn (every 18–35 s of play).
+  /// Game time of the next horn (every 18–35 s of play; every 2–3 s while a rocket runs, so it is heard that
+  /// something unusual is going on: Nick, 26.12.).
   double _hornAt = 0;
+  bool _rocketHorn = false;
   final math.Random _rnd = math.Random();
 
   void _start() {
@@ -183,6 +185,7 @@ class RideCubit extends Cubit<RideState> {
     _fxLeft.clear();
     _overAt = -1;
     _hornAt = 8 + _rnd.nextDouble() * 10;
+    _rocketHorn = false;
     emit(
       RideState(
         lives: game.lives,
@@ -411,9 +414,14 @@ class RideCubit extends Cubit<RideState> {
       return;
     }
     game.update(dt);
+    if (game.rocket != _rocketHorn) {
+      _rocketHorn = game.rocket;
+      // the first blast right after the rocket's own sound; after the rocket the horn is rare again
+      _hornAt = game.time + (game.rocket ? 0.7 : 18 + _rnd.nextDouble() * 17);
+    }
     if (!game.over && game.time >= _hornAt) {
       _sounds.play(loco.horn);
-      _hornAt = game.time + 18 + _rnd.nextDouble() * 17;
+      _hornAt = game.time + (game.rocket ? 2.2 + _rnd.nextDouble() * 0.8 : 18 + _rnd.nextDouble() * 17);
     }
     final double? at = _announceAt;
     if (!game.over && at != null && game.time >= at) {
@@ -462,9 +470,9 @@ class RideCubit extends Cubit<RideState> {
           _sounds.play(AudioSound.magnet);
         case TrapSprung():
           _sounds.play(AudioSound.trap);
-        case RoadworksAppeared(:final bool bridge):
+        case RoadworksAppeared():
           _sounds.play(AudioSound.warn);
-          next = _tip(next, bridge ? RideTip.bridge : RideTip.roadworks);
+          next = _tip(next, RideTip.roadworks);
         case RideLifeLost(:final RideLifeReason reason):
           _sounds.play(reason == RideLifeReason.wrongStation ? AudioSound.wrong : AudioSound.crash);
           _haptics.play(Haptic.lifeLost);
@@ -488,13 +496,18 @@ class RideCubit extends Cubit<RideState> {
             Diagnostics.log('ride', 'tunnel at junction ${game.passed}, ${game.kmh} km/h');
           }
           for (final RideSight sight in sights) {
-            next = _tip(next, switch (sight) {
-              RideSight.gift => RideTip.gift,
-              RideSight.bait => RideTip.bait,
-              RideSight.threeTracks => RideTip.threeTracks,
-              RideSight.fourTracks => RideTip.fourTracks,
-              RideSight.tunnel => RideTip.tunnel,
-            });
+            next = _tip(
+              next,
+              switch (sight) {
+                RideSight.gift => RideTip.gift,
+                RideSight.bait => RideTip.bait,
+                RideSight.threeTracks => RideTip.threeTracks,
+                RideSight.fourTracks => RideTip.fourTracks,
+                RideSight.tunnel => RideTip.tunnel,
+              },
+              // in every tunnel: the junction behind it comes with less time (Nick, 26.12.)
+              always: sight == RideSight.tunnel,
+            );
           }
         case RideBanner(:final banner):
           _sounds.play(AudioSound.banner);

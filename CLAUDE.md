@@ -47,10 +47,10 @@ Read `DECISIONS.html` before changing game rules, values or looks.
   (2 to 4 tracks, each with one station) a sign shows the station colours; a tap on a track or a sign
   row picks that track, a tap anywhere else moves the lever to the next track. The right track is the one whose colour has passengers on board.
   The sign never lies and there is always enough time.
-  Gifts on a track: a life, a rocket (builds up to 120 km/h more and to at least 200, every track right for a few seconds), a shield (no
+  Gifts on a track: a life, a rocket (builds up to 350 km/h more and to at least 600, the horn sounds every few seconds, every track right for a few seconds), a shield (no
   mistake costs a life for a few seconds), slow motion (half speed), a magnet (the right station also
   pulls in everyone waiting at the other platforms) or an extra car (a car in a missing colour joins for a while); sometimes two tracks are right and one has a
-  gift, sometimes a gift on a wrong track is bait. Roadworks and a raised bridge come only where two tracks
+  gift, sometimes a gift on a wrong track is bait. Roadworks come only where two tracks
   are right. A tap on the speedometer adds speed (up to 100 km/h); the train speeds up on its own to 400.
   Seen from the side: every right station brings light to the dark scene, a mistake takes some back, and a tunnel before
   every 10th junction leads to the next of six worlds (looks only).

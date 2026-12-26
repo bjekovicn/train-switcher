@@ -247,8 +247,8 @@ class JunctionPaint {
     canvas.restore();
   }
 
-  // Roadworks: a striped barricade with two warning lamps and a cone drops onto the track; at a raised bridge a stop
-  // sign stands beside it. The track behind is dashed red.
+  // Roadworks: a striped barricade with two warning lamps and a cone drops onto the track. The track behind is dashed
+  // red.
   void _barrier(Junction j) {
     final int? arm = j.closed;
     if (!j.revealed || arm == null || j.hit) {
@@ -272,13 +272,13 @@ class JunctionPaint {
     canvas
       ..save()
       ..translate(x, y);
-    _barricade(age, lit, stop: j.drawbridge);
+    _barricade(age, lit);
     canvas.restore();
     paintGlow(canvas, c, x, y - 34, 34, c.scene.lamp, lit ? 0.9 : 0.35);
   }
 
   // It falls from above and lands with a small bounce.
-  void _barricade(double age, bool lit, {required bool stop}) {
+  void _barricade(double age, bool lit) {
     final double fall = (age * 4.5).clamp(0.0, 1.0);
     final double bounce = age < 0.5 ? math.sin(((age - 0.22) * 11).clamp(0.0, math.pi)) * 3 : 0;
     canvas.translate(0, -(1 - fall * fall) * 70 - bounce);
@@ -313,15 +313,6 @@ class JunctionPaint {
       if (on) {
         canvas.disc(side * 15 - 1.2, -38.2, 1.3, c.white);
       }
-    }
-    if (stop) {
-      // a raised bridge: a stop sign instead of the cone
-      canvas
-        ..box(-31.5, -30, 5, 30, c.ink)
-        ..box(-30.3, -29, 2.6, 28, c.scene.leverRod)
-        ..inkedDisc(-29, -33, 9, c.scene.hurt, c.ink, 1.8)
-        ..box(-34.5, -35, 11, 4, c.white, 1.2);
-      return;
     }
     final Path cone = polygon(const [(-33, -2), (-25, -2), (-27.6, -16), (-30.4, -16)]);
     canvas

@@ -354,6 +354,10 @@
         <span class="what"><span class="tag">low</span>Font Fredoka nema slovo „đ“</span>
         <span class="why">U srpskom tekstu (npr. „izađe“, „uređaju“) telefon crta „đ“ drugim, sistemskim fontom, pa slovo odskače. Dodati font sa „đ“ ili verziju Fredoke koja ga ima.</span>
       </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Vožnja na telefonu: novi tunel i nova raketa</span>
+        <span class="why">Od 26.12. planina tunela je ista spolja i iznutra, a u tunelu je mrak sa farom kao prije redizajna; raketa ide do +350 km/h (najmanje 600), za 1 s, traje 10 s, i voz tada trubi svake 2 do 3 s. Provjereno samo testovima i renderom. Pogledati izlaz iz tunela u pokretu, promjenu svijeta, da li je raketa sad dovoljno brza, da truba ne smeta, i da bodovi sa rakete nisu preveliki za rang listu (prođe više raskrsnica nego prije).</span>
+      </li>
     </ul>
   </section>
 
@@ -476,6 +480,14 @@
       <li class="item" data-status="done" data-prio="high">
         <span class="what"><span class="tag">high</span>Ogromna crveno-bijela rampa preko pola ekrana poslije tapa; animacije sjeckaju</span>
         <span class="why">Nick 9.12. (snimci): crtač vožnje je dobijao vrijeme igre samo kad se stanje promijeni, pa je kasnio i po nekoliko sekundi. Rampa radova koja se pojavi poslije tapa imala je negativno vrijeme animacije i skalirala se ogromno; sve animacije (dim, poluga, rijeke) skakale su. Popravljeno: crtač čita vrijeme igre pri svakom frejmu (i u beskonačnom modu).</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Tema: obrisati boje rijeke i mosta koje više niko ne koristi</span>
+        <span class="why">Poslije izbacivanja rijeka (26.12.) ostale su <code>water</code> i <code>bridge</code> u <code>SceneColors</code>, te <code>water</code> i boja stijena izvora u <code>AppColors</code> i <code>AppPalette.riverBlue</code>.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Opis u prodavnici: izbaciti most, čamac i rijeke</span>
+        <span class="why">Rijeke i pokretni most su 26.12. izbačeni iz igre, a <code>store/listing/*.txt</code> (svi jezici) i dalje kažu „a bridge rises for a passing boat“ i „rivers, bridges“. Nije dirano ovdje jer je otvoren PR #88 sa novim tekstovima za prodavnicu; ispraviti tamo ili odmah poslije njega, prije sljedećeg slanja opisa na Play.</span>
       </li>
     </ul>
   </section>
