@@ -27,25 +27,20 @@ class StashButton extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTapDown: (_) => slot.ready ? onPressed() : null,
           child: SizedBox(
-            width: 56,
-            height: 56,
+            width: 46,
+            height: 46,
             child: Stack(
               clipBehavior: Clip.none,
               children: [
                 Positioned.fill(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: context.colors.panel.withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: slot.ready ? context.colors.accent : context.colors.text.withValues(alpha: 0.18),
-                        width: 2,
-                      ),
-                      boxShadow: slot.ready
-                          ? [BoxShadow(color: context.colors.accent.withValues(alpha: 0.3), blurRadius: 8)]
-                          : null,
+                      color: context.colors.plate,
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(color: slot.ready ? context.colors.accent : context.colors.line, width: 2),
+                      boxShadow: [BoxShadow(color: context.colors.ink, spreadRadius: 2, offset: const Offset(0, 2))],
                     ),
-                    child: Center(child: GiftIcon(slot.kind, size: 30)),
+                    child: Center(child: GiftIcon(slot.kind, size: 26)),
                   ),
                 ),
                 Positioned(

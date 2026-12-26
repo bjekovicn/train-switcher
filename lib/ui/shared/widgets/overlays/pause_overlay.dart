@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
+import '/ui/common/common_ticket.dart';
 import '/ui/shared/widgets/buttons/big_button.dart';
 import '/ui/shared/widgets/game/game_stage.dart';
 import '/ui/shared/widgets/overlays/level_list.dart';
@@ -25,7 +26,7 @@ class PauseOverlay extends StatelessWidget {
   final VoidCallback onMenu;
 
   /// Shown on the left instead of the level list (the ride shows today's missions there).
-  final Widget? side;
+  final WidgetBuilder? side;
 
   @override
   Widget build(BuildContext context) {
@@ -47,12 +48,24 @@ class PauseOverlay extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Center(
-                            child: side ?? LevelList(labels: levels, current: current),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: SizedBox(
+                                width: 380,
+                                child: CommonTicket(
+                                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+                                  child: Builder(
+                                    builder: (context) =>
+                                        side == null ? LevelList(labels: levels, current: current) : side!(context),
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 28),
                         SizedBox(
-                          width: 300,
+                          width: 264,
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [

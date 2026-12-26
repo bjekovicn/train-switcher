@@ -30,7 +30,10 @@ class BannerPop extends StatelessWidget {
           textAlign: TextAlign.center,
           style: context.textTheme.headlineMedium?.copyWith(
             color: context.colors.accent,
-            shadows: [Shadow(color: context.colors.shade.withValues(alpha: 0.35), offset: const Offset(0, 3))],
+            shadows: [
+              for (final Offset o in const [Offset(2, 0), Offset(-2, 0), Offset(0, -2), Offset(0, 2), Offset(0, 5)])
+                Shadow(color: context.colors.ink, offset: o),
+            ],
           ),
         ),
       ),

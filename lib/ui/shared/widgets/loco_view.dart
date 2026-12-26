@@ -2,10 +2,10 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/app/garage/domain/entities/locomotive.dart';
-import '/core/extensions/context_extensions.dart';
 import '/ui/shared/widgets/painting/loco_view_paint.dart';
+import '/ui/shared/widgets/painting/side/art_palette.dart';
 
-/// A garage locomotive on a short track, animated (lights, sparks, shine, smoke). A [locked] one keeps its real look,
+/// A garage locomotive from the side, on a short track; it rolls (wheels, smoke) when it [run]s. A [locked] one keeps its real look,
 /// only dimmed and less colourful (Nick 6.12.).
 class LocoView extends StatefulWidget {
   const LocoView({
@@ -16,7 +16,6 @@ class LocoView extends StatefulWidget {
     this.cars = 0,
     this.run = false,
     this.locked = false,
-    this.lights,
     this.bare = false,
     this.animate = true,
     super.key,
@@ -29,7 +28,6 @@ class LocoView extends StatefulWidget {
   final int cars;
   final bool run;
   final bool locked;
-  final double? lights;
   final bool bare;
 
   /// False for a still picture (the leaderboard rows).
@@ -46,7 +44,7 @@ class _LocoViewState extends State<LocoView> with SingleTickerProviderStateMixin
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final bool on = widget.animate && !MediaQuery.disableAnimationsOf(context);
+    final bool on = widget.animate && widget.run && !MediaQuery.disableAnimationsOf(context);
     if (on && _ticker == null) {
       _ticker = createTicker((d) => _t.value = 1.5 + d.inMicroseconds / 1e6)..start();
     } else if (!on && _ticker != null) {
@@ -76,13 +74,11 @@ class _LocoViewState extends State<LocoView> with SingleTickerProviderStateMixin
       size: Size(widget.width, widget.height),
       painter: LocoViewPainter(
         loco: widget.loco,
-        colors: context.colors,
-        locoColors: context.locoColors,
+        colors: ArtPalette.of(context),
         time: _t,
-        scale: widget.scale,
+        scale: widget.scale * 0.8,
         cars: widget.cars,
         run: widget.run,
-        lights: widget.lights,
         bare: widget.bare,
       ),
     );

@@ -4,6 +4,7 @@ import '/core/theme/app_colors.dart';
 import '/core/theme/app_palette.dart';
 import '/core/theme/app_typography.dart';
 import '/core/theme/loco_colors.dart';
+import '/core/theme/scene_colors.dart';
 
 /// The game has one dark look (as in the prototype).
 abstract final class AppTheme {
@@ -21,7 +22,13 @@ abstract final class AppTheme {
         error: AppPalette.red,
       ),
       textTheme: text,
-      extensions: const [AppColors.dark, LocoColors.standard],
+      extensions: const [AppColors.dark, LocoColors.standard, SceneColors.standard],
     );
   }
+
+  /// [base] with the colours of print on a paper ticket.
+  static ThemeData ticket(ThemeData base) => base.copyWith(
+    textTheme: base.textTheme.apply(bodyColor: AppPalette.ink, displayColor: AppPalette.ink),
+    extensions: [AppColors.ticket, LocoColors.standard, SceneColors.standard],
+  );
 }

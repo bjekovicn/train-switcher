@@ -77,7 +77,7 @@
   "infoGiftsTitle": "轨道上的礼物",
   "infoGiftsHow": "从上面开过去就能拾取。",
   "giftLife": "生命：多一条命。",
-  "giftRocket": "火箭（{seconds} 秒）：速度变为三倍，每条轨道都是对的。",
+  "giftRocket": "火箭（{seconds} 秒）：速度越来越快，每条轨道都是对的。",
   "giftShield": "护盾（{seconds} 秒）：犯错既不失去生命，也不中断连击。",
   "giftSlow": "慢动作（{seconds} 秒）：速度减半，有更多时间做决定。",
   "giftMagnet": "磁铁（{seconds} 秒）：正确的车站还会接走其他站台上的乘客。",
@@ -363,5 +363,12 @@
   "junctionContinueStar": "继续（1 ★）",
   "junctionContinueNote": "看一段短广告，关卡继续。每关一次。",
   "junctionRetryStars": "重试拿 3 ★",
-  "junctionChangeShuffle": "变！车站大洗牌"
+  "junctionChangeShuffle": "变！车站大洗牌",
+  "worldSpring": "春天",
+  "worldSummer": "夏天",
+  "worldDesert": "沙漠",
+  "worldAutumn": "秋天",
+  "worldWinter": "冬天",
+  "worldCity": "城市",
+  "switchTrack": "扳动道岔"
 }

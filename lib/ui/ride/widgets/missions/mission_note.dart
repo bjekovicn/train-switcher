@@ -5,7 +5,7 @@ import '/core/extensions/context_extensions.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/mission_stars.dart';
 
-/// "Mission done!" for a moment at the top of the ride, as soon as a daily mission is finished.
+/// "Mission done!" for a moment at the bottom of the ride, as soon as a daily mission is finished.
 class MissionNote extends StatelessWidget {
   const MissionNote({required this.progress, super.key});
 
@@ -28,25 +28,28 @@ class MissionNote extends StatelessWidget {
               child: Transform.translate(offset: Offset(0, (1 - a) * -10), child: child),
             );
           },
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(10, 6, 14, 6),
-            decoration: BoxDecoration(
-              color: context.colors.button.withValues(alpha: 0.95),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [BoxShadow(color: context.colors.overlay, blurRadius: 10)],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                MissionStars(count: progress.stars, on: true, size: 16),
-                const SizedBox(width: 4),
-                Text(
-                  context.l10n.missionNoteTitle,
-                  style: context.textTheme.labelLarge?.copyWith(color: context.colors.accent),
-                ),
-                const SizedBox(width: 8),
-                Text(context.l10n.missionText(progress.pick), style: context.textTheme.labelLarge),
-              ],
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(10, 6, 14, 6),
+              decoration: BoxDecoration(
+                color: context.colors.plate,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [BoxShadow(color: context.colors.overlay, blurRadius: 10)],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MissionStars(count: progress.stars, on: true, size: 16),
+                  const SizedBox(width: 4),
+                  Text(
+                    context.l10n.missionNoteTitle,
+                    style: context.textTheme.labelLarge?.copyWith(color: context.colors.accent),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(context.l10n.missionText(progress.pick), style: context.textTheme.labelLarge),
+                ],
+              ),
             ),
           ),
         ),

@@ -77,7 +77,7 @@
   "infoGiftsTitle": "선로 위의 선물",
   "infoGiftsHow": "위로 지나가면 얻어요.",
   "giftLife": "목숨: 목숨이 하나 늘어요.",
-  "giftRocket": "로켓({seconds}초): 세 배 빨라지고 모든 선로가 정답이에요.",
+  "giftRocket": "로켓({seconds}초): 점점 빨라지고 모든 선로가 정답이에요.",
   "giftShield": "방패({seconds}초): 실수해도 목숨도 콤보도 잃지 않아요.",
   "giftSlow": "슬로모션({seconds}초): 절반 속도로, 결정할 시간이 늘어요.",
   "giftMagnet": "자석({seconds}초): 맞는 역이 다른 승강장의 승객도 태워요.",
@@ -363,5 +363,12 @@
   "junctionContinueStar": "계속 (1 ★)",
   "junctionContinueNote": "짧은 광고를 보면 레벨이 계속돼요. 레벨당 한 번.",
   "junctionRetryStars": "3 ★ 위해 다시 하기",
-  "junctionChangeShuffle": "변화! 역이 뒤섞입니다"
+  "junctionChangeShuffle": "변화! 역이 뒤섞입니다",
+  "worldSpring": "봄",
+  "worldSummer": "여름",
+  "worldDesert": "사막",
+  "worldAutumn": "가을",
+  "worldWinter": "겨울",
+  "worldCity": "도시",
+  "switchTrack": "선로 전환"
 }

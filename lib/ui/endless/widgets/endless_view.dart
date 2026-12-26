@@ -6,15 +6,16 @@ import '/app/endless/domain/logic/endless_config.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/endless/state/endless_cubit.dart';
 import '/ui/endless/state/endless_state.dart';
+import '/ui/endless/widgets/game_hud.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/game/banner_pop.dart';
-import '/ui/shared/widgets/game/game_hud.dart';
 import '/ui/shared/widgets/game/game_loop.dart';
 import '/ui/shared/widgets/game/game_stage.dart';
 import '/ui/shared/widgets/game/hint_line.dart';
 import '/ui/shared/widgets/overlays/game_over_overlay.dart';
 import '/ui/shared/widgets/overlays/pause_overlay.dart';
 import '/ui/shared/widgets/painting/endless_painter.dart';
+import '/ui/shared/widgets/painting/side/art_palette.dart';
 
 class EndlessView extends StatefulWidget {
   const EndlessView({super.key});
@@ -67,7 +68,7 @@ class _EndlessViewState extends State<EndlessView> {
                     child: CustomPaint(
                       painter: EndlessPainter(
                         game: cubit.game,
-                        colors: context.colors,
+                        art: ArtPalette.of(context),
                         scoreStyle: context.textTheme.titleMedium!,
                         clock: () => cubit.now,
                         flips: cubit.flips,

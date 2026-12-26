@@ -135,7 +135,7 @@
   "infoGiftsTitle": "Gifts on the tracks",
   "infoGiftsHow": "Pick them up by driving over them.",
   "giftLife": "Life: one more life.",
-  "giftRocket": "Rocket ({seconds} s): three times faster, and every track is right.",
+  "giftRocket": "Rocket ({seconds} s): faster and faster, and every track is right.",
   "@giftRocket": {
     "placeholders": {
       "seconds": {
@@ -786,5 +786,14 @@
   "junctionContinueStar": "Continue (1 ★)",
   "junctionContinueNote": "Watch a short ad and the level goes on. Once per level.",
   "junctionRetryStars": "Try again for 3 ★",
-  "junctionChangeShuffle": "CHANGE! Stations shuffle"
+  "junctionChangeShuffle": "CHANGE! Stations shuffle",
+  "worldSpring": "Spring",
+  "worldSummer": "Summer",
+  "worldDesert": "Desert",
+  "worldAutumn": "Autumn",
+  "worldWinter": "Winter",
+  "worldCity": "City",
+  "switchTrack": "Switch the track",
+  "@worldSpring": {"description": "A world the train rides through, shown big when it comes out of a tunnel"},
+  "@switchTrack": {"description": "Read aloud: the big lever button in the ride"}
 }

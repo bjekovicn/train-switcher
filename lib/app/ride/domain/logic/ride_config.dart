@@ -51,19 +51,18 @@ class RideConfig {
     this.comboEvery = 5,
     this.comboMax = 5,
     this.screenWidth = 720,
-    this.trainX = 190,
-    this.trackY = 236,
+    this.trainX = 212,
+    this.trackY = 222,
     this.cars = 3,
-    this.carLength = 50,
-    this.carWidth = 33,
-    this.carSpacing = 57,
-    this.armLength = 340,
+    this.carLength = 39,
+    this.carSpacing = 44,
+    this.armLength = 470,
     this.armOffsets = const {
-      2: [-64, 64],
-      3: [-80, 0, 80],
-      4: [-108, -36, 36, 108],
+      2: [-66, 66],
+      3: [-88, 0, 78],
+      4: [-106, -36, 44, 110],
     },
-    this.curve = 105,
+    this.curve = 155,
     this.signLead = 150,
     this.minGap = 60,
     this.barrierAt = 120,
@@ -112,7 +111,9 @@ class RideConfig {
       GiftKind.car: 0.17,
     },
     this.fullLifePoints = 50,
-    this.rocketSpeedMul = 3,
+    this.rocketAddKmh = 120,
+    this.rocketRamp = 2.2,
+    this.rocketBrake = 0.9,
     this.rocketDuration = 5,
     this.rocketMaxSpeed = 950,
     this.shieldDuration = 8,
@@ -123,9 +124,8 @@ class RideConfig {
     this.slowMinKmh = 200,
     this.giftAt = 0.28,
     this.maxWaiting = 3,
-    this.tunnelsFrom = 14,
-    this.tunnelChance = 0.07,
-    this.tunnelLight = 120,
+    this.tunnelsFrom = 10,
+    this.tunnelEvery = 10,
     this.tunnelExitLead = 0.15,
     this.tunnelReactMul = 0.95,
     this.tunnelSignGap = 30,
@@ -135,7 +135,6 @@ class RideConfig {
     this.drawbridgeChance = 0.45,
     this.riverWidth = 46,
     this.drawbridgeAt = 72,
-    this.dayNightJunctions = 50,
     this.stages = defaultStages,
   });
 
@@ -152,7 +151,6 @@ class RideConfig {
   /// Passenger cars behind the locomotive.
   final int cars;
   final double carLength;
-  final double carWidth;
   final double carSpacing;
 
   /// A junction splits the line into 2–4 tracks; each passes one station, then they join again.
@@ -228,10 +226,13 @@ class RideConfig {
   final Map<GiftKind, double> giftKinds;
   final int fullLifePoints;
 
-  /// Rocket: the train runs [rocketSpeedMul] times faster for at least [rocketDuration] s, every
+  /// Rocket: the train builds up to [rocketAddKmh] km/h more over [rocketRamp] s and eases off in the last
+  /// [rocketBrake] s (Nick, 25.12.: never straight to the top). It runs for at least [rocketDuration] s, every
   /// track is right and nothing costs a life. It ends right after a split, so the next junction
   /// gets its full time at normal speed.
-  final double rocketSpeedMul;
+  final double rocketAddKmh;
+  final double rocketRamp;
+  final double rocketBrake;
   final double rocketDuration;
 
   /// The rocket never goes faster than this (px/s).
@@ -263,14 +264,12 @@ class RideConfig {
   /// points = [points] × waiting × combo.
   final int maxWaiting;
 
-  /// Tunnels: a long dark stretch of line before a junction (from [tunnelsFrom], chance
-  /// [tunnelChance]). The sign is never seen before or inside a tunnel: it stands after the exit, and
-  /// the entrance is far enough back that the sign is off screen when the train goes in. Inside, the
-  /// headlight lights [tunnelLight] units ahead. The exit is at least
+  /// Tunnels: a long dark stretch of line before every [tunnelEvery]th junction from [tunnelsFrom]; behind it
+  /// waits the next world (season or city). The sign is never seen before or inside a tunnel: it stands after the exit, and
+  /// the entrance is far enough back that the sign is off screen when the train goes in. The exit is at least
   /// react × [tunnelReactMul] + [tapLead] + [tunnelExitLead] s before the split.
   final int tunnelsFrom;
-  final double tunnelChance;
-  final double tunnelLight;
+  final int tunnelEvery;
   final double tunnelExitLead;
 
   /// After a tunnel the player gets this share of the usual time (5% less), never less.
@@ -293,8 +292,6 @@ class RideConfig {
   final double riverWidth;
   final double drawbridgeAt;
 
-  /// Day and night: one full cycle every [dayNightJunctions] junctions (looks only).
-  final int dayNightJunctions;
   final List<RideStage> stages;
 
   /// The six most distinct colours first (Nick, 29.11.): red, yellow, white, black, blue, green.

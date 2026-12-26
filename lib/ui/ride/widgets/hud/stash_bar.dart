@@ -17,7 +17,7 @@ class StashBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final StashSlot s in slots) ...[
-          if (s != slots.first) const SizedBox(width: 10),
+          if (s != slots.first) const SizedBox(width: 12),
           StashButton(slot: s, onPressed: () => onUse(s.kind)),
         ],
       ],

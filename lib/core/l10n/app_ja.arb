@@ -77,7 +77,7 @@
   "infoGiftsTitle": "線路のギフト",
   "infoGiftsHow": "上を通ると手に入ります。",
   "giftLife": "ライフ：ライフが1つ増える。",
-  "giftRocket": "ロケット（{seconds}秒）：3倍の速さになり、どの線路も正解。",
+  "giftRocket": "ロケット（{seconds}秒）：どんどん加速し、どの線路も正解。",
   "giftShield": "シールド（{seconds}秒）：ミスしてもライフもコンボも失わない。",
   "giftSlow": "スローモーション（{seconds}秒）：半分の速さで、考える時間が増える。",
   "giftMagnet": "マグネット（{seconds}秒）：正しい駅がほかのホームの乗客も乗せる。",
@@ -363,5 +363,12 @@
   "junctionContinueStar": "続ける（1 ★）",
   "junctionContinueNote": "短い広告を見るとレベルが続く。1レベルに1回。",
   "junctionRetryStars": "3 ★ を目指して再挑戦",
-  "junctionChangeShuffle": "チェンジ！駅がシャッフル"
+  "junctionChangeShuffle": "チェンジ！駅がシャッフル",
+  "worldSpring": "春",
+  "worldSummer": "夏",
+  "worldDesert": "砂漠",
+  "worldAutumn": "秋",
+  "worldWinter": "冬",
+  "worldCity": "都市",
+  "switchTrack": "ポイントを切り替える"
 }

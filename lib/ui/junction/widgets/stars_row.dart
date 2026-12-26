@@ -17,7 +17,7 @@ class StarsRow extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (int i = 0; i < 3; i++)
-            Icon(Icons.star_rounded, size: size, color: i < count ? context.colors.accent : context.colors.lifeOff),
+            Icon(Icons.star_rounded, size: size, color: i < count ? context.scenePalette.gold : context.colors.lifeOff),
         ],
       ),
     );

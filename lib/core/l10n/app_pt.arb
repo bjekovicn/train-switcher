@@ -77,7 +77,7 @@
   "infoGiftsTitle": "Presentes nas linhas",
   "infoGiftsHow": "Você os pega passando por cima deles.",
   "giftLife": "Vida: uma vida a mais.",
-  "giftRocket": "Foguete ({seconds} s): três vezes mais rápido, e todas as linhas estão certas.",
+  "giftRocket": "Foguete ({seconds} s): cada vez mais rápido, e todas as linhas estão certas.",
   "giftShield": "Escudo ({seconds} s): um erro não custa nem uma vida nem o combo.",
   "giftSlow": "Câmera lenta ({seconds} s): metade da velocidade, mais tempo para decidir.",
   "giftMagnet": "Ímã ({seconds} s): a estação certa também pega os passageiros das outras plataformas.",
@@ -363,5 +363,12 @@
   "junctionContinueStar": "Continuar (1 ★)",
   "junctionContinueNote": "Veja um anúncio curto e o nível continua. Uma vez por nível.",
   "junctionRetryStars": "Tentar de novo por 3 ★",
-  "junctionChangeShuffle": "MUDANÇA! As estações se misturam"
+  "junctionChangeShuffle": "MUDANÇA! As estações se misturam",
+  "worldSpring": "Primavera",
+  "worldSummer": "Verão",
+  "worldDesert": "Deserto",
+  "worldAutumn": "Outono",
+  "worldWinter": "Inverno",
+  "worldCity": "Cidade",
+  "switchTrack": "Mudar de trilho"
 }

@@ -1,15 +1,17 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
+import '/ui/common/common_flap.dart';
+import '/ui/common/common_plate_button.dart';
 
-/// The big Play button: a warm gradient, a play disc and a slow breathing glow.
+/// The big golden Play button, with the best score on split-flap cards. A shine runs over it now and then.
 class PlayButton extends StatefulWidget {
-  const PlayButton({required this.label, required this.onPressed, this.subtitle, super.key});
+  const PlayButton({required this.label, required this.onPressed, this.best = 0, super.key});
 
   final String label;
-  final String? subtitle;
+
+  /// The best score; 0 before the first game (then it is not shown).
+  final int best;
   final VoidCallback onPressed;
 
   @override
@@ -17,88 +19,77 @@ class PlayButton extends StatefulWidget {
 }
 
 class _PlayButtonState extends State<PlayButton> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200));
-  bool _down = false;
+  late final AnimationController _shine = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3600),
+  );
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context)) {
-      _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat();
+      _shine.stop();
+    } else if (!_shine.isAnimating) {
+      _shine.repeat();
     }
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _shine.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<Color> grad = context.colors.playGradient;
     final TextTheme t = context.textTheme;
-    return Semantics(
-      button: true,
-      label: widget.label,
-      child: GestureDetector(
-        onTapDown: (_) => setState(() => _down = true),
-        onTapCancel: () => setState(() => _down = false),
-        onTapUp: (_) => setState(() => _down = false),
-        onTap: widget.onPressed,
-        child: AnimatedScale(
-          scale: _down ? 0.96 : 1,
-          duration: const Duration(milliseconds: 90),
-          child: AnimatedBuilder(
-            animation: _c,
-            builder: (context, child) {
-              final double k = 0.5 + 0.5 * math.sin(_c.value * 2 * math.pi);
-              return Container(
-                width: double.infinity,
-                height: 76,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(38),
-                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: grad),
-                  boxShadow: [
-                    BoxShadow(
-                      color: grad.first.withValues(alpha: 0.25 + 0.25 * k),
-                      blurRadius: 14 + 12 * k,
+    final Color ink = context.colors.onAccent;
+    return SizedBox(
+      width: 300,
+      height: 88,
+      child: CommonPlateButton(
+        label: widget.best > 0 ? '${widget.label}, ${context.l10n.statBest} ${widget.best}' : widget.label,
+        face: context.colors.playGradient,
+        radius: 24,
+        rim: 3,
+        onPressed: widget.onPressed,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              AnimatedBuilder(
+                animation: _shine,
+                builder: (context, child) =>
+                    FractionalTranslation(translation: Offset(-1.2 + 5 * _shine.value, 0), child: child),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Transform(
+                    transform: Matrix4.skewX(-0.35),
+                    child: SizedBox(
+                      width: 34,
+                      height: 100,
+                      child: ColoredBox(color: context.colors.rim.withValues(alpha: 0.4)),
                     ),
-                  ],
-                ),
-                child: child,
-              );
-            },
-            child: Row(
-              children: [
-                const SizedBox(width: 10),
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(color: context.colors.onAccent, shape: BoxShape.circle),
-                  child: Icon(Icons.play_arrow_rounded, size: 38, color: context.colors.accent),
-                ),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        widget.label.toUpperCase(),
-                        style: t.headlineSmall?.copyWith(color: context.colors.onAccent),
-                      ),
-                      if (widget.subtitle != null)
-                        Text(
-                          widget.subtitle!,
-                          style: t.labelMedium?.copyWith(color: context.colors.onAccent.withValues(alpha: 0.75)),
-                        ),
-                    ],
                   ),
                 ),
-                const SizedBox(width: 66),
-              ],
-            ),
+              ),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(widget.label, style: t.headlineMedium?.copyWith(color: ink)),
+                  if (widget.best > 0)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(context.l10n.statBest, style: t.titleSmall?.copyWith(color: ink)),
+                        const SizedBox(width: 6),
+                        CommonFlap.number(widget.best, style: t.titleSmall!),
+                      ],
+                    ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

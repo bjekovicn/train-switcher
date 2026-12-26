@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '/app/garage/domain/entities/locomotive.dart';
 import '/core/extensions/context_extensions.dart';
+import '/ui/common/common_flap.dart';
 import '/ui/garage/state/garage_cubit.dart';
 import '/ui/garage/state/garage_state.dart';
 import '/ui/garage/widgets/garage_cards.dart';
@@ -35,18 +36,13 @@ class GarageView extends StatelessWidget {
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        text: context.l10n.garageTitle,
-                        children: [
-                          TextSpan(
-                            text: '   ${s.index + 1} / ${Locomotive.values.length}',
-                            style: t.labelMedium?.copyWith(color: context.colors.textMuted),
-                          ),
-                        ],
-                      ),
-                      textAlign: TextAlign.center,
-                      style: t.titleLarge,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(context.l10n.garageTitle, style: t.headlineSmall),
+                        const SizedBox(width: 10),
+                        CommonFlap('${s.owned.length}/${Locomotive.values.length}', style: t.titleMedium!),
+                      ],
                     ),
                   ),
                   const SizedBox(width: 44),

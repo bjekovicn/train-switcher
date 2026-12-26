@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '/app/garage/domain/entities/locomotive.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/shared/extensions/locomotive_texts.dart';
+import '/ui/shared/widgets/buttons/big_button.dart';
 import '/ui/shared/widgets/loco_view.dart';
 
 /// On the end screen: the locomotives this game unlocked, and a button to see the first one in the garage.
@@ -16,17 +17,17 @@ class NewLocoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme t = context.textTheme;
     return Container(
+      margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
       decoration: BoxDecoration(
         color: context.colors.button,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: context.colors.accent, width: 1.5),
-        boxShadow: [BoxShadow(color: context.colors.overlay, blurRadius: 12)],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          LocoView(loco: locos.first, width: 76, height: 36, scale: 1.2, run: true, lights: 1),
+          LocoView(loco: locos.first, width: 76, height: 36, scale: 1.2, run: true),
           const SizedBox(width: 8),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 260),
@@ -45,14 +46,9 @@ class NewLocoCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: context.colors.accent,
-              foregroundColor: context.colors.onAccent,
-              visualDensity: VisualDensity.compact,
-            ),
-            onPressed: onSee,
-            child: Text(context.l10n.seeIt),
+          SizedBox(
+            width: 110,
+            child: BigButton(label: context.l10n.seeIt, height: 44, onPressed: onSee),
           ),
         ],
       ),

@@ -6,6 +6,7 @@ import '/app/junction/domain/logic/junction_level.dart';
 import '/app/junction/domain/logic/junction_levels.dart';
 import '/core/ads/ad_banner.dart';
 import '/core/extensions/context_extensions.dart';
+import '/ui/common/common_flap.dart';
 import '/ui/junction/state/junction_menu/junction_menu_cubit.dart';
 import '/ui/junction/state/junction_menu/junction_menu_state.dart';
 import '/ui/junction/widgets/menu/chapter_rewards.dart';
@@ -53,8 +54,8 @@ class JunctionMenuView extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(child: Text(context.l10n.junctionTitle, style: context.textTheme.headlineSmall)),
                     Icon(Icons.star_rounded, color: context.colors.accent, size: 24),
-                    const SizedBox(width: 2),
-                    Text('${s.totalStars}', style: context.textTheme.titleMedium),
+                    const SizedBox(width: 4),
+                    CommonFlap.number(s.totalStars, style: context.textTheme.titleMedium!),
                   ],
                 ),
                 const SizedBox(height: 14),

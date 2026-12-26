@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
+import '/ui/common/common_flap.dart';
 import '/ui/ride/widgets/hud/speedo_dial_painter.dart';
 
-/// Small speedometer at the top right. Every tap adds speed (up to the tap limit); while it still can,
+/// A round speedometer at the top right with the speed on split-flap cards. Every tap adds speed (up to the tap limit); while it still can,
 /// it glows and says "TAP +".
 class Speedometer extends StatefulWidget {
   const Speedometer({required this.kmh, required this.max, required this.canBoost, required this.onTap, super.key});
@@ -54,17 +55,20 @@ class _SpeedometerState extends State<Speedometer> with TickerProviderStateMixin
             return Transform.scale(
               scale: scale,
               child: Container(
-                width: 84,
-                padding: const EdgeInsets.only(bottom: 5),
+                width: 82,
+                height: 82,
                 decoration: BoxDecoration(
-                  color: context.colors.panel.withValues(alpha: 0.82),
-                  borderRadius: BorderRadius.circular(12),
+                  shape: BoxShape.circle,
+                  color: context.colors.plate,
                   border: Border.all(
-                    color: widget.canBoost
-                        ? context.colors.accent.withValues(alpha: _tapped ? 0.5 : glow)
-                        : context.colors.line,
-                    width: 2,
+                    color: Color.lerp(context.colors.rim, context.colors.accent, glow)!,
+                    width: 3,
+                    strokeAlign: BorderSide.strokeAlignOutside,
                   ),
+                  boxShadow: [
+                    BoxShadow(color: context.colors.ink, spreadRadius: 6),
+                    BoxShadow(color: context.colors.ink, spreadRadius: 6, offset: const Offset(0, 3)),
+                  ],
                 ),
                 child: child,
               ),
@@ -74,35 +78,27 @@ class _SpeedometerState extends State<Speedometer> with TickerProviderStateMixin
             clipBehavior: Clip.none,
             alignment: Alignment.bottomCenter,
             children: [
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SizedBox(height: 4),
-                  SizedBox(
-                    width: 70,
-                    height: 38,
-                    child: CustomPaint(
-                      painter: SpeedoDialPainter(fraction: widget.kmh / widget.max, colors: context.colors),
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: SpeedoDialPainter(fraction: widget.kmh / widget.max, colors: context.colors),
+                ),
+              ),
+              Positioned(
+                bottom: 9,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CommonFlap.number(widget.kmh, digits: 3, style: t.titleSmall!),
+                    Text(
+                      context.l10n.kmh,
+                      style: t.labelSmall?.copyWith(color: top ? context.colors.accent : context.colors.textMuted),
                     ),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        '${widget.kmh}',
-                        style: t.titleSmall?.copyWith(color: top ? context.colors.accent : context.colors.text),
-                      ),
-                      const SizedBox(width: 2),
-                      Text(context.l10n.kmh, style: t.labelSmall?.copyWith(color: context.colors.textMuted)),
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
               if (widget.canBoost)
                 Positioned(
-                  bottom: -15,
+                  bottom: -20,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                     decoration: BoxDecoration(color: context.colors.accent, borderRadius: BorderRadius.circular(6)),

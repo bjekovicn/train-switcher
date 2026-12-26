@@ -4,137 +4,90 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/app/garage/domain/entities/locomotive.dart';
-import '/app/railway/domain/logic/vec.dart';
-import '/core/theme/app_colors.dart';
-import '/core/theme/loco_colors.dart';
-import '/ui/shared/widgets/painting/loco_paint.dart';
-import '/ui/shared/widgets/painting/paint_kit.dart';
-import '/ui/shared/widgets/painting/train_paint.dart';
+import '/app/railway/domain/entities/train_color.dart';
+import '/ui/shared/widgets/painting/side/art_palette.dart';
+import '/ui/shared/widgets/painting/side/car_side_paint.dart';
+import '/ui/shared/widgets/painting/side/loco_side_paint.dart';
+import '/ui/shared/widgets/painting/side/side_kit.dart';
 
-/// A locomotive (and a few cars behind it) on a short straight track, centred: the garage stage, its thumbnails,
-/// the Garage button and the loading indicator. When [run] the sleepers slide back and smoke blows back, as if the
-/// train was moving (the train itself stays in place).
+/// A locomotive (and a few cars behind it) from the side, centred: the garage stage, its thumbnails and the Garage
+/// button. When [run] the wheels turn, the sleepers slide back and smoke blows back, as if the train was moving (the
+/// train itself stays in place).
 class LocoViewPainter extends CustomPainter {
   LocoViewPainter({
     required this.loco,
     required this.colors,
-    required this.locoColors,
     required this.time,
     required this.scale,
     this.cars = 0,
     this.run = false,
-    this.lights,
     this.bare = false,
   }) : super(repaint: time);
 
   final Locomotive loco;
-  final AppColors colors;
-  final LocoColors locoColors;
+  final ArtPalette colors;
   final ValueListenable<double> time;
   final double scale;
   final int cars;
   final bool run;
 
-  /// Night lights (0..1); null = they slowly come and go.
-  final double? lights;
-
   /// No track, only the train.
   final bool bare;
 
-  static const double _l = 42;
-  static const double _w = 28;
-  static const double _sp = 48;
+  static const double _spacing = 44;
+  static const double _firstCar = 50;
+  static const List<TrainColor> _cars = [TrainColor.red, TrainColor.blue, TrainColor.green];
+
+  /// How fast the train seems to roll (units a second).
+  static const double _speed = 70;
 
   @override
   void paint(Canvas canvas, Size size) {
     final double t = time.value;
-    final LocoColors livery = locoColors;
+    final double rolled = run ? t * _speed : 0;
     canvas
       ..save()
       ..clipRect(Offset.zero & size)
       ..translate(size.width / 2, size.height / 2)
-      ..scale(scale);
-    final double span = size.width / scale;
+      ..scale(scale)
+      ..translate(0, bare ? 17 : 15);
     if (!bare) {
-      canvas.drawRect(Rect.fromLTWH(-span / 2, -18, span, 36), PaintKit.fill(colors.ballast));
-      final double off = run ? (t * 60) % 14 : 0;
-      final Paint sleeper = PaintKit.fill(colors.rideSleeper);
-      for (double x = -span / 2 - 14 - off; x < span / 2 + 14; x += 14) {
-        canvas.drawRect(Rect.fromLTWH(x, -15, 5, 30), sleeper);
-      }
-      final Paint rail = PaintKit.fill(colors.rail);
+      final double half = size.width / scale / 2;
       canvas
-        ..drawRect(Rect.fromLTWH(-span / 2, -9.5, span, 2.4), rail)
-        ..drawRect(Rect.fromLTWH(-span / 2, 7.1, span, 2.4), rail);
+        ..box(-half, 0, half * 2, 1.8, colors.scene.trackTop)
+        ..box(-half, 1.8, half * 2, 1.4, colors.scene.trackSide);
+      for (double x = -half - rolled % 11; x < half; x += 11) {
+        canvas.box(x, 3.2, 5.5, 2.4, colors.app.sleeper, 0.8);
+      }
     }
     // the whole train is centred
-    canvas.translate(cars * _sp / 2, 0);
-    final List<Color> cols = [colors.trainRed, colors.trainBlue, colors.trainGreen];
-    final Color? trim = locoTrim(locoColors, loco);
-    for (int i = cars; i >= 1; i--) {
-      final double x = -i * _sp;
-      canvas.drawRect(Rect.fromLTWH(x + _l / 2 - 1, -1.5, _sp - _l + 2, 3), PaintKit.fill(colors.couplerSteel));
-      paintCar(
-        canvas,
-        colors,
-        TrackPoint(x, 0, 0),
-        cols[(i - 1) % 3],
-        CarKind.passenger,
-        length: _l,
-        width: _w,
-        trim: trim,
-      );
-    }
-    if (loco == Locomotive.classic) {
-      paintCar(
-        canvas,
-        colors,
-        const TrackPoint(0, 0, 0),
-        colors.loco,
-        CarKind.loco,
-        length: _l,
-        width: _w,
-        stripe: colors.accent,
-      );
-    } else {
-      paintLocoShadow(canvas, colors, locoColors, length: _l + locoExtra, width: _w);
-      canvas
-        ..save()
-        ..translate(locoExtra / 2, 0);
-      paintLoco(
-        canvas,
-        colors,
-        locoColors,
-        loco,
-        length: _l + locoExtra,
-        width: _w,
-        t: t,
-        lights: lights ?? 0.5 + 0.5 * math.sin(t * 0.6),
-      );
-      canvas.restore();
-    }
+    canvas.translate(cars == 0 ? 0 : (_firstCar + (cars - 1) * _spacing) / 2, 0);
+    final double bob = run ? math.sin(t * 13) * 0.3 : 0;
     if (run && loco.smokes) {
-      // puffs blow back as if the train was moving
-      final bool dark = loco == Locomotive.diesel || loco == Locomotive.usa;
-      final double x0 = switch (loco) {
-        Locomotive.steam => 16,
-        Locomotive.diesel => 10,
-        Locomotive.streamliner => 14,
-        _ => 13,
-      };
-      for (int k = 0; k < 8; k++) {
-        final double a = ((t / 1.4) + k / 8) % 1;
-        final double wob = math.sin(k * 12.9898) * 3;
-        final Color col = dark
-            ? livery.smokeDark.withValues(alpha: 0.45 * (1 - a))
-            : livery.smokeLight.withValues(alpha: 0.6 * (1 - a));
-        canvas.drawCircle(Offset(x0 - a * 70, wob * a - (5 + k % 3 * 2) * a * 2), 3 + a * 9, Paint()..color = col);
+      for (int k = 0; k < 7; k++) {
+        final double a = (t / 1.5 + k / 7) % 1;
+        canvas.disc(
+          12 - a * 74,
+          -35 - a * 15 - noise(k) * 4,
+          2.4 + a * 7,
+          colors.scene.smoke.withValues(alpha: 0.5 * (1 - a)),
+        );
       }
     }
+    for (int i = cars; i >= 1; i--) {
+      final double x = -_firstCar - (i - 1) * _spacing;
+      canvas
+        ..box(x + 16, -8, 12, 2.4, colors.ink)
+        ..save()
+        ..translate(x, 0);
+      paintSideCar(canvas, colors, _cars[(i - 1) % 3], x: rolled, bob: run ? math.sin(t * 13 + i * 2) * 0.3 : 0);
+      canvas.restore();
+    }
+    paintSideLoco(canvas, colors, loco, x: rolled, bob: bob);
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(LocoViewPainter old) =>
-      old.loco != loco || old.run != run || old.cars != cars || old.scale != scale || old.lights != lights;
+      old.loco != loco || old.run != run || old.cars != cars || old.scale != scale || old.colors != colors;
 }

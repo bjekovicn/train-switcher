@@ -12,25 +12,29 @@ class StashAdLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: onPressed,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-        child: Wrap(
-          spacing: 6,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Icon(Icons.play_circle_fill_rounded, size: 20, color: context.colors.success),
-            Text(
-              context.l10n.stashAdLink,
-              style: context.textTheme.titleSmall?.copyWith(color: context.colors.success),
-            ),
-            Text(
-              context.l10n.stashAdsLeft(left),
-              style: context.textTheme.bodySmall?.copyWith(color: context.colors.textMuted),
-            ),
-          ],
+    return Material(
+      color: context.colors.panel,
+      borderRadius: BorderRadius.circular(13),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(13),
+        onTap: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Wrap(
+            spacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Icon(Icons.play_circle_fill_rounded, size: 20, color: context.colors.success),
+              Text(
+                context.l10n.stashAdLink,
+                style: context.textTheme.titleSmall?.copyWith(color: context.colors.success),
+              ),
+              Text(
+                context.l10n.stashAdsLeft(left),
+                style: context.textTheme.bodySmall?.copyWith(color: context.colors.textMuted),
+              ),
+            ],
+          ),
         ),
       ),
     );

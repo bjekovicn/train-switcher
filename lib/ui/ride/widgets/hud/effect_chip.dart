@@ -43,9 +43,9 @@ class _EffectChipState extends State<EffectChip> with SingleTickerProviderStateM
       height: 28,
       padding: const EdgeInsets.only(left: 3, right: 9),
       decoration: BoxDecoration(
-        color: colors.panel.withValues(alpha: 0.82),
+        color: colors.plate.withValues(alpha: 0.92),
         borderRadius: BorderRadius.circular(14),
-        border: ending && reduce ? Border.all(color: colors.accent, width: 2) : null,
+        border: Border.all(color: ending && reduce ? colors.accent : colors.ink, width: 2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

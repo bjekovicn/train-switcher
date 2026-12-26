@@ -51,15 +51,7 @@ class GarageCard extends StatelessWidget {
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  LocoView(
-                    loco: loco,
-                    width: 104,
-                    height: 44,
-                    scale: 1.25,
-                    locked: !owned,
-                    lights: 1,
-                    animate: current,
-                  ),
+                  LocoView(loco: loco, width: 104, height: 44, scale: 1.25, locked: !owned, animate: current),
                   const SizedBox(height: 6),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 6),

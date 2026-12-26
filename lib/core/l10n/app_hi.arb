@@ -77,7 +77,7 @@
   "infoGiftsTitle": "ट्रैक पर उपहार",
   "infoGiftsHow": "उनके ऊपर से गुज़रकर उन्हें उठाएँ।",
   "giftLife": "जान: एक जान और।",
-  "giftRocket": "रॉकेट ({seconds} सेकंड): तीन गुना तेज़, और हर ट्रैक सही।",
+  "giftRocket": "रॉकेट ({seconds} सेकंड): लगातार तेज़ होती रफ़्तार, और हर ट्रैक सही।",
   "giftShield": "ढाल ({seconds} सेकंड): गलती से न जान जाती है न कॉम्बो।",
   "giftSlow": "धीमी गति ({seconds} सेकंड): आधी गति, फ़ैसले के लिए ज़्यादा समय।",
   "giftMagnet": "चुंबक ({seconds} सेकंड): सही स्टेशन बाकी प्लेटफ़ॉर्म के यात्रियों को भी ले लेता है।",
@@ -363,5 +363,12 @@
   "junctionContinueStar": "जारी रखें (1 ★)",
   "junctionContinueNote": "एक छोटा विज्ञापन देखें और लेवल जारी रहेगा। हर लेवल में एक बार।",
   "junctionRetryStars": "3 ★ के लिए फिर से",
-  "junctionChangeShuffle": "बदलाव! स्टेशन फेरबदल"
+  "junctionChangeShuffle": "बदलाव! स्टेशन फेरबदल",
+  "worldSpring": "वसंत",
+  "worldSummer": "गर्मी",
+  "worldDesert": "रेगिस्तान",
+  "worldAutumn": "पतझड़",
+  "worldWinter": "सर्दी",
+  "worldCity": "शहर",
+  "switchTrack": "पटरी बदलें"
 }
