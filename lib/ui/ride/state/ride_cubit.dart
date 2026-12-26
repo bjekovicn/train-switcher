@@ -406,7 +406,9 @@ class RideCubit extends Cubit<RideState> {
     final bool riding = !state.paused && !state.over && !state.intro && !game.over;
     _sounds
       ..music(on: riding)
-      ..hum(on: riding && loco == Locomotive.maglev);
+      ..hum(on: riding && loco == Locomotive.maglev)
+      // a rocket is heard for as long as it runs (Nick, 26.12.)
+      ..roar(on: riding && game.rocket);
     if (state.paused || state.over || state.intro) {
       return;
     }
@@ -462,9 +464,9 @@ class RideCubit extends Cubit<RideState> {
           _sounds.play(AudioSound.magnet);
         case TrapSprung():
           _sounds.play(AudioSound.trap);
-        case RoadworksAppeared(:final bool bridge):
+        case RoadworksAppeared():
           _sounds.play(AudioSound.warn);
-          next = _tip(next, bridge ? RideTip.bridge : RideTip.roadworks);
+          next = _tip(next, RideTip.roadworks);
         case RideLifeLost(:final RideLifeReason reason):
           _sounds.play(reason == RideLifeReason.wrongStation ? AudioSound.wrong : AudioSound.crash);
           _haptics.play(Haptic.lifeLost);
@@ -488,13 +490,18 @@ class RideCubit extends Cubit<RideState> {
             Diagnostics.log('ride', 'tunnel at junction ${game.passed}, ${game.kmh} km/h');
           }
           for (final RideSight sight in sights) {
-            next = _tip(next, switch (sight) {
-              RideSight.gift => RideTip.gift,
-              RideSight.bait => RideTip.bait,
-              RideSight.threeTracks => RideTip.threeTracks,
-              RideSight.fourTracks => RideTip.fourTracks,
-              RideSight.tunnel => RideTip.tunnel,
-            });
+            next = _tip(
+              next,
+              switch (sight) {
+                RideSight.gift => RideTip.gift,
+                RideSight.bait => RideTip.bait,
+                RideSight.threeTracks => RideTip.threeTracks,
+                RideSight.fourTracks => RideTip.fourTracks,
+                RideSight.tunnel => RideTip.tunnel,
+              },
+              // in every tunnel: the junction behind it comes with less time (Nick, 26.12.)
+              always: sight == RideSight.tunnel,
+            );
           }
         case RideBanner(:final banner):
           _sounds.play(AudioSound.banner);
@@ -674,6 +681,7 @@ class RideCubit extends Cubit<RideState> {
     _sounds
       ..music(on: false)
       ..hum(on: false)
+      ..roar(on: false)
       ..stopAnnouncement();
     return super.close();
   }
