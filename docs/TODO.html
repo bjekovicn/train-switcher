@@ -86,8 +86,8 @@
         </ol>
       </li>
       <li class="item" id="p4" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P4</span><span class="tag">high</span>Postaviti nove screenshotove (v3, 8 slika)</span>
-        <span class="why">Na Play su 25.12. poslate slike v2 (11.12.), a na njima su voz, šine i stanice manji nego u igri (promjena 16.12.). Slike v3 su u <code>store/screenshots/</code>, pa ih šalje workflow <b>Play Store Listing</b> (ručni koraci ispod nisu potrebni). Slati tek kad Google završi pregled koji je u toku.</span>
+        <span class="what"><span class="num">P4</span><span class="tag">high</span>Poslati slike novog izgleda (v4, 8 slika), novi video i ispravljene opise</span>
+        <span class="why">Na Playu su slike v3 i video starog izgleda. Slike v4 i opisi (raketa, šest svjetova) su u <code>store/</code>; čeka se Nickov YouTube link za <code>store/video.txt</code>. Šalje ih workflow <b>Play Store Listing</b> (ručni koraci ispod nisu potrebni), i to zajedno sa buildom novog izgleda na open testingu, da prodavnica i igra izgledaju isto.</span>
         <ol class="steps">
           <li><b>Grow users</b> → <b>Store presence</b> → <b>Store listings</b> → <b>Default store listing</b> → <b>Graphics</b> → <b>Phone screenshots</b>.</li>
           <li>Obriši stare (kanta), <b>Add assets</b> → <b>Upload</b> → <code>01</code> do <code>08</code> redom.</li>
@@ -96,7 +96,7 @@
       </li>
       <li class="item" id="p5" data-status="open" data-prio="high">
         <span class="what"><span class="num">P5</span><span class="tag">high</span>Nova ikonica: potvrda izgleda, novi build i slanje na Play</span>
-        <span class="why">Nick je 25.12. izabrao svoju sliku (vozovi, poluga, natpis); slike su u <code>store/</code> i Android ikonicama. Na Play ih šalje workflow <b>Play Store Listing</b>, tek kad prođe pregled koji je u toku. Ikonica na telefonu stiže novim buildom.</span>
+        <span class="why">Nick je 26.12. izabrao novu 3D ikonicu „Lijevo ili desno“ (voz i dvije strelice); slike su u <code>store/</code> i Android ikonicama. Na Play ih šalje workflow <b>Play Store Listing</b>, zajedno sa buildom novog izgleda. Kraj videa i YouTube thumbnail još imaju staru ikonicu i mijenjaju se kad se video ponovo snimi. Ikonica na telefonu stiže novim buildom.</span>
       </li>
       <li class="item" id="p6" data-status="done" data-prio="mid">
         <span class="what"><span class="num">P6</span><span class="tag">done</span>Opisi za nove jezike prodavnice: zh-TW, nl, sv, da, no, fi, pl, cs, es-419</span>
@@ -172,8 +172,8 @@
     <p class="intro">Za open testing trebaju samo P3, P4, P18 (staza Open testing) i P27. Ostalo čeka produkciju.</p>
     <ul class="items">
       <li class="item" id="p27" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P27</span><span class="tag">high</span>Pustiti 1.0.0 (54) na open testing</span>
-        <span class="why">Poslato na pregled 25.12.; čeka se odobrenje, pa link sa kartice <b>Testers</b>. Isti kod kao <code>develop</code>, pa ne treba novi build. Ima Googleove test reklame (P28), što je za test u redu.</span>
+        <span class="what"><span class="num">P27</span><span class="tag">high</span>Pustiti 1.0.0 (57) na open testing</span>
+        <span class="why">Build 57 sa pravim reklamama poslat 25.12.; čeka se odobrenje, pa link sa kartice <b>Testers</b>. Zamijenio je 54, koji nije izašao dok je staza bila pauzirana. Koraci ispod su za ručno slanje; stanje staza pokazuje workflow <b>Play Store Listing</b>, <code>status</code>.</span>
         <ol class="steps">
           <li><b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Testers</b> → kartica <b>Release tracks</b> → <b>Add tracks</b> → Open testing → <b>Add tracks</b>. Bez toga rang lista ne radi testerima.</li>
           <li><b>Test and release</b> → <b>Testing</b> → <b>Open testing</b> → <b>Countries / regions</b> (P18), pa <b>Testers</b> → mejl za povratne informacije → <b>Save changes</b>.</li>
@@ -181,9 +181,9 @@
           <li><b>Publishing overview</b> → pošalji na pregled. Link za testere je na kartici <b>Testers</b>.</li>
         </ol>
       </li>
-      <li class="item" id="p28" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P28</span><span class="tag">high</span>Popraviti secret <code>ADMOB_ENV_JSON</code>: nijedan pregledani build nema prave reklame</span>
-        <span class="why">Nick je secret unio 25.12.; ostaje provjera ID-jeva u sljedećem buildu. Provjereno 25.12. u fajlovima buildova 24, 30, 36, 48, 49 i 54: svi imaju samo Googleove test ID-jeve, a u zapisu builda 54 secret je prazan. Bez toga produkcija nema zaradu.</span>
+      <li class="item" id="p28" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P28</span><span class="tag">done</span>Popraviti secret <code>ADMOB_ENV_JSON</code>: nijedan pregledani build nema prave reklame</span>
+        <span class="why">Urađeno 25.12.: build 57 ima sva četiri prava ID-ja i nijedan test ID. Ranije provjereno 25.12. u fajlovima buildova 24, 30, 36, 48, 49 i 54: svi imaju samo Googleove test ID-jeve, a u zapisu builda 54 secret je prazan. Bez toga produkcija nema zaradu.</span>
         <ol class="steps">
           <li>GitHub → <code>train-switcher</code> → <b>Settings</b> → <b>Secrets and variables</b> → <b>Actions</b> → kartica <b>Secrets</b>, dio <b>Repository secrets</b> (ne Variables, ne Environment).</li>
           <li><b>New repository secret</b>, ime tačno <code>ADMOB_ENV_JSON</code>, vrijednost kao <code>config/env.example.json</code> sa pravim ID-jevima iz AdMoba.</li>
@@ -342,9 +342,9 @@
         <span class="what"><span class="tag">high</span>Redizajn u 2D (26.12.): na telefonu provjeriti brzinu crtanja, skretnice i male ekrane</span>
         <span class="why">Nova scena vožnje, Čvorište i početni ekran provjereni su samo testovima i renderom, ne na uređaju. Provjeriti da ništa ne koči (svjetlo se množi preko cijele scene), da se skretnica (krug sa strelicom i poluga) dobro vidi i da početni ekran stane na mali telefon. Od 26.12. i: nova raketa (najmanje 200 km/h, preko 280 km/h ide iznad 400, a brzinomjer tada stoji na 400) i papirni ekrani (uputstvo, postavke, predlozi, dnevna nagrada, zadaci, izbor pojačanja), i donja navigacija (Početna, Rang lista): baner ispod nje (od 26.12.) ne smije gurati dugmad ni na malom telefonu: početna sad stane bez skrolovanja jer se scena skrati za visinu banera. Pogledati sa pravim banerom koliko je visok, da li se scena lijepo pomjeri kad baner stigne i da lokomotiva stoji u sredini dugmeta Garaža.</span>
       </li>
-      <li class="item" data-status="open" data-prio="mid">
-        <span class="what"><span class="tag">mid</span>Slike i video na Playu snimiti ponovo u novom izgledu</span>
-        <span class="why">Slike v3 i video pokazuju stari izgled igre, a Google traži da prodavnica prikazuje stvarnu igru. Zamijeniti prije nego što redizajn ode na open testing ili produkciju.</span>
+      <li class="item" data-status="done" data-prio="mid">
+        <span class="what"><span class="tag">done</span>Slike i video na Playu snimiti ponovo u novom izgledu</span>
+        <span class="why">Slike v3 i video pokazuju stari izgled igre, a Google traži da prodavnica prikazuje stvarnu igru. Urađeno 26.12. (v4); slanje na Play je stavka P4.</span>
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Na malom telefonu provjeriti veću scenu i novu muziku (16.12.)</span>
@@ -353,6 +353,14 @@
       <li class="item" data-status="open" data-prio="low">
         <span class="what"><span class="tag">low</span>Font Fredoka nema slovo „đ“</span>
         <span class="why">U srpskom tekstu (npr. „izađe“, „uređaju“) telefon crta „đ“ drugim, sistemskim fontom, pa slovo odskače. Dodati font sa „đ“ ili verziju Fredoke koja ga ima.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="med">
+        <span class="what"><span class="tag">med</span>Uvod pred prvu vožnju na telefonu: uspravno, pa okretanje ekrana</span>
+        <span class="why">Od 26.12. uvod je uspravan i „Kreni“ radi tek na kraju teksta; provjereno samo testom. Na telefonu pogledati okretanje iz uspravnog u položeno kad se krene (i nazad kad se uputstvo ponovi iz postavki) i da nema praznog ekrana duže od sekunde.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Vožnja na telefonu: novi tunel i nova raketa</span>
+        <span class="why">Od 26.12. planina tunela je ista spolja i iznutra, a u tunelu je mrak sa farom kao prije redizajna; raketa ide do +350 km/h (najmanje 600), za 1 s, traje 10 s, uz neprekidan zvuk jurnjave; table pred raskrsnicom su manje. Provjereno samo testovima i renderom. Pogledati izlaz iz tunela u pokretu, promjenu svijeta, da li je raketa sad dovoljno brza, kako zvuči zvuk rakete (niko ga nije čuo, samo je sintetizovan) i da li je dovoljno glasan, da li se manja tabla dobro čita, i da bodovi sa rakete nisu preveliki za rang listu (prođe više raskrsnica nego prije).</span>
       </li>
     </ul>
   </section>
@@ -476,6 +484,14 @@
       <li class="item" data-status="done" data-prio="high">
         <span class="what"><span class="tag">high</span>Ogromna crveno-bijela rampa preko pola ekrana poslije tapa; animacije sjeckaju</span>
         <span class="why">Nick 9.12. (snimci): crtač vožnje je dobijao vrijeme igre samo kad se stanje promijeni, pa je kasnio i po nekoliko sekundi. Rampa radova koja se pojavi poslije tapa imala je negativno vrijeme animacije i skalirala se ogromno; sve animacije (dim, poluga, rijeke) skakale su. Popravljeno: crtač čita vrijeme igre pri svakom frejmu (i u beskonačnom modu).</span>
+      </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Tema: obrisati boje rijeke i mosta koje više niko ne koristi</span>
+        <span class="why">Poslije izbacivanja rijeka (26.12.) ostale su <code>water</code> i <code>bridge</code> u <code>SceneColors</code>, te <code>water</code> i boja stijena izvora u <code>AppColors</code> i <code>AppPalette.riverBlue</code>.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Opis u prodavnici: izbaciti most, čamac i rijeke</span>
+        <span class="why">Rijeke i pokretni most su 26.12. izbačeni iz igre, a <code>store/listing/*.txt</code> (svi jezici) i dalje kažu „a bridge rises for a passing boat“ i „rivers, bridges“. Nije dirano ovdje jer je otvoren PR #88 sa novim tekstovima za prodavnicu; ispraviti tamo ili odmah poslije njega, prije sljedećeg slanja opisa na Play.</span>
       </li>
     </ul>
   </section>

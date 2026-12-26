@@ -96,7 +96,6 @@ class RidePainter extends CustomPainter {
     paintHills(canvas, f);
     onGround(() {
       paintGround(canvas, f, clear: _isBuilt);
-      _ponds(canvas, f);
       _tracks(canvas, f);
     });
     final List<Offset> lamps = JunctionPaint.caveLamps(f, game);
@@ -117,6 +116,11 @@ class RidePainter extends CustomPainter {
     if (scene.dark < 0.5) {
       paintWeather(canvas, f, t);
     }
+    paintTunnelDark(canvas, f, Offset(f.x(game.headX), SceneFrame.rail + lift), scene.dark);
+    if (scene.tunnel != null) {
+      // the clock of slow motion stays readable in the dark
+      paintSkyClock(canvas, f, Offset(view.left + view.width * 0.52, 88), scene.slow, slowLeft);
+    }
     final double wind = ((game.speed - 330) / 300).clamp(0.0, 1.0) * 0.5 * (1 - scene.rocket) + scene.rush * 0.9;
     paintSpeedLines(canvas, f, wind, golden: scene.rush > 0.05);
     _mood(canvas);
@@ -125,13 +129,10 @@ class RidePainter extends CustomPainter {
 
   bool _isJunction(double x) => game.junctions.any((j) => x > j.split + 40 && x < j.join - 40);
 
-  // Where no tree grows: under the tracks of a junction, on a tunnel's mountain, by a pond.
+  // Where no tree grows: under the tracks of a junction, on a tunnel's mountain.
   bool _isBuilt(double x) => game.junctions.any((j) {
     final (double, double)? t = j.tunnel;
-    final double? river = j.river;
-    return (x > j.split - 26 && x < j.join + 26) ||
-        (t != null && x > t.$1 - 90 && x < t.$2 + 90) ||
-        (river != null && (x - river).abs() < 74);
+    return (x > j.split - 26 && x < j.join + 26) || (t != null && x > t.$1 - 90 && x < t.$2 + 90);
   });
 
   void _tracks(Canvas canvas, SceneFrame f) {
@@ -152,66 +153,6 @@ class RidePainter extends CustomPainter {
       from = j.join - 1;
     }
     TrackArt.straight(canvas, colors, f.x(from), f.x(f.to + 10), SceneFrame.rail);
-    for (final Junction j in game.junctions) {
-      final double? river = j.river;
-      if (river != null && f.sees(f.x(river), 90)) {
-        _bridge(canvas, f.x(river));
-      }
-    }
-  }
-
-  void _ponds(Canvas canvas, SceneFrame f) {
-    for (final Junction j in game.junctions) {
-      final double? river = j.river;
-      if (river == null || !f.sees(f.x(river), 90)) {
-        continue;
-      }
-      final double x = f.x(river);
-      final Path bed = Path()
-        ..moveTo(x - 58, 229)
-        ..quadraticBezierTo(x - 46, 268, x, 270)
-        ..quadraticBezierTo(x + 46, 268, x + 58, 229)
-        ..close();
-      final Path water = Path()..moveTo(x - 70, 280);
-      for (double i = -70; i <= 70; i += 7) {
-        water.lineTo(x + i, 241 + math.sin(i * 0.13 + f.time * 2.5) * 1.6);
-      }
-      water
-        ..lineTo(x + 70, 280)
-        ..close();
-      canvas
-        ..fillPath(bed, colors.ink)
-        ..save()
-        ..clipPath(bed)
-        ..fillPath(water, colors.scene.water);
-      for (int i = 0; i < 4; i++) {
-        canvas.box(
-          x - 34 + i * 18 + math.sin(f.time + i) * 4,
-          247.0 + i % 2 * 6,
-          11,
-          1.6,
-          colors.white.withValues(alpha: 0.55),
-        );
-      }
-      canvas.restore();
-    }
-  }
-
-  void _bridge(Canvas canvas, double x) {
-    final Path truss = Path()
-      ..moveTo(x - 60, 230)
-      ..lineTo(x + 60, 230)
-      ..moveTo(x - 48, 210)
-      ..lineTo(x + 48, 210);
-    for (double i = -60; i < 60; i += 24) {
-      truss
-        ..moveTo(x + i, 230)
-        ..lineTo(x + i + 12, 210)
-        ..lineTo(x + i + 24, 230);
-    }
-    canvas
-      ..drawPath(truss, pen(colors.ink, 5))
-      ..drawPath(truss, pen(colors.scene.bridge, 2.6));
   }
 
   Iterable<LightSpot> _spots(SceneFrame f, List<Offset> lamps) sync* {

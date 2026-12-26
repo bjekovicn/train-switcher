@@ -2,6 +2,8 @@
 already on Play on open testing. Everything goes into one Play edit, so either all of it arrives or nothing does.
 
 Usage: python3 tool/play_listing.py --package com.nb.trainswitcher [--open-testing 54] [--publish]
+       python3 tool/play_listing.py --package com.nb.trainswitcher --status
+--status only prints which build is on which track.
 Without --publish Google only validates the edit, then it is deleted: nothing changes on Play.
 --publish commits it, and Google takes the changes into review on its own.
 The service account key (JSON) is read from the file in PLAY_SERVICE_ACCOUNT_JSON. It needs the Play Console
@@ -65,13 +67,35 @@ def read_release_notes(path):
     return notes
 
 
+def print_tracks(app, token):
+    """Only reads. The edit it needs for that is deleted, never committed."""
+    edit = call("POST", app, b"{}", token=token)["id"]
+    try:
+        for track in call("GET", f"{app}/{edit}/tracks", token=token).get("tracks", []):
+            print(f"Track {track['track']}:")
+            for release in track.get("releases", []):
+                share = f", share {release['userFraction']}" if "userFraction" in release else ""
+                codes = ", ".join(release.get("versionCodes", [])) or "none"
+                print(f"  {release.get('name')}: version codes {codes}, {release.get('status')}{share}")
+    finally:
+        call("DELETE", f"{app}/{edit}", token=token)
+    print("Status only: nothing changed on Play")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--package", required=True)
     parser.add_argument("--store", default="store")
     parser.add_argument("--open-testing", default="", help="version code to release on open testing")
     parser.add_argument("--publish", action="store_true")
+    parser.add_argument("--status", action="store_true", help="only print the tracks")
     args = parser.parse_args()
+
+    app = f"{API}/{args.package}/edits"
+    if args.status:
+        with open(os.environ["PLAY_SERVICE_ACCOUNT_JSON"], encoding="utf-8") as file:
+            print_tracks(app, access_token(json.load(file)))
+        return
 
     listings = read_listings(os.path.join(args.store, "listing"))
     # Without its own video a language shows the default language's one.
@@ -83,7 +107,6 @@ def main():
 
     with open(os.environ["PLAY_SERVICE_ACCOUNT_JSON"], encoding="utf-8") as file:
         token = access_token(json.load(file))
-    app = f"{API}/{args.package}/edits"
     edit = call("POST", app, b"{}", token=token)["id"]
 
     language = call("GET", f"{app}/{edit}/details", token=token).get("defaultLanguage")

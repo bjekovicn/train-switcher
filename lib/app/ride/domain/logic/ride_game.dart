@@ -109,12 +109,6 @@ class Junction {
   (double, double)? tunnel;
   double? tunnelIn;
 
-  /// The roadworks on this junction are a raised drawbridge.
-  bool drawbridge = false;
-
-  /// World x of a river under the plain line before this junction (looks only).
-  double? river;
-
   /// Passed during a rocket: every track is right.
   bool rocket = false;
 
@@ -311,8 +305,8 @@ class RideGame {
     return true;
   }
 
-  /// Where the train meets the barrier of a closed track (or the raised drawbridge).
-  double barrierX(Junction j) => j.split + (j.drawbridge ? cfg.drawbridgeAt : cfg.barrierAt);
+  /// Where the train meets the barrier of a closed track.
+  double barrierX(Junction j) => j.split + cfg.barrierAt;
 
   /// The tunnel at world x, if any.
   (double, double)? tunnelAt(double x) {
@@ -388,7 +382,7 @@ class RideGame {
     final int tut = tutorial && i < first + tutorialJunctions ? i - first + 1 : 0;
     final bool hasTunnel =
         tut == 0 && i >= cfg.tunnelsFrom && i > first + 1 && (i - cfg.tunnelsFrom) % cfg.tunnelEvery == 0;
-    // roadworks (and drawbridges) only where two tracks are right: one of them, or a wrong one, closes
+    // roadworks only where two tracks are right: one of them, or a wrong one, closes
     final bool works =
         tut == 0 && !hasTunnel && stg.roadworks && surely.length >= 2 && _rng.nextDouble() < cfg.roadworksChance;
     final bool twoRight = tut == 0 && !works && giftsOn && surely.length >= 2 && _rng.nextDouble() < cfg.doubleChance;
@@ -492,16 +486,6 @@ class RideGame {
       j._closedPick = _rng.nextDouble();
       final double rt = math.max(cfg.revealBefore, j.react + cfg.tapLead + cfg.minRevealLead);
       j.revealX = split - v * rt;
-      j.drawbridge = i >= cfg.drawbridgesFrom && _rng.nextDouble() < cfg.drawbridgeChance;
-    }
-    // a river under the plain line before the split, clear of the sign post (looks only)
-    final double lo = prevJoin + cfg.riverWidth;
-    final double hi = split - cfg.riverWidth - 50;
-    if (i > first && j.tunnel == null && hi > lo && _rng.nextDouble() < cfg.riverChance) {
-      final double rx = lo + (hi - lo) * _rng.nextDouble();
-      if ((rx - (split - signLead)).abs() > cfg.riverWidth + 30) {
-        j.river = rx;
-      }
     }
     if (split - signLead - 40 - headX < visibleAhead) {
       builtOnScreen++;
@@ -632,8 +616,9 @@ class RideGame {
 
   /// Height of one row on a junction sign (smaller rows when there are more tracks), and the sign's box: its left edge
   /// in the world, its top and its size.
-  double signRowHeight(int arms) => arms > 2 ? 23 : 28;
-  static const double signWidth = 62;
+  // Smaller than before (Nick, 26.12.: 23/28 high and 62 wide were too big for the scene).
+  double signRowHeight(int arms) => arms > 2 ? 18 : 22;
+  static const double signWidth = 50;
   ({double x, double y, double height}) signBox(Junction j) {
     final double height = 10 + signRowHeight(j.arms) * j.arms;
     return (x: j.split - j.signLead - signWidth / 2, y: cfg.trackY - 42 - height, height: height);
@@ -990,7 +975,7 @@ class RideGame {
         }
         j.revealed = true;
         j.revealT = time;
-        events.add(RoadworksAppeared(j.index, bridge: j.drawbridge));
+        events.add(RoadworksAppeared(j.index));
       }
       if (j.locked == null && headX >= j.split) {
         _passSplit(j);
@@ -1007,12 +992,7 @@ class RideGame {
           effects.add(ScoreEffect(kind: ScoreEffectKind.poof, x: bx, y: armY(j, j.locked!, bx), time: time));
         } else {
           j.served = true;
-          _loseLife(
-            j.drawbridge ? RideLifeReason.bridgeUp : RideLifeReason.closedTrack,
-            null,
-            bx,
-            armY(j, j.locked!, bx),
-          );
+          _loseLife(RideLifeReason.closedTrack, null, bx, armY(j, j.locked!, bx));
         }
       }
       final double sx = j.split + j.length * cfg.stationAt;

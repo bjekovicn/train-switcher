@@ -15,7 +15,7 @@ JAK SE HRAJE
 
 DÁRKY NA KOLEJÍCH
 • Život: jeden život navíc.
-• Raketa: třikrát rychleji a každá kolej je správná.
+• Raketa: vlak se rozjede mnohem rychleji a každá kolej je správná.
 • Štít: několik sekund žádná chyba nestojí život.
 • Zpomalení: poloviční rychlost a víc času na přemýšlení.
 • Magnet: správná stanice přitáhne i všechny čekající z ostatních nástupišť.
@@ -28,6 +28,7 @@ Práce na trati zavřou kolej, most se zvedne kvůli lodi a v tmavém tunelu neu
 FÉR AŽ DO POSLEDNÍ KOLEJE
 Tabule nikdy nelže a na reakci je vždy dost času, i v plné rychlosti. Každá chyba je tvoje a každý rekord taky.
 
+• Šest světů: jaro, léto, poušť, podzim, zima a město
 • Den a noc, řeky, mosty a tunely
 • Násobič komba až x5
 • Žebříček všech dob v Google Play Games: 20 nejlepších a tvoje místo, s tvou nejvyšší rychlostí

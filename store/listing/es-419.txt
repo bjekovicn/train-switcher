@@ -15,7 +15,7 @@ CÓMO SE JUEGA
 
 REGALOS EN LAS VÍAS
 • Vida: una vida más.
-• Cohete: tres veces más rápido, y todas las vías son correctas.
+• Cohete: un gran impulso de velocidad, y todas las vías son correctas.
 • Escudo: durante unos segundos ningún error cuesta una vida.
 • Cámara lenta: mitad de velocidad y más tiempo para pensar.
 • Imán: la estación correcta también atrae a todos los que esperan en los otros andenes.
@@ -28,6 +28,7 @@ Las obras cierran una vía, un puente se levanta para que pase un bote y en un t
 JUSTO HASTA LA ÚLTIMA VÍA
 El letrero nunca miente y siempre hay tiempo suficiente para reaccionar, incluso a toda velocidad. Cada error es tuyo, y cada récord también.
 
+• Seis mundos: primavera, verano, desierto, otoño, invierno y ciudad
 • Día y noche, ríos, puentes y túneles
 • Multiplicador de combo hasta x5
 • Clasificación histórica en Google Play Games: el top 20 y tu lugar, con tu velocidad máxima
