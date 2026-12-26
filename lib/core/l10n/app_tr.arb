@@ -204,6 +204,7 @@
   "introDoTitle": "Ne yaparsın",
   "introReady": "Şimdi kısa bir rehberli yolculuk başlıyor.",
   "introGo": "Başla",
+  "introScroll": "Başlamak için sona kadar kaydır ve hepsini oku.",
   "garageTitle": "Garaj",
   "garageCount": "{total} lokomotiften {owned} tanesi açık · her lokomotifle aynı puan",
   "garageChoose": "Seç",

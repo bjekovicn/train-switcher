@@ -204,6 +204,7 @@
   "introDoTitle": "Qué haces",
   "introReady": "Ahora empieza un viaje guiado corto.",
   "introGo": "Vamos",
+  "introScroll": "Desplázate hasta el final y léelo todo para empezar.",
   "garageTitle": "Garaje",
   "garageCount": "{owned} de {total} desbloqueadas · los mismos puntos con cada locomotora",
   "garageChoose": "Elegir",

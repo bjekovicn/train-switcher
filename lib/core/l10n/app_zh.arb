@@ -204,6 +204,7 @@
   "introDoTitle": "你要做什么",
   "introReady": "现在开始一段简短的引导行驶。",
   "introGo": "出发",
+  "introScroll": "滑到底部并读完全部内容后即可开始。",
   "garageTitle": "车库",
   "garageCount": "已解锁 {owned}/{total} · 每辆机车得分相同",
   "garageChoose": "选择",

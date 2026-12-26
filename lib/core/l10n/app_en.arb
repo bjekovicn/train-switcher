@@ -493,6 +493,7 @@
   "introDoTitle": "What you do",
   "introReady": "Now a short guided ride begins.",
   "introGo": "Go",
+  "introScroll": "Scroll down and read everything to start.",
   "garageTitle": "Garage",
   "garageCount": "{owned} of {total} unlocked · same points with every locomotive",
   "@garageCount": {
