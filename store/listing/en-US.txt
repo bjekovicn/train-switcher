@@ -15,7 +15,7 @@ HOW TO PLAY
 
 GIFTS ON THE TRACKS
 • Life: one more life.
-• Rocket: three times faster, and every track is right.
+• Rocket: a big burst of speed, and every track is right.
 • Shield: no mistake costs a life for a few seconds.
 • Slow motion: half speed and more time to think.
 • Magnet: the right station also pulls in everyone waiting at the other platforms.
@@ -28,6 +28,7 @@ Roadworks close a track, a bridge rises for a passing boat, and in a dark tunnel
 FAIR TO THE LAST TRACK
 The sign never lies and there is always enough time to react, even at full speed. Every mistake is yours, and so is every record.
 
+• Six worlds: spring, summer, desert, autumn, winter and the city
 • Day and night, rivers, bridges and tunnels
 • Combo multiplier up to x5
 • All-time leaderboard on Google Play Games: the top 20 and your own place, with your top speed

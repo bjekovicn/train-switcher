@@ -15,7 +15,7 @@ SO WIRD GESPIELT
 
 GESCHENKE AUF DEN GLEISEN
 • Leben: ein Leben mehr.
-• Rakete: dreimal so schnell, und jedes Gleis ist richtig.
+• Rakete: dein Zug wird viel schneller, und jedes Gleis ist richtig.
 • Schild: ein paar Sekunden lang kostet kein Fehler ein Leben.
 • Zeitlupe: halbe Geschwindigkeit und mehr Zeit zum Nachdenken.
 • Magnet: Der richtige Bahnhof holt auch alle Wartenden von den anderen Bahnsteigen.
@@ -28,6 +28,7 @@ Baustellen sperren ein Gleis, eine Brücke hebt sich für ein Boot, und im dunkl
 FAIR BIS ZUM LETZTEN GLEIS
 Das Schild lügt nie, und du hast immer genug Zeit zu reagieren, auch bei voller Fahrt. Jeder Fehler gehört dir, und jeder Rekord auch.
 
+• Sechs Welten: Frühling, Sommer, Wüste, Herbst, Winter und Stadt
 • Tag und Nacht, Flüsse, Brücken und Tunnel
 • Kombo-Multiplikator bis x5
 • Allzeit-Bestenliste auf Google Play Games: die Top 20 und dein eigener Platz, mit deiner Höchstgeschwindigkeit

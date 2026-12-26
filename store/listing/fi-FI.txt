@@ -15,7 +15,7 @@ NÄIN PELAAT
 
 LAHJOJA RAITEILLA
 • Elämä: yksi elämä lisää.
-• Raketti: kolminkertainen vauhti, ja jokainen raide on oikea.
+• Raketti: junasi kiihtyy paljon nopeammaksi, ja jokainen raide on oikea.
 • Kilpi: muutaman sekunnin ajan mikään virhe ei maksa elämää.
 • Hidastus: puolet vauhdista ja enemmän aikaa miettiä.
 • Magneetti: oikea asema vetää puoleensa myös kaikki muilla laitureilla odottavat.
@@ -28,6 +28,7 @@ Ratatyöt sulkevat raiteen, silta nousee veneen tieltä, ja pimeässä tunneliss
 REILU VIIMEISEEN RAITEESEEN ASTI
 Kyltti ei koskaan valehtele, ja aikaa reagoida on aina tarpeeksi, myös täydessä vauhdissa. Jokainen virhe on omasi, ja niin on jokainen ennätyskin.
 
+• Kuusi maailmaa: kevät, kesä, aavikko, syksy, talvi ja kaupunki
 • Päivä ja yö, jokia, siltoja ja tunneleita
 • Kombokerroin jopa x5
 • Kaikkien aikojen tulostaulukko Google Play Gamesissa: 20 parasta ja oma sijoituksesi sekä huippunopeutesi

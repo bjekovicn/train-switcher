@@ -86,8 +86,8 @@
         </ol>
       </li>
       <li class="item" id="p4" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P4</span><span class="tag">high</span>Postaviti nove screenshotove (v3, 8 slika)</span>
-        <span class="why">Na Play su 25.12. poslate slike v2 (11.12.), a na njima su voz, šine i stanice manji nego u igri (promjena 16.12.). Slike v3 su u <code>store/screenshots/</code>, pa ih šalje workflow <b>Play Store Listing</b> (ručni koraci ispod nisu potrebni). Slati tek kad Google završi pregled koji je u toku.</span>
+        <span class="what"><span class="num">P4</span><span class="tag">high</span>Poslati slike novog izgleda (v4, 8 slika), novi video i ispravljene opise</span>
+        <span class="why">Na Playu su slike v3 i video starog izgleda. Slike v4 i opisi (raketa, šest svjetova) su u <code>store/</code>; čeka se Nickov YouTube link za <code>store/video.txt</code>. Šalje ih workflow <b>Play Store Listing</b> (ručni koraci ispod nisu potrebni), i to zajedno sa buildom novog izgleda na open testingu, da prodavnica i igra izgledaju isto.</span>
         <ol class="steps">
           <li><b>Grow users</b> → <b>Store presence</b> → <b>Store listings</b> → <b>Default store listing</b> → <b>Graphics</b> → <b>Phone screenshots</b>.</li>
           <li>Obriši stare (kanta), <b>Add assets</b> → <b>Upload</b> → <code>01</code> do <code>08</code> redom.</li>
@@ -338,9 +338,9 @@
         <span class="what"><span class="tag">high</span>Redizajn u 2D (26.12.): na telefonu provjeriti brzinu crtanja, skretnice i male ekrane</span>
         <span class="why">Nova scena vožnje, Čvorište i početni ekran provjereni su samo testovima i renderom, ne na uređaju. Provjeriti da ništa ne koči (svjetlo se množi preko cijele scene), da se skretnica (krug sa strelicom i poluga) dobro vidi i da početni ekran stane na mali telefon. Od 26.12. i: nova raketa (najmanje 200 km/h, preko 280 km/h ide iznad 400, a brzinomjer tada stoji na 400) i papirni ekrani (uputstvo, postavke, predlozi, dnevna nagrada, zadaci, izbor pojačanja), i donja navigacija (Početna, Rang lista): baner iznad nje ne smije gurati dugmad ni na malom telefonu.</span>
       </li>
-      <li class="item" data-status="open" data-prio="mid">
-        <span class="what"><span class="tag">mid</span>Slike i video na Playu snimiti ponovo u novom izgledu</span>
-        <span class="why">Slike v3 i video pokazuju stari izgled igre, a Google traži da prodavnica prikazuje stvarnu igru. Zamijeniti prije nego što redizajn ode na open testing ili produkciju.</span>
+      <li class="item" data-status="done" data-prio="mid">
+        <span class="what"><span class="tag">done</span>Slike i video na Playu snimiti ponovo u novom izgledu</span>
+        <span class="why">Slike v3 i video pokazuju stari izgled igre, a Google traži da prodavnica prikazuje stvarnu igru. Urađeno 26.12. (v4); slanje na Play je stavka P4.</span>
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Na malom telefonu provjeriti veću scenu i novu muziku (16.12.)</span>
