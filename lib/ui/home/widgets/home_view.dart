@@ -12,6 +12,7 @@ import '/ui/home/widgets/leaderboard/leaderboard_panel.dart';
 import '/ui/home/widgets/menu/home_nav_bar.dart';
 import '/ui/home/widgets/reward/daily_reward_dialog.dart';
 import '/ui/home/widgets/scene/home_scene.dart';
+import '/ui/home/widgets/scene/home_scene_clip.dart';
 import '/ui/shared/widgets/layout/menu_stage.dart';
 
 /// Home, in portrait: the scene behind, the open tab, the navigation bar and the banner under it. The daily reward pops up once
@@ -77,32 +78,57 @@ class HomeView extends StatelessWidget {
                 final bool home = tab == HomeTab.home;
                 // on a short phone the scene leaves more room for the buttons under it
                 final double rail = home ? (box.maxHeight - 534).clamp(204, 370) : 84;
-                return Stack(
-                  clipBehavior: Clip.none,
+                return Column(
                   children: [
-                    Positioned.fill(
-                      child: BlocSelector<HomeCubit, HomeState, Locomotive>(
-                        selector: (s) => s.loco,
-                        builder: (context, loco) => HomeScene(loco: loco, rail: rail),
+                    Expanded(
+                      child: LayoutBuilder(
+                        // The whole screen above the navigation bar scrolls as one, scene and all, when it does not
+                        // fit (Nick, 26.12.); the leaderboard stays put and scrolls its own list.
+                        builder: (context, area) => ClipRect(
+                          clipper: HomeSceneClip(below: box.maxHeight - area.maxHeight),
+                          child: SingleChildScrollView(
+                            clipBehavior: Clip.none,
+                            physics: home ? const ClampingScrollPhysics() : const NeverScrollableScrollPhysics(),
+                            child: ConstrainedBox(
+                              constraints: home
+                                  ? BoxConstraints(minHeight: area.maxHeight)
+                                  : BoxConstraints.tightFor(height: area.maxHeight),
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  // the scene also lies behind the navigation bar and the banner
+                                  Positioned(
+                                    left: 0,
+                                    right: 0,
+                                    top: 0,
+                                    bottom: area.maxHeight - box.maxHeight,
+                                    child: BlocSelector<HomeCubit, HomeState, Locomotive>(
+                                      selector: (s) => s.loco,
+                                      builder: (context, loco) => HomeScene(loco: loco, rail: rail),
+                                    ),
+                                  ),
+                                  if (home)
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                                      child: HomePage(rail: rail - 12),
+                                    )
+                                  else
+                                    Positioned.fill(
+                                      child: Padding(
+                                        padding: EdgeInsets.fromLTRB(16, rail + 16, 16, 0),
+                                        child: const LeaderboardPanel(),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: home
-                                ? HomePage(rail: rail - 12)
-                                : Padding(
-                                    padding: EdgeInsets.only(top: rail + 4),
-                                    child: const LeaderboardPanel(),
-                                  ),
-                          ),
-                          const SizedBox(height: 12),
-                          const HomeNavBar(),
-                          const HomeBanner(),
-                        ],
-                      ),
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(16, 12, 16, 10),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [HomeNavBar(), HomeBanner()]),
                     ),
                   ],
                 );
