@@ -6,13 +6,12 @@ import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
 
-/// Snow in winter, leaves in autumn, blossom in spring.
+/// Snow in winter, leaves in autumn.
 void paintWeather(Canvas canvas, SceneFrame f, double time) {
   final ArtPalette c = f.colors;
   final (Color color, int count, double size)? fall = switch (f.world) {
     World.winter => (c.scene.snow, 34, 1.8),
     World.autumn => (c.scene.leaf, 9, 2.6),
-    World.spring => (c.scene.blossom, 9, 2.2),
     _ => null,
   };
   if (fall == null) {

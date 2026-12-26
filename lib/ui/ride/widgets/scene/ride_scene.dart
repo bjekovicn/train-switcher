@@ -10,7 +10,6 @@ import '/app/ride/domain/logic/ride_game.dart';
 import '/ui/ride/widgets/scene/particle.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/loco_side_paint.dart';
-import '/ui/shared/widgets/painting/side/side_kit.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 import '/ui/shared/widgets/painting/side/track_art.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
@@ -25,13 +24,25 @@ class LightWave {
   double age = 0;
 }
 
-/// How the ride looks right now: only looks, never rules. It follows the game frame by frame: every right station
-/// lights the world a little more, from deep night through sunrise to full day; a mistake dims it. The game never
+/// How the ride looks right now: only looks, never rules. It follows the game frame by frame. Day and night take turns
+/// by the time of the game alone (Nick, 26.12.): nothing the player does and no tunnel changes them. The game never
 /// waits for anything here.
 class RideScene {
-  static const double _firstLight = 0.04;
-  static const double _perStation = 0.1;
-  static const double _perMistake = 0.3;
+  // Seconds of the game: every game starts with a whole day, then it slowly gets dark, a shorter night, and dawn.
+  static const double _day = 70;
+  static const double _dusk = 12;
+  static const double _night = 40;
+
+  /// The light of deep night; full day is 1.
+  static const double _nightLight = 0.04;
+
+  /// How light it is [t] seconds into a game.
+  static double lightAt(double t) {
+    final double at = t % (_day + _dusk + _night + _dusk);
+    final double dark = at < _day + _dusk ? (at - _day) / _dusk : 1 - (at - _day - _dusk - _night) / _dusk;
+    final double k = dark.clamp(0.0, 1.0);
+    return 1 - (1 - _nightLight) * k * k * (3 - 2 * k);
+  }
 
   RideGame? _game;
   final math.Random _rnd = math.Random();
@@ -42,15 +53,11 @@ class RideScene {
   void Function(World world)? onWorld;
 
   double time = 0;
-  double light = _firstLight;
-  double goal = _firstLight;
+  double light = 1;
 
   /// The camera follows a climbing train a little.
   double tilt = 0;
   double shake = 0;
-
-  /// After a mistake the lights flicker for a moment.
-  double _flicker = 0;
 
   /// 0..1: inside a tunnel, slow motion, a rocket, the bright moment after a tunnel.
   double dark = 0;
@@ -87,14 +94,10 @@ class RideScene {
   /// The tunnel the train is in.
   (double, double)? get tunnel => _tunnel;
 
-  /// The light with the flicker of a mistake.
-  double get shownLight =>
-      _flicker <= 0 ? light : light * (0.45 + 0.55 * noise((_flicker * 24).floor()).roundToDouble());
-
   void _reset(RideGame game, ArtPalette c) {
     _game = game;
-    light = goal = _firstLight;
-    tilt = shake = _flicker = dark = slow = rocket = rush = flash = 0;
+    light = 1;
+    tilt = shake = dark = slow = rocket = rush = flash = 0;
     particles.clear();
     waves.clear();
     levers.clear();
@@ -152,8 +155,7 @@ class RideScene {
     }
     double towards(double from, double to, double rate) => from + (to - from) * math.min(1, dt * rate);
     _follow(game, colors, served, hurtAt);
-    light = towards(light, goal, 1.6);
-    _flicker = math.max(0, _flicker - dt);
+    light = lightAt(game.time);
     slow = towards(slow, game.slow ? 1 : 0, 5);
     rocket = towards(rocket, game.rocket ? 1 : 0, 3);
     if (!game.rocket) {
@@ -215,7 +217,6 @@ class RideScene {
       _swapped = true;
       final World old = world;
       world = world.next;
-      light = goal = _firstLight;
       SpriteCache.shared.drop((key) => key is Record && _isOf(key, old));
       onWorld?.call(world);
     }
@@ -247,8 +248,6 @@ class RideScene {
       _hurtAt = hurtAt;
       if (hurtAt != null) {
         shake = 1;
-        goal = math.max(0, goal - _perMistake);
-        _flicker = 0.7;
       }
     }
     for (final ScoreEffect e in game.effects) {
@@ -280,7 +279,6 @@ class RideScene {
     final int arm = j.cargo ?? j.current;
     final double x = j.split + j.length / 2;
     final double y = game.armY(j, arm, x);
-    goal = math.min(1, goal + _perStation);
     waves.add(LightWave(x, y));
     _board(game, j, arm);
     if (j.pulledAt != null) {
@@ -400,7 +398,7 @@ class RideScene {
     final double cos = math.cos(head.angle);
     final double sin = math.sin(head.angle);
     if (loco.smokes && _rnd.nextDouble() < dt * 12) {
-      final Offset chimney = locoChimney(loco);
+      final Offset chimney = onRideLoco(locoChimney(loco));
       _spark(
         Particle(
           ParticleKind.smoke,

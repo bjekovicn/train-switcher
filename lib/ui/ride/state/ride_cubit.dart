@@ -259,7 +259,7 @@ class RideCubit extends Cubit<RideState> {
     final double rowH = game.signRowHeight(j.arms);
     final ({double x, double y, double height}) box = game.signBox(j);
     final double sx = box.x - (game.headX - game.cfg.trainX);
-    return Rect.fromLTWH(sx, box.y + 3 + rowH * j.need, RideGame.signWidth, rowH + 4);
+    return Rect.fromLTWH(sx, box.y + RideGame.signPadding - 2 + rowH * j.need, RideGame.signWidth, rowH + 4);
   }
 
   /// Where the tutorial finger taps on a stage of [width] × [height]: the sign row, anywhere else or the speedometer.
@@ -406,9 +406,7 @@ class RideCubit extends Cubit<RideState> {
     final bool riding = !state.paused && !state.over && !state.intro && !game.over;
     _sounds
       ..music(on: riding)
-      ..hum(on: riding && loco == Locomotive.maglev)
-      // a rocket is heard for as long as it runs (Nick, 26.12.)
-      ..roar(on: riding && game.rocket);
+      ..hum(on: riding && loco == Locomotive.maglev);
     if (state.paused || state.over || state.intro) {
       return;
     }
@@ -681,7 +679,6 @@ class RideCubit extends Cubit<RideState> {
     _sounds
       ..music(on: false)
       ..hum(on: false)
-      ..roar(on: false)
       ..stopAnnouncement();
     return super.close();
   }

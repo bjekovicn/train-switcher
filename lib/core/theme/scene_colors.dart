@@ -94,7 +94,6 @@ class SceneColors extends ThemeExtension<SceneColors> {
     required this.post,
     required this.snow,
     required this.leaf,
-    required this.blossom,
     required this.houseRoofs,
     required this.smoke,
     required this.smokeNight,
@@ -161,7 +160,6 @@ class SceneColors extends ThemeExtension<SceneColors> {
     post: Color(0xFF3A4270),
     snow: Color(0xFFFFFFFF),
     leaf: Color(0xFFE98A3A),
-    blossom: Color(0xFFFFC4DB),
     houseRoofs: [Color(0xFFC2574A), Color(0xFFD96B4F)],
     smoke: Color(0xFF7882BE),
     smokeNight: Color(0xFF968CC8),
@@ -178,7 +176,7 @@ class SceneColors extends ThemeExtension<SceneColors> {
         earth: [Color(0xFF8F5D3E), Color(0xFF6B4334)],
         stone: [Color(0xFFD9CCBC), Color(0xFFB3A396)],
         cave: Color(0xFF3A2830),
-        plants: [(Color(0xFFF29BC1), Color(0xFFFBC4DA)), (Color(0xFF4FA94C), Color(0xFF79C666))],
+        plants: [(Color(0xFF2F8A4E), Color(0xFF55AE66)), (Color(0xFF4FA94C), Color(0xFF79C666))],
         board: [Color(0xFF1F4560), Color(0xFF141F4C)],
       ),
       WorldColors(
@@ -314,7 +312,6 @@ class SceneColors extends ThemeExtension<SceneColors> {
   /// What falls in winter, autumn and spring.
   final Color snow;
   final Color leaf;
-  final Color blossom;
   final List<Color> houseRoofs;
   final Color smoke;
   final Color smokeNight;

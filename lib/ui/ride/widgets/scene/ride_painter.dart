@@ -73,7 +73,7 @@ class RidePainter extends CustomPainter {
       lift: lift,
       tilt: lift,
       world: scene.world,
-      light: scene.shownLight.clamp(0.0, 1.0),
+      light: scene.light,
       time: t,
     );
     final double slowLeft = (game.slowLeft / game.cfg.slowDuration).clamp(0.0, 1.0);
@@ -100,7 +100,7 @@ class RidePainter extends CustomPainter {
     });
     final List<Offset> lamps = JunctionPaint.caveLamps(f, game);
     paintDarkness(canvas, f, _spots(f, lamps));
-    paintWindows(canvas, f, scene.goal, clear: (x) => _isJunction(x + f.camera));
+    paintWindows(canvas, f, 1 - scene.light, clear: (x) => _isJunction(x + f.camera));
     onGround(() {
       for (final Offset l in lamps) {
         paintGlow(canvas, colors, l.dx, l.dy, 18, colors.scene.lamp, 0.8, add: true);
