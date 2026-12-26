@@ -473,6 +473,10 @@
         <span class="what"><span class="tag">high</span>Ogromna crveno-bijela rampa preko pola ekrana poslije tapa; animacije sjeckaju</span>
         <span class="why">Nick 9.12. (snimci): crtač vožnje je dobijao vrijeme igre samo kad se stanje promijeni, pa je kasnio i po nekoliko sekundi. Rampa radova koja se pojavi poslije tapa imala je negativno vrijeme animacije i skalirala se ogromno; sve animacije (dim, poluga, rijeke) skakale su. Popravljeno: crtač čita vrijeme igre pri svakom frejmu (i u beskonačnom modu).</span>
       </li>
+      <li class="item" data-status="open" data-prio="low">
+        <span class="what"><span class="tag">low</span>Android: preći na Built-in Kotlin kad <code>flutter_tts</code> i <code>in_app_review</code> izdaju verziju koja ga podržava</span>
+        <span class="why">Flutter 3.50 upozorava da će build ubuduće padati dok aplikacija i ta dva plugina primenjuju Kotlin Gradle Plugin; 26.12. su oba na najnovijoj verziji, pa se <code>org.jetbrains.kotlin.android</code> i <code>android.builtInKotlin=false</code> još ne mogu ukloniti. Proveriti pre svake nadogradnje Fluttera.</span>
+      </li>
     </ul>
   </section>
 
