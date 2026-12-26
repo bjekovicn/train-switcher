@@ -77,7 +77,7 @@
   "infoGiftsTitle": "Hatlardaki hediyeler",
   "infoGiftsHow": "Üzerlerinden geçerek toplarsın.",
   "giftLife": "Can: bir can daha.",
-  "giftRocket": "Roket ({seconds} sn): üç kat hızlı ve her hat doğru.",
+  "giftRocket": "Roket ({seconds} sn): giderek hızlanır ve her hat doğru.",
   "giftShield": "Kalkan ({seconds} sn): bir hata ne cana ne komboya mal olur.",
   "giftSlow": "Ağır çekim ({seconds} sn): yarı hız, karar için daha çok zaman.",
   "giftMagnet": "Mıknatıs ({seconds} sn): doğru istasyon diğer perondaki yolcuları da alır.",
@@ -363,5 +363,12 @@
   "junctionContinueStar": "Devam et (1 ★)",
   "junctionContinueNote": "Kısa bir reklam izle, bölüm devam etsin. Bölüm başına bir kez.",
   "junctionRetryStars": "3 ★ için tekrar dene",
-  "junctionChangeShuffle": "DEĞİŞİM! İstasyonlar karışıyor"
+  "junctionChangeShuffle": "DEĞİŞİM! İstasyonlar karışıyor",
+  "worldSpring": "İlkbahar",
+  "worldSummer": "Yaz",
+  "worldDesert": "Çöl",
+  "worldAutumn": "Sonbahar",
+  "worldWinter": "Kış",
+  "worldCity": "Şehir",
+  "switchTrack": "Makası değiştir"
 }

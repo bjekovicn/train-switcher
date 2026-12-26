@@ -388,12 +388,16 @@ class EndlessGame {
   }
 
   /// Centre of every visible car, loco first.
-  List<TrackPoint> carPositions(Train t) {
-    final List<TrackPoint> out = [];
+  List<TrackPoint> carPositions(Train t) => [for (final (_, TrackPoint p) in carsOnTrack(t)) p];
+
+  /// The cars that are on the track now, each with its place in the train: the first ones may already be inside the
+  /// station.
+  List<(int, TrackPoint)> carsOnTrack(Train t) {
+    final List<(int, TrackPoint)> out = [];
     for (int i = 0; i < t.cars; i++) {
       final TrackPoint? p = _posOnRoute(t, t.head - cfg.car.length / 2 - i * cfg.car.spacing);
       if (p != null) {
-        out.add(p);
+        out.add((i, p));
       }
     }
     return out;

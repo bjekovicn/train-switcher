@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '/app/garage/domain/entities/locomotive.dart';
 import '/core/ads/ad_banner.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/home/state/home_cubit.dart';
@@ -8,9 +9,11 @@ import '/ui/home/state/home_state.dart';
 import '/ui/home/widgets/daily_row.dart';
 import '/ui/home/widgets/leaderboard/leaderboard_panel.dart';
 import '/ui/home/widgets/menu/home_app_bar.dart';
+import '/ui/home/widgets/menu/home_logo.dart';
 import '/ui/home/widgets/menu/junction_button.dart';
 import '/ui/home/widgets/menu/play_button.dart';
 import '/ui/home/widgets/reward/daily_reward_dialog.dart';
+import '/ui/home/widgets/scene/home_scene.dart';
 import '/ui/shared/navigation/app_navigation.dart';
 import '/ui/shared/navigation/app_route.dart';
 import '/ui/shared/widgets/layout/menu_stage.dart';
@@ -73,50 +76,59 @@ class HomeView extends StatelessWidget {
         );
       },
       child: MenuStage(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-          child: Column(
-            children: [
-              const HomeAppBar(),
-              const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.train_rounded, color: context.colors.accent, size: 32),
-                  const SizedBox(width: 8),
-                  Text(context.l10n.appTitle, style: context.textTheme.headlineMedium),
-                ],
-              ),
-              const SizedBox(height: 16),
-              BlocSelector<HomeCubit, HomeState, int>(
-                selector: (s) => s.best,
-                builder: (context, best) => PlayButton(
-                  label: context.l10n.play,
-                  subtitle: best > 0 ? context.l10n.bestScore(best) : null,
-                  onPressed: () => _play(context),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            // on a short phone the logo and the scene leave more room for the list
+            final bool short = box.maxHeight < 760;
+            final double logo = short ? 88 : 112;
+            final double rail = short ? 216 : 252;
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: BlocSelector<HomeCubit, HomeState, Locomotive>(
+                    selector: (s) => s.loco,
+                    builder: (context, loco) => HomeScene(loco: loco, rail: rail),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              const JunctionButton(),
-              const SizedBox(height: 12),
-              const DailyRow(),
-              const SizedBox(height: 14),
-              const Expanded(child: LeaderboardPanel()),
-              BlocSelector<HomeCubit, HomeState, String?>(
-                selector: (s) => s.banner,
-                builder: (context, unit) => unit == null
-                    ? const SizedBox.shrink()
-                    : Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: AdBanner(
-                          key: ValueKey(unit),
-                          unitId: unit,
-                          onPaid: context.read<HomeCubit>().bannerPaid,
-                        ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                  child: Column(
+                    children: [
+                      const HomeAppBar(),
+                      const SizedBox(height: 8),
+                      HomeLogo(height: logo),
+                      SizedBox(height: rail + 16 - 12 - 46 - 8 - logo),
+                      BlocSelector<HomeCubit, HomeState, int>(
+                        selector: (s) => s.best,
+                        builder: (context, best) =>
+                            PlayButton(label: context.l10n.play, best: best, onPressed: () => _play(context)),
                       ),
-              ),
-            ],
-          ),
+                      const SizedBox(height: 10),
+                      const JunctionButton(),
+                      const SizedBox(height: 12),
+                      const DailyRow(),
+                      const SizedBox(height: 14),
+                      const Expanded(child: LeaderboardPanel()),
+                      BlocSelector<HomeCubit, HomeState, String?>(
+                        selector: (s) => s.banner,
+                        builder: (context, unit) => unit == null
+                            ? const SizedBox.shrink()
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: AdBanner(
+                                  key: ValueKey(unit),
+                                  unitId: unit,
+                                  onPaid: context.read<HomeCubit>().bannerPaid,
+                                ),
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

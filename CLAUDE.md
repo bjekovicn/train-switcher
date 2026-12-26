@@ -45,13 +45,15 @@ Read `DECISIONS.html` before changing game rules, values or looks.
   the player does (the planner reserves every way a train could go).
 - **Ride**: the player's train drives on its own and the camera follows it. Before every junction
   (2 to 4 tracks, each with one station) a sign shows the station colours; a tap on a track or a sign
-  row picks that track, a tap anywhere else moves the lever to the next track. The right track is the one whose colour has passengers on board.
+  row picks that track, a tap on the lever (bottom right) or anywhere else moves the lever to the next track. The right track is the one whose colour has passengers on board.
   The sign never lies and there is always enough time.
-  Gifts on a track: a life, a rocket (3x speed, every track right for a few seconds), a shield (no
+  Gifts on a track: a life, a rocket (builds up to 120 km/h more, every track right for a few seconds), a shield (no
   mistake costs a life for a few seconds), slow motion (half speed), a magnet (the right station also
   pulls in everyone waiting at the other platforms) or an extra car (a car in a missing colour joins for a while); sometimes two tracks are right and one has a
   gift, sometimes a gift on a wrong track is bait. Roadworks and a raised bridge come only where two tracks
   are right. A tap on the speedometer adds speed (up to 100 km/h); the train speeds up on its own to 400.
+  Seen from the side: every right station brings light to the dark scene, a mistake takes some back, and a tunnel before
+  every 10th junction leads to the next of six worlds (looks only).
 - **Junction**: levels on the Endless map (same planner and guarantees): deliver N trains with one life (one mistake ends the level, Nick 11.12.), 3 stars, 1 after a rewarded continue,
   no score or leaderboard. 30 fixed levels in 3 chapters (every 5th a boss), endless generated "extra lines" after
   30, and an offline daily level (the same for everyone by date). Twists: colour task, night, dusk, express

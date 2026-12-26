@@ -2,10 +2,11 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '/app/railway/domain/entities/train_color.dart';
 import '/app/railway/domain/logic/vec.dart';
-import '/core/theme/app_colors.dart';
-import '/ui/shared/widgets/painting/paint_kit.dart';
-import '/ui/shared/widgets/painting/train_paint.dart';
+import '/ui/shared/widgets/painting/board/board_car_paint.dart';
+import '/ui/shared/widgets/painting/side/art_palette.dart';
+import '/ui/shared/widgets/painting/side/side_kit.dart';
 
 /// A little junction, as in the web prototype's menu: the line splits in two and joins again, the switch is set and
 /// a plain train (not a garage locomotive, Nick 8.12.) with three cars rushes through. Each pass takes the other
@@ -23,7 +24,9 @@ class JunctionLoaderPainter extends CustomPainter {
   static const double lap = 520;
 
   final double t;
-  final AppColors colors;
+  final ArtPalette colors;
+
+  static const List<TrainColor> _cars = [TrainColor.red, TrainColor.blue, TrainColor.yellow];
 
   /// The height of track [branch] (0 upper, 1 lower) at [x]: straight, a smooth split, apart, a smooth join.
   static double y(double x, int branch) {
@@ -59,48 +62,42 @@ class JunctionLoaderPainter extends CustomPainter {
     final double head = run % lap - 100;
 
     for (final int b in [1 - branch, branch]) {
-      final Paint p = PaintKit.stroke(b == branch ? colors.rail : colors.railOff, 2.4);
+      final Path rails = Path();
       for (final double side in [-4.5, 4.5]) {
-        final Path path = Path()..moveTo(0, y(0, b) + side);
+        rails.moveTo(0, y(0, b) + side);
         for (double x = 4; x <= world.width; x += 4) {
-          path.lineTo(x, y(x, b) + side);
+          rails.lineTo(x, y(x, b) + side);
         }
-        canvas.drawPath(path, p);
       }
+      if (b == branch) {
+        canvas.drawPath(rails, pen(colors.ink, 4.6));
+      }
+      canvas.drawPath(rails, pen(b == branch ? colors.app.rail : colors.app.railOff, 2.6));
     }
 
-    // the cars behind the locomotive, 22 units apart, each the game's car at 0.45
-    const double s = 0.45;
-    final List<Color> cars = [colors.trainRed, colors.trainBlue, colors.trainYellow];
-    for (int i = cars.length; i >= 0; i--) {
-      final TrackPoint at = _at(head - i * 22, branch);
+    // the cars behind the locomotive, 25 units apart
+    for (int i = _cars.length; i >= 0; i--) {
+      final TrackPoint at = _at(head - i * 25, branch);
       canvas
         ..save()
         ..translate(at.x, at.y)
-        ..rotate(at.angle)
-        ..scale(s);
+        ..rotate(at.angle);
       if (i > 0) {
-        canvas.drawRect(const Rect.fromLTWH(20, -1.5, 8, 3), PaintKit.fill(colors.couplerSteel));
-        paintCar(canvas, colors, const TrackPoint(0, 0, 0), cars[i - 1], CarKind.passenger, length: 42, width: 28);
-      } else {
-        paintCar(
-          canvas,
-          colors,
-          const TrackPoint(0, 0, 0),
-          colors.loco,
-          CarKind.loco,
-          length: 42,
-          width: 28,
-          stripe: colors.accent,
-        );
+        canvas.box(10, -1.6, 6, 3.2, colors.ink);
       }
+      paintBoardCar(
+        canvas,
+        colors,
+        i > 0 ? _cars[i - 1] : TrainColor.orange,
+        i > 0 ? BoardCar.passenger : BoardCar.loco,
+      );
       canvas.restore();
     }
 
     final Paint fade = Paint()
       ..blendMode = BlendMode.dstIn
       ..shader = LinearGradient(
-        colors: [colors.rail.withValues(alpha: 0), colors.rail, colors.rail, colors.rail.withValues(alpha: 0)],
+        colors: [colors.white.withValues(alpha: 0), colors.white, colors.white, colors.white.withValues(alpha: 0)],
         stops: const [0, 0.14, 0.86, 1],
       ).createShader(r);
     canvas

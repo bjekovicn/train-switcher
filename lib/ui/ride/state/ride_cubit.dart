@@ -257,16 +257,16 @@ class RideCubit extends Cubit<RideState> {
       return null;
     }
     final double rowH = game.signRowHeight(j.arms);
-    final double by = game.cfg.trackY - 24 - (10 + rowH * j.arms);
-    final double sx = j.split - j.signLead - (game.headX - game.cfg.trainX);
-    return Rect.fromLTWH(sx - 30, by + 3 + rowH * j.need, 60, rowH + 4);
+    final ({double x, double y, double height}) box = game.signBox(j);
+    final double sx = box.x - (game.headX - game.cfg.trainX);
+    return Rect.fromLTWH(sx, box.y + 3 + rowH * j.need, RideGame.signWidth, rowH + 4);
   }
 
-  /// Where the tutorial finger taps (stage coordinates): the sign row, an empty spot, or the speedometer.
-  Offset? tutorialFinger() => switch (state.tutorialStep) {
+  /// Where the tutorial finger taps on a stage of [width] × [height]: the sign row, the lever or the speedometer.
+  Offset? tutorialFinger(double width, double height) => switch (state.tutorialStep) {
     1 => tutorialRing()?.centerRight.translate(-6, 0),
-    2 => const Offset(80, 300),
-    4 => const Offset(650, 100),
+    2 => Offset(width - 74, height - 78),
+    4 => Offset(width - 62, 48),
     _ => null,
   };
 
@@ -390,6 +390,9 @@ class RideCubit extends Cubit<RideState> {
     );
     tap(arm);
   }
+
+  /// The score of the end screen counts up card by card.
+  void flipSound() => _sounds.play(AudioSound.tick);
 
   /// Up/down arrow keys: one track up or down.
   void step(int delta) {

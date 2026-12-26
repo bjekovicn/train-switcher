@@ -8,6 +8,7 @@ import '/ui/garage/state/garage_state.dart';
 import '/ui/garage/widgets/flag_icon.dart';
 import '/ui/garage/widgets/garage_need.dart';
 import '/ui/shared/extensions/locomotive_texts.dart';
+import '/ui/shared/widgets/buttons/big_button.dart';
 
 /// Name (with the flag of a national locomotive), horn and start speed, a short fact; under it the Choose button, or
 /// what unlocks it.
@@ -57,31 +58,19 @@ class GarageInfo extends StatelessWidget {
           width: double.infinity,
           child: !s.isOwned
               ? const GarageNeed()
-              : SizedBox(
-                  height: 46,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: context.colors.accent,
-                      foregroundColor: context.colors.onAccent,
-                      disabledBackgroundColor: context.colors.success.withValues(alpha: 0.18),
-                      disabledForegroundColor: context.colors.success,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                    onPressed: s.selected == l ? null : cubit.choose,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (s.selected == l) ...[const Icon(Icons.check_rounded, size: 20), const SizedBox(width: 6)],
-                        Text(
-                          s.selected == l ? context.l10n.garageDriving : context.l10n.garageChoose,
-                          style: t.titleMedium?.copyWith(
-                            color: s.selected == l ? context.colors.success : context.colors.onAccent,
-                          ),
-                        ),
-                      ],
-                    ),
+              : s.selected == l
+              ? SizedBox(
+                  height: 50,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.check_circle_rounded, size: 24, color: context.colors.success),
+                      const SizedBox(width: 8),
+                      Text(context.l10n.garageDriving, style: t.titleMedium?.copyWith(color: context.colors.success)),
+                    ],
                   ),
-                ),
+                )
+              : BigButton(label: context.l10n.garageChoose, height: 50, primary: true, onPressed: cubit.choose),
         ),
       ],
     );

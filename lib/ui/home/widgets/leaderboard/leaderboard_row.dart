@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '/app/garage/domain/entities/locomotive.dart';
 import '/app/leaderboard/domain/entities/leaderboard_entry_entity.dart';
 import '/core/extensions/context_extensions.dart';
+import '/ui/common/common_flap.dart';
 import '/ui/shared/widgets/loco_view.dart';
 
 /// One player: rank (a medal for the first three), nickname, the locomotive of the record, top speed and points. The signed-in player's
@@ -15,8 +16,8 @@ class LeaderboardRow extends StatelessWidget {
   // the columns, shared with the titles above the list
   static const double rankWidth = 30;
   static const double trainWidth = 48;
-  static const double speedWidth = 74;
-  static const double pointsWidth = 64;
+  static const double speedWidth = 66;
+  static const double pointsWidth = 78;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +67,6 @@ class LeaderboardRow extends StatelessWidget {
                 height: 22,
                 scale: 0.72,
                 bare: true,
-                lights: 1,
                 animate: false,
               ),
             ),
@@ -74,6 +74,7 @@ class LeaderboardRow extends StatelessWidget {
           SizedBox(
             width: LeaderboardRow.speedWidth,
             child: Text(
+              maxLines: 1,
               entry.topKmh == null ? '–' : '${entry.topKmh} ${context.l10n.kmh}',
               textAlign: TextAlign.end,
               style: t.bodySmall?.copyWith(color: context.colors.textMuted),
@@ -81,10 +82,10 @@ class LeaderboardRow extends StatelessWidget {
           ),
           SizedBox(
             width: LeaderboardRow.pointsWidth,
-            child: Text(
-              '${entry.score}',
-              textAlign: TextAlign.end,
-              style: t.titleSmall?.copyWith(color: main),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: CommonFlap.number(entry.score, style: t.bodyMedium!),
             ),
           ),
         ],

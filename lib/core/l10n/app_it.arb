@@ -77,7 +77,7 @@
   "infoGiftsTitle": "Regali sui binari",
   "infoGiftsHow": "Li prendi passandoci sopra.",
   "giftLife": "Vita: una vita in più.",
-  "giftRocket": "Razzo ({seconds} s): tre volte più veloce, e ogni binario è giusto.",
+  "giftRocket": "Razzo ({seconds} s): sempre più veloce, e ogni binario è giusto.",
   "giftShield": "Scudo ({seconds} s): un errore non costa né una vita né la combo.",
   "giftSlow": "Rallentatore ({seconds} s): metà velocità, più tempo per decidere.",
   "giftMagnet": "Calamita ({seconds} s): la stazione giusta prende anche i passeggeri degli altri binari.",
@@ -363,5 +363,12 @@
   "junctionContinueStar": "Continua (1 ★)",
   "junctionContinueNote": "Guarda un breve annuncio e il livello continua. Una volta per livello.",
   "junctionRetryStars": "Riprova per 3 ★",
-  "junctionChangeShuffle": "CAMBIO! Le stazioni si mescolano"
+  "junctionChangeShuffle": "CAMBIO! Le stazioni si mescolano",
+  "worldSpring": "Primavera",
+  "worldSummer": "Estate",
+  "worldDesert": "Deserto",
+  "worldAutumn": "Autunno",
+  "worldWinter": "Inverno",
+  "worldCity": "Città",
+  "switchTrack": "Cambia binario"
 }

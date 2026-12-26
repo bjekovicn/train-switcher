@@ -77,7 +77,7 @@
   "infoGiftsTitle": "Подарки на путях",
   "infoGiftsHow": "Их собираешь, проезжая по ним.",
   "giftLife": "Жизнь: ещё одна жизнь.",
-  "giftRocket": "Ракета ({seconds} с): в три раза быстрее, и любой путь верный.",
+  "giftRocket": "Ракета ({seconds} с): всё быстрее и быстрее, и любой путь верный.",
   "giftShield": "Щит ({seconds} с): ошибка не стоит ни жизни, ни комбо.",
   "giftSlow": "Замедление ({seconds} с): вдвое медленнее, больше времени на решение.",
   "giftMagnet": "Магнит ({seconds} с): верная станция забирает и пассажиров с других платформ.",
@@ -363,5 +363,12 @@
   "junctionContinueStar": "Продолжить (1 ★)",
   "junctionContinueNote": "Посмотри короткую рекламу, и уровень продолжится. Один раз за уровень.",
   "junctionRetryStars": "Ещё раз за 3 ★",
-  "junctionChangeShuffle": "ПЕРЕМЕНА! Станции перемешиваются"
+  "junctionChangeShuffle": "ПЕРЕМЕНА! Станции перемешиваются",
+  "worldSpring": "Весна",
+  "worldSummer": "Лето",
+  "worldDesert": "Пустыня",
+  "worldAutumn": "Осень",
+  "worldWinter": "Зима",
+  "worldCity": "Город",
+  "switchTrack": "Перевести стрелку"
 }

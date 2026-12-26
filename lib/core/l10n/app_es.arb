@@ -77,7 +77,7 @@
   "infoGiftsTitle": "Regalos en las vías",
   "infoGiftsHow": "Los recoges al pasar por encima.",
   "giftLife": "Vida: una vida más.",
-  "giftRocket": "Cohete ({seconds} s): tres veces más rápido, y todas las vías son correctas.",
+  "giftRocket": "Cohete ({seconds} s): cada vez más rápido, y todas las vías son correctas.",
   "giftShield": "Escudo ({seconds} s): un error no cuesta ni una vida ni el combo.",
   "giftSlow": "Cámara lenta ({seconds} s): mitad de velocidad, más tiempo para decidir.",
   "giftMagnet": "Imán ({seconds} s): la estación correcta también recoge a los pasajeros de los demás andenes.",
@@ -363,5 +363,12 @@
   "junctionContinueStar": "Continuar (1 ★)",
   "junctionContinueNote": "Mira un anuncio corto y el nivel sigue. Una vez por nivel.",
   "junctionRetryStars": "Reintentar por 3 ★",
-  "junctionChangeShuffle": "¡CAMBIO! Las estaciones se mezclan"
+  "junctionChangeShuffle": "¡CAMBIO! Las estaciones se mezclan",
+  "worldSpring": "Primavera",
+  "worldSummer": "Verano",
+  "worldDesert": "Desierto",
+  "worldAutumn": "Otoño",
+  "worldWinter": "Invierno",
+  "worldCity": "Ciudad",
+  "switchTrack": "Cambiar de vía"
 }

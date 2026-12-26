@@ -7,6 +7,7 @@ import '/app/railway/domain/entities/train_color.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
 import '/app/ride/domain/logic/ride_config.dart';
 import '/core/gen/l10n/app_localizations.dart';
+import '/ui/shared/widgets/painting/side/world.dart';
 
 extension GameTexts on AppLocalizations {
   String colorName(TrainColor c) => switch (c) {
@@ -32,6 +33,16 @@ extension GameTexts on AppLocalizations {
     GameBanner.shield => bannerShield,
     GameBanner.slowMotion => bannerSlowMotion,
     GameBanner.magnet => bannerMagnet,
+  };
+
+  /// The world behind a tunnel, on its banner.
+  String worldName(World w) => switch (w) {
+    World.spring => worldSpring,
+    World.summer => worldSummer,
+    World.desert => worldDesert,
+    World.autumn => worldAutumn,
+    World.winter => worldWinter,
+    World.city => worldCity,
   };
 
   /// Name of a timed gift, for screen readers on its HUD timer.

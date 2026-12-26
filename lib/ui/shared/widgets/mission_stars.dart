@@ -18,7 +18,7 @@ class MissionStars extends StatelessWidget {
       child: Row(
         children: [
           for (int i = 0; i < count; i++)
-            Icon(Icons.star_rounded, size: size, color: on ? context.colors.accent : context.colors.lifeOff),
+            Icon(Icons.star_rounded, size: size, color: on ? context.scenePalette.gold : context.colors.lifeOff),
         ],
       ),
     );

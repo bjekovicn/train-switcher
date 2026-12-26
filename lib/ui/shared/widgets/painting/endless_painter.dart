@@ -1,30 +1,35 @@
 import 'dart:math' as math;
+import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
 import '/app/endless/domain/logic/endless_config.dart';
 import '/app/endless/domain/logic/endless_game.dart';
 import '/app/endless/domain/logic/track_map.dart';
-import '/app/railway/domain/entities/train_color.dart';
 import '/app/railway/domain/logic/score_effect.dart';
 import '/app/railway/domain/logic/vec.dart';
 import '/core/theme/app_colors.dart';
 import '/ui/shared/extensions/train_color_values.dart';
+import '/ui/shared/widgets/painting/board/board_car_paint.dart';
+import '/ui/shared/widgets/painting/board/board_place_paint.dart';
+import '/ui/shared/widgets/painting/board/board_switch_paint.dart';
+import '/ui/shared/widgets/painting/board/board_track_paint.dart';
 import '/ui/shared/widgets/painting/effect_paint.dart';
-import '/ui/shared/widgets/painting/lever_paint.dart';
-import '/ui/shared/widgets/painting/paint_kit.dart';
-import '/ui/shared/widgets/painting/station_paint.dart';
-import '/ui/shared/widgets/painting/train_paint.dart';
+import '/ui/shared/widgets/painting/side/art_palette.dart';
+import '/ui/shared/widgets/painting/side/side_kit.dart';
+import '/ui/shared/widgets/painting/side/world.dart';
 
-/// Draws the endless mode in world units (720 × 400), the same way as the prototype.
+/// Draws the endless map (Junction) in world units (720 × 400): a dark signal box board with tunnels on the left and
+/// stations on the right.
 class EndlessPainter extends CustomPainter {
   EndlessPainter({
     required this.game,
-    required this.colors,
+    required this.art,
     required this.scoreStyle,
     required this.clock,
     required this.flips,
     required super.repaint,
+    this.world = World.spring,
     this.neutralTunnels = false,
   });
 
@@ -32,9 +37,14 @@ class EndlessPainter extends CustomPainter {
   final bool neutralTunnels;
 
   final EndlessGame game;
-  final AppColors colors;
+  final ArtPalette art;
   final TextStyle scoreStyle;
   final double Function() clock;
+
+  /// Tints the board.
+  final World world;
+
+  AppColors get colors => art.app;
 
   /// Read when the frame is painted, never stored: the painter outlives many frames.
   double get now => clock();
@@ -42,9 +52,25 @@ class EndlessPainter extends CustomPainter {
   /// When each lever was last flipped (wall clock seconds) and from which side, for its swing.
   final Map<String, (double, int)> flips;
 
+  // The board with every track that is always there, recorded once for each map.
+  static final Expando<(World, Size, Picture)> _boards = Expando();
+
+  Picture _board(TrackMap map, Size size) {
+    final (World, Size, Picture)? known = _boards[map];
+    if (known != null && known.$1 == world && known.$2 == size) {
+      return known.$3;
+    }
+    final PictureRecorder recorder = PictureRecorder();
+    final Canvas canvas = Canvas(recorder);
+    paintBoard(canvas, art, world, size);
+    paintTrackBeds(canvas, art, map.edges.values.where((e) => !map.nodes[e.from]!.rush));
+    final Picture made = recorder.endRecording();
+    _boards[map] = (world, size, made);
+    return made;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, PaintKit.fill(colors.background));
     TrackMap map = game.map;
     final Map<String, double> nodeAlpha = {};
     final Map<String, double> edgeAlpha = {};
@@ -52,6 +78,10 @@ class EndlessPainter extends CustomPainter {
       final double t = game.morphT;
       final double e = t < 0.5 ? 2 * t * t : 1 - math.pow(-2 * t + 2, 2) / 2;
       map = _morph(game.morphFrom!, game.morphTo!, e, nodeAlpha, edgeAlpha);
+      paintBoard(canvas, art, world, size);
+      for (final TrackEdge e in map.edges.values) {
+        paintTrackBeds(canvas, art, [e], alpha: edgeAlpha[e.id] ?? 1);
+      }
     } else {
       for (final TrackNode n in map.nodes.values) {
         nodeAlpha[n.id] = n.type == NodeType.tunnel ? game.tunnelVisibility(n.id) : 1;
@@ -59,19 +89,24 @@ class EndlessPainter extends CustomPainter {
       for (final TrackEdge e in map.edges.values) {
         edgeAlpha[e.id] = nodeAlpha[e.from]!;
       }
+      canvas.drawPicture(_board(map, size));
+      for (final TrackEdge e in map.edges.values) {
+        if (map.nodes[e.from]!.rush && edgeAlpha[e.id]! > 0) {
+          paintTrackBeds(canvas, art, [e], alpha: edgeAlpha[e.id]!);
+        }
+      }
     }
-    _track(canvas, map, edgeAlpha);
+    for (final TrackEdge e in map.edges.values) {
+      final TrackNode from = map.nodes[e.from]!;
+      final double a = edgeAlpha[e.id] ?? 1;
+      if (a > 0 && (from.type != NodeType.switchNode || from.outs[game.switches[from.id] ?? 0] == e.id)) {
+        paintSetTrack(canvas, art, e, alpha: a);
+      }
+    }
     final double scale = map.def.stationScale;
     for (final TrackNode n in map.nodes.values) {
       if (n.type == NodeType.station) {
-        paintStationHall(
-          canvas,
-          colors,
-          Offset(n.x + 26 * scale, n.y - 10 * scale),
-          colors.train(n.color!),
-          scale,
-          alpha: nodeAlpha[n.id] ?? 1,
-        );
+        paintBoardStation(canvas, art, n.color!, Offset(n.x + 26 * scale, n.y), scale, alpha: nodeAlpha[n.id] ?? 1);
       }
     }
     for (final Train t in game.trains) {
@@ -79,114 +114,80 @@ class EndlessPainter extends CustomPainter {
     }
     for (final TrackNode n in map.nodes.values) {
       if (n.type == NodeType.tunnel) {
-        _tunnel(canvas, n, nodeAlpha[n.id] ?? 1);
+        paintBoardTunnel(canvas, art, world, Offset(n.x, n.y), glow: _glow(n), alpha: nodeAlpha[n.id] ?? 1);
       }
     }
     for (final TrackNode n in map.nodes.values) {
-      if (n.type != NodeType.switchNode) {
-        continue;
+      if (n.type == NodeType.switchNode) {
+        _switch(canvas, map, n, nodeAlpha[n.id] ?? 1);
       }
-      final int state = game.switches[n.id] ?? 0;
-      final TrackEdge? e = map.edges[n.outs[math.min(state, n.outs.length - 1)]];
-      double ang = 0;
-      if (e != null) {
-        final TrackPoint p = e.pointAt(math.min(70, e.len * 0.5));
-        ang = math.atan2(p.y - n.y, p.x - n.x);
-      }
-      if (game.mode == EndlessMode.morph) {
-        paintSwitchDisc(canvas, colors, Offset(n.x, n.y), ang, 0, alpha: nodeAlpha[n.id] ?? 1);
-        continue;
-      }
-      final (double, int)? f = flips[n.id];
-      final double? age = f == null ? null : now - f.$1;
-      final double pulse = age == null ? 0 : math.max(0, 1 - age / 0.35);
-      paintLever(canvas, colors, Offset(n.x - 30, n.y + 34), leverAngle(state, 2, age, f?.$2));
-      paintSwitchDisc(canvas, colors, Offset(n.x, n.y), ang, pulse);
     }
     _effects(canvas);
   }
 
-  void _track(Canvas canvas, TrackMap map, Map<String, double> edgeAlpha) {
-    final Paint sleeper = PaintKit.fill(colors.sleeper);
-    for (final TrackEdge e in map.edges.values) {
-      final double a = edgeAlpha[e.id] ?? 1;
-      if (a <= 0) {
-        continue;
+  void _switch(Canvas canvas, TrackMap map, TrackNode n, double alpha) {
+    // the way of side [s], as an angle
+    double way(int s) {
+      final TrackEdge? e = map.edges[n.outs[math.min(s, n.outs.length - 1)]];
+      if (e == null) {
+        return 0;
       }
-      sleeper.color = colors.sleeper.withValues(alpha: a);
-      final List<Offset> pts = [for (final Vec v in e.pts) Offset(v.x, v.y)];
-      PaintKit.sleepers(canvas, pts, sleeper, 9, 3.2, 11);
+      final TrackPoint p = e.pointAt(math.min(70, e.len * 0.5));
+      return math.atan2(p.y - n.y, p.x - n.x);
     }
-    for (final bool pass in [false, true]) {
-      for (final TrackEdge e in map.edges.values) {
-        final TrackNode from = map.nodes[e.from]!;
-        final bool on = from.type != NodeType.switchNode || from.outs[game.switches[from.id] ?? 0] == e.id;
-        if (on != pass) {
-          continue;
-        }
-        final double a = edgeAlpha[e.id] ?? 1;
-        if (a <= 0) {
-          continue;
-        }
-        PaintKit.rails(
-          canvas,
-          [for (final Vec v in e.pts) Offset(v.x, v.y)],
-          on ? colors.rail : colors.railOff,
-          4.5,
-          2.4,
-          a,
-        );
-      }
-    }
+
+    final int state = game.switches[n.id] ?? 0;
+    final (double, int)? flip = flips[n.id];
+    final double age = flip == null ? 9 : now - flip.$1;
+    final double k = Curves.easeOut.transform((age / 0.16).clamp(0, 1));
+    final int from = flip?.$2 ?? state;
+    paintBoardSwitch(
+      canvas,
+      art,
+      Offset(n.x, n.y),
+      angle: lerpDouble(way(from), way(state), k)!,
+      side: lerpDouble(from, state, k)!,
+      pulse: math.max(0, 1 - age / 0.35),
+      alpha: alpha,
+    );
   }
 
-  void _tunnel(Canvas canvas, TrackNode n, double alpha) {
-    if (alpha <= 0) {
-      return;
-    }
-    Color? glow;
+  /// The light of a tunnel a train is about to leave.
+  Color? _glow(TrackNode n) {
     if (game.expressWaiting(n.id)) {
-      glow = (game.time * 7).floor().isOdd ? colors.text : null;
-    } else if (game.mode == EndlessMode.play &&
-        !game.holdSpawns &&
-        game.next.tunnel == n.id &&
-        game.nextSpawnAt - game.time < 1.4) {
-      final NextTrain nx = game.next;
-      glow = nx.type == TrainType.fast
-          ? null
-          : (neutralTunnels ? colors.text : (nx.rainbow ? colors.light : colors.train(nx.colors.first)));
+      return (game.time * 7).floor().isOdd ? art.white : null;
     }
-    canvas
-      ..save()
-      ..translate(n.x, n.y)
-      ..rotate(-math.pi / 2);
-    final Path p = Path()
-      ..moveTo(-28, 6)
-      ..lineTo(-28, -14)
-      ..arcTo(const Rect.fromLTWH(-28, -42, 56, 56), math.pi, math.pi, false)
-      ..lineTo(28, 6)
-      ..close();
-    if (glow != null) {
-      canvas.drawPath(p, PaintKit.glow(glow.withValues(alpha: alpha), 9));
+    if (game.mode != EndlessMode.play ||
+        game.holdSpawns ||
+        game.next.tunnel != n.id ||
+        game.nextSpawnAt - game.time >= 1.4) {
+      return null;
     }
-    canvas
-      ..drawPath(p, PaintKit.fill(colors.tunnel, alpha))
-      ..drawPath(p, PaintKit.stroke(glow ?? colors.tunnelRim, 4, alpha))
-      ..restore();
+    final NextTrain next = game.next;
+    if (next.type == TrainType.fast) {
+      return null;
+    }
+    return neutralTunnels || next.rainbow ? art.white : colors.train(next.colors.first);
   }
 
   void _train(Canvas canvas, Train t) {
-    final List<TrackPoint> pos = game.carPositions(t);
+    final List<(int, TrackPoint)> cars = game.carsOnTrack(t);
     final double blink = t.lost ? 0.45 + 0.55 * math.sin(game.time * 9).abs() : 1;
-    final CarConfig c = game.cfg.car;
-    paintCouplers(canvas, colors, pos, 3, blink);
-    for (int i = 0; i < pos.length; i++) {
-      final TrainColor col = t.colors[i % t.colors.length];
-      final bool fast = t.type == TrainType.fast;
-      final CarKind kind = i == 0
-          ? (fast ? CarKind.fastLoco : CarKind.loco)
-          : (t.type == TrainType.freight ? CarKind.freight : (fast ? CarKind.fastPassenger : CarKind.passenger));
-      paintCar(canvas, colors, pos[i], colors.train(col), kind, length: c.length, width: c.width, alpha: blink);
+    for (int i = 1; i < cars.length; i++) {
+      final TrackPoint a = cars[i - 1].$2;
+      final TrackPoint b = cars[i].$2;
+      canvas.line(a.x, a.y, b.x, b.y, art.ink.withValues(alpha: blink), 3.5);
+    }
+    for (final (int i, TrackPoint p) in cars) {
+      final BoardCar kind = i == 0
+          ? (t.type == TrainType.fast ? BoardCar.express : BoardCar.loco)
+          : (t.type == TrainType.freight ? BoardCar.freight : BoardCar.passenger);
+      canvas
+        ..save()
+        ..translate(p.x, p.y)
+        ..rotate(p.angle);
+      paintBoardCar(canvas, art, t.colors[i % t.colors.length], kind, alpha: blink);
+      canvas.restore();
     }
   }
 

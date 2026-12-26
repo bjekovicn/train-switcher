@@ -285,8 +285,15 @@ class RideGame {
   double _buildSpeed(int j) =>
       _px(math.min(cfg.speed.limit, math.max(kmhFor(j, boost) + cfg.speedHeadroom, kmhFor(j, cfg.tapMax))));
 
-  /// What the speedometer shows: the real speed (slow motion lowers it, a rocket tops out at the max).
-  int get kmh => cfg.scale.kmh(speed).clamp(0.0, cfg.speed.limit).round();
+  /// What the speedometer shows: the real speed (a rocket tops out at the max). Slower than the line speed (slow
+  /// motion) it falls in proportion, so it never drops to 0.
+  int get kmh {
+    final double line = speedFor(passed);
+    if (speed < line) {
+      return (kmhFor(passed, boost) * speed / line).round();
+    }
+    return cfg.scale.kmh(speed).clamp(0.0, cfg.speed.limit).round();
+  }
 
   bool get canBoost => !over && boost < cfg.tapMax && kmhFor(passed, boost) < cfg.speed.limit;
 
@@ -316,13 +323,6 @@ class RideGame {
       }
     }
     return null;
-  }
-
-  /// 0 = midday, 0.5 = midnight (looks only).
-  double get dayPhase {
-    final Junction? last = junction(passed - 1);
-    final double into = last == null ? 0 : ((headX - last.split) / 600).clamp(0.0, 1.0);
-    return ((passed + into) / cfg.dayNightJunctions) % 1;
   }
 
   double get rocketLeft => rocketUntil == null ? 0 : math.max(0, rocketUntil! - time);
@@ -387,7 +387,7 @@ class RideGame {
     final bool giftsOn = i >= cfg.giftsFrom;
     final int tut = tutorial && i < first + tutorialJunctions ? i - first + 1 : 0;
     final bool hasTunnel =
-        tut == 0 && i >= cfg.tunnelsFrom && i > first + 1 && !cfg.inRush(i) && _rng.nextDouble() < cfg.tunnelChance;
+        tut == 0 && i >= cfg.tunnelsFrom && i > first + 1 && (i - cfg.tunnelsFrom) % cfg.tunnelEvery == 0;
     // roadworks (and drawbridges) only where two tracks are right: one of them, or a wrong one, closes
     final bool works =
         tut == 0 && !hasTunnel && stg.roadworks && surely.length >= 2 && _rng.nextDouble() < cfg.roadworksChance;
@@ -630,8 +630,14 @@ class RideGame {
     events.add(LeverMoved(j.index));
   }
 
-  /// Height of one row on a junction sign (smaller rows when there are more tracks).
-  double signRowHeight(int arms) => arms > 2 ? 22 : 26;
+  /// Height of one row on a junction sign (smaller rows when there are more tracks), and the sign's box: its left edge
+  /// in the world, its top and its size.
+  double signRowHeight(int arms) => arms > 2 ? 23 : 28;
+  static const double signWidth = 62;
+  ({double x, double y, double height}) signBox(Junction j) {
+    final double height = 10 + signRowHeight(j.arms) * j.arms;
+    return (x: j.split - j.signLead - signWidth / 2, y: cfg.trackY - 42 - height, height: height);
+  }
 
   /// The track of the next junction under a tap at screen position ([sx], [sy]): a row of its sign or
   /// one of its tracks. Null anywhere else; then a tap moves the lever to the next track.
@@ -642,19 +648,19 @@ class RideGame {
     }
     final double x = sx + headX - cfg.trainX;
     final double rowH = signRowHeight(j.arms);
-    final double bh = 10 + rowH * j.arms;
-    final double by = cfg.trackY - 24 - bh;
-    if ((x - (j.split - j.signLead)).abs() <= 32 && sy >= by - 6 && sy <= by + bh + 6) {
-      return ((sy - by - 5) / rowH).floor().clamp(0, j.arms - 1);
+    final ({double x, double y, double height}) box = signBox(j);
+    if (x >= box.x - 8 && x <= box.x + signWidth + 8 && sy >= box.y - 8 && sy <= box.y + box.height + 8) {
+      return ((sy - box.y - 5) / rowH).floor().clamp(0, j.arms - 1);
     }
-    if (x < j.split + 20 || x > j.join) {
+    if (x < j.split + 30 || x > j.join) {
       return null;
     }
     final double px = x.clamp(j.split + cfg.curve, j.join - cfg.curve);
     int? best;
-    double bd = 30;
+    double bd = 46;
     for (int a = 0; a < j.arms; a++) {
-      final double d = (sy - armY(j, a, px)).abs();
+      // the station and the train stand above the rail: so does the finger
+      final double d = (sy + 12 - armY(j, a, px)).abs();
       if (d < bd) {
         bd = d;
         best = a;
@@ -704,21 +710,21 @@ class RideGame {
 
   double armY(Junction j, int arm, double x) => cfg.trackY + j.offsets[arm] * armShape(x - j.split);
 
+  static double _smooth(double v) {
+    final double c = v.clamp(0.0, 1.0);
+    return c * c * (3 - 2 * c);
+  }
+
   /// 0..1: how far a track is from the main line at distance t after the split.
   double armShape(double t) {
-    double smooth(double v) {
-      final double c = v.clamp(0.0, 1.0);
-      return c * c * (3 - 2 * c);
-    }
-
     if (t <= 0 || t >= cfg.armLength) {
       return 0;
     }
     if (t < cfg.curve) {
-      return smooth(t / cfg.curve);
+      return _smooth(t / cfg.curve);
     }
     if (t > cfg.armLength - cfg.curve) {
-      return smooth((cfg.armLength - t) / cfg.curve);
+      return _smooth((cfg.armLength - t) / cfg.curve);
     }
     return 1;
   }
@@ -923,7 +929,11 @@ class RideGame {
       }
     }
     if (rocket) {
-      speed = [base * cfg.rocketSpeedMul, cfg.rocketMaxSpeed, speed + base * 6 * dt].reduce(math.min);
+      final double up = _smooth((time - rocketFrom) / cfg.rocketRamp);
+      final double down = _smooth(rocketLeft / cfg.rocketBrake);
+      final double top = _px(math.min(cfg.speed.limit, cfg.scale.kmh(base) + cfg.rocketAddKmh));
+      final double goal = math.min(base + (top - base) * up * (0.12 + 0.88 * down), cfg.rocketMaxSpeed);
+      speed += (goal - speed) * math.min(1, dt * 8);
     } else {
       if (slow && time >= slowUntil!) {
         slowUntil = null;

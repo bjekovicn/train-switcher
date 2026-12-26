@@ -25,9 +25,13 @@ class SwapPainter extends CustomPainter {
     final Color c = colors.accent.withValues(alpha: 0.35 + 0.6 * k);
     final double scale = g.sim.map.def.stationScale;
     // the hall is drawn right of its node (see EndlessPainter): ring its centre
-    Offset hall(TrackNode n) => Offset(n.x + 26 * scale, n.y + 4 * scale);
+    Offset hall(TrackNode n) => Offset(n.x + 26 * scale, n.y - 4 * scale);
     for (final String id in blink) {
-      canvas.drawCircle(hall(g.sim.map.nodes[id]!), (34 + 4 * k) * scale, PaintKit.stroke(c, 4, 1));
+      final Offset at = hall(g.sim.map.nodes[id]!);
+      final double r = (35 + 4 * k) * scale;
+      canvas
+        ..drawCircle(at, r, PaintKit.stroke(colors.ink, 8))
+        ..drawCircle(at, r, PaintKit.stroke(colors.accent, 4.5));
     }
     final StationChange? ch = g.change;
     if (g.phase != ChangePhase.announce || ch == null) {

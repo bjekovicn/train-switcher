@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
 
-/// A one-line tip that slides in under the effect chips and fades out after 2.6 s. A new [key] plays it again.
+/// A one-line tip that slides in at the bottom and fades out after 2.6 s. A new [key] plays it again.
 class TipLine extends StatelessWidget {
   const TipLine({required this.text, super.key});
 
@@ -25,10 +25,7 @@ class TipLine extends StatelessWidget {
           child: Container(
             constraints: const BoxConstraints(maxWidth: 440),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-              color: context.colors.panel.withValues(alpha: 0.92),
-              borderRadius: BorderRadius.circular(12),
-            ),
+            decoration: BoxDecoration(color: context.colors.plate, borderRadius: BorderRadius.circular(12)),
             child: Text(text, textAlign: TextAlign.center, style: context.textTheme.bodyMedium),
           ),
         ),

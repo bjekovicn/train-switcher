@@ -1,16 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
+import '/ui/common/common_flap.dart';
+import '/ui/common/common_flap_roll.dart';
 
-/// A number with its label on a panel; [text] instead of [value] for a formatted value, and an optional
+/// A split-flap number with its label on a panel; [text] instead of [value] for a formatted value, and an optional
 /// [footer] under it.
 class StatTile extends StatelessWidget {
-  const StatTile({required this.label, this.value = 0, this.text, this.highlight = false, this.footer, super.key});
+  const StatTile({
+    required this.label,
+    this.value = 0,
+    this.text,
+    this.highlight = false,
+    this.roll = false,
+    this.onFlip,
+    this.footer,
+    super.key,
+  });
 
   final String label;
   final int value;
   final String? text;
   final bool highlight;
+
+  /// Counts up from zero when it appears; [onFlip] at every step.
+  final bool roll;
+  final VoidCallback? onFlip;
   final Widget? footer;
 
   @override
@@ -30,12 +45,16 @@ class StatTile extends StatelessWidget {
               child: Text(label, textAlign: TextAlign.center, style: labelStyle),
             ),
           ),
-          Text(
-            text ?? '$value',
-            style: context.textTheme.titleLarge?.copyWith(
-              color: highlight ? context.colors.accent : context.colors.text,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: roll
+                ? CommonFlapRoll(value: value, style: context.textTheme.titleLarge!, onFlip: onFlip)
+                : CommonFlap(
+                    text ?? '$value',
+                    style: context.textTheme.titleLarge!,
+                    color: highlight ? context.colors.accent : context.colors.text,
+                  ),
           ),
           ?footer,
         ],

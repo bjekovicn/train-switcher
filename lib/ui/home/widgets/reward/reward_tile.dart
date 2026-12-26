@@ -83,7 +83,6 @@ class RewardTile extends StatelessWidget {
                       height: 22,
                       scale: 0.72,
                       bare: true,
-                      lights: 1,
                       animate: false,
                     ),
                   ],

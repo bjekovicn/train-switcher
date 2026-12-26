@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
+import '/ui/common/common_plate_button.dart';
 import '/ui/home/state/home_cubit.dart';
 import '/ui/home/state/home_state.dart';
 import '/ui/shared/navigation/app_navigation.dart';
@@ -22,40 +23,34 @@ class GarageButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final HomeState s = context.watch<HomeCubit>().state;
-    return Semantics(
-      button: true,
-      label: context.l10n.garageTitle,
-      excludeSemantics: true,
-      child: Material(
-        color: context.colors.panel,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () => _open(context),
-          child: SizedBox(
-            width: 44,
-            height: 44,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                LocoView(loco: s.loco, width: 40, height: 22, scale: 0.72, bare: true, lights: 1, animate: false),
-                if (s.garageDot)
-                  Positioned(
-                    right: 4,
-                    top: 4,
-                    child: Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: context.colors.danger,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: context.colors.panel, width: 2),
-                      ),
-                    ),
+    return SizedBox(
+      width: 48,
+      height: 46,
+      child: CommonPlateButton(
+        label: context.l10n.garageTitle,
+        radius: 12,
+        rim: 2,
+        onPressed: () => _open(context),
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            LocoView(loco: s.loco, width: 38, height: 26, scale: 0.76, bare: true, animate: false),
+            if (s.garageDot)
+              Positioned(
+                right: -4,
+                top: -4,
+                child: Container(
+                  width: 13,
+                  height: 13,
+                  decoration: BoxDecoration(
+                    color: context.colors.danger,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: context.colors.ink, width: 2),
                   ),
-              ],
-            ),
-          ),
+                ),
+              ),
+          ],
         ),
       ),
     );

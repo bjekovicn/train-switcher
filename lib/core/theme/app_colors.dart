@@ -22,40 +22,16 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.railOff,
     required this.sleeper,
     required this.tunnel,
-    required this.tunnelRim,
     required this.ink,
     required this.hillFar,
     required this.hillNear,
-    required this.skyDay,
-    required this.hillFarDay,
-    required this.hillNearDay,
-    required this.skyDusk,
-    required this.hillFarDusk,
-    required this.hillNearDusk,
-    required this.skyDawn,
-    required this.hillFarDawn,
-    required this.hillNearDawn,
-    required this.skyNight,
-    required this.hillFarNight,
-    required this.hillNearNight,
     required this.ballast,
-    required this.ballastEdge,
-    required this.rideSleeper,
-    required this.railEdge,
-    required this.rideRailOff,
     required this.skin,
-    required this.tunnelWall,
-    required this.tunnelPortal,
-    required this.tunnelPortalRim,
     required this.darkness,
     required this.sun,
     required this.water,
-    required this.waterLight,
     required this.rock,
-    required this.bridgeDeck,
-    required this.bridgeRailing,
     required this.moon,
-    required this.moonCrater,
     required this.star,
     required this.shield,
     required this.shieldLight,
@@ -63,19 +39,14 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.magnet,
     required this.hourglass,
     required this.tree,
-    required this.treeLight,
     required this.trunk,
     required this.loco,
     required this.coupler,
-    required this.couplerSteel,
-    required this.couplerPin,
     required this.outline,
-    required this.darkHall,
     required this.darkRoof,
     required this.windowLight,
     required this.glass,
     required this.headlight,
-    required this.headlightGlow,
     required this.leverRod,
     required this.leverBase,
     required this.shade,
@@ -89,6 +60,12 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.trainWhite,
     required this.trainBlack,
     required this.playGradient,
+    required this.reward,
+    required this.plate,
+    required this.rim,
+    required this.flap,
+    required this.onFlap,
+    required this.ticketEdge,
   });
 
   static const AppColors dark = AppColors(
@@ -99,7 +76,7 @@ class AppColors extends ThemeExtension<AppColors> {
     text: AppPalette.cream,
     textMuted: AppPalette.mist,
     accent: AppPalette.yellow,
-    onAccent: AppPalette.night,
+    onAccent: AppPalette.ink,
     success: AppPalette.green,
     danger: AppPalette.red,
     lifeOff: AppPalette.slate,
@@ -108,60 +85,31 @@ class AppColors extends ThemeExtension<AppColors> {
     railOff: AppPalette.railGrey,
     sleeper: AppPalette.wood,
     tunnel: AppPalette.nightDeep,
-    tunnelRim: AppPalette.rimGrey,
-    ink: AppPalette.night,
+    ink: AppPalette.ink,
     hillFar: AppPalette.hillFar,
     hillNear: AppPalette.hillNear,
-    skyDay: AppPalette.dayBlue,
-    hillFarDay: AppPalette.dayHillFar,
-    hillNearDay: AppPalette.dayHillNear,
-    skyDusk: AppPalette.duskViolet,
-    hillFarDusk: AppPalette.duskHillFar,
-    hillNearDusk: AppPalette.duskHillNear,
-    skyDawn: AppPalette.dawnIndigo,
-    hillFarDawn: AppPalette.dawnHillFar,
-    hillNearDawn: AppPalette.dawnHillNear,
-    skyNight: AppPalette.nightSky,
-    hillFarNight: AppPalette.nightHillFar,
-    hillNearNight: AppPalette.nightHillNear,
     ballast: AppPalette.gravel,
-    ballastEdge: AppPalette.gravelEdge,
-    rideSleeper: AppPalette.darkWood,
-    railEdge: AppPalette.railShadow,
-    rideRailOff: AppPalette.railDim,
     skin: AppPalette.skinTone,
-    tunnelWall: AppPalette.slate,
-    tunnelPortal: AppPalette.nightButton,
-    tunnelPortalRim: AppPalette.stoneGrey,
     darkness: AppPalette.blackout,
     sun: AppPalette.sunYellow,
     water: AppPalette.riverBlue,
-    waterLight: AppPalette.riverLight,
     rock: AppPalette.pebble,
-    bridgeDeck: AppPalette.deckWood,
-    bridgeRailing: AppPalette.steel,
     moon: AppPalette.moonWhite,
-    moonCrater: AppPalette.moonGrey,
     star: AppPalette.starWhite,
     shield: AppPalette.shieldBlue,
     shieldLight: AppPalette.shieldPale,
     slowMotion: AppPalette.slowLavender,
     magnet: AppPalette.red,
-    hourglass: AppPalette.sand,
+    hourglass: AppPalette.slowLavender,
     tree: AppPalette.pine,
-    treeLight: AppPalette.pineLight,
     trunk: AppPalette.bark,
     loco: AppPalette.steel,
     coupler: AppPalette.coupler,
-    couplerSteel: AppPalette.outlineGrey,
-    couplerPin: AppPalette.moonGrey,
     outline: AppPalette.outlineGrey,
-    darkHall: AppPalette.darkCab,
     darkRoof: AppPalette.darkRoof,
     windowLight: AppPalette.windowLight,
     glass: AppPalette.glass,
     headlight: AppPalette.headlight,
-    headlightGlow: AppPalette.warmLight,
     leverRod: AppPalette.silver,
     leverBase: AppPalette.mist,
     shade: AppPalette.black,
@@ -174,7 +122,27 @@ class AppColors extends ThemeExtension<AppColors> {
     trainOrange: AppPalette.carOrange,
     trainWhite: AppPalette.carWhite,
     trainBlack: AppPalette.carBlack,
-    playGradient: [AppPalette.yellow, AppPalette.orange],
+    playGradient: [AppPalette.goldLight, AppPalette.goldDeep],
+    reward: AppPalette.green,
+    plate: AppPalette.night,
+    rim: AppPalette.white,
+    flap: [AppPalette.flapTop, AppPalette.flapFold, AppPalette.flapBottom],
+    onFlap: AppPalette.white,
+    ticketEdge: AppPalette.paperEdge,
+  );
+
+  /// The same roles printed on a paper ticket (pause, the end of a game).
+  static final AppColors ticket = dark.copyWith(
+    background: AppPalette.paper,
+    panel: AppPalette.paperShade,
+    button: AppPalette.paperEdge,
+    line: AppPalette.paperEdge,
+    text: AppPalette.ink,
+    textMuted: AppPalette.paperText,
+    accent: AppPalette.paperRed,
+    success: AppPalette.greenDark,
+    danger: AppPalette.paperRed,
+    lifeOff: AppPalette.paperEdge,
   );
 
   final Color background;
@@ -193,52 +161,24 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color railOff;
   final Color sleeper;
   final Color tunnel;
-  final Color tunnelRim;
   final Color ink;
   final Color hillFar;
   final Color hillNear;
 
-  /// Ride day and night: sky and hills at day, dusk and dawn (night uses background and hills).
-  final Color skyDay;
-  final Color hillFarDay;
-  final Color hillNearDay;
-  final Color skyDusk;
-  final Color hillFarDusk;
-  final Color hillNearDusk;
-  final Color skyDawn;
-  final Color hillFarDawn;
-  final Color hillNearDawn;
-
-  /// Ride: night sky, and the track bed (gravel, dark sleepers, rails with a dark edge).
-  final Color skyNight;
-  final Color hillFarNight;
-  final Color hillNearNight;
   final Color ballast;
-  final Color ballastEdge;
-  final Color rideSleeper;
-  final Color railEdge;
-  final Color rideRailOff;
 
   /// People waiting on a platform.
   final Color skin;
 
-  /// Ride tunnels: walls, portals and the dark inside.
-  final Color tunnelWall;
-  final Color tunnelPortal;
-  final Color tunnelPortalRim;
   final Color darkness;
   final Color sun;
 
   /// Ride rivers and bridges.
   final Color water;
-  final Color waterLight;
 
   /// Rocks at a river's spring.
   final Color rock;
-  final Color bridgeDeck;
-  final Color bridgeRailing;
   final Color moon;
-  final Color moonCrater;
   final Color star;
 
   // Ride gifts: shield bubble and icon, slow motion tint, magnet, hourglass frame.
@@ -248,21 +188,15 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color magnet;
   final Color hourglass;
   final Color tree;
-  final Color treeLight;
   final Color trunk;
   final Color loco;
   final Color coupler;
 
-  /// Ride drawbar and buffers between cars: steel and the bright hook pin.
-  final Color couplerSteel;
-  final Color couplerPin;
   final Color outline;
-  final Color darkHall;
   final Color darkRoof;
   final Color windowLight;
   final Color glass;
   final Color headlight;
-  final Color headlightGlow;
   final Color leverRod;
   final Color leverBase;
 
@@ -283,8 +217,94 @@ class AppColors extends ThemeExtension<AppColors> {
   /// The Play button on the home screen.
   final List<Color> playGradient;
 
+  /// A button that plays a rewarded ad, on every background.
+  final Color reward;
+
+  /// Railway signs (buttons, the HUD): the enamel, the white rim round it; the outline is [ink].
+  final Color plate;
+  final Color rim;
+
+  /// Split-flap counters: the upper half of a card, the fold and the lower half, and the digits.
+  final List<Color> flap;
+  final Color onFlap;
+
+  /// The perforated edge of a ticket (pause, the end of a game).
+  final Color ticketEdge;
+
   @override
-  AppColors copyWith() => this;
+  AppColors copyWith({
+    Color? background,
+    Color? panel,
+    Color? button,
+    Color? line,
+    Color? text,
+    Color? textMuted,
+    Color? accent,
+    Color? success,
+    Color? danger,
+    Color? lifeOff,
+  }) => AppColors(
+    background: background ?? this.background,
+    panel: panel ?? this.panel,
+    button: button ?? this.button,
+    line: line ?? this.line,
+    text: text ?? this.text,
+    textMuted: textMuted ?? this.textMuted,
+    accent: accent ?? this.accent,
+    onAccent: onAccent,
+    success: success ?? this.success,
+    danger: danger ?? this.danger,
+    lifeOff: lifeOff ?? this.lifeOff,
+    overlay: overlay,
+    rail: rail,
+    railOff: railOff,
+    sleeper: sleeper,
+    tunnel: tunnel,
+    ink: ink,
+    hillFar: hillFar,
+    hillNear: hillNear,
+    ballast: ballast,
+    skin: skin,
+    darkness: darkness,
+    sun: sun,
+    water: water,
+    rock: rock,
+    moon: moon,
+    star: star,
+    shield: shield,
+    shieldLight: shieldLight,
+    slowMotion: slowMotion,
+    magnet: magnet,
+    hourglass: hourglass,
+    tree: tree,
+    trunk: trunk,
+    loco: loco,
+    coupler: coupler,
+    outline: outline,
+    darkRoof: darkRoof,
+    windowLight: windowLight,
+    glass: glass,
+    headlight: headlight,
+    leverRod: leverRod,
+    leverBase: leverBase,
+    shade: shade,
+    light: light,
+    trainRed: trainRed,
+    trainBlue: trainBlue,
+    trainYellow: trainYellow,
+    trainGreen: trainGreen,
+    trainPink: trainPink,
+    trainOrange: trainOrange,
+    trainWhite: trainWhite,
+    trainBlack: trainBlack,
+    playGradient: playGradient,
+    reward: reward,
+    plate: plate,
+    rim: rim,
+    flap: flap,
+    onFlap: onFlap,
+    ticketEdge: ticketEdge,
+  );
 
   @override
   AppColors lerp(ThemeExtension<AppColors>? other, double t) => this;

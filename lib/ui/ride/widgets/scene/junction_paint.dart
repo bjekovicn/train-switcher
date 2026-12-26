@@ -1,0 +1,294 @@
+import 'dart:math' as math;
+import 'dart:ui';
+
+import '/app/railway/domain/entities/train_color.dart';
+import '/app/ride/domain/logic/ride_game.dart';
+import '/ui/ride/widgets/scene/ride_scene.dart';
+import '/ui/shared/widgets/painting/gift_icon_paint.dart';
+import '/ui/shared/widgets/painting/scene/scene_frame.dart';
+import '/ui/shared/widgets/painting/side/art_palette.dart';
+import '/ui/shared/widgets/painting/side/car_side_paint.dart';
+import '/ui/shared/widgets/painting/side/side_kit.dart';
+import '/ui/shared/widgets/painting/side/sprite_cache.dart';
+import '/ui/shared/widgets/painting/side/track_art.dart';
+import '/ui/shared/widgets/painting/side/world.dart';
+
+/// The junctions of the ride: stations, passengers, the chosen track in gold, gifts, closed tracks, levers and signs.
+/// The canvas is on the ground (moved by the frame's lift).
+class JunctionPaint {
+  JunctionPaint(this.canvas, this.f, this.game, this.scene);
+
+  final Canvas canvas;
+  final SceneFrame f;
+  final RideGame game;
+  final RideScene scene;
+
+  ArtPalette get c => f.colors;
+
+  void paint() {
+    final Junction? active = game.active;
+    final (double, double)? tunnel = scene.tunnel;
+    final List<Junction> seen = [
+      for (final Junction j in game.junctions)
+        if (j.split - j.signLead - 60 < f.to && j.join > f.from - 30 && (tunnel == null || j.split <= tunnel.$2)) j,
+    ];
+    for (final Junction j in seen) {
+      _stations(j);
+      if (game.rocket && j.locked == null) {
+        for (int a = 0; a < j.arms; a++) {
+          _gold(_lane(j, a), 0.8);
+        }
+      }
+      if (j.locked != null || j == active) {
+        _gold(_lane(j, j.current));
+      }
+    }
+    if (active != null && tunnel == null) {
+      final double from = math.max(game.headX, game.junction(active.index - 1)?.join ?? 0);
+      if (active.split > from) {
+        _gold(
+          Path()
+            ..moveTo(f.x(from), SceneFrame.rail + 1)
+            ..lineTo(f.x(active.split), SceneFrame.rail + 1),
+        );
+      }
+    }
+    for (final Junction j in seen) {
+      _gift(j);
+      _barrier(j);
+      _lever(j);
+      if (j.signT != null || tunnel == null) {
+        _sign(j, j == active);
+      }
+    }
+  }
+
+  Path _lane(Junction j, int arm, [double inset = 0]) {
+    final Path p = Path();
+    final double from = j.split + inset;
+    final double to = j.join - inset;
+    p.moveTo(f.x(from), game.armY(j, arm, from) + 1);
+    for (double x = from + 8; x < to; x += 8) {
+      p.lineTo(f.x(x), game.armY(j, arm, x) + 1);
+    }
+    return p..lineTo(f.x(to), game.armY(j, arm, to) + 1);
+  }
+
+  void _gold(Path path, [double alpha = 1]) => canvas
+    ..drawPath(path, pen(c.scene.goldGlow.withValues(alpha: 0.3 * alpha), 11))
+    ..drawPath(path, pen(c.scene.gold.withValues(alpha: alpha), 4));
+
+  void _stations(Junction j) {
+    final double mid = f.x(j.split + j.length / 2);
+    if (!f.sees(mid, 100)) {
+      return;
+    }
+    for (int a = 0; a < j.arms; a++) {
+      final TrainColor color = j.stations[a];
+      final double y = SceneFrame.rail + j.offsets[a];
+      final bool here = j.served && (j.cargo ?? j.locked) == a;
+      final double pop = here ? math.max(0, 1 - (game.headX - j.split - j.length / 2) / game.speed * 2.4) : 0;
+      paintGlow(canvas, c, mid, y - 28, 56, c.glow(color), 0.12 + 0.3 * (1 - f.light));
+      TrackArt.station(
+        c,
+        color,
+        snow: f.world == World.winter,
+      ).paint(canvas, mid - 74, y - 54 - pop.clamp(0.0, 1.0) * 5, colors: c);
+      if (here || j.pulledAt != null) {
+        continue;
+      }
+      for (int i = 0; i < j.waiting[a]; i++) {
+        canvas
+          ..save()
+          ..translate(mid + RideScene.spot(i), y - 3);
+        paintPassenger(
+          canvas,
+          c,
+          color,
+          scale: 1.25,
+          hop: math.sin(f.time * 6 + i * 2 + a),
+          blink: (f.time * 0.7 + i * 0.37 + a * 0.21) % 1 > 0.93,
+        );
+        canvas.restore();
+      }
+    }
+  }
+
+  void _lever(Junction j) {
+    final double x = f.x(j.split - 8);
+    if (!f.sees(x, 30)) {
+      return;
+    }
+    canvas
+      ..save()
+      ..translate(x, 249)
+      ..save()
+      ..rotate(-0.75 + (scene.levers[j.index] ?? 0.5) * 1.5)
+      ..line(0, 0, 0, -15, c.ink, 6.5)
+      ..line(0, 0, 0, -15, c.scene.leverRod, 3)
+      ..inkedDisc(0, -18, 5.2, c.scene.hurt, c.ink, 1.4)
+      ..disc(-1.6, -19.8, 1.5, c.white)
+      ..restore()
+      ..inked(roundedPath(-11, -3, 22, 9, 3), c.scene.leverBase, c.ink)
+      ..restore();
+  }
+
+  void _sign(Junction j, bool active) {
+    const double w = RideGame.signWidth;
+    final ({double x, double y, double height}) box = game.signBox(j);
+    final double x = f.x(box.x);
+    if (!f.sees(x + w / 2, w)) {
+      return;
+    }
+    final double row = game.signRowHeight(j.arms);
+    final double? since = j.signT;
+    final double k = since == null ? 1 : 0.85 + 0.15 * ((game.time - since) * 5).clamp(0.0, 1.0);
+    final bool all = game.rocket && j.locked == null;
+    canvas
+      ..save()
+      ..translate(x + w / 2, box.y + box.height)
+      ..scale(k)
+      ..translate(-w / 2, -box.height)
+      ..box(w / 2 - 4, box.height, 8, 56, c.ink)
+      ..box(w / 2 - 2, box.height, 4, 55, c.scene.signPost)
+      ..box(-4, -4, w + 8, box.height + 8, c.ink, 14)
+      ..box(-2.5, -2.5, w + 5, box.height + 5, c.white, 13)
+      ..box(0, 0, w, box.height, c.scene.signPanel, 11);
+    for (int a = 0; a < j.arms; a++) {
+      _signRow(j, a, 5 + row * (a + 0.5), row, all: all);
+    }
+    if (!active) {
+      canvas.box(0, 0, w, box.height, c.scene.signPanel.withValues(alpha: 0.3), 11);
+    }
+    canvas.restore();
+  }
+
+  void _signRow(Junction j, int a, double y, double row, {required bool all}) {
+    const double w = RideGame.signWidth;
+    final TrainColor color = j.stations[a];
+    final bool on = all || j.current == a;
+    if (on) {
+      canvas.box(3.5, y - row / 2 + 1, w - 7, row - 2, c.scene.gold, 8);
+    }
+    final double d = (a - (j.arms - 1) / 2) * 5.5 * 0.7;
+    canvas.drawPath(
+      Path()
+        ..moveTo(10, y - d)
+        ..cubicTo(17, y - d, 18, y + d, 26, y + d),
+      pen(on ? c.ink : c.scene.signLine, 3),
+    );
+    final double r = row * 0.36;
+    const double x = w - 17;
+    paintGlow(canvas, c, x, y, r * 2.5, c.glow(color), 0.55);
+    canvas
+      ..inkedDisc(x, y, r, c.car(color), color == TrainColor.black ? c.white : c.ink, 1.7)
+      ..drawOval(
+        Rect.fromCenter(center: Offset(x - r * 0.3, y - r * 0.4), width: r * 0.76, height: r * 0.44),
+        Paint()..color = c.white.withValues(alpha: 0.5),
+      );
+    if (all) {
+      final Path tick = Path()
+        ..moveTo(w - 22, y)
+        ..lineTo(w - 18, y + 4)
+        ..lineTo(w - 11, y - 5);
+      canvas
+        ..drawPath(tick, pen(c.ink, 5))
+        ..drawPath(tick, pen(c.scene.correct, 2.6));
+    } else if (j.revealed && j.closed == a) {
+      final Path cross = Path()
+        ..moveTo(w - 25, y - 7)
+        ..lineTo(w - 9, y + 7)
+        ..moveTo(w - 9, y - 7)
+        ..lineTo(w - 25, y + 7);
+      canvas
+        ..drawPath(cross, pen(c.ink, 7))
+        ..drawPath(cross, pen(c.scene.hurt, 4));
+    }
+  }
+
+  void _gift(Junction j) {
+    final Gift? g = j.gift;
+    if (g == null || g.taken || !f.sees(f.x(g.x), 20)) {
+      return;
+    }
+    final double x = f.x(g.x);
+    final double y = game.armY(j, g.arm, g.x) - 19 + math.sin(f.time * 4) * 2.5;
+    paintGlow(canvas, c, x, y, 34, c.scene.warm, 0.75);
+    canvas
+      ..save()
+      ..translate(x, y)
+      ..save()
+      ..rotate(f.time * 0.8);
+    final Path rays = Path();
+    for (int i = 0; i < 8; i++) {
+      final double a = i * math.pi / 4;
+      Offset at(double side, double out) =>
+          Offset(math.cos(a) * side + math.sin(a) * out, math.sin(a) * side - math.cos(a) * out);
+      rays.addPolygon([at(-2.5, 15), at(0, 24), at(2.5, 15)], true);
+    }
+    canvas
+      ..fillPath(rays, c.scene.warm.withValues(alpha: 0.55))
+      ..restore()
+      ..disc(0, 0, 16.5, c.ink)
+      ..disc(0, 0, 15, c.scene.gold)
+      ..disc(0, 0, 12.5, c.scene.giftDisc)
+      ..scale(0.75);
+    paintGiftIcon(canvas, c.app, g.kind);
+    canvas.restore();
+  }
+
+  // Roadworks: a barrier comes down; a drawbridge: it points up. The track behind it is dashed red.
+  void _barrier(Junction j) {
+    final int? arm = j.closed;
+    if (!j.revealed || arm == null || j.hit) {
+      return;
+    }
+    final double at = game.barrierX(j);
+    final double x = f.x(at);
+    final double y = game.armY(j, arm, at);
+    final double down = ((game.time - (j.revealT ?? 0)) * 4).clamp(0.0, 1.0);
+    final bool lit = math.sin(f.time * 14) > 0;
+    final Path dashes = Path();
+    for (final PathMetric m in _lane(j, arm, 60).computeMetrics()) {
+      for (double d = 0; d < m.length; d += 12) {
+        dashes.addPath(m.extractPath(d, d + 5), Offset.zero);
+      }
+    }
+    canvas.drawPath(dashes, pen(c.scene.hurt.withValues(alpha: 0.75), 3, cap: StrokeCap.butt));
+    if (!f.sees(x, 40)) {
+      return;
+    }
+    final Path board = roundedPath(-19, -5, 38, 10, 3);
+    canvas
+      ..save()
+      ..translate(x, y)
+      ..box(-3, -34, 6, 36, c.ink)
+      ..box(-1.5, -33, 3, 34, c.scene.leverRod)
+      ..save()
+      ..translate(0, -10)
+      ..rotate(j.drawbridge ? -1 : (1 - down) * -1.3)
+      ..inked(board, c.white, c.ink)
+      ..clipPath(board);
+    for (int i = -3; i < 4; i++) {
+      final double s = i * 12;
+      canvas.fillPath(polygon([(s, 6), (s + 6, 6), (s + 12, -6), (s + 6, -6)]), c.scene.hurt);
+    }
+    canvas
+      ..restore()
+      ..inkedDisc(0, -35, 4.6, lit ? c.scene.sun : c.scene.lamp, c.ink, 1.4)
+      ..restore();
+    if (lit) {
+      paintGlow(canvas, c, x, y - 35, 30, c.scene.lamp, 0.9);
+    }
+  }
+
+  /// The lamps in the cave of every junction on the screen: (screen x, height, the junction's own light).
+  static List<Offset> caveLamps(SceneFrame f, RideGame game) => [
+    for (final Junction j in game.junctions)
+      if (j.split < f.to + 20 && j.join > f.from)
+        for (final Offset l in sprite(f, game, j).marks.lamps) Offset(f.x(j.split + l.dx), SceneFrame.rail + l.dy),
+  ];
+
+  static Sprite sprite(SceneFrame f, RideGame game, Junction j) =>
+      TrackArt.junction(f.colors, f.world, offsets: j.offsets, length: j.length, shape: game.armShape);
+}

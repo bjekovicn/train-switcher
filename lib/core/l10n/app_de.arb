@@ -77,7 +77,7 @@
   "infoGiftsTitle": "Geschenke auf den Gleisen",
   "infoGiftsHow": "Du sammelst sie ein, wenn du über sie fährst.",
   "giftLife": "Leben: ein Leben mehr.",
-  "giftRocket": "Rakete ({seconds} s): dreimal so schnell, und jedes Gleis ist richtig.",
+  "giftRocket": "Rakete ({seconds} s): immer schneller, und jedes Gleis ist richtig.",
   "giftShield": "Schild ({seconds} s): ein Fehler kostet weder ein Leben noch die Kombo.",
   "giftSlow": "Zeitlupe ({seconds} s): halbe Geschwindigkeit, mehr Zeit zum Entscheiden.",
   "giftMagnet": "Magnet ({seconds} s): der richtige Bahnhof holt auch die Fahrgäste von den anderen Bahnsteigen.",
@@ -363,5 +363,12 @@
   "junctionContinueStar": "Weiter (1 ★)",
   "junctionContinueNote": "Sieh dir eine kurze Werbung an und das Level geht weiter. Einmal pro Level.",
   "junctionRetryStars": "Neu versuchen für 3 ★",
-  "junctionChangeShuffle": "WECHSEL! Bahnhöfe werden gemischt"
+  "junctionChangeShuffle": "WECHSEL! Bahnhöfe werden gemischt",
+  "worldSpring": "Frühling",
+  "worldSummer": "Sommer",
+  "worldDesert": "Wüste",
+  "worldAutumn": "Herbst",
+  "worldWinter": "Winter",
+  "worldCity": "Stadt",
+  "switchTrack": "Weiche umstellen"
 }

@@ -77,7 +77,7 @@
   "infoGiftsTitle": "Cadeaux sur les voies",
   "infoGiftsHow": "Tu les ramasses en passant dessus.",
   "giftLife": "Vie : une vie de plus.",
-  "giftRocket": "Fusée ({seconds} s) : trois fois plus vite, et toutes les voies sont bonnes.",
+  "giftRocket": "Fusée ({seconds} s) : de plus en plus vite, et toutes les voies sont bonnes.",
   "giftShield": "Bouclier ({seconds} s) : une erreur ne coûte ni vie ni combo.",
   "giftSlow": "Ralenti ({seconds} s) : moitié moins vite, plus de temps pour décider.",
   "giftMagnet": "Aimant ({seconds} s) : la bonne gare prend aussi les passagers des autres quais.",
@@ -363,5 +363,12 @@
   "junctionContinueStar": "Continuer (1 ★)",
   "junctionContinueNote": "Regarde une courte pub et le niveau continue. Une fois par niveau.",
   "junctionRetryStars": "Réessayer pour 3 ★",
-  "junctionChangeShuffle": "CHANGEMENT ! Les gares se mélangent"
+  "junctionChangeShuffle": "CHANGEMENT ! Les gares se mélangent",
+  "worldSpring": "Printemps",
+  "worldSummer": "Été",
+  "worldDesert": "Désert",
+  "worldAutumn": "Automne",
+  "worldWinter": "Hiver",
+  "worldCity": "Ville",
+  "switchTrack": "Changer de voie"
 }

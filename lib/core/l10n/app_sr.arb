@@ -77,7 +77,7 @@
   "infoGiftsTitle": "Pokloni na prugama",
   "infoGiftsHow": "Pokupiš ih kad pređeš preko njih.",
   "giftLife": "Život: jedan život više.",
-  "giftRocket": "Raketa ({seconds} s): tri puta brže, i svaki kolosek je tačan.",
+  "giftRocket": "Raketa ({seconds} s): sve brže i brže, i svaki kolosek je tačan.",
   "giftShield": "Štit ({seconds} s): greška ne nosi ni život ni kombo.",
   "giftSlow": "Usporenje ({seconds} s): upola sporije, više vremena za odluku.",
   "giftMagnet": "Magnet ({seconds} s): tačna stanica pokupi i putnike sa ostalih perona.",
@@ -363,5 +363,12 @@
   "junctionContinueStar": "Nastavi (1 ★)",
   "junctionContinueNote": "Pogledaj kratku reklamu i nivo ide dalje. Jednom po nivou.",
   "junctionRetryStars": "Probaj ponovo za 3 ★",
-  "junctionChangeShuffle": "PROMENA! Stanice se premeštaju"
+  "junctionChangeShuffle": "PROMENA! Stanice se premeštaju",
+  "worldSpring": "Proleće",
+  "worldSummer": "Leto",
+  "worldDesert": "Pustinja",
+  "worldAutumn": "Jesen",
+  "worldWinter": "Zima",
+  "worldCity": "Grad",
+  "switchTrack": "Prebaci skretnicu"
 }

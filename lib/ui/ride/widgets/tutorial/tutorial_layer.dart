@@ -64,8 +64,10 @@ class TutorialLayer extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: context.colors.panel.withValues(alpha: 0.95),
+                color: context.colors.plate,
                 borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: context.colors.rim, width: 2.5),
+                boxShadow: [BoxShadow(color: context.colors.ink, spreadRadius: 2.5, offset: const Offset(0, 2))],
               ),
               child: Text(text, textAlign: TextAlign.center, style: context.textTheme.bodyLarge),
             ),
@@ -73,7 +75,7 @@ class TutorialLayer extends StatelessWidget {
         ),
         if (step <= 3 || step == 5)
           Positioned(
-            right: 8,
+            left: 8,
             bottom: 12,
             child: TextButton(
               onPressed: onSkip,

@@ -30,7 +30,7 @@ class MissionBar extends StatelessWidget {
     final Widget amount = Text(context.l10n.missionAmount(progress), maxLines: 1, style: amountStyle);
     final Widget text = Text(
       context.l10n.missionText(progress.pick),
-      maxLines: compact ? 2 : 1,
+      maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: context.textTheme.titleSmall,
     );
@@ -94,7 +94,7 @@ class MissionBar extends StatelessWidget {
                 const SizedBox(width: 10),
                 // the same width on every row, so the bars end on one line
                 SizedBox(
-                  width: 84,
+                  width: 76,
                   child: Align(alignment: Alignment.centerRight, child: amount),
                 ),
               ],

@@ -25,6 +25,8 @@ class _GarageStageState extends State<GarageStage> {
     final GarageCubit cubit = context.read<GarageCubit>();
     final GarageState s = context.watch<GarageCubit>().state;
     final bool locked = !s.isOwned;
+    final List<Color> sky = context.scenePalette.worlds.first.day;
+    final Color ground = context.scenePalette.worlds.first.top;
     return Semantics(
       label: locked ? '${s.loco.name(context.l10n)}, ${context.l10n.garageLocked}' : s.loco.name(context.l10n),
       child: GestureDetector(
@@ -39,7 +41,17 @@ class _GarageStageState extends State<GarageStage> {
         },
         child: Container(
           height: 150,
-          decoration: BoxDecoration(color: context.colors.panel, borderRadius: BorderRadius.circular(18)),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: context.colors.ink, width: 3),
+            // a summer sky over the ground the track lies on
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [sky[0], sky[1], sky[2], ground, ground],
+              stops: const [0, 0.45, 0.74, 0.74, 1],
+            ),
+          ),
           child: Row(
             children: [
               StageArrow(
