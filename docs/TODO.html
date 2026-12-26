@@ -85,18 +85,18 @@
           <li><b>Publishing overview</b> → <b>Send changes for review</b>.</li>
         </ol>
       </li>
-      <li class="item" id="p4" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P4</span><span class="tag">high</span>Poslati slike novog izgleda (v4, 8 slika), novi video i ispravljene opise</span>
-        <span class="why">Na Playu su slike v3 i video starog izgleda. Slike v4 i opisi (raketa, šest svjetova) su u <code>store/</code>; čeka se Nickov YouTube link za <code>store/video.txt</code>. Šalje ih workflow <b>Play Store Listing</b> (ručni koraci ispod nisu potrebni), i to zajedno sa buildom novog izgleda na open testingu, da prodavnica i igra izgledaju isto.</span>
+      <li class="item" id="p4" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P4</span><span class="tag">done</span>Poslati slike novog izgleda (v4, 8 slika), novi video i ispravljene opise</span>
+        <span class="why">Urađeno 26.12.: slike v5, video, opisi na 25 jezika i varijanti i ikonica poslati workflowom <b>Play Store Listing</b> zajedno sa buildom 62. Vide se na stranici kad Google završi pregled.</span>
         <ol class="steps">
           <li><b>Grow users</b> → <b>Store presence</b> → <b>Store listings</b> → <b>Default store listing</b> → <b>Graphics</b> → <b>Phone screenshots</b>.</li>
           <li>Obriši stare (kanta), <b>Add assets</b> → <b>Upload</b> → <code>01</code> do <code>08</code> redom.</li>
           <li>Isto za <b>7-inch</b> i <b>10-inch tablet screenshots</b>. <b>Save</b>, pa <b>Send changes for review</b>.</li>
         </ol>
       </li>
-      <li class="item" id="p5" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P5</span><span class="tag">high</span>Nova ikonica: potvrda izgleda, novi build i slanje na Play</span>
-        <span class="why">Nick je 26.12. izabrao ikonicu sa početnog ekrana (logo i vozić sa tri vagona); slike su u <code>store/</code> i Android ikonicama. Na Play ih šalje workflow <b>Play Store Listing</b>, zajedno sa buildom novog izgleda. Kraj videa i YouTube thumbnail još imaju staru ikonicu i mijenjaju se kad se video ponovo snimi. Ikonica na telefonu stiže novim buildom.</span>
+      <li class="item" id="p5" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P5</span><span class="tag">done</span>Nova ikonica: potvrda izgleda, novi build i slanje na Play</span>
+        <span class="why">Urađeno 26.12.: ikonica sa početnog ekrana je u buildu 62, na stranici u Playu, na kraju videa i na YouTube thumbnailu.</span>
       </li>
       <li class="item" id="p6" data-status="done" data-prio="mid">
         <span class="what"><span class="num">P6</span><span class="tag">done</span>Opisi za nove jezike prodavnice: zh-TW, nl, sv, da, no, fi, pl, cs, es-419</span>
@@ -171,9 +171,9 @@
     <h3>Prvo open testing (Nick, 25.12.)</h3>
     <p class="intro">Za open testing trebaju samo P3, P4, P18 (staza Open testing) i P27. Ostalo čeka produkciju.</p>
     <ul class="items">
-      <li class="item" id="p27" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P27</span><span class="tag">high</span>Pustiti 1.0.0 (57) na open testing</span>
-        <span class="why">Build 57 sa pravim reklamama poslat 25.12.; čeka se odobrenje, pa link sa kartice <b>Testers</b>. Zamijenio je 54, koji nije izašao dok je staza bila pauzirana. Koraci ispod su za ručno slanje; stanje staza pokazuje workflow <b>Play Store Listing</b>, <code>status</code>.</span>
+      <li class="item" id="p27" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P27</span><span class="tag">done</span>Pustiti 1.0.0 (57) na open testing</span>
+        <span class="why">Urađeno 25.12. sa buildom 57; 26.12. ga je zamijenio 1.0.0 (62) sa novim izgledom, na pregledu kod Googlea. Stanje staza pokazuje workflow <b>Play Store Listing</b>, <code>status</code>.</span>
         <ol class="steps">
           <li><b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Testers</b> → kartica <b>Release tracks</b> → <b>Add tracks</b> → Open testing → <b>Add tracks</b>. Bez toga rang lista ne radi testerima.</li>
           <li><b>Test and release</b> → <b>Testing</b> → <b>Open testing</b> → <b>Countries / regions</b> (P18), pa <b>Testers</b> → mejl za povratne informacije → <b>Save changes</b>.</li>
@@ -204,7 +204,7 @@
       </li>
       <li class="item" id="p17" data-status="open" data-prio="high">
         <span class="what"><span class="num">P17</span><span class="tag">high</span><code>develop</code> → <code>main</code> i izdanje na produkciju</span>
-        <span class="why">Tek poslije P27, P28 i P29. Na produkciju ide build sa pravim reklamama, provjeren na open testingu, nikako 1.0.0 (54). <b>Test and release</b> → <b>Production</b> → <b>Create new release</b> → <b>Add from library</b> → taj build → <b>Next</b> → <b>Start rollout to production</b>. Prvo izdanje ide svima odjednom (Google ne dozvoljava postepeno), svako sljedeće <code>production inProgress 0.2</code>. PR <code>develop</code> → <code>main</code> pravi Claude, Nick merdžuje.</span>
+        <span class="why">Build 1.0.0 (62) sa pravim reklamama poslat 26.12. na produkciju, svima i u sve zemlje (Nick), istovremeno sa open testingom, pa novi izgled nije prije toga provjeren na telefonu. Čeka se Googleov pregled; ne slati ništa na Play dok traje. Ako u njemu nađemo grešku, ide novi build. Sljedeća izdanja <code>production inProgress 0.2</code>. Ostaje i <code>develop</code> → <code>main</code>: PR pravi Claude, Nick merdžuje.</span>
       </li>
       <li class="item" id="p18" data-status="done" data-prio="high">
         <span class="what"><span class="num">P18</span><span class="tag">done</span>Sve zemlje</span>
