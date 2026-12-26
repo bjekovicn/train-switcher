@@ -369,6 +369,5 @@
   "worldDesert": "Desierto",
   "worldAutumn": "Otoño",
   "worldWinter": "Invierno",
-  "worldCity": "Ciudad",
-  "switchTrack": "Cambiar de vía"
+  "worldCity": "Ciudad"
 }

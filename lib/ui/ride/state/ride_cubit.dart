@@ -262,10 +262,10 @@ class RideCubit extends Cubit<RideState> {
     return Rect.fromLTWH(sx, box.y + 3 + rowH * j.need, RideGame.signWidth, rowH + 4);
   }
 
-  /// Where the tutorial finger taps on a stage of [width] × [height]: the sign row, the lever or the speedometer.
+  /// Where the tutorial finger taps on a stage of [width] × [height]: the sign row, anywhere else or the speedometer.
   Offset? tutorialFinger(double width, double height) => switch (state.tutorialStep) {
     1 => tutorialRing()?.centerRight.translate(-6, 0),
-    2 => Offset(width - 74, height - 78),
+    2 => Offset(width * 0.3, height * 0.74),
     4 => Offset(width - 62, 48),
     _ => null,
   };

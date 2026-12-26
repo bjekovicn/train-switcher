@@ -369,6 +369,5 @@
   "worldDesert": "Пустыня",
   "worldAutumn": "Осень",
   "worldWinter": "Зима",
-  "worldCity": "Город",
-  "switchTrack": "Перевести стрелку"
+  "worldCity": "Город"
 }

@@ -35,7 +35,7 @@ class LocoViewPainter extends CustomPainter {
   final bool bare;
 
   static const double _spacing = 44;
-  static const double _firstCar = 50;
+  static const double _firstCar = 44;
   static const List<TrainColor> _cars = [TrainColor.red, TrainColor.blue, TrainColor.green];
 
   /// How fast the train seems to roll (units a second).
@@ -76,8 +76,13 @@ class LocoViewPainter extends CustomPainter {
     }
     for (int i = cars; i >= 1; i--) {
       final double x = -_firstCar - (i - 1) * _spacing;
+      paintCoupling(
+        canvas,
+        colors,
+        Offset(x + _spacing - couplerReach, -couplerHeight),
+        Offset(x + couplerReach, -couplerHeight),
+      );
       canvas
-        ..box(x + 16, -8, 12, 2.4, colors.ink)
         ..save()
         ..translate(x, 0);
       paintSideCar(canvas, colors, _cars[(i - 1) % 3], x: rolled, bob: run ? math.sin(t * 13 + i * 2) * 0.3 : 0);

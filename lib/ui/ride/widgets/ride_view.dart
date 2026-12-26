@@ -11,7 +11,6 @@ import '/ui/ride/state/ride_state.dart';
 import '/ui/ride/state/ride_tip.dart';
 import '/ui/ride/widgets/end/end_gift_offer.dart';
 import '/ui/ride/widgets/end/record_overlay.dart';
-import '/ui/ride/widgets/hud/lever_button.dart';
 import '/ui/ride/widgets/hud/ride_hud.dart';
 import '/ui/ride/widgets/hud/speedometer.dart';
 import '/ui/ride/widgets/hud/stash_bar.dart';
@@ -214,16 +213,10 @@ class _RideViewState extends State<RideView> {
                               onTap: cubit.boost,
                             ),
                           ),
-                          if (!state.over && !state.offer)
-                            Positioned(
-                              right: 14,
-                              bottom: 8,
-                              child: LeverButton(position: () => _scene.handle, repaint: _frame, onTap: cubit.tap),
-                            ),
                           Positioned(
-                            // between the stash and the lever, never under them
+                            // beside the stash, never under it
                             left: 200,
-                            right: 120,
+                            right: 24,
                             bottom: 12,
                             child: HintLine(
                               text: context.l10n.rideHint,
@@ -240,7 +233,7 @@ class _RideViewState extends State<RideView> {
                             Positioned(
                               // at the bottom, so it never covers a sign
                               left: 210,
-                              right: 110,
+                              right: 24,
                               bottom: 14,
                               child: MissionNote(key: ValueKey(state.missionNoteId), progress: state.missionNote!),
                             ),
@@ -269,7 +262,7 @@ class _RideViewState extends State<RideView> {
                           if (state.tip != null)
                             Positioned(
                               left: 200,
-                              right: 110,
+                              right: 24,
                               bottom: 14,
                               child: TipLine(key: ValueKey(state.tipId), text: _tipText(context, state.tip!)),
                             ),

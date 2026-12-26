@@ -58,17 +58,29 @@ class RideTrainPaint {
     canvas.restore();
   }
 
+  // Where the coupler of the vehicle at [p] is on the screen: [side] 1 at its front, -1 at its back.
+  Offset _coupler(TrackPoint p, double side) {
+    final double cos = math.cos(p.angle);
+    final double sin = math.sin(p.angle);
+    return Offset(
+      f.x(p.x) + side * couplerReach * cos + couplerHeight * sin,
+      p.y + side * couplerReach * sin - couplerHeight * cos,
+    );
+  }
+
   void _bodies({double? ghost, double back = 0}) {
     final int last = _cars.length - 1;
+    if (ghost == null) {
+      for (int i = 0; i < last; i++) {
+        paintCoupling(canvas, c, _coupler(_cars[i], -1), _coupler(_cars[i + 1], 1));
+      }
+    }
     for (int i = last; i >= 0; i--) {
       final TrackPoint p = _cars[i];
       canvas
         ..save()
         ..translate(f.x(p.x - back), back == 0 ? p.y : game.pathY(p.x - back))
         ..rotate(p.angle);
-      if (i < last && ghost == null) {
-        canvas.box(-27, -7, 9, 2.6, c.ink);
-      }
       final double bob = math.sin(p.x * 0.09 + i) * 0.35;
       if (i == 0) {
         paintSideLoco(canvas, c, loco, x: p.x, bob: bob, ghost: ghost);
@@ -108,7 +120,7 @@ class RideTrainPaint {
     final double end = (game.shieldLeft / 1.5).clamp(0.0, 1.0);
     final double k = end < 1 && math.sin(f.time * 22) > 0.2 ? 0.45 : 1;
     final double from = _cars.last.x - 12;
-    final double to = _cars.first.x + 12;
+    final double to = _cars.first.x + 18;
     Path along(double dy) {
       final Path p = Path()..moveTo(f.x(from), game.pathY(from) - 16 + dy);
       for (double x = from + 8; x < to; x += 8) {
