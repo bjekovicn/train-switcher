@@ -62,7 +62,6 @@ class SceneColors extends ThemeExtension<SceneColors> {
     required this.headlight,
     required this.gold,
     required this.goldGlow,
-    required this.fire,
     required this.moonlight,
     required this.sun,
     required this.sunHalo,
@@ -99,7 +98,6 @@ class SceneColors extends ThemeExtension<SceneColors> {
     required this.houseRoofs,
     required this.smoke,
     required this.smokeNight,
-    required this.lantern,
     required this.boardBed,
     required this.boardBallast,
     required this.boardDot,
@@ -131,7 +129,6 @@ class SceneColors extends ThemeExtension<SceneColors> {
     headlight: Color(0xFFFFECAA),
     gold: Color(0xFFFFC531),
     goldGlow: Color(0xFFFFBE3C),
-    fire: Color(0xFFFF6A1E),
     moonlight: Color(0xFFBFD0FF),
     sun: Color(0xFFFFE66E),
     sunHalo: Color(0x38FFF4BE),
@@ -168,7 +165,6 @@ class SceneColors extends ThemeExtension<SceneColors> {
     houseRoofs: [Color(0xFFC2574A), Color(0xFFD96B4F)],
     smoke: Color(0xFF7882BE),
     smokeNight: Color(0xFF968CC8),
-    lantern: [Color(0xFFFF8A3C), Color(0xFFFFE08A)],
     boardBed: Color(0xFF0B0F30),
     boardBallast: Color(0xFF333D74),
     boardDot: Color(0x1AC8D7FF),
@@ -270,14 +266,13 @@ class SceneColors extends ThemeExtension<SceneColors> {
   final Color window;
   final Color windowDark;
 
-  // Light: lamps, the ring of a right station, the headlight, the chosen track, the rocket's fire, the sky.
+  // Light: lamps, the ring of a right station, the headlight, the chosen track, the sky.
   final Color lamp;
   final Color lampLight;
   final Color warm;
   final Color headlight;
   final Color gold;
   final Color goldGlow;
-  final Color fire;
   final Color moonlight;
   final Color sun;
   final Color sunHalo;
@@ -323,7 +318,6 @@ class SceneColors extends ThemeExtension<SceneColors> {
   final List<Color> houseRoofs;
   final Color smoke;
   final Color smokeNight;
-  final List<Color> lantern;
 
   /// The Junction board: the bed of a track, its ballast, the dots of the grid.
   final Color boardBed;

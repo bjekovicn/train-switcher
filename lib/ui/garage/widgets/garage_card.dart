@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '/app/garage/domain/entities/locomotive.dart';
 import '/core/extensions/context_extensions.dart';
 import '/core/theme/app_typography.dart';
+import '/ui/common/common_panel.dart';
 import '/ui/garage/widgets/card_badge.dart';
 import '/ui/garage/widgets/flag_icon.dart';
 import '/ui/shared/extensions/locomotive_texts.dart';
@@ -39,13 +40,10 @@ class GarageCard extends StatelessWidget {
       label: owned ? name : '$name, ${context.l10n.garageLocked}',
       child: GestureDetector(
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          decoration: BoxDecoration(
-            color: current ? context.colors.button : context.colors.panel,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: current ? context.colors.accent : context.colors.line, width: current ? 2 : 1),
-          ),
+        child: CommonPanel(
+          color: current ? context.colors.button : context.colors.panel,
+          frame: current ? context.colors.accent : null,
+          radius: 16,
           child: Stack(
             children: [
               Column(

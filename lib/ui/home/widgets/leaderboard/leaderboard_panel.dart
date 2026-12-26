@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
+import '/ui/common/common_panel.dart';
 import '/ui/home/state/home_cubit.dart';
 import '/ui/home/state/home_state.dart';
 import '/ui/home/widgets/leaderboard/leaderboard_list.dart';
@@ -17,14 +18,9 @@ class LeaderboardPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final HomeCubit cubit = context.read<HomeCubit>();
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
-      decoration: BoxDecoration(
-        color: context.colors.panel,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: context.colors.line, width: 1.5),
-      ),
+    return CommonPanel(
+      radius: 18,
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
       child: BlocBuilder<HomeCubit, HomeState>(
         builder: (context, s) => Column(
           children: [
