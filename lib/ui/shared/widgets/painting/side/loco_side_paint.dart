@@ -94,6 +94,27 @@ Offset locoChimney(Locomotive l) {
   return Offset(_lead + top.dx * trainScale, top.dy * trainScale);
 }
 
+/// In the ride a locomotive is hardly bigger than a car (Nick, 26.12.); everywhere else it keeps its full size.
+const double rideLocoScale = 0.82;
+
+// The back end of every locomotive: it stays in its place when the locomotive is drawn smaller.
+const double _back = -19.5;
+
+/// Where [p] of a full-size locomotive is on the smaller one of the ride.
+Offset onRideLoco(Offset p) => Offset(_back + (p.dx - _back) * rideLocoScale, p.dy * rideLocoScale);
+
+/// [paintSideLoco] in the size of the ride.
+void paintRideLoco(Canvas canvas, ArtPalette c, Locomotive l, {double x = 0, double bob = 0, double? ghost}) {
+  final Offset origin = onRideLoco(Offset.zero);
+  canvas
+    ..save()
+    ..translate(origin.dx, origin.dy)
+    ..scale(rideLocoScale);
+  // the wheels are smaller, so they turn faster over the same way
+  paintSideLoco(canvas, c, l, x: x / rideLocoScale, bob: bob, ghost: ghost);
+  canvas.restore();
+}
+
 /// A garage locomotive with turning wheels; (0, 0) is the rail under its middle. [x] is how far it has rolled.
 /// [ghost] draws only the body, see-through (the trail of slow motion).
 void paintSideLoco(Canvas canvas, ArtPalette c, Locomotive l, {double x = 0, double bob = 0, double? ghost}) {

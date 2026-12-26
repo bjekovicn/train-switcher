@@ -616,11 +616,20 @@ class RideGame {
 
   /// Height of one row on a junction sign (smaller rows when there are more tracks), and the sign's box: its left edge
   /// in the world, its top and its size.
-  // Smaller than before (Nick, 26.12.: 23/28 high and 62 wide were too big for the scene).
-  double signRowHeight(int arms) => arms > 2 ? 18 : 22;
-  static const double signWidth = 50;
+  // Smaller than before (Nick, 26.12., twice: from 62 wide to 50 and then to 40). The sign is drawn 50 wide and
+  // scaled by [signScale].
+  static const double signScale = 0.8;
+  static const double signWidth = 50 * signScale;
+
+  /// Between the edge of the sign and its first and last row.
+  static const double signPadding = 5 * signScale;
+
+  /// How far round the sign a tap still counts: more than before, because the sign is small.
+  static const double _signReach = 14;
+
+  double signRowHeight(int arms) => (arms > 2 ? 18 : 22) * signScale;
   ({double x, double y, double height}) signBox(Junction j) {
-    final double height = 10 + signRowHeight(j.arms) * j.arms;
+    final double height = signPadding * 2 + signRowHeight(j.arms) * j.arms;
     return (x: j.split - j.signLead - signWidth / 2, y: cfg.trackY - 42 - height, height: height);
   }
 
@@ -634,8 +643,11 @@ class RideGame {
     final double x = sx + headX - cfg.trainX;
     final double rowH = signRowHeight(j.arms);
     final ({double x, double y, double height}) box = signBox(j);
-    if (x >= box.x - 8 && x <= box.x + signWidth + 8 && sy >= box.y - 8 && sy <= box.y + box.height + 8) {
-      return ((sy - box.y - 5) / rowH).floor().clamp(0, j.arms - 1);
+    if (x >= box.x - _signReach &&
+        x <= box.x + signWidth + _signReach &&
+        sy >= box.y - _signReach &&
+        sy <= box.y + box.height + _signReach) {
+      return ((sy - box.y - signPadding) / rowH).floor().clamp(0, j.arms - 1);
     }
     if (x < j.split + 30 || x > j.join) {
       return null;

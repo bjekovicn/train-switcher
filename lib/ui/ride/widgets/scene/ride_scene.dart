@@ -26,10 +26,15 @@ class LightWave {
 }
 
 /// How the ride looks right now: only looks, never rules. It follows the game frame by frame: every right station
-/// lights the world a little more, from deep night through sunrise to full day; a mistake dims it. The game never
+/// lights the world a little more, from deep night through sunrise to full day; a mistake dims it. A game starts by
+/// day, only the worlds behind a tunnel start at night. The game never
 /// waits for anything here.
 class RideScene {
-  static const double _firstLight = 0.04;
+  /// A game always starts in full daylight, never at night (Nick, 26.12.).
+  static const double _startLight = 1;
+
+  /// Behind a tunnel the next world waits in the dark.
+  static const double _worldLight = 0.04;
   static const double _perStation = 0.1;
   static const double _perMistake = 0.3;
 
@@ -42,8 +47,8 @@ class RideScene {
   void Function(World world)? onWorld;
 
   double time = 0;
-  double light = _firstLight;
-  double goal = _firstLight;
+  double light = _startLight;
+  double goal = _startLight;
 
   /// The camera follows a climbing train a little.
   double tilt = 0;
@@ -93,7 +98,7 @@ class RideScene {
 
   void _reset(RideGame game, ArtPalette c) {
     _game = game;
-    light = goal = _firstLight;
+    light = goal = _startLight;
     tilt = shake = _flicker = dark = slow = rocket = rush = flash = 0;
     particles.clear();
     waves.clear();
@@ -215,7 +220,7 @@ class RideScene {
       _swapped = true;
       final World old = world;
       world = world.next;
-      light = goal = _firstLight;
+      light = goal = _worldLight;
       SpriteCache.shared.drop((key) => key is Record && _isOf(key, old));
       onWorld?.call(world);
     }
@@ -400,7 +405,7 @@ class RideScene {
     final double cos = math.cos(head.angle);
     final double sin = math.sin(head.angle);
     if (loco.smokes && _rnd.nextDouble() < dt * 12) {
-      final Offset chimney = locoChimney(loco);
+      final Offset chimney = onRideLoco(locoChimney(loco));
       _spark(
         Particle(
           ParticleKind.smoke,

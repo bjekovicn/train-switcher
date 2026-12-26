@@ -33,6 +33,12 @@ class JunctionPaint {
       for (final Junction j in game.junctions)
         if (j.split - j.signLead - 60 < f.to && j.join > f.from - 30 && (tunnel == null || j.split <= tunnel.$2)) j,
     ];
+    // the signs stand behind the track: the gold line and everything on the track comes over them
+    for (final Junction j in seen) {
+      if (j.signT != null || tunnel == null) {
+        _sign(j, j == active);
+      }
+    }
     for (final Junction j in seen) {
       _stations(j);
       if (game.rocket && j.locked == null) {
@@ -58,9 +64,6 @@ class JunctionPaint {
       _gift(j);
       _barrier(j);
       _switch(j);
-      if (j.signT != null || tunnel == null) {
-        _sign(j, j == active);
-      }
     }
   }
 
@@ -144,37 +147,40 @@ class JunctionPaint {
   }
 
   void _sign(Junction j, bool active) {
-    const double w = RideGame.signWidth;
+    // drawn at its full size and scaled down
+    const double scale = RideGame.signScale;
+    const double w = RideGame.signWidth / scale;
     final ({double x, double y, double height}) box = game.signBox(j);
-    final double x = f.x(box.x);
-    if (!f.sees(x + w / 2, w)) {
+    final double x = f.x(box.x) + RideGame.signWidth / 2;
+    if (!f.sees(x, w)) {
       return;
     }
-    final double row = game.signRowHeight(j.arms);
-    final double? since = j.signT;
-    final double k = since == null ? 1 : 0.85 + 0.15 * ((game.time - since) * 5).clamp(0.0, 1.0);
+    final double height = box.height / scale;
+    final double row = game.signRowHeight(j.arms) / scale;
     final bool all = game.rocket && j.locked == null;
+    // The rails are already drawn (under the dark), so the post ends where they begin: it stands behind them.
+    final double post = (SceneFrame.rail - box.y - box.height) / scale;
     canvas
       ..save()
-      ..translate(x + w / 2, box.y + box.height)
-      ..scale(k)
-      ..translate(-w / 2, -box.height)
-      ..box(w / 2 - 4, box.height, 8, 56, c.ink)
-      ..box(w / 2 - 2, box.height, 4, 55, c.scene.signPost)
-      ..box(-3.5, -3.5, w + 7, box.height + 7, c.ink, 12)
-      ..box(-2.2, -2.2, w + 4.4, box.height + 4.4, c.white, 11)
-      ..box(0, 0, w, box.height, c.scene.signPanel, 9);
+      ..translate(x, SceneFrame.rail)
+      ..scale(scale)
+      ..translate(-w / 2, -height - post)
+      ..box(w / 2 - 4, height, 8, post, c.ink)
+      ..box(w / 2 - 2, height, 4, post, c.scene.signPost)
+      ..box(-3.5, -3.5, w + 7, height + 7, c.ink, 12)
+      ..box(-2.2, -2.2, w + 4.4, height + 4.4, c.white, 11)
+      ..box(0, 0, w, height, c.scene.signPanel, 9);
     for (int a = 0; a < j.arms; a++) {
       _signRow(j, a, 5 + row * (a + 0.5), row, all: all);
     }
     if (!active) {
-      canvas.box(0, 0, w, box.height, c.scene.signPanel.withValues(alpha: 0.3), 9);
+      canvas.box(0, 0, w, height, c.scene.signPanel.withValues(alpha: 0.3), 9);
     }
     canvas.restore();
   }
 
   void _signRow(Junction j, int a, double y, double row, {required bool all}) {
-    const double w = RideGame.signWidth;
+    const double w = RideGame.signWidth / RideGame.signScale;
     final TrainColor color = j.stations[a];
     final bool on = all || j.current == a;
     if (on) {

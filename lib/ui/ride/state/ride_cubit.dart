@@ -259,7 +259,7 @@ class RideCubit extends Cubit<RideState> {
     final double rowH = game.signRowHeight(j.arms);
     final ({double x, double y, double height}) box = game.signBox(j);
     final double sx = box.x - (game.headX - game.cfg.trainX);
-    return Rect.fromLTWH(sx, box.y + 3 + rowH * j.need, RideGame.signWidth, rowH + 4);
+    return Rect.fromLTWH(sx, box.y + RideGame.signPadding - 2 + rowH * j.need, RideGame.signWidth, rowH + 4);
   }
 
   /// Where the tutorial finger taps on a stage of [width] × [height]: the sign row, anywhere else or the speedometer.

@@ -35,7 +35,13 @@ class RideTrainPaint {
       }
     }
     final TrackPoint head = _cars.first;
-    _at(head, () => paintBeam(canvas, c, (1.15 - f.light).clamp(0.0, 1.0) + scene.dark));
+    _at(head, () {
+      // the beam keeps its length and starts at the nose of the smaller locomotive
+      const Offset lamp = Offset(27, -19);
+      final Offset moved = onRideLoco(lamp) - lamp;
+      canvas.translate(moved.dx, moved.dy);
+      paintBeam(canvas, c, (1.15 - f.light).clamp(0.0, 1.0) + scene.dark);
+    });
     _bodies();
     if (game.shield) {
       _shield();
@@ -79,7 +85,7 @@ class RideTrainPaint {
         ..rotate(p.angle);
       final double bob = math.sin(p.x * 0.09 + i) * 0.35;
       if (i == 0) {
-        paintSideLoco(canvas, c, loco, x: p.x, bob: bob, ghost: ghost);
+        paintRideLoco(canvas, c, loco, x: p.x, bob: bob, ghost: ghost);
       } else {
         paintSideCar(canvas, c, game.cars[i - 1], x: p.x, bob: bob, alpha: ghost ?? 1);
         if (ghost == null && i == last && game.extra?.color == game.cars[i - 1]) {
@@ -98,7 +104,7 @@ class RideTrainPaint {
     final double end = (game.shieldLeft / 1.5).clamp(0.0, 1.0);
     final double k = end < 1 && math.sin(f.time * 22) > 0.2 ? 0.45 : 1;
     final double from = _cars.last.x - 12;
-    final double to = _cars.first.x + 18;
+    final double to = _cars.first.x + 9;
     Path along(double dy) {
       final Path p = Path()..moveTo(f.x(from), game.pathY(from) - 16 + dy);
       for (double x = from + 8; x < to; x += 8) {
