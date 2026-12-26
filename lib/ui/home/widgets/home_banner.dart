@@ -1,0 +1,22 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '/core/ads/ad_banner.dart';
+import '/ui/home/state/home_cubit.dart';
+import '/ui/home/state/home_state.dart';
+
+/// The banner above the navigation bar, the same one on both tabs. It takes no space without an ad.
+class HomeBanner extends StatelessWidget {
+  const HomeBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) => BlocSelector<HomeCubit, HomeState, String?>(
+    selector: (s) => s.banner,
+    builder: (context, unit) => unit == null
+        ? const SizedBox.shrink()
+        : Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: AdBanner(key: ValueKey(unit), unitId: unit, onPaid: context.read<HomeCubit>().bannerPaid),
+          ),
+  );
+}

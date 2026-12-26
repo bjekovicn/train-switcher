@@ -94,7 +94,7 @@ are only breadcrumbs. Nothing there may call a platform channel per frame.
 The simulations (`EndlessGame`, `RideGame` and their trains and junctions) are mutable engines
 that change every frame; they are not entities and are in `domain/logic/`. Their config classes are immutable.
 
-`ui/home` shows `scores`, `leaderboard`, `daily`, `garage`, `ads` and `achievements`; `ui/info` (how to play) has no
+`ui/home` has a bottom navigation bar (home, leaderboard; Nick 26.12.) and shows `scores`, `leaderboard`, `daily`, `garage`, `ads` and `achievements`; `ui/info` (how to play) has no
 feature. `ui/endless` is hidden: its route is commented out in `AppRoute` and `AppRouter`. A route's name (`/ride`) is
 the screen name in Analytics and Crashlytics, so it never changes.
 

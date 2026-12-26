@@ -2,32 +2,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/app/garage/domain/entities/locomotive.dart';
-import '/core/ads/ad_banner.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/home/state/home_cubit.dart';
 import '/ui/home/state/home_state.dart';
-import '/ui/home/widgets/daily_row.dart';
+import '/ui/home/state/home_tab.dart';
+import '/ui/home/widgets/home_banner.dart';
+import '/ui/home/widgets/home_page.dart';
 import '/ui/home/widgets/leaderboard/leaderboard_panel.dart';
-import '/ui/home/widgets/menu/home_app_bar.dart';
-import '/ui/home/widgets/menu/home_logo.dart';
-import '/ui/home/widgets/menu/junction_button.dart';
-import '/ui/home/widgets/menu/play_button.dart';
+import '/ui/home/widgets/menu/home_nav_bar.dart';
 import '/ui/home/widgets/reward/daily_reward_dialog.dart';
 import '/ui/home/widgets/scene/home_scene.dart';
-import '/ui/shared/navigation/app_navigation.dart';
-import '/ui/shared/navigation/app_route.dart';
 import '/ui/shared/widgets/layout/menu_stage.dart';
 
-/// Home, in portrait: the buttons, the title, the Play button, today's missions and the leaderboard under it. The daily
-/// reward pops up once a day.
+/// Home, in portrait: the scene behind, the open tab, the banner and the navigation bar. The daily reward pops up once
+/// a day.
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
-
-  Future<void> _play(BuildContext context) async {
-    final HomeCubit cubit = context.read<HomeCubit>();
-    await context.nav.go(const RideRoute());
-    await cubit.refresh();
-  }
 
   // "Double the items": the dialog stays open when no ad could play, so "Take it" still works
   Future<void> _double(BuildContext context, BuildContext dialog) async {
@@ -75,60 +65,50 @@ class HomeView extends StatelessWidget {
           ),
         );
       },
-      child: MenuStage(
-        child: LayoutBuilder(
-          builder: (context, box) {
-            // on a short phone the logo and the scene leave more room for the list
-            final bool short = box.maxHeight < 760;
-            final double logo = short ? 88 : 112;
-            final double rail = short ? 216 : 252;
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned.fill(
-                  child: BlocSelector<HomeCubit, HomeState, Locomotive>(
-                    selector: (s) => s.loco,
-                    builder: (context, loco) => HomeScene(loco: loco, rail: rail),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                  child: Column(
-                    children: [
-                      const HomeAppBar(),
-                      const SizedBox(height: 8),
-                      HomeLogo(height: logo),
-                      SizedBox(height: rail + 16 - 12 - 46 - 8 - logo),
-                      BlocSelector<HomeCubit, HomeState, int>(
-                        selector: (s) => s.best,
-                        builder: (context, best) =>
-                            PlayButton(label: context.l10n.play, best: best, onPressed: () => _play(context)),
+      child: BlocSelector<HomeCubit, HomeState, HomeTab>(
+        selector: (s) => s.tab,
+        builder: (context, tab) => PopScope(
+          // back from the leaderboard is home, not out of the game
+          canPop: tab == HomeTab.home,
+          onPopInvokedWithResult: (popped, _) => popped ? null : context.read<HomeCubit>().showTab(HomeTab.home),
+          child: MenuStage(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final bool home = tab == HomeTab.home;
+                // on a short phone the scene leaves more room for the buttons under it
+                final double rail = home ? (box.maxHeight - 492).clamp(204, 370) : 84;
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: BlocSelector<HomeCubit, HomeState, Locomotive>(
+                        selector: (s) => s.loco,
+                        builder: (context, loco) => HomeScene(loco: loco, rail: rail),
                       ),
-                      const SizedBox(height: 10),
-                      const JunctionButton(),
-                      const SizedBox(height: 12),
-                      const DailyRow(),
-                      const SizedBox(height: 14),
-                      const Expanded(child: LeaderboardPanel()),
-                      BlocSelector<HomeCubit, HomeState, String?>(
-                        selector: (s) => s.banner,
-                        builder: (context, unit) => unit == null
-                            ? const SizedBox.shrink()
-                            : Padding(
-                                padding: const EdgeInsets.only(top: 12),
-                                child: AdBanner(
-                                  key: ValueKey(unit),
-                                  unitId: unit,
-                                  onPaid: context.read<HomeCubit>().bannerPaid,
-                                ),
-                              ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: home
+                                ? HomePage(rail: rail - 12)
+                                : Padding(
+                                    padding: EdgeInsets.only(top: rail + 4),
+                                    child: const LeaderboardPanel(),
+                                  ),
+                          ),
+                          const HomeBanner(),
+                          const SizedBox(height: 12),
+                          const HomeNavBar(),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
