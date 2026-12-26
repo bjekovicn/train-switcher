@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// loads. Only on menus, never during a ride, and always with a gap to the buttons so a tap cannot land on it by
 /// mistake.
 class AdBanner extends StatefulWidget {
-  const AdBanner({required this.unitId, required this.onPaid, this.adaptive = true, super.key});
+  const AdBanner({required this.unitId, required this.onPaid, this.adaptive = true, this.maxHeight, super.key});
 
   final String unitId;
 
@@ -14,6 +14,10 @@ class AdBanner extends StatefulWidget {
 
   /// The full width it gets (portrait home) or the standard 320 × 50 (the landscape end screen).
   final bool adaptive;
+
+  /// The room the screen has for the banner: an adaptive banner higher than this is not asked for, the standard
+  /// 320 × 50 is shown instead, so the banner never pushes the screen's own content away.
+  final double? maxHeight;
 
   @override
   State<AdBanner> createState() => _AdBannerState();
@@ -30,6 +34,10 @@ class _AdBannerState extends State<AdBanner> {
       size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width) ?? AdSize.banner;
       if (!mounted) {
         return;
+      }
+      final double? room = widget.maxHeight;
+      if (room != null && size.height > room) {
+        size = AdSize.banner;
       }
     }
     _ad = BannerAd(

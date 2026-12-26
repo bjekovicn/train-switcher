@@ -2,7 +2,7 @@ import '/app/railway/domain/entities/game_banner.dart';
 import '/app/railway/domain/entities/train_color.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
 
-enum RideLifeReason { wrongStation, closedTrack, bridgeUp }
+enum RideLifeReason { wrongStation, closedTrack }
 
 /// Something that happened during one update; the UI plays sounds and shows banners for these.
 sealed class RideEvent {
@@ -61,12 +61,9 @@ class ExtraCarLeft extends RideEvent {
 }
 
 class RoadworksAppeared extends RideEvent {
-  const RoadworksAppeared(this.junction, {this.bridge = false});
+  const RoadworksAppeared(this.junction);
 
   final int junction;
-
-  /// A drawbridge goes up instead of a barrier.
-  final bool bridge;
 }
 
 class RideLifeLost extends RideEvent {

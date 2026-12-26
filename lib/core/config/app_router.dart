@@ -30,7 +30,8 @@ abstract final class AppRouter {
   // The menus are portrait, the games landscape.
   static Widget _screen(AppRoute route) => switch (route) {
     HomeRoute() => const HomeScreen(),
-    RideRoute(:final bonus) => OrientationLock(landscape: true, child: RideScreen(bonus: bonus)),
+    // the ride turns the phone itself: its first words are read in portrait
+    RideRoute(:final bonus) => RideScreen(bonus: bonus),
     InfoRoute() => const InfoScreen(),
     SuggestionsRoute() => const SuggestionsScreen(),
     SettingsRoute() => const SettingsScreen(),

@@ -15,7 +15,7 @@ SÅDAN SPILLER DU
 
 GAVER PÅ SPORENE
 • Liv: et ekstra liv.
-• Raket: tre gange så hurtigt, og alle spor er rigtige.
+• Raket: toget får et ordentligt fartboost, og alle spor er rigtige.
 • Skjold: I nogle sekunder koster ingen fejl et liv.
 • Slowmotion: halv fart og mere tid til at tænke.
 • Magnet: Den rigtige station trækker også alle ventende til fra de andre perroner.
@@ -28,6 +28,7 @@ Sporarbejde lukker et spor, en bro går op for en båd, og i en mørk tunnel ser
 FAIR TIL SIDSTE SPOR
 Skiltet lyver aldrig, og der er altid tid nok til at reagere, selv i fuld fart. Hver fejl er din, og det er hver rekord også.
 
+• Seks verdener: forår, sommer, ørken, efterår, vinter og by
 • Dag og nat, floder, broer og tunneler
 • Kombomultiplikator op til x5
 • Rangliste for alle tider på Google Play Games: top 20 og din egen placering med din topfart

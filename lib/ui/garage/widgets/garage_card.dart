@@ -5,9 +5,9 @@ import '/core/extensions/context_extensions.dart';
 import '/core/theme/app_typography.dart';
 import '/ui/common/common_panel.dart';
 import '/ui/garage/widgets/card_badge.dart';
-import '/ui/garage/widgets/flag_icon.dart';
+import '/ui/garage/widgets/flag/flag_icon.dart';
+import '/ui/garage/widgets/garage_land.dart';
 import '/ui/shared/extensions/locomotive_texts.dart';
-import '/ui/shared/widgets/loco_view.dart';
 
 /// One locomotive in the garage list: on a short track, its name under it with a small flag for a national one. The
 /// one on the stage is framed in yellow; the one that drives has a green tick, a locked one is dimmed with a padlock,
@@ -47,10 +47,15 @@ class GarageCard extends StatelessWidget {
           child: Stack(
             children: [
               Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  LocoView(loco: loco, width: 104, height: 44, scale: 1.25, locked: !owned, animate: current),
-                  const SizedBox(height: 6),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(13)),
+                      child: GarageLand(loco: loco, scale: 1.3, locked: !owned),
+                    ),
+                  ),
+                  const SizedBox(height: 5),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: FittedBox(
@@ -74,6 +79,7 @@ class GarageCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 6),
                 ],
               ),
               if (selected)

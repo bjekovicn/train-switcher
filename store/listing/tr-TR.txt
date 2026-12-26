@@ -15,7 +15,7 @@ NASIL OYNANIR
 
 RAYLARDAKİ HEDİYELER
 • Can: bir can daha.
-• Roket: üç kat hız ve her ray doğru.
+• Roket: tren çok daha hızlanır ve her ray doğru.
 • Kalkan: birkaç saniye boyunca hiçbir hata can götürmez.
 • Ağır çekim: yarı hız ve düşünmek için daha fazla zaman.
 • Mıknatıs: doğru istasyon diğer perondakileri de çeker.
@@ -28,6 +28,7 @@ Yol çalışması bir rayı kapatır, köprü geçen bir tekne için kalkar ve k
 SON RAYA KADAR ADİL
 Tabela asla yalan söylemez ve tam hızda bile tepki vermek için her zaman yeterli zaman vardır. Her hata senin, her rekor da öyle.
 
+• Altı dünya: ilkbahar, yaz, çöl, sonbahar, kış ve şehir
 • Gece ve gündüz, nehirler, köprüler ve tüneller
 • x5'e kadar kombo çarpanı
 • Google Play Oyunlar'da tüm zamanlar sıralaması: ilk 20 ve senin yerin, en yüksek hızınla birlikte

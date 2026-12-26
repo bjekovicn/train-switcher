@@ -43,7 +43,7 @@ class HomeNavItem extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Column(
