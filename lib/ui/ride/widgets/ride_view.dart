@@ -193,8 +193,6 @@ class _RideViewState extends State<RideView> {
                               state: state,
                               comboEvery: cubit.game.cfg.comboEvery,
                               comboMax: cubit.game.cfg.comboMax,
-                              light: () => _scene.goal,
-                              repaint: _frame,
                               onPause: cubit.pause,
                             ),
                           ),

@@ -47,7 +47,7 @@ List<LightSpot> trainSpots(SceneFrame f, List<Offset> cars, double angle) {
   ];
 }
 
-/// The villages wake up house by house as the light grows. Screen coordinates; [clear] hides windows behind a
+/// The villages light up house by house as it gets dark ([awake] 0..1). Screen coordinates; [clear] hides windows behind a
 /// junction (screen x).
 void paintWindows(Canvas canvas, SceneFrame f, double awake, {bool Function(double x)? clear}) {
   final Color light = f.colors.scene.window.withValues(alpha: 0.25 + f.glow * 0.75);

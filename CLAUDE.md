@@ -52,7 +52,7 @@ Read `DECISIONS.html` before changing game rules, values or looks.
   pulls in everyone waiting at the other platforms) or an extra car (a car in a missing colour joins for a while); sometimes two tracks are right and one has a
   gift, sometimes a gift on a wrong track is bait. Roadworks come only where two tracks
   are right. A tap on the speedometer adds speed (up to 100 km/h); the train speeds up on its own to 400.
-  Seen from the side: a game always starts by day; a mistake takes some light, every right station brings some back (a world behind a tunnel starts dark), and a tunnel before
+  Seen from the side: a game always starts by day, then day and night take turns by the time of the game alone (70 s of day, 40 s of night; no mistake, station or tunnel changes it), and a tunnel before
   every 10th junction leads to the next of six worlds (looks only).
 - **Junction**: levels on the Endless map (same planner and guarantees): deliver N trains with one life (one mistake ends the level, Nick 11.12.), 3 stars, 1 after a rewarded continue,
   no score or leaderboard. 30 fixed levels in 3 chapters (every 5th a boss), endless generated "extra lines" after
