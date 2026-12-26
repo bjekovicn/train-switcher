@@ -14,7 +14,7 @@ import '/ui/shared/widgets/painting/side/car_side_paint.dart';
 import '/ui/shared/widgets/painting/side/loco_side_paint.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
 
-/// The player's train with what its gifts do to it: the fire of a rocket, the trail of slow motion, the bubble of a
+/// The player's train with what its gifts do to it: the trail of slow motion, the bubble of a
 /// shield, the waves of a magnet. The canvas is on the ground.
 class RideTrainPaint {
   const RideTrainPaint(this.canvas, this.f, this.game, this.scene, this.loco);
@@ -36,10 +36,6 @@ class RideTrainPaint {
     }
     final TrackPoint head = _cars.first;
     _at(head, () => paintBeam(canvas, c, (1.15 - f.light).clamp(0.0, 1.0) + scene.dark));
-    if (scene.rocket > 0.03) {
-      _at(head, () => _fire(0));
-      _at(_cars.last, () => _fire(1));
-    }
     _bodies();
     if (game.shield) {
       _shield();
@@ -94,24 +90,6 @@ class RideTrainPaint {
         }
       }
       canvas.restore();
-    }
-  }
-
-  void _fire(int i) {
-    final double k = scene.rocket * (0.8 + 0.3 * math.sin(f.time * 60 + i));
-    paintGlow(canvas, c, -34, -14, 40, c.scene.fire, scene.rocket, add: true);
-    for (final (Color color, double length, double half) in [
-      (c.scene.fire, 58.0, 10.0),
-      (c.scene.gold, 40.0, 7.0),
-      (c.white, 22.0, 4.0),
-    ]) {
-      canvas.fillPath(
-        Path()
-          ..moveTo(-20, -14 - half)
-          ..quadraticBezierTo(-24 - length * k, -14, -20, -14 + half)
-          ..close(),
-        color,
-      );
     }
   }
 

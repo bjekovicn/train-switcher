@@ -8,7 +8,6 @@ import '/app/railway/domain/logic/vec.dart';
 import '/app/ride/domain/logic/ride_config.dart';
 import '/app/ride/domain/logic/ride_game.dart';
 import '/ui/ride/widgets/scene/particle.dart';
-import '/ui/shared/widgets/painting/scene/air_paint.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
@@ -56,11 +55,14 @@ class RideScene {
   double dark = 0;
   double slow = 0;
   double rocket = 0;
+
+  /// 0..1: how much faster than before the rocket the train already is.
+  double rush = 0;
+  double _cruise = 0;
   double flash = 0;
 
   final List<Particle> particles = [];
   final List<LightWave> waves = [];
-  final List<Lantern> lanterns = [];
   List<TrackPoint> cars = const [];
 
   /// Junction index → how far its lever has swung (0..1 over its tracks).
@@ -90,10 +92,9 @@ class RideScene {
   void _reset(RideGame game, ArtPalette c) {
     _game = game;
     light = goal = _firstLight;
-    tilt = shake = _flicker = dark = slow = rocket = flash = 0;
+    tilt = shake = _flicker = dark = slow = rocket = rush = flash = 0;
     particles.clear();
     waves.clear();
-    lanterns.clear();
     levers.clear();
     tapped.clear();
     _set.clear();
@@ -153,6 +154,11 @@ class RideScene {
     _flicker = math.max(0, _flicker - dt);
     slow = towards(slow, game.slow ? 1 : 0, 5);
     rocket = towards(rocket, game.rocket ? 1 : 0, 3);
+    if (!game.rocket) {
+      _cruise = game.speed;
+    }
+    // the wind comes only once the train really is faster (Nick, 26.12.)
+    rush = towards(rush, game.rocket ? ((game.speed - _cruise - 45) / 60).clamp(0.0, 1.0) : 0, 4);
     shake = math.max(0, shake - dt * 2.4);
     flash = math.max(0, flash - dt);
     tilt = towards(tilt, (game.cfg.trackY - cars.first.y) * 0.2, 4);
@@ -176,7 +182,6 @@ class RideScene {
     if (game.slow) {
       dt *= 0.5;
     }
-    lanterns.removeWhere((l) => !l.rise(dt, game.speed * 0.045 * dt));
     particles.removeWhere((p) => !p.move(dt));
     if (!game.over) {
       _trail(dt, game, colors, loco);
@@ -199,7 +204,6 @@ class RideScene {
       final World old = world;
       world = world.next;
       light = goal = _firstLight;
-      lanterns.clear();
       SpriteCache.shared.drop((key) => key is Record && _isOf(key, old));
       onWorld?.call(world);
     }
@@ -260,24 +264,13 @@ class RideScene {
     _multiplier = game.multiplier;
   }
 
-  // A ring of light runs over the land, passengers jump, lanterns rise.
+  // A ring of light runs over the land, passengers jump.
   void _rightStation(RideGame game, Junction j, ArtPalette c) {
     final int arm = j.cargo ?? j.current;
     final double x = j.split + j.length / 2;
     final double y = game.armY(j, arm, x);
     goal = math.min(1, goal + _perStation);
     waves.add(LightWave(x, y));
-    for (int i = 0; i < 2; i++) {
-      lanterns.add(
-        Lantern(
-          x: x - game.headX + game.cfg.trainX + (i - 0.3) * 150 + _rnd.nextDouble() * 50,
-          y: 130 + _rnd.nextDouble() * 40,
-          speed: 13 + _rnd.nextDouble() * 13,
-          size: 0.6 + _rnd.nextDouble() * 0.8,
-          phase: _rnd.nextDouble() * 9,
-        ),
-      );
-    }
     _board(game, j, arm);
     if (j.pulledAt != null) {
       for (int a = 0; a < j.arms; a++) {
@@ -390,7 +383,7 @@ class RideScene {
     }
   }
 
-  // Smoke from the chimney and sparks behind a rocket.
+  // Smoke from the chimney.
   void _trail(double dt, RideGame game, ArtPalette c, Locomotive loco) {
     final TrackPoint head = cars.first;
     final double cos = math.cos(head.angle);
@@ -405,21 +398,6 @@ class RideScene {
           vy: -34 - _rnd.nextDouble() * 18,
           life: 0.9 + _rnd.nextDouble() * 0.3,
           size: 3.5,
-        ),
-      );
-    }
-    if (rocket > 0.3 && _rnd.nextDouble() < dt * 60) {
-      _spark(
-        Particle(
-          ParticleKind.spark,
-          x: cars.last.x - 28,
-          y: cars.last.y - 14,
-          vx: game.speed * 0.3,
-          vy: (_rnd.nextDouble() - 0.5) * 60,
-          life: 0.5,
-          size: 3,
-          color: _rnd.nextBool() ? c.scene.gold : c.scene.fire,
-          add: true,
         ),
       );
     }

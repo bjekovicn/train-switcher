@@ -46,53 +46,55 @@ class _SuggestionsViewState extends State<SuggestionsView> {
         title: context.l10n.suggestTitle,
         children: [
           PanelCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.l10n.suggestText, style: context.textTheme.bodyMedium),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _text,
-                  minLines: 3,
-                  maxLines: 6,
-                  maxLength: 1000,
-                  enabled: !s.isSending,
-                  textCapitalization: TextCapitalization.sentences,
-                  style: context.textTheme.bodyMedium,
-                  cursorColor: context.colors.accent,
-                  decoration: InputDecoration(
-                    hintText: context.l10n.suggestHint,
-                    hintStyle: context.textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
-                    filled: true,
-                    fillColor: context.colors.button,
-                    counterStyle: context.textTheme.labelSmall?.copyWith(color: context.colors.textMuted),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: context.colors.line),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: context.colors.line),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: context.colors.accent, width: 2),
+            child: Builder(
+              builder: (context) => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(context.l10n.suggestText, style: context.textTheme.bodyMedium),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _text,
+                    minLines: 3,
+                    maxLines: 6,
+                    maxLength: 1000,
+                    enabled: !s.isSending,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: context.textTheme.bodyMedium,
+                    cursorColor: context.colors.accent,
+                    decoration: InputDecoration(
+                      hintText: context.l10n.suggestHint,
+                      hintStyle: context.textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
+                      filled: true,
+                      fillColor: context.colors.button,
+                      counterStyle: context.textTheme.labelSmall?.copyWith(color: context.colors.textMuted),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.colors.line),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.colors.line),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: context.colors.accent, width: 2),
+                      ),
                     ),
                   ),
-                ),
-                if (s.status == SuggestionStatus.failed && s.failure != null)
-                  Text(
-                    s.failure!.message(context.l10n),
-                    style: context.textTheme.bodyMedium?.copyWith(color: context.colors.danger),
+                  if (s.status == SuggestionStatus.failed && s.failure != null)
+                    Text(
+                      s.failure!.message(context.l10n),
+                      style: context.textTheme.bodyMedium?.copyWith(color: context.colors.danger),
+                    ),
+                  const SizedBox(height: 10),
+                  BigButton(
+                    label: s.isSending ? context.l10n.suggestSending : context.l10n.suggestSend,
+                    primary: true,
+                    busy: s.isSending || s.status == SuggestionStatus.sent,
+                    onPressed: _send,
                   ),
-                const SizedBox(height: 10),
-                BigButton(
-                  label: s.isSending ? context.l10n.suggestSending : context.l10n.suggestSend,
-                  primary: true,
-                  busy: s.isSending || s.status == SuggestionStatus.sent,
-                  onPressed: _send,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],

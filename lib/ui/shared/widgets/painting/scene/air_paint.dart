@@ -6,45 +6,6 @@ import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
 
-/// A paper lantern that rises after a right station. Screen x and y.
-class Lantern {
-  Lantern({required this.x, required this.y, required this.speed, required this.size, required this.phase});
-
-  double x;
-  double y;
-  final double speed;
-  final double size;
-  final double phase;
-  double age = 0;
-
-  /// Rises by one frame; false when it is gone. [drift] is how far the land moves past.
-  bool rise(double dt, double drift) {
-    age += dt;
-    y -= speed * dt;
-    x += math.sin(age + phase) * 6 * dt - drift;
-    return age < 9 && y > -70;
-  }
-}
-
-void paintLanterns(Canvas canvas, SceneFrame f, List<Lantern> lanterns) {
-  final ArtPalette c = f.colors;
-  final Path shape = polygon(const [(-5, 7), (-7.5, -6), (-4, -10), (4, -10), (7.5, -6), (5, 7)]);
-  for (final Lantern l in lanterns) {
-    final double a = (l.age * 2).clamp(0.0, 1.0) * ((l.y + 60) / 60).clamp(0.0, 1.0) * (9 - l.age).clamp(0.0, 1.0);
-    canvas
-      ..save()
-      ..translate(l.x, l.y + f.lift)
-      ..scale(l.size);
-    paintGlow(canvas, c, 0, 0, 26, c.scene.lamp, 0.7 * a, add: true);
-    canvas
-      ..drawPath(
-        shape,
-        Paint()..shader = verticalShade(-10, 7, [for (final Color x in c.scene.lantern) x.withValues(alpha: a)]),
-      )
-      ..restore();
-  }
-}
-
 /// Snow in winter, leaves in autumn, blossom in spring.
 void paintWeather(Canvas canvas, SceneFrame f, double time) {
   final ArtPalette c = f.colors;

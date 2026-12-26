@@ -58,9 +58,9 @@ class RideConfig {
     this.carSpacing = 44,
     this.armLength = 470,
     this.armOffsets = const {
-      2: [-66, 66],
-      3: [-84, 0, 84],
-      4: [-108, -36, 36, 108],
+      2: [-58, 74],
+      3: [-76, 0, 96],
+      4: [-102, -34, 38, 110],
     },
     this.curve = 155,
     this.signLead = 150,
@@ -112,9 +112,10 @@ class RideConfig {
     },
     this.fullLifePoints = 50,
     this.rocketAddKmh = 120,
-    this.rocketRamp = 2.2,
+    this.rocketMinKmh = 200,
+    this.rocketRamp = 3.2,
     this.rocketBrake = 0.9,
-    this.rocketDuration = 5,
+    this.rocketDuration = 7,
     this.rocketMaxSpeed = 950,
     this.shieldDuration = 8,
     this.slowSpeedMul = 0.5,
@@ -226,11 +227,13 @@ class RideConfig {
   final Map<GiftKind, double> giftKinds;
   final int fullLifePoints;
 
-  /// Rocket: the train builds up to [rocketAddKmh] km/h more over [rocketRamp] s and eases off in the last
+  /// Rocket: the train builds up to [rocketAddKmh] km/h more, and to at least [rocketMinKmh] (Nick, 26.12.: a
+  /// rocket early in a ride must still be fast), over [rocketRamp] s, and eases off in the last
   /// [rocketBrake] s (Nick, 25.12.: never straight to the top). It runs for at least [rocketDuration] s, every
   /// track is right and nothing costs a life. It ends right after a split, so the next junction
   /// gets its full time at normal speed.
   final double rocketAddKmh;
+  final double rocketMinKmh;
   final double rocketRamp;
   final double rocketBrake;
   final double rocketDuration;

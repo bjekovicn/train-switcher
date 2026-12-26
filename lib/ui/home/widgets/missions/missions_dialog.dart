@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
+import '/ui/common/common_ticket.dart';
 import '/ui/home/state/home_cubit.dart';
 import '/ui/home/state/home_state.dart';
 import '/ui/home/widgets/missions/mission_row.dart';
@@ -24,43 +25,47 @@ class MissionsDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: context.colors.background,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 680),
-        child: BlocBuilder<HomeCubit, HomeState>(
-          builder: (context, s) => SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: Text(context.l10n.missionsTitle, style: context.textTheme.headlineSmall)),
-                    Icon(Icons.star_rounded, color: context.colors.accent),
-                    const SizedBox(width: 4),
-                    Text('${s.stars}', style: context.textTheme.titleMedium?.copyWith(color: context.colors.accent)),
-                    const SizedBox(width: 8),
-                    IconButton(
-                      tooltip: context.l10n.back,
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(Icons.close_rounded, color: context.colors.text),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                for (int i = 0; i < s.missions.length; i++)
-                  MissionRow(
-                    progress: s.missions[i],
-                    onSwap: s.adsOn && s.canSwap && !s.missions[i].done ? () => _swap(context, i) : null,
+        child: CommonTicket(
+          padding: EdgeInsets.zero,
+          child: BlocBuilder<HomeCubit, HomeState>(
+            builder: (context, s) => SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(child: Text(context.l10n.missionsTitle, style: context.textTheme.headlineSmall)),
+                      Icon(Icons.star_rounded, color: context.colors.accent),
+                      const SizedBox(width: 4),
+                      Text('${s.stars}', style: context.textTheme.titleMedium?.copyWith(color: context.colors.accent)),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        tooltip: context.l10n.back,
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Icon(Icons.close_rounded, color: context.colors.text),
+                      ),
+                    ],
                   ),
-                Text(
-                  s.allDone ? context.l10n.missionsAllDone : context.l10n.missionsNote,
-                  textAlign: TextAlign.center,
-                  style: context.textTheme.bodySmall?.copyWith(color: context.colors.textMuted),
-                ),
-                if (s.rewardDay > 0) ...[const SizedBox(height: 12), WeekStrip(day: s.rewardDay, taken: true)],
-              ],
+                  const SizedBox(height: 8),
+                  for (int i = 0; i < s.missions.length; i++)
+                    MissionRow(
+                      progress: s.missions[i],
+                      onSwap: s.adsOn && s.canSwap && !s.missions[i].done ? () => _swap(context, i) : null,
+                    ),
+                  Text(
+                    s.allDone ? context.l10n.missionsAllDone : context.l10n.missionsNote,
+                    textAlign: TextAlign.center,
+                    style: context.textTheme.bodySmall?.copyWith(color: context.colors.textMuted),
+                  ),
+                  if (s.rewardDay > 0) ...[const SizedBox(height: 12), WeekStrip(day: s.rewardDay, taken: true)],
+                ],
+              ),
             ),
           ),
         ),

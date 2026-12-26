@@ -931,7 +931,7 @@ class RideGame {
     if (rocket) {
       final double up = _smooth((time - rocketFrom) / cfg.rocketRamp);
       final double down = _smooth(rocketLeft / cfg.rocketBrake);
-      final double top = _px(math.min(cfg.speed.limit, cfg.scale.kmh(base) + cfg.rocketAddKmh));
+      final double top = _px(math.max(cfg.rocketMinKmh, cfg.scale.kmh(base) + cfg.rocketAddKmh));
       final double goal = math.min(base + (top - base) * up * (0.12 + 0.88 * down), cfg.rocketMaxSpeed);
       speed += (goal - speed) * math.min(1, dt * 8);
     } else {

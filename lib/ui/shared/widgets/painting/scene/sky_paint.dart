@@ -63,19 +63,23 @@ void paintSky(Canvas canvas, SceneFrame f) {
     }
     canvas.disc(moon.dx, moon.dy, 21, c.white);
   }
-  final Paint cloud = Paint()..color = c.white.withValues(alpha: 0.12 + light * 0.68);
-  final double span = math.max(1100, v.width + 300);
-  for (int i = 0; i < 3; i++) {
-    final double run = i * span / 3 + noise(i * 9) * 160 - f.camera * (0.02 + i * 0.006) - f.time * 2;
-    final double x = v.left + run % span - 150;
-    final double y = v.top + deep * (0.2 + i * 0.13);
-    final double k = 0.8 + noise(i * 2) * 0.5;
+  // Soft clouds drift slowly; the far ones are smaller and paler (Nick, 26.12.: clouds, not lanterns).
+  const int clouds = 6;
+  final double span = math.max(1300, v.width + 400);
+  for (int i = 0; i < clouds; i++) {
+    final double far = i.isEven ? 1 : 0.62;
+    final double run =
+        i * span / clouds + noise(i * 9) * 150 - f.camera * (0.012 + far * 0.016) - f.time * (1.2 + far * 1.6);
+    final double x = v.left + run % span - 200;
+    final double y = v.top + deep * (0.12 + noise(i * 5) * 0.36);
+    final double k = (0.85 + noise(i * 2) * 0.55) * far;
     canvas.drawPath(
       Path()
-        ..addRRect(rounded(x - 44 * k, y - 7 * k, 88 * k, 14 * k, 7 * k))
-        ..addOval(Rect.fromCircle(center: Offset(x - 8 * k, y - 7 * k), radius: 15 * k))
-        ..addOval(Rect.fromCircle(center: Offset(x + 15 * k, y - 7 * k), radius: 10 * k)),
-      cloud,
+        ..addRRect(rounded(x - 50 * k, y - 8 * k, 100 * k, 16 * k, 8 * k))
+        ..addOval(Rect.fromCircle(center: Offset(x - 20 * k, y - 8 * k), radius: 13 * k))
+        ..addOval(Rect.fromCircle(center: Offset(x + 2 * k, y - 12 * k), radius: 18 * k))
+        ..addOval(Rect.fromCircle(center: Offset(x + 25 * k, y - 7 * k), radius: 12 * k)),
+      Paint()..color = c.white.withValues(alpha: (0.1 + light * 0.72) * (0.55 + far * 0.45)),
     );
   }
 }

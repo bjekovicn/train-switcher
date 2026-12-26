@@ -14,7 +14,6 @@ class TutorialIntro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle? body = context.textTheme.bodyMedium?.copyWith(color: context.colors.text);
     return ColoredBox(
       color: context.colors.background,
       child: SafeArea(
@@ -35,18 +34,9 @@ class TutorialIntro extends StatelessWidget {
                           Expanded(
                             child: Column(
                               children: [
-                                PanelCard(
-                                  title: context.l10n.infoGoalTitle,
-                                  child: Text(context.l10n.infoGoal, style: body),
-                                ),
-                                PanelCard(
-                                  title: context.l10n.introDoTitle,
-                                  child: Text(context.l10n.infoControls, style: body),
-                                ),
-                                PanelCard(
-                                  title: context.l10n.infoComboTitle,
-                                  child: Text(context.l10n.infoCombo, style: body),
-                                ),
+                                PanelCard(title: context.l10n.infoGoalTitle, child: Text(context.l10n.infoGoal)),
+                                PanelCard(title: context.l10n.introDoTitle, child: Text(context.l10n.infoControls)),
+                                PanelCard(title: context.l10n.infoComboTitle, child: Text(context.l10n.infoCombo)),
                               ],
                             ),
                           ),

@@ -115,11 +115,10 @@ class RidePainter extends CustomPainter {
       _effects(canvas, f);
     });
     if (scene.dark < 0.5) {
-      paintLanterns(canvas, f, scene.lanterns);
       paintWeather(canvas, f, t);
     }
-    final double wind = ((game.speed - 330) / 300).clamp(0.0, 1.0) * 0.5 + scene.rocket * 0.8;
-    paintSpeedLines(canvas, f, wind, golden: scene.rocket > 0.3);
+    final double wind = ((game.speed - 330) / 300).clamp(0.0, 1.0) * 0.5 * (1 - scene.rocket) + scene.rush * 0.9;
+    paintSpeedLines(canvas, f, wind, golden: scene.rush > 0.05);
     _mood(canvas);
     canvas.restore();
   }
@@ -252,9 +251,6 @@ class RidePainter extends CustomPainter {
         color: colors.scene.lamp,
         alpha: scene.rocket * 0.8,
       );
-    }
-    for (final Lantern l in scene.lanterns) {
-      yield (x: l.x, y: l.y, radius: 34 * l.size, color: colors.scene.lamp, alpha: f.lamps * 0.7);
     }
   }
 
