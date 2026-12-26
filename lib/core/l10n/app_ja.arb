@@ -206,6 +206,7 @@
   "introDoTitle": "やること",
   "introReady": "これから短いガイド付き走行が始まります。",
   "introGo": "出発",
+  "introScroll": "最後までスクロールして全部読むと始められます。",
   "garageTitle": "車庫",
   "garageCount": "{total}台中{owned}台解放 · どの機関車でも得点は同じ",
   "garageChoose": "選ぶ",

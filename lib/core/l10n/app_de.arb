@@ -206,6 +206,7 @@
   "introDoTitle": "Was du tust",
   "introReady": "Jetzt beginnt eine kurze geführte Fahrt.",
   "introGo": "Los",
+  "introScroll": "Scrolle bis zum Ende und lies alles, dann geht es los.",
   "garageTitle": "Lokschuppen",
   "garageCount": "{owned} von {total} freigeschaltet · gleiche Punkte mit jeder Lok",
   "garageChoose": "Wählen",

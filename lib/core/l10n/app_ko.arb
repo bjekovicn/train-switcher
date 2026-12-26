@@ -206,6 +206,7 @@
   "introDoTitle": "할 일",
   "introReady": "이제 짧은 안내 주행이 시작돼요.",
   "introGo": "출발",
+  "introScroll": "끝까지 스크롤해서 모두 읽으면 시작할 수 있어요.",
   "garageTitle": "차고",
   "garageCount": "{total}대 중 {owned}대 해제 · 어떤 기관차든 점수는 같아요",
   "garageChoose": "선택",

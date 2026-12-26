@@ -206,6 +206,7 @@
   "introDoTitle": "Šta radiš",
   "introReady": "Sad kreće kratka vožnja sa uputstvom.",
   "introGo": "Kreni",
+  "introScroll": "Skroluj do kraja i pročitaj sve, pa kreni.",
   "garageTitle": "Garaža",
   "garageCount": "Otključano {owned} od {total} · isti poeni sa svakom lokomotivom",
   "garageChoose": "Izaberi",
