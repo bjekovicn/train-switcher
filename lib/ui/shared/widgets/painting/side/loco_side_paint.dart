@@ -9,6 +9,7 @@ import '/ui/shared/widgets/painting/side/loco/fast_locos.dart';
 import '/ui/shared/widgets/painting/side/loco/loco_gear.dart';
 import '/ui/shared/widgets/painting/side/loco/loco_pen.dart';
 import '/ui/shared/widgets/painting/side/loco/steam_locos.dart';
+import '/ui/shared/widgets/painting/side/loco/world_locos.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 
 // A locomotive is longer than a car: this much of it is ahead of its place on the track.
@@ -37,6 +38,15 @@ LocoLivery _livery(LocoColors c, Locomotive l) => switch (l) {
   Locomotive.shunter => c.shunter,
   Locomotive.hauler => c.hauler,
   Locomotive.comet => c.comet,
+  Locomotive.bullet64 => c.bullet64,
+  Locomotive.kyoto => c.kyoto,
+  Locomotive.chrome => c.chrome,
+  Locomotive.titan => c.titan,
+  Locomotive.manhattan => c.manhattan,
+  Locomotive.pioneer => c.pioneer,
+  Locomotive.zeppelin => c.zeppelin,
+  Locomotive.himalaya => c.himalaya,
+  Locomotive.fjord => c.fjord,
   Locomotive.gold => c.gold,
 };
 
@@ -64,6 +74,15 @@ void _paintBody(LocoPen pen, Locomotive l) => switch (l) {
   Locomotive.shunter => pen.gecko(),
   Locomotive.hauler => pen.freightHauler(),
   Locomotive.comet => pen.rocketComet(),
+  Locomotive.bullet64 => pen.firstBullet(),
+  Locomotive.kyoto => pen.lacquerCruiser(),
+  Locomotive.chrome => pen.chromeStreak(),
+  Locomotive.titan => pen.steelTitan(),
+  Locomotive.manhattan => pen.decoExpress(),
+  Locomotive.pioneer => pen.pioneer(),
+  Locomotive.zeppelin => pen.propellerZeppelin(),
+  Locomotive.himalaya => pen.mountainClimber(),
+  Locomotive.fjord => pen.fjordGiant(),
   Locomotive.gold => pen.royal(),
 };
 
@@ -89,6 +108,11 @@ Offset locoChimney(Locomotive l) {
     Locomotive.streamliner => const Offset(9, -34),
     Locomotive.shunter => const Offset(6, -27),
     Locomotive.hauler => const Offset(-10.5, -30),
+    Locomotive.titan => const Offset(5, -37),
+    Locomotive.manhattan => const Offset(8, -32),
+    Locomotive.pioneer => const Offset(22.8, -41),
+    Locomotive.himalaya => const Offset(18, -40),
+    Locomotive.fjord => const Offset(17.3, -40),
     _ => const Offset(-6.5, -32),
   };
   return Offset(_lead + top.dx * trainScale, top.dy * trainScale);

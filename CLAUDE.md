@@ -80,7 +80,7 @@ it) goes to Crashlytics with the scene (ride speed, score, junction) and breadcr
 `FrameWatch` reports frozen frames, stutter and main-thread stalls. Expected failures (offline, not signed in)
 are only breadcrumbs. Nothing there may call a platform channel per frame.
 | `audio` | none | every sound is synthesized in Dart and played with audioplayers; station announcements use the phone's voice (flutter_tts) |
-| `garage` | shared_preferences | 20 locomotives unlocked by milestones (never bought); look, horn, announcement and start speed only |
+| `garage` | shared_preferences | 29 locomotives unlocked by milestones (never bought); look, horn, announcement and start speed only |
 | `haptics` | none | vibration (package vibration), switch in settings |
 | `stats` | shared_preferences | lifetime ride statistics (statistics screen) |
 | `achievements` | Play Games (games_services), shared_preferences | 17 achievements sent at the end of a game; IDs in `achievement_ids.dart` |

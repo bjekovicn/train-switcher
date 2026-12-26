@@ -59,6 +59,15 @@ class LocoColors extends ThemeExtension<LocoColors> {
     required this.shunter,
     required this.hauler,
     required this.comet,
+    required this.bullet64,
+    required this.kyoto,
+    required this.chrome,
+    required this.titan,
+    required this.manhattan,
+    required this.pioneer,
+    required this.zeppelin,
+    required this.himalaya,
+    required this.fjord,
     required this.gold,
     required this.flagEdge,
     required this.flagRsRed,
@@ -85,6 +94,11 @@ class LocoColors extends ThemeExtension<LocoColors> {
     required this.flagJpRed,
     required this.flagCnRed,
     required this.flagCnYellow,
+    required this.flagInSaffron,
+    required this.flagInGreen,
+    required this.flagInNavy,
+    required this.flagNoRed,
+    required this.flagNoBlue,
   });
 
   static const LocoColors standard = LocoColors(
@@ -237,6 +251,65 @@ class LocoColors extends ThemeExtension<LocoColors> {
       accent: Color(0xFFFFE9A3),
       trim: Color(0xFFE0B45A),
     ),
+    bullet64: LocoLivery(
+      main: Color(0xFFB9B0C9),
+      second: Color(0xFF4B3F73),
+      accent: Color(0xFFF0D9A8),
+      trim: Color(0xFFD7DEEF),
+    ),
+    kyoto: LocoLivery(
+      main: Color(0xFF5B2348),
+      second: Color(0xFF3A1730),
+      accent: Color(0xFFD9A441),
+      trim: Color(0xFFE9C069),
+    ),
+    chrome: LocoLivery(
+      main: Color(0xFF9BA1A8),
+      second: Color(0xFF6E747C),
+      accent: Color(0xFFB8694C),
+      trim: Color(0xFFD7DEEF),
+    ),
+    titan: LocoLivery(
+      main: Color(0xFF56627E),
+      second: Color(0xFF2F3950),
+      accent: Color(0xFFD0935A),
+      trim: Color(0xFFDCE5E8),
+      wheel: Color(0xFFB9C4C8),
+    ),
+    manhattan: LocoLivery(
+      main: Color(0xFFB37C66),
+      second: Color(0xFF40343F),
+      accent: Color(0xFFF3DDB4),
+      trim: Color(0xFFE9C069),
+      wheel: Color(0xFFF3DDB4),
+    ),
+    pioneer: LocoLivery(
+      main: Color(0xFF9A6A46),
+      second: Color(0xFF2F5E5C),
+      accent: Color(0xFFE6D8BC),
+      trim: Color(0xFFD9A441),
+      wheel: Color(0xFFC08A45),
+    ),
+    zeppelin: LocoLivery(
+      main: Color(0xFF9FA792),
+      second: Color(0xFF5E6656),
+      accent: Color(0xFF7E2142),
+      trim: Color(0xFFE0B45A),
+    ),
+    himalaya: LocoLivery(
+      main: Color(0xFF93597C),
+      second: Color(0xFF432A45),
+      accent: Color(0xFFE79A2E),
+      trim: Color(0xFFE9C069),
+      wheel: Color(0xFFE9C069),
+    ),
+    fjord: LocoLivery(
+      main: Color(0xFF55625F),
+      second: Color(0xFF2B3136),
+      accent: Color(0xFFA3344F),
+      trim: Color(0xFFE9C069),
+      wheel: Color(0xFFA3344F),
+    ),
     gold: LocoLivery(
       main: Color(0xFFBF9036),
       second: Color(0xFFA06F1E),
@@ -269,6 +342,11 @@ class LocoColors extends ThemeExtension<LocoColors> {
     flagJpRed: Color(0xFFBC002D),
     flagCnRed: Color(0xFFDE2910),
     flagCnYellow: Color(0xFFFFDE00),
+    flagInSaffron: Color(0xFFFF9933),
+    flagInGreen: Color(0xFF138808),
+    flagInNavy: Color(0xFF000080),
+    flagNoRed: Color(0xFFBA0C2F),
+    flagNoBlue: Color(0xFF00205B),
   );
 
   /// The outline of every train.
@@ -316,6 +394,15 @@ class LocoColors extends ThemeExtension<LocoColors> {
   final LocoLivery shunter;
   final LocoLivery hauler;
   final LocoLivery comet;
+  final LocoLivery bullet64;
+  final LocoLivery kyoto;
+  final LocoLivery chrome;
+  final LocoLivery titan;
+  final LocoLivery manhattan;
+  final LocoLivery pioneer;
+  final LocoLivery zeppelin;
+  final LocoLivery himalaya;
+  final LocoLivery fjord;
   final LocoLivery gold;
 
   /// Flags.
@@ -344,6 +431,11 @@ class LocoColors extends ThemeExtension<LocoColors> {
   final Color flagJpRed;
   final Color flagCnRed;
   final Color flagCnYellow;
+  final Color flagInSaffron;
+  final Color flagInGreen;
+  final Color flagInNavy;
+  final Color flagNoRed;
+  final Color flagNoBlue;
 
   @override
   LocoColors copyWith() => this;

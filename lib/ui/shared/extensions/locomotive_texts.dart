@@ -28,6 +28,15 @@ extension LocomotiveTexts on Locomotive {
     Locomotive.shunter => l.locoShunter,
     Locomotive.hauler => l.locoHauler,
     Locomotive.comet => l.locoComet,
+    Locomotive.bullet64 => l.locoBullet64,
+    Locomotive.kyoto => l.locoKyoto,
+    Locomotive.chrome => l.locoChrome,
+    Locomotive.titan => l.locoTitan,
+    Locomotive.manhattan => l.locoManhattan,
+    Locomotive.pioneer => l.locoPioneer,
+    Locomotive.zeppelin => l.locoZeppelin,
+    Locomotive.himalaya => l.locoHimalaya,
+    Locomotive.fjord => l.locoFjord,
     Locomotive.gold => l.locoGold,
   };
 
@@ -53,6 +62,13 @@ extension LocomotiveTexts on Locomotive {
     Locomotive.shunter => l.hornDiesel,
     Locomotive.hauler => l.hornChimeBell,
     Locomotive.comet => l.hornThreeChime,
+    Locomotive.bullet64 => l.hornHighAir,
+    Locomotive.kyoto => l.hornSoft,
+    Locomotive.chrome => l.hornDiesel,
+    Locomotive.titan => l.hornChimeBell,
+    Locomotive.manhattan || Locomotive.fjord => l.hornThreeChime,
+    Locomotive.pioneer || Locomotive.himalaya => l.hornSteam,
+    Locomotive.zeppelin => l.hornTwoTone,
     Locomotive.gold => l.hornFanfare,
   };
 
@@ -79,6 +95,15 @@ extension LocomotiveTexts on Locomotive {
     Locomotive.shunter => l.factShunter,
     Locomotive.hauler => l.factHauler,
     Locomotive.comet => l.factComet,
+    Locomotive.bullet64 => l.factBullet64,
+    Locomotive.kyoto => l.factKyoto,
+    Locomotive.chrome => l.factChrome,
+    Locomotive.titan => l.factTitan,
+    Locomotive.manhattan => l.factManhattan,
+    Locomotive.pioneer => l.factPioneer,
+    Locomotive.zeppelin => l.factZeppelin,
+    Locomotive.himalaya => l.factHimalaya,
+    Locomotive.fjord => l.factFjord,
     Locomotive.gold => l.factGold,
   };
 }
