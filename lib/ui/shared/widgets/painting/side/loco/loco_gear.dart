@@ -52,6 +52,10 @@ class LocoGear {
 
   void paint(Canvas canvas, ArtPalette c, double rolled, Color? color) {
     for (final (double x, double r) in wheels) {
+      if (r > 8) {
+        _spokes(canvas, c, x, r, rolled / r, color ?? c.loco.wheel);
+        continue;
+      }
       paintWheel(canvas, c, x, -r, r, rolled / r, r > 4 ? color : null);
     }
     for (final (double from, double to) in rods) {
@@ -62,5 +66,22 @@ class LocoGear {
         ..line(from + dx, y, to + dx, y, c.ink, 3.2)
         ..line(from + dx, y, to + dx, y, c.loco.frameLight, 1.6);
     }
+  }
+
+  // A wheel so big that its spokes show.
+  void _spokes(Canvas canvas, ArtPalette c, double x, double r, double angle, Color color) {
+    canvas
+      ..disc(x, -r, r, c.ink)
+      ..disc(x, -r, r * 0.86, color)
+      ..disc(x, -r, r * 0.66, c.ink);
+    for (int i = 0; i < 5; i++) {
+      final double a = angle + i * math.pi / 5;
+      final double dx = math.cos(a) * r * 0.7;
+      final double dy = math.sin(a) * r * 0.7;
+      canvas.line(x - dx, -r - dy, x + dx, -r + dy, color, 1.3);
+    }
+    canvas
+      ..disc(x, -r, r * 0.24, color)
+      ..disc(x, -r, r * 0.1, c.ink);
   }
 }
