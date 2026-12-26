@@ -59,8 +59,8 @@ class RideConfig {
     this.armLength = 470,
     this.armOffsets = const {
       2: [-66, 66],
-      3: [-88, 0, 78],
-      4: [-106, -36, 44, 110],
+      3: [-84, 0, 84],
+      4: [-108, -36, 36, 108],
     },
     this.curve = 155,
     this.signLead = 150,

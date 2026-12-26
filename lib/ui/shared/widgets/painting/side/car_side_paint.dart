@@ -9,6 +9,13 @@ import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 // Trains from the side. (0, 0) is the rail under the middle of the vehicle; every vehicle has the same floor, roof
 // height and outline.
 
+/// Every vehicle is drawn a little smaller than its place on the track, so a coupling shows between two of them.
+const double trainScale = 0.92;
+
+/// How far from its middle a vehicle's coupler is, and how high over the rail.
+const double couplerReach = 18;
+const double couplerHeight = 7;
+
 void paintWheel(Canvas canvas, ArtPalette c, double x, double y, double r, double angle, [Color? color]) {
   final double dx = math.cos(angle) * r * 0.36;
   final double dy = math.sin(angle) * r * 0.36;
@@ -57,12 +64,28 @@ Sprite _carBody(ArtPalette c, TrainColor color) => SpriteCache.shared.get(('car'
 
 /// A passenger car in the colour of its passengers. [x] is how far it has rolled, [bob] its small shake.
 void paintSideCar(Canvas canvas, ArtPalette c, TrainColor color, {double x = 0, double bob = 0, double alpha = 1}) {
+  canvas
+    ..save()
+    ..scale(trainScale);
   if (alpha == 1) {
     for (final double w in const [-14, -7, 7, 14]) {
       paintWheel(canvas, c, w, -3.5, 3.5, x / 4);
     }
   }
   _carBody(c, color).paint(canvas, -24, -30 + bob, alpha: alpha, colors: c);
+  canvas.restore();
+}
+
+/// The coupling between two vehicles: a buffer on each and a steel drawbar with a pin in the middle (Nick, 26.12.).
+/// [front] is the coupler of the vehicle in front, [back] of the one behind it.
+void paintCoupling(Canvas canvas, ArtPalette c, Offset front, Offset back) {
+  final Offset mid = (front + back) / 2;
+  canvas
+    ..drawLine(front, back, pen(c.ink, 5.2))
+    ..drawLine(front, back, pen(c.loco.frameLight, 2.2))
+    ..disc(front.dx, front.dy, 2.5, c.ink)
+    ..disc(back.dx, back.dy, 2.5, c.ink)
+    ..inkedDisc(mid.dx, mid.dy, 2, c.scene.gold, c.ink, 1.2);
 }
 
 /// A little round passenger; (0, 0) is where the feet stand. [hop] stretches it, [blink] closes its eyes.

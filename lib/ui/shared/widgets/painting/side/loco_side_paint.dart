@@ -10,6 +10,9 @@ import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 
 enum _Form { box, steam, fast }
 
+// A locomotive is longer than a car: this much of it is ahead of its place on the track.
+const double _lead = 7;
+
 /// What a locomotive is made of (its colours are its [LocoLivery]).
 class _Shape {
   const _Shape(
@@ -95,6 +98,16 @@ Sprite _locoBody(ArtPalette c, Locomotive l) => SpriteCache.shared.get(('loco', 
 /// A garage locomotive with turning wheels; (0, 0) is the rail under its middle. [x] is how far it has rolled.
 /// [ghost] draws only the body, see-through (the trail of slow motion).
 void paintSideLoco(Canvas canvas, ArtPalette c, Locomotive l, {double x = 0, double bob = 0, double? ghost}) {
+  // moved forward, so its back end stands as far from the first car as the cars from each other
+  canvas
+    ..save()
+    ..translate(_lead, 0)
+    ..scale(trainScale);
+  _loco(canvas, c, l, x, bob, ghost);
+  canvas.restore();
+}
+
+void _loco(Canvas canvas, ArtPalette c, Locomotive l, double x, double bob, double? ghost) {
   final _Shape s = _shape(l);
   final double roll = x / 6;
   final Sprite body = _locoBody(c, l);

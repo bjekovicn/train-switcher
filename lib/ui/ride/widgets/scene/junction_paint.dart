@@ -4,6 +4,7 @@ import 'dart:ui';
 import '/app/railway/domain/entities/train_color.dart';
 import '/app/ride/domain/logic/ride_game.dart';
 import '/ui/ride/widgets/scene/ride_scene.dart';
+import '/ui/shared/widgets/painting/board/board_switch_paint.dart';
 import '/ui/shared/widgets/painting/gift_icon_paint.dart';
 import '/ui/shared/widgets/painting/scene/scene_frame.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
@@ -13,7 +14,7 @@ import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 import '/ui/shared/widgets/painting/side/track_art.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
 
-/// The junctions of the ride: stations, passengers, the chosen track in gold, gifts, closed tracks, levers and signs.
+/// The junctions of the ride: stations, passengers, the chosen track in gold, gifts, closed tracks, switches and signs.
 /// The canvas is on the ground (moved by the frame's lift).
 class JunctionPaint {
   JunctionPaint(this.canvas, this.f, this.game, this.scene);
@@ -56,7 +57,7 @@ class JunctionPaint {
     for (final Junction j in seen) {
       _gift(j);
       _barrier(j);
-      _lever(j);
+      _switch(j);
       if (j.signT != null || tunnel == null) {
         _sign(j, j == active);
       }
@@ -114,23 +115,32 @@ class JunctionPaint {
     }
   }
 
-  void _lever(Junction j) {
-    final double x = f.x(j.split - 8);
-    if (!f.sees(x, 30)) {
+  // The switch as it always was (Nick, 26.12.): a white disc with an arrow the way the train will go, and beside it a
+  // small lever that swings with every tap.
+  void _switch(Junction j) {
+    final double x = f.x(j.split);
+    if (!f.sees(x, 60) || j.arms < 2) {
       return;
     }
+    final double side = scene.levers[j.index] ?? 0.5;
+    final double at = side * (j.arms - 1);
+    final int low = at.floor().clamp(0, j.arms - 2);
+    final double offset = lerpDouble(j.offsets[low], j.offsets[low + 1], at - low)!;
+    final double since = game.time - (scene.tapped[j.index] ?? -1);
     canvas
       ..save()
-      ..translate(x, 249)
-      ..save()
-      ..rotate(-0.75 + (scene.levers[j.index] ?? 0.5) * 1.5)
-      ..line(0, 0, 0, -15, c.ink, 6.5)
-      ..line(0, 0, 0, -15, c.scene.leverRod, 3)
-      ..inkedDisc(0, -18, 5.2, c.scene.hurt, c.ink, 1.4)
-      ..disc(-1.6, -19.8, 1.5, c.white)
-      ..restore()
-      ..inked(roundedPath(-11, -3, 22, 9, 3), c.scene.leverBase, c.ink)
-      ..restore();
+      ..translate(x, SceneFrame.rail)
+      ..scale(0.74);
+    paintBoardSwitch(
+      canvas,
+      c,
+      Offset.zero,
+      angle: math.atan(offset / 130),
+      side: side,
+      pulse: since < 0.3 ? 1 - since / 0.3 : 0,
+      alpha: j.locked == null ? 1 : 0.55,
+    );
+    canvas.restore();
   }
 
   void _sign(Junction j, bool active) {
@@ -237,7 +247,8 @@ class JunctionPaint {
     canvas.restore();
   }
 
-  // Roadworks: a barrier comes down; a drawbridge: it points up. The track behind it is dashed red.
+  // Roadworks: a striped barricade with two warning lamps and a cone drops onto the track; at a raised bridge a stop
+  // sign stands beside it. The track behind is dashed red.
   void _barrier(Junction j) {
     final int? arm = j.closed;
     if (!j.revealed || arm == null || j.hit) {
@@ -246,8 +257,8 @@ class JunctionPaint {
     final double at = game.barrierX(j);
     final double x = f.x(at);
     final double y = game.armY(j, arm, at);
-    final double down = ((game.time - (j.revealT ?? 0)) * 4).clamp(0.0, 1.0);
-    final bool lit = math.sin(f.time * 14) > 0;
+    final double age = game.time - (j.revealT ?? 0);
+    final bool lit = math.sin(f.time * 12) > 0;
     final Path dashes = Path();
     for (final PathMetric m in _lane(j, arm, 60).computeMetrics()) {
       for (double d = 0; d < m.length; d += 12) {
@@ -255,31 +266,71 @@ class JunctionPaint {
       }
     }
     canvas.drawPath(dashes, pen(c.scene.hurt.withValues(alpha: 0.75), 3, cap: StrokeCap.butt));
-    if (!f.sees(x, 40)) {
+    if (!f.sees(x, 60)) {
       return;
     }
-    final Path board = roundedPath(-19, -5, 38, 10, 3);
     canvas
       ..save()
-      ..translate(x, y)
-      ..box(-3, -34, 6, 36, c.ink)
-      ..box(-1.5, -33, 3, 34, c.scene.leverRod)
-      ..save()
-      ..translate(0, -10)
-      ..rotate(j.drawbridge ? -1 : (1 - down) * -1.3)
-      ..inked(board, c.white, c.ink)
-      ..clipPath(board);
-    for (int i = -3; i < 4; i++) {
-      final double s = i * 12;
-      canvas.fillPath(polygon([(s, 6), (s + 6, 6), (s + 12, -6), (s + 6, -6)]), c.scene.hurt);
+      ..translate(x, y);
+    _barricade(age, lit, stop: j.drawbridge);
+    canvas.restore();
+    paintGlow(canvas, c, x, y - 34, 34, c.scene.lamp, lit ? 0.9 : 0.35);
+  }
+
+  // It falls from above and lands with a small bounce.
+  void _barricade(double age, bool lit, {required bool stop}) {
+    final double fall = (age * 4.5).clamp(0.0, 1.0);
+    final double bounce = age < 0.5 ? math.sin(((age - 0.22) * 11).clamp(0.0, math.pi)) * 3 : 0;
+    canvas.translate(0, -(1 - fall * fall) * 70 - bounce);
+    // the legs: two trestles
+    for (final double side in const [-1, 1]) {
+      canvas
+        ..line(side * 13, -30, side * 18, 0, c.ink, 5.4)
+        ..line(side * 13, -30, side * 9, 0, c.ink, 5.4)
+        ..line(side * 13, -29, side * 17.6, -1, c.scene.leverRod, 2.4)
+        ..line(side * 13, -29, side * 9.4, -1, c.scene.leverRod, 2.4);
     }
+    for (final (double top, double height) in const [(-30.0, 10.0), (-16.0, 8.0)]) {
+      final Path board = roundedPath(-21, top, 42, height, 2.5);
+      canvas
+        ..inked(board, c.white, c.ink, 1.8)
+        ..save()
+        ..clipPath(board);
+      for (int i = -4; i < 5; i++) {
+        final double s = i * 11.0;
+        canvas.fillPath(
+          polygon([(s, top + height), (s + 5.5, top + height), (s + 11, top), (s + 5.5, top)]),
+          c.scene.hurt,
+        );
+      }
+      canvas.restore();
+    }
+    for (final double side in const [-1, 1]) {
+      final bool on = lit == (side < 0);
+      canvas
+        ..box(side * 15 - 2, -34, 4, 5, c.ink)
+        ..inkedDisc(side * 15, -37, 4.4, on ? c.scene.sun : c.scene.lamp.withValues(alpha: 0.55), c.ink, 1.5);
+      if (on) {
+        canvas.disc(side * 15 - 1.2, -38.2, 1.3, c.white);
+      }
+    }
+    if (stop) {
+      // a raised bridge: a stop sign instead of the cone
+      canvas
+        ..box(-31.5, -30, 5, 30, c.ink)
+        ..box(-30.3, -29, 2.6, 28, c.scene.leverRod)
+        ..inkedDisc(-29, -33, 9, c.scene.hurt, c.ink, 1.8)
+        ..box(-34.5, -35, 11, 4, c.white, 1.2);
+      return;
+    }
+    final Path cone = polygon(const [(-33, -2), (-25, -2), (-27.6, -16), (-30.4, -16)]);
     canvas
+      ..inked(cone, c.car(TrainColor.orange), c.ink, 1.6)
+      ..save()
+      ..clipPath(cone)
+      ..box(-34, -11, 10, 3.4, c.white)
       ..restore()
-      ..inkedDisc(0, -35, 4.6, lit ? c.scene.sun : c.scene.lamp, c.ink, 1.4)
-      ..restore();
-    if (lit) {
-      paintGlow(canvas, c, x, y - 35, 30, c.scene.lamp, 0.9);
-    }
+      ..inked(roundedPath(-36, -3, 14, 4, 1.5), c.car(TrainColor.orange), c.ink, 1.6);
   }
 
   /// The lamps in the cave of every junction on the screen: (screen x, height, the junction's own light).

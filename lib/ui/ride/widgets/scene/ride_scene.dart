@@ -63,11 +63,12 @@ class RideScene {
   final List<Lantern> lanterns = [];
   List<TrackPoint> cars = const [];
 
-  /// Where the big lever button stands (0 the top track, 1 the lowest).
-  double handle = 0.5;
-
   /// Junction index → how far its lever has swung (0..1 over its tracks).
   final Map<int, double> levers = {};
+
+  /// Junction index → the game time of the last tap on its switch (the ring round the switch).
+  final Map<int, double> tapped = {};
+  final Map<int, int> _set = {};
 
   final Set<int> _lit = {};
   final Set<Gift> _taken = {};
@@ -94,6 +95,8 @@ class RideScene {
     waves.clear();
     lanterns.clear();
     levers.clear();
+    tapped.clear();
+    _set.clear();
     _lit.clear();
     _taken.clear();
     _seen.clear();
@@ -157,12 +160,15 @@ class RideScene {
     for (final Junction j in game.junctions) {
       final double to = j.arms > 1 ? j.current / (j.arms - 1) : 0.5;
       levers[j.index] = towards(levers[j.index] ?? to, to, 18);
-    }
-    final Junction? next = game.active;
-    if (next != null && next.arms > 1) {
-      handle = towards(handle, next.lever / (next.arms - 1), 18);
+      final int? was = _set[j.index];
+      if (was != null && was != j.lever && j.locked == null) {
+        tapped[j.index] = game.time;
+      }
+      _set[j.index] = j.lever;
     }
     levers.removeWhere((i, _) => i < game.passed - 4);
+    tapped.removeWhere((i, _) => i < game.passed - 4);
+    _set.removeWhere((i, _) => i < game.passed - 4);
     for (final LightWave w in waves) {
       w.age += dt * 1.15;
     }

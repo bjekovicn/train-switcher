@@ -13,7 +13,6 @@ import '/ui/shared/widgets/painting/scene/sky_paint.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/car_side_paint.dart';
 import '/ui/shared/widgets/painting/side/loco_side_paint.dart';
-import '/ui/shared/widgets/painting/side/side_kit.dart';
 import '/ui/shared/widgets/painting/side/track_art.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
 
@@ -75,7 +74,7 @@ class HomeScenePainter extends CustomPainter {
     TrackArt.straight(canvas, colors, view.left - 10, view.right + 10, SceneFrame.rail);
     final List<Offset> train = [
       Offset(head, SceneFrame.rail),
-      for (int i = 0; i < _cars.length; i++) Offset(head - 50 - i * 44, SceneFrame.rail),
+      for (int i = 0; i < _cars.length; i++) Offset(head - 44 - i * 44, SceneFrame.rail),
     ];
     paintDarkness(canvas, f, trainSpots(f, train, 0));
     paintWindows(canvas, f, 0.7);
@@ -85,7 +84,12 @@ class HomeScenePainter extends CustomPainter {
         ..save()
         ..translate(train[i].dx, train[i].dy);
       if (i < train.length - 1) {
-        canvas.box(-28, -7, 9, 2.6, colors.ink);
+        paintCoupling(
+          canvas,
+          colors,
+          const Offset(-couplerReach, -couplerHeight),
+          const Offset(couplerReach - 44, -couplerHeight),
+        );
       }
       if (i == 0) {
         paintBeam(canvas, colors, (1.15 - f.light).clamp(0.0, 1.0));

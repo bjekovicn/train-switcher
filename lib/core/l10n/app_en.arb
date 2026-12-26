@@ -793,7 +793,6 @@
   "worldAutumn": "Autumn",
   "worldWinter": "Winter",
   "worldCity": "City",
-  "switchTrack": "Switch the track",
   "@worldSpring": {"description": "A world the train rides through, shown big when it comes out of a tunnel"},
   "@switchTrack": {"description": "Read aloud: the big lever button in the ride"}
 }

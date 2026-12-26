@@ -45,7 +45,7 @@ Read `DECISIONS.html` before changing game rules, values or looks.
   the player does (the planner reserves every way a train could go).
 - **Ride**: the player's train drives on its own and the camera follows it. Before every junction
   (2 to 4 tracks, each with one station) a sign shows the station colours; a tap on a track or a sign
-  row picks that track, a tap on the lever (bottom right) or anywhere else moves the lever to the next track. The right track is the one whose colour has passengers on board.
+  row picks that track, a tap anywhere else moves the lever to the next track. The right track is the one whose colour has passengers on board.
   The sign never lies and there is always enough time.
   Gifts on a track: a life, a rocket (builds up to 120 km/h more, every track right for a few seconds), a shield (no
   mistake costs a life for a few seconds), slow motion (half speed), a magnet (the right station also

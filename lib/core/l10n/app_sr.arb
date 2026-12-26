@@ -369,6 +369,5 @@
   "worldDesert": "Pustinja",
   "worldAutumn": "Jesen",
   "worldWinter": "Zima",
-  "worldCity": "Grad",
-  "switchTrack": "Prebaci skretnicu"
+  "worldCity": "Grad"
 }
