@@ -36,13 +36,13 @@ class LocoViewPainter extends CustomPainter {
 
   static const double _spacing = 44;
   static const double _firstCar = 44;
+
+  /// How far the middle of a locomotive is ahead of its place on the track.
+  static const double _ahead = 9;
   static const List<TrainColor> _cars = [TrainColor.red, TrainColor.blue, TrainColor.green];
 
   /// How fast the train seems to roll (units a second).
   static const double _speed = 70;
-
-  /// The middle of a drawn locomotive is this far right of its own (0, 0): the drawings reach from about -20 to 35.
-  static const double _locoMiddle = 8;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -64,14 +64,15 @@ class LocoViewPainter extends CustomPainter {
       }
     }
     // the whole train is centred
-    canvas.translate((cars == 0 ? 0 : (_firstCar + (cars - 1) * _spacing) / 2) - _locoMiddle, 0);
+    canvas.translate(cars == 0 ? -_ahead : (_firstCar + (cars - 1) * _spacing) / 2, 0);
     final double bob = run ? math.sin(t * 13) * 0.3 : 0;
     if (run && loco.smokes) {
+      final Offset chimney = locoChimney(loco);
       for (int k = 0; k < 7; k++) {
         final double a = (t / 1.5 + k / 7) % 1;
         canvas.disc(
-          12 - a * 74,
-          -35 - a * 15 - noise(k) * 4,
+          chimney.dx - a * 74,
+          chimney.dy - a * 15 - noise(k) * 4,
           2.4 + a * 7,
           colors.scene.smoke.withValues(alpha: 0.5 * (1 - a)),
         );

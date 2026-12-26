@@ -1,36 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The livery of one locomotive. Everything but [main] is optional: the painter then works it out from [main].
+/// The livery of one locomotive: two big colours, one for its ornament and one for its metal parts. None of the big
+/// colours may look like the colour of a car (red, blue, yellow, green, pink, orange, white, black), or the locomotive
+/// could be taken for a car with passengers (Nick, 26.12.).
 @immutable
 class LocoLivery {
-  const LocoLivery({
-    required this.main,
-    this.line,
-    this.roof,
-    this.skirt,
-    this.nose,
-    this.trim,
-    this.frame,
-    this.pilot,
-    this.star,
-    this.wheel,
-  });
+  const LocoLivery({required this.main, required this.second, required this.accent, required this.trim, this.wheel});
 
   final Color main;
+  final Color second;
 
-  /// The stripe along the body, the roof and the lower edge.
-  final Color? line;
-  final Color? roof;
-  final Color? skirt;
+  /// Stripes and ornaments.
+  final Color accent;
 
-  /// The nose of a fast train, the front of a steam engine's boiler.
-  final Color? nose;
+  /// Brass, steel, handrails.
+  final Color trim;
 
-  /// Steam engines: brass parts, frame, cowcatcher.
-  final Color? trim;
-  final Color? frame;
-  final Color? pilot;
-  final Color? star;
+  /// Spoked wheels of a steam engine; the others have steel ones.
   final Color? wheel;
 }
 
@@ -114,60 +100,149 @@ class LocoColors extends ThemeExtension<LocoColors> {
     paleShade: Color(0xFF8E9CCB),
     stack: Color(0xFF3A4270),
     hover: Color(0xFF7FE3FF),
-    classic: LocoLivery(main: Color(0xFF8E9BC2), line: Color(0xFFFFD24A)),
-    steam: LocoLivery(main: Color(0xFFE2473F), trim: Color(0xFFFFC94A)),
-    diesel: LocoLivery(main: Color(0xFFFF8E2B), skirt: Color(0xFF4A5276)),
-    electric: LocoLivery(main: Color(0xFF3E8BFF), line: Color(0xFFFFFFFF)),
-    soko: LocoLivery(main: Color(0xFFF4F7FF), nose: Color(0xFFE23B45), line: Color(0xFF2C5FC9)),
+    classic: LocoLivery(
+      main: Color(0xFF85838F),
+      second: Color(0xFFEAD8B2),
+      accent: Color(0xFFC9973F),
+      trim: Color(0xFFD7DEEF),
+    ),
+    steam: LocoLivery(
+      main: Color(0xFF28707F),
+      second: Color(0xFF1D5062),
+      accent: Color(0xFFD9A441),
+      trim: Color(0xFFE9C069),
+      wheel: Color(0xFFA3344F),
+    ),
+    diesel: LocoLivery(
+      main: Color(0xFF7E2142),
+      second: Color(0xFFEBDCBB),
+      accent: Color(0xFFC9973F),
+      trim: Color(0xFFB9C3D8),
+    ),
+    electric: LocoLivery(
+      main: Color(0xFF8D58D2),
+      second: Color(0xFFCFC4F5),
+      accent: Color(0xFFD8F26A),
+      trim: Color(0xFFC3CCE4),
+    ),
+    soko: LocoLivery(
+      main: Color(0xFFA09FAB),
+      second: Color(0xFF4F4C5C),
+      accent: Color(0xFFE23B45),
+      trim: Color(0xFFE0B45A),
+    ),
     night: LocoLivery(
-      main: Color(0xFF2A3A8C),
-      line: Color(0xFFE9BC4E),
-      roof: Color(0xFF6F7FC8),
-      star: Color(0xFFFFD96A),
+      main: Color(0xFF46399C),
+      second: Color(0xFFA79BE0),
+      accent: Color(0xFFFFD98A),
+      trim: Color(0xFFE0B45A),
     ),
     streamliner: LocoLivery(
-      main: Color(0xFF2F7DE0),
-      trim: Color(0xFFFFFFFF),
-      roof: Color(0xFF1D4C9C),
-      pilot: Color(0xFFE23B45),
-      wheel: Color(0xFFE23B45),
+      main: Color(0xFF93CBE0),
+      second: Color(0xFF23466F),
+      accent: Color(0xFFF1F6FC),
+      trim: Color(0xFFD7DEEF),
+      wheel: Color(0xFFA3344F),
     ),
     usa: LocoLivery(
-      main: Color(0xFF4B5478),
-      trim: Color(0xFFD9DFF2),
-      nose: Color(0xFFAEB8D8),
-      roof: Color(0xFFE23B45),
-      pilot: Color(0xFFE23B45),
+      main: Color(0xFF6F6B78),
+      second: Color(0xFFC2CBDD),
+      accent: Color(0xFFA3344F),
+      trim: Color(0xFFE0B45A),
+      wheel: Color(0xFFD7DEEF),
     ),
-    turkey: LocoLivery(main: Color(0xFFF4F7FF), line: Color(0xFF1FA8A0), skirt: Color(0xFFD8353F)),
-    swiss: LocoLivery(main: Color(0xFFEE3338), line: Color(0xFFFFFFFF)),
-    austrian: LocoLivery(main: Color(0xFFA8283A), roof: Color(0xFF5D6686), skirt: Color(0xFF4A5276)),
-    german: LocoLivery(main: Color(0xFFF4F7FF), line: Color(0xFFE2333C)),
-    italian: LocoLivery(main: Color(0xFFDE2B3A), nose: Color(0xFF3B4266), line: Color(0xFFD9DFF2)),
-    korea: LocoLivery(main: Color(0xFFF4F7FF), skirt: Color(0xFF24479E), line: Color(0xFF5BB8E8)),
-    spain: LocoLivery(main: Color(0xFFF4F7FF), line: Color(0xFF8E2F7A)),
-    french: LocoLivery(main: Color(0xFF2E55B8), roof: Color(0xFFC9D2EA), line: Color(0xFFD9DFF2)),
-    bullet: LocoLivery(main: Color(0xFFF4F7FF), line: Color(0xFF2C6FE0)),
+    turkey: LocoLivery(
+      main: Color(0xFF2FB8B8),
+      second: Color(0xFFF3E3C3),
+      accent: Color(0xFF0E6470),
+      trim: Color(0xFFE9C069),
+    ),
+    swiss: LocoLivery(
+      main: Color(0xFF66763F),
+      second: Color(0xFF3F4B2C),
+      accent: Color(0xFFD9BE7A),
+      trim: Color(0xFFE0B45A),
+      wheel: Color(0xFFA9B27C),
+    ),
+    austrian: LocoLivery(
+      main: Color(0xFF4E7B7E),
+      second: Color(0xFFD9E6E8),
+      accent: Color(0xFFA7CBCB),
+      trim: Color(0xFFC3CCE4),
+    ),
+    german: LocoLivery(
+      main: Color(0xFFD2B98F),
+      second: Color(0xFF86264A),
+      accent: Color(0xFFC9973F),
+      trim: Color(0xFFC3CCE4),
+    ),
+    italian: LocoLivery(
+      main: Color(0xFF7B4A35),
+      second: Color(0xFFD9BC92),
+      accent: Color(0xFFF0DDB8),
+      trim: Color(0xFFE0B45A),
+    ),
+    korea: LocoLivery(
+      main: Color(0xFFA5CDBA),
+      second: Color(0xFF2F5E5C),
+      accent: Color(0xFF5C9688),
+      trim: Color(0xFFD7DEEF),
+    ),
+    spain: LocoLivery(
+      main: Color(0xFF74307F),
+      second: Color(0xFFDDC9E6),
+      accent: Color(0xFFE0A95A),
+      trim: Color(0xFFD7DEEF),
+    ),
+    french: LocoLivery(
+      main: Color(0xFFABA8BC),
+      second: Color(0xFF4F4C60),
+      accent: Color(0xFF9A2B52),
+      trim: Color(0xFFD7DEEF),
+    ),
+    bullet: LocoLivery(
+      main: Color(0xFFBFB39C),
+      second: Color(0xFF1D6E78),
+      accent: Color(0xFFF2A98C),
+      trim: Color(0xFFC3CCE4),
+    ),
     china: LocoLivery(
-      main: Color(0xFFF4F7FF),
-      nose: Color(0xFFF4F7FF),
-      line: Color(0xFFE2333C),
-      skirt: Color(0xFFE9BC4E),
+      main: Color(0xFF1A6F70),
+      second: Color(0xFFD9A441),
+      accent: Color(0xFFF6DC94),
+      trim: Color(0xFFE9C069),
     ),
-    maglev: LocoLivery(main: Color(0xFFF4F7FF), line: Color(0xFF38C6F0), skirt: Color(0xFF2A56C8)),
-    shunter: LocoLivery(main: Color(0xFF3DBE74), skirt: Color(0xFFFFD24A)),
+    maglev: LocoLivery(
+      main: Color(0xFFC6B5F2),
+      second: Color(0xFF6A54B8),
+      accent: Color(0xFF6FF0FF),
+      trim: Color(0xFFEDE7FF),
+    ),
+    shunter: LocoLivery(
+      main: Color(0xFF5E9EA6),
+      second: Color(0xFF2E5564),
+      accent: Color(0xFFE9995A),
+      trim: Color(0xFFE0B45A),
+      wheel: Color(0xFFD7DEEF),
+    ),
     hauler: LocoLivery(
-      main: Color(0xFFC9542E),
-      roof: Color(0xFF5D6686),
-      line: Color(0xFFFFD24A),
-      skirt: Color(0xFF4A5276),
+      main: Color(0xFFA08E70),
+      second: Color(0xFF4C4858),
+      accent: Color(0xFFE9C069),
+      trim: Color(0xFFD7DEEF),
     ),
-    comet: LocoLivery(main: Color(0xFFFFC93C), nose: Color(0xFFFF8E2B), line: Color(0xFFFFFFFF)),
+    comet: LocoLivery(
+      main: Color(0xFF6A3BC4),
+      second: Color(0xFF18A9B8),
+      accent: Color(0xFFFFE9A3),
+      trim: Color(0xFFE0B45A),
+    ),
     gold: LocoLivery(
-      main: Color(0xFFFFCB3D),
-      trim: Color(0xFFFFF3C0),
-      frame: Color(0xFFA8741C),
-      roof: Color(0xFFE39A1E),
+      main: Color(0xFFBF9036),
+      second: Color(0xFFA06F1E),
+      accent: Color(0xFF7B1F3D),
+      trim: Color(0xFFF5DC92),
+      wheel: Color(0xFF7B1F3D),
     ),
     flagEdge: Color(0x59000000),
     flagRsRed: Color(0xFFC6363C),

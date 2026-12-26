@@ -5,7 +5,7 @@ import '/app/garage/domain/entities/locomotive.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/garage/state/garage_cubit.dart';
 import '/ui/garage/state/garage_state.dart';
-import '/ui/garage/widgets/flag_icon.dart';
+import '/ui/garage/widgets/flag/flag_icon.dart';
 import '/ui/garage/widgets/garage_need.dart';
 import '/ui/shared/extensions/locomotive_texts.dart';
 import '/ui/shared/widgets/buttons/big_button.dart';

@@ -164,7 +164,7 @@ enum Locomotive {
   bool get chimes => announcement != null || this == soko;
 
   /// Smoke comes out of its chimney or exhaust.
-  bool get smokes => this == steam || this == diesel || this == streamliner || this == usa;
+  bool get smokes => const {steam, diesel, streamliner, usa, shunter, hauler, gold}.contains(this);
 
   /// Unlocked in Junction, not by a ride milestone (Gold does not wait for these).
   bool get fromJunction => unlock.any((w) => w.kind == UnlockKind.junction);
