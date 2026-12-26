@@ -24,10 +24,6 @@ abstract interface class AudioRepository {
   /// The maglev's electric hum while it rides (a loop). Plays only while sound effects are on.
   void hum({required bool on});
 
-  /// The roar of a rocket for as long as it runs (a loop): wind, fire and a high whine, so the speed is heard. Plays
-  /// only while sound effects are on.
-  void roar({required bool on});
-
   /// Settings: music and sound effects, each on or off.
   set musicOn(bool value);
 

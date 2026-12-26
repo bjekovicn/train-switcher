@@ -381,35 +381,6 @@ class AudioSynthService {
     return _wav(buf);
   }
 
-  /// The roar of a rocket, one seamless 2 s loop: rushing wind (noise with the highs taken off) that flutters like a
-  /// flame, a deep rumble under it and a thin high whine. Every wobble fits the loop a whole number of times, and
-  /// the noise is faded from its own tail into its start, so the end meets the start.
-  Uint8List buildRoar() {
-    const double d = 2;
-    final int n = (rate * d).round();
-    final int cross = (rate * 0.25).round();
-    // wind: white noise through two soft low-pass steps
-    final List<double> wind = List<double>.filled(n + cross, 0);
-    double a = 0;
-    double b = 0;
-    for (int i = 0; i < wind.length; i++) {
-      a += 0.16 * ((_rnd.nextDouble() * 2 - 1) - a);
-      b += 0.3 * (a - b);
-      wind[i] = b;
-    }
-    final List<double> buf = List<double>.filled(n, 0);
-    for (int i = 0; i < n; i++) {
-      final double t = i / rate;
-      final double k = i < cross ? i / cross : 1;
-      final double air = wind[i] * k + (i < cross ? wind[n + i] * (1 - k) : 0);
-      final double flutter = 0.72 + 0.2 * math.sin(2 * math.pi * 9 * t) + 0.08 * math.sin(2 * math.pi * 23 * t);
-      final double rumble = math.sin(2 * math.pi * 55 * t) + 0.5 * math.sin(2 * math.pi * 82.5 * t);
-      final double whine = math.sin(2 * math.pi * 1320 * t + 2.5 * math.sin(2 * math.pi * 3 * t));
-      buf[i] = 3.2 * air * flutter + 0.16 * rumble * (0.85 + 0.15 * math.sin(2 * math.pi * 4 * t)) + 0.035 * whine;
-    }
-    return _wav(buf);
-  }
-
   // Held note (flat, short attack and release) with a soft sawtooth+triangle mix, for the horn.
   void _held(List<double> buf, double start, double f, double d, double vol) {
     final int s0 = (start * rate).round();
