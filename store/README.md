@@ -3,8 +3,8 @@
 - `icon-512.png`: Google Play app icon (512x512, no transparency; Play rounds the corners).
 - `feature-graphic.png`: Google Play feature graphic (1024x500).
 
-Both, and the Android launcher icons in `android/app/src/main/res/mipmap-*` (without the title, which is unreadable at
-that size), are cut from the same picture.
+Both, and the Android launcher icons in `android/app/src/main/res/mipmap-*`, are exported from the home screen of the
+game: its logo and its train (26.12.).
 
 ## Store listing
 
