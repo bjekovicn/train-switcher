@@ -616,8 +616,9 @@ class RideGame {
 
   /// Height of one row on a junction sign (smaller rows when there are more tracks), and the sign's box: its left edge
   /// in the world, its top and its size.
-  double signRowHeight(int arms) => arms > 2 ? 23 : 28;
-  static const double signWidth = 62;
+  // Smaller than before (Nick, 26.12.: 23/28 high and 62 wide were too big for the scene).
+  double signRowHeight(int arms) => arms > 2 ? 18 : 22;
+  static const double signWidth = 50;
   ({double x, double y, double height}) signBox(Junction j) {
     final double height = 10 + signRowHeight(j.arms) * j.arms;
     return (x: j.split - j.signLead - signWidth / 2, y: cfg.trackY - 42 - height, height: height);

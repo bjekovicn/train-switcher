@@ -138,10 +138,8 @@ class RideCubit extends Cubit<RideState> {
   /// A timed gift blinks and ticks once a second in its last this many seconds.
   static const double endingSeconds = 2;
 
-  /// Game time of the next horn (every 18–35 s of play; every 2–3 s while a rocket runs, so it is heard that
-  /// something unusual is going on: Nick, 26.12.).
+  /// Game time of the next horn (every 18–35 s of play).
   double _hornAt = 0;
-  bool _rocketHorn = false;
   final math.Random _rnd = math.Random();
 
   void _start() {
@@ -185,7 +183,6 @@ class RideCubit extends Cubit<RideState> {
     _fxLeft.clear();
     _overAt = -1;
     _hornAt = 8 + _rnd.nextDouble() * 10;
-    _rocketHorn = false;
     emit(
       RideState(
         lives: game.lives,
@@ -409,19 +406,16 @@ class RideCubit extends Cubit<RideState> {
     final bool riding = !state.paused && !state.over && !state.intro && !game.over;
     _sounds
       ..music(on: riding)
-      ..hum(on: riding && loco == Locomotive.maglev);
+      ..hum(on: riding && loco == Locomotive.maglev)
+      // a rocket is heard for as long as it runs (Nick, 26.12.)
+      ..roar(on: riding && game.rocket);
     if (state.paused || state.over || state.intro) {
       return;
     }
     game.update(dt);
-    if (game.rocket != _rocketHorn) {
-      _rocketHorn = game.rocket;
-      // the first blast right after the rocket's own sound; after the rocket the horn is rare again
-      _hornAt = game.time + (game.rocket ? 0.7 : 18 + _rnd.nextDouble() * 17);
-    }
     if (!game.over && game.time >= _hornAt) {
       _sounds.play(loco.horn);
-      _hornAt = game.time + (game.rocket ? 2.2 + _rnd.nextDouble() * 0.8 : 18 + _rnd.nextDouble() * 17);
+      _hornAt = game.time + 18 + _rnd.nextDouble() * 17;
     }
     final double? at = _announceAt;
     if (!game.over && at != null && game.time >= at) {
@@ -687,6 +681,7 @@ class RideCubit extends Cubit<RideState> {
     _sounds
       ..music(on: false)
       ..hum(on: false)
+      ..roar(on: false)
       ..stopAnnouncement();
     return super.close();
   }
