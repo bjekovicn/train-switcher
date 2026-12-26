@@ -92,8 +92,12 @@ class HomeScenePainter extends CustomPainter {
         );
       }
       if (i == 0) {
+        canvas
+          ..save()
+          ..translate(trainLampShift.dx, trainLampShift.dy);
         paintBeam(canvas, colors, (1.15 - f.light).clamp(0.0, 1.0));
-        paintSideLoco(canvas, colors, loco, x: rolled, bob: bob);
+        canvas.restore();
+        paintTrainLoco(canvas, colors, loco, x: rolled, bob: bob);
       } else {
         paintSideCar(canvas, colors, _cars[i - 1], x: rolled, bob: bob);
       }

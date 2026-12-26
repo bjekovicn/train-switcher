@@ -94,25 +94,32 @@ Offset locoChimney(Locomotive l) {
   return Offset(_lead + top.dx * trainScale, top.dy * trainScale);
 }
 
-/// In the ride a locomotive is hardly bigger than a car (Nick, 26.12.); everywhere else it keeps its full size.
-const double rideLocoScale = 0.82;
+/// In front of its train (the ride and home) a locomotive is hardly bigger than a car (Nick, 26.12.); in the garage and
+/// on the small pictures it keeps its full size.
+const double trainLocoScale = 0.82;
 
 // The back end of every locomotive: it stays in its place when the locomotive is drawn smaller.
 const double _back = -19.5;
 
-/// Where [p] of a full-size locomotive is on the smaller one of the ride.
-Offset onRideLoco(Offset p) => Offset(_back + (p.dx - _back) * rideLocoScale, p.dy * rideLocoScale);
+/// Where [p] of a full-size locomotive is on the smaller one of a train.
+Offset onTrainLoco(Offset p) => Offset(_back + (p.dx - _back) * trainLocoScale, p.dy * trainLocoScale);
 
-/// [paintSideLoco] in the size of the ride.
-void paintRideLoco(Canvas canvas, ArtPalette c, Locomotive l, {double x = 0, double bob = 0, double? ghost}) {
-  final Offset origin = onRideLoco(Offset.zero);
+/// [paintSideLoco] in the size it has in front of its train.
+void paintTrainLoco(Canvas canvas, ArtPalette c, Locomotive l, {double x = 0, double bob = 0, double? ghost}) {
+  final Offset origin = onTrainLoco(Offset.zero);
   canvas
     ..save()
     ..translate(origin.dx, origin.dy)
-    ..scale(rideLocoScale);
+    ..scale(trainLocoScale);
   // the wheels are smaller, so they turn faster over the same way
-  paintSideLoco(canvas, c, l, x: x / rideLocoScale, bob: bob, ghost: ghost);
+  paintSideLoco(canvas, c, l, x: x / trainLocoScale, bob: bob, ghost: ghost);
   canvas.restore();
+}
+
+/// How far the headlight of [paintTrainLoco] is from its place on a full-size locomotive.
+Offset get trainLampShift {
+  const Offset lamp = Offset(27, -19);
+  return onTrainLoco(lamp) - lamp;
 }
 
 /// A garage locomotive with turning wheels; (0, 0) is the rail under its middle. [x] is how far it has rolled.
