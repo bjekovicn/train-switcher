@@ -11,7 +11,6 @@ import '/ui/ride/widgets/scene/junction_paint.dart';
 import '/ui/ride/widgets/scene/particle.dart';
 import '/ui/ride/widgets/scene/ride_scene.dart';
 import '/ui/ride/widgets/scene/ride_train_paint.dart';
-import '/ui/ride/widgets/scene/slow_clock_paint.dart';
 import '/ui/ride/widgets/scene/tunnel_paint.dart';
 import '/ui/shared/extensions/train_color_values.dart';
 import '/ui/shared/widgets/painting/effect_paint.dart';
@@ -77,6 +76,7 @@ class RidePainter extends CustomPainter {
       light: scene.light,
       time: t,
     );
+    final double slowLeft = (game.slowLeft / game.cfg.slowDuration).clamp(0.0, 1.0);
     void onGround(void Function() draw) {
       canvas
         ..save()
@@ -92,6 +92,7 @@ class RidePainter extends CustomPainter {
       canvas.translate(math.sin(t * 71) * 5 * scene.shake, math.sin(t * 97) * 4 * scene.shake);
     }
     paintSky(canvas, f);
+    paintSkyClock(canvas, f, Offset(view.left + view.width * 0.52, f.horizon * 0.62), scene.slow, slowLeft);
     paintHills(canvas, f);
     onGround(() {
       paintGround(canvas, f, clear: _isBuilt);
@@ -106,7 +107,7 @@ class RidePainter extends CustomPainter {
         canvas.disc(l.dx, l.dy, 1.9, colors.scene.lampLight);
       }
       JunctionPaint(canvas, f, game, scene).paint();
-      paintTunnels(canvas, f, game, scene);
+      paintTunnels(canvas, f, game, scene, slowLeft: slowLeft);
       RideTrainPaint(canvas, f, game, scene, loco).paint();
       _waves(canvas, f);
       _particles(canvas, f);
@@ -116,12 +117,14 @@ class RidePainter extends CustomPainter {
       paintWeather(canvas, f, t);
     }
     paintTunnelDark(canvas, f, Offset(f.x(game.headX), SceneFrame.rail + lift), scene.dark);
+    if (scene.tunnel != null) {
+      // the clock of slow motion stays readable in the dark
+      paintSkyClock(canvas, f, Offset(view.left + view.width * 0.52, 88), scene.slow, slowLeft);
+    }
     final double wind = ((game.speed - 330) / 300).clamp(0.0, 1.0) * 0.5 * (1 - scene.rocket) + scene.rush * 0.9;
     paintSpeedLines(canvas, f, wind, golden: scene.rush > 0.05);
     _mood(canvas);
     canvas.restore();
-    final double slowLeft = (game.slowLeft / game.cfg.slowDuration).clamp(0.0, 1.0);
-    paintSlowClock(canvas, size, colors, open: scene.slow, left: slowLeft);
   }
 
   bool _isJunction(double x) => game.junctions.any((j) => x > j.split + 40 && x < j.join - 40);
