@@ -1,7 +1,7 @@
 import '/app/garage/domain/entities/locomotive.dart';
-import '/ui/shared/widgets/painting/side/winter/snow_paint.dart';
+import '/ui/shared/widgets/painting/side/decor/snow_paint.dart';
 
-/// Where snow lies on [l]: its roofs, seen from the rail under its middle. Never on a chimney, a lamp or a windscreen.
+/// Where snow, leaves and petals lie on [l]: its roofs, seen from the rail under its middle. Never on a chimney, a lamp or a windscreen.
 List<RoofLine> locoRoofs(Locomotive l) => switch (l) {
   Locomotive.classic => const [
     [(-26, -29.5), (-20, -32), (-16, -34), (-9, -34), (-5, -32), (16, -32), (22, -30.5)],

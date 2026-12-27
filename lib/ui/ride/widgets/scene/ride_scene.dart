@@ -10,11 +10,15 @@ import '/app/ride/domain/logic/ride_game.dart';
 import '/ui/ride/widgets/scene/particle.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/car_side_paint.dart';
+import '/ui/shared/widgets/painting/side/decor/holidays.dart';
+import '/ui/shared/widgets/painting/side/decor/roof_cover.dart';
+import '/ui/shared/widgets/painting/side/decor/station_decor.dart';
+import '/ui/shared/widgets/painting/side/passenger/passenger_look.dart';
+import '/ui/shared/widgets/painting/side/passenger/passenger_paint.dart';
 import '/ui/shared/widgets/painting/side/loco_side_paint.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 import '/ui/shared/widgets/painting/side/track_art.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
-import '/ui/shared/widgets/painting/side/winter/winter_passenger_paint.dart';
 import '/ui/shared/widgets/painting/side/world_art.dart';
 
 /// A ring of light that runs over the land from a right station (world units).
@@ -50,6 +54,9 @@ class RideScene {
   final math.Random _rnd = math.Random();
 
   World world = World.spring;
+
+  /// Santa hats and fairy lights; the date is read when a game starts.
+  bool festive = false;
 
   /// Called when the train rides into a new world (inside a tunnel).
   void Function(World world)? onWorld;
@@ -98,6 +105,7 @@ class RideScene {
 
   void _reset(RideGame game, ArtPalette c) {
     _game = game;
+    festive = isHoliday(DateTime.now());
     light = 1;
     tilt = shake = dark = slow = rocket = rush = flash = 0;
     particles.clear();
@@ -129,24 +137,23 @@ class RideScene {
   // The pictures of the next world, one per frame while the train rides, so nothing stutters in the tunnel.
   void _prepare(World next, RideConfig cfg, ArtPalette c, Locomotive loco) {
     _ready = next;
+    final RoofCover? cover = RoofCover.of(next);
     _toDraw
       ..clear()
       ..addAll(WorldArt.all(c, next))
       ..addAll([
         for (final List<double> offsets in cfg.armOffsets.values)
           () => TrackArt.junction(c, next, offsets: offsets, length: cfg.armLength, shape: _game!.armShape),
-        for (final TrainColor color in TrainColor.values) () => TrackArt.station(c, color, snow: next == World.winter),
+        for (final TrainColor color in TrainColor.values) () => TrackArt.station(c, next, color, festive: festive),
+        if (cover != null) ...[() => locoCover(c, loco, cover), () => carCover(c, cover)],
         if (next == World.winter) ...[
-          () => locoSnow(c, loco),
-          () => carSnow(c),
           () => TrackArt.signSnow(c),
-          for (final TrainColor color in TrainColor.values)
-            () {
-              for (final WinterHat hat in WinterHat.values) {
-                winterPassenger(c, color, hat);
-              }
-            },
+          for (final TrainColor color in TrainColor.values) () => snowman(c, color),
         ],
+        // one picture per call: every kind of clothes, and the same with a Santa hat on holidays
+        for (final TrainColor color in TrainColor.values)
+          for (int n = 0; n < PassengerLook.kinds(next) * (festive ? 2 : 1); n++)
+            () => dressedPassenger(c, color, PassengerLook(next, n, festive: festive)),
       ]);
   }
 
@@ -314,7 +321,7 @@ class RideScene {
           gravity: 300,
           life: 0.95,
           passenger: j.stations[arm],
-          hat: hatOf(j, arm, i),
+          look: lookOf(j, arm, i),
         ),
       );
     }
@@ -329,11 +336,11 @@ class RideScene {
     );
   }
 
-  /// What passenger [i] of a station wears on the head in winter; the same on the platform and on the way into the car.
-  static WinterHat hatOf(Junction j, int arm, int i) => WinterHat.of(j.index + arm * 2 + i);
+  /// What passenger [i] of a station wears and carries; the same on the platform and on the way into the car.
+  PassengerLook lookOf(Junction j, int arm, int i) => PassengerLook(world, j.index + arm * 2 + i, festive: festive);
 
   /// Where passenger [i] stands on a platform, from its middle.
-  static double spot(int i) => const [33.0, 44.0, 55.0][i % 3];
+  static double spot(int i) => const [33.0, 45.0, 57.0][i % 3];
 
   void _board(RideGame game, Junction j, int arm, {double delay = 0}) {
     final double x = j.split + j.length / 2;
@@ -346,7 +353,7 @@ class RideScene {
           life: 0.55 + i * 0.07 + delay,
           wait: i * 0.05 + delay * 0.4,
           passenger: j.stations[arm],
-          hat: hatOf(j, arm, i),
+          look: lookOf(j, arm, i),
           car: 1 + i % math.max(1, cars.length - 1),
         ),
       );

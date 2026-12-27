@@ -11,9 +11,9 @@ import '/ui/shared/widgets/painting/scene/light_paint.dart';
 import '/ui/shared/widgets/painting/scene/scene_frame.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/car_side_paint.dart';
+import '/ui/shared/widgets/painting/side/decor/roof_cover.dart';
 import '/ui/shared/widgets/painting/side/loco_side_paint.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
-import '/ui/shared/widgets/painting/side/world.dart';
 
 /// The player's train with what its gifts do to it: the trail of slow motion, the bubble of a
 /// shield, the waves of a magnet. The canvas is on the ground.
@@ -28,7 +28,7 @@ class RideTrainPaint {
 
   ArtPalette get c => f.colors;
   List<TrackPoint> get _cars => scene.cars;
-  bool get _snow => f.world == World.winter;
+  RoofCover? get _cover => RoofCover.of(f.world);
 
   void paint() {
     if (scene.slow > 0.05) {
@@ -85,9 +85,9 @@ class RideTrainPaint {
         ..rotate(p.angle);
       final double bob = math.sin(p.x * 0.09 + i) * 0.35;
       if (i == 0) {
-        paintTrainLoco(canvas, c, loco, x: p.x, bob: bob, ghost: ghost, snow: _snow);
+        paintTrainLoco(canvas, c, loco, x: p.x, bob: bob, ghost: ghost, cover: _cover);
       } else {
-        paintSideCar(canvas, c, game.cars[i - 1], x: p.x, bob: bob, alpha: ghost ?? 1, snow: _snow);
+        paintSideCar(canvas, c, game.cars[i - 1], x: p.x, bob: bob, alpha: ghost ?? 1, cover: _cover, night: f.night);
         if (ghost == null && i == last && game.extra?.color == game.cars[i - 1]) {
           canvas
             ..translate(0, -36)

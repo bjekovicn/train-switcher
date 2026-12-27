@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import '/app/railway/domain/entities/train_color.dart';
-import '/ui/shared/widgets/painting/side/winter/winter_passenger_paint.dart';
+import '/ui/shared/widgets/painting/side/passenger/passenger_look.dart';
 
 enum ParticleKind {
   /// A round spark; [Particle.add] makes it glow.
@@ -34,7 +34,7 @@ class Particle {
     this.wait = 0,
     this.color,
     this.passenger,
-    this.hat,
+    this.look,
     this.car = 0,
     this.add = false,
   });
@@ -53,8 +53,8 @@ class Particle {
   final Color? color;
   final TrainColor? passenger;
 
-  /// What the passenger wears on the head when it is winter.
-  final WinterHat? hat;
+  /// What the passenger wears and carries.
+  final PassengerLook? look;
   final int car;
   final bool add;
   double age = 0;

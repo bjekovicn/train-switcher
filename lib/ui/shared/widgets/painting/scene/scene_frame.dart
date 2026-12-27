@@ -43,6 +43,9 @@ class SceneFrame {
   /// How much the lamps add to the dark (little by day).
   late final double lamps = 1 - light * 0.85;
 
+  /// 0..1: how much the windows of the train and of the stations shine. They light up in the dusk.
+  late final double night = ((0.85 - light) / 0.45).clamp(0.0, 1.0);
+
   /// Height of the horizon on the screen.
   late final double horizon = math.max(view.top + 60, 178 + lift);
 

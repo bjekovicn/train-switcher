@@ -11,7 +11,8 @@ import '/ui/shared/widgets/painting/side/loco/loco_pen.dart';
 import '/ui/shared/widgets/painting/side/loco/loco_roofs.dart';
 import '/ui/shared/widgets/painting/side/loco/steam_locos.dart';
 import '/ui/shared/widgets/painting/side/loco/world_locos.dart';
-import '/ui/shared/widgets/painting/side/winter/snow_paint.dart';
+import '/ui/shared/widgets/painting/side/decor/roof_cover.dart';
+import '/ui/shared/widgets/painting/side/decor/snow_paint.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 
 // A locomotive is longer than a car: this much of it is ahead of its place on the track.
@@ -101,12 +102,12 @@ Sprite _locoBody(ArtPalette c, Locomotive l) =>
       _paintBody(LocoPen(canvas, c, _livery(c.loco, l)), l);
     });
 
-/// The snow on the roofs of [l], laid over its body in winter.
-Sprite locoSnow(ArtPalette c, Locomotive l) =>
-    SpriteCache.shared.get(('loco snow', l), _half * 2, _top + 3, resolution: _resolution, (canvas, _) {
+/// What lies on the roofs of [l], laid over its body.
+Sprite locoCover(ArtPalette c, Locomotive l, RoofCover cover) =>
+    SpriteCache.shared.get(('loco cover', l, cover), _half * 2, _top + 3, resolution: _resolution, (canvas, _) {
       canvas.translate(_half, _top);
       for (final RoofLine roof in locoRoofs(l)) {
-        paintRoofSnow(canvas, c, roof);
+        cover.paint(canvas, c, roof);
       }
     });
 
@@ -147,7 +148,7 @@ void paintTrainLoco(
   double x = 0,
   double bob = 0,
   double? ghost,
-  bool snow = false,
+  RoofCover? cover,
 }) {
   final Offset origin = onTrainLoco(Offset.zero);
   canvas
@@ -155,7 +156,7 @@ void paintTrainLoco(
     ..translate(origin.dx, origin.dy)
     ..scale(trainLocoScale);
   // the wheels are smaller, so they turn faster over the same way
-  paintSideLoco(canvas, c, l, x: x / trainLocoScale, bob: bob, ghost: ghost, snow: snow);
+  paintSideLoco(canvas, c, l, x: x / trainLocoScale, bob: bob, ghost: ghost, cover: cover);
   canvas.restore();
 }
 
@@ -166,7 +167,7 @@ Offset get trainLampShift {
 }
 
 /// A garage locomotive with turning wheels; (0, 0) is the rail under its middle. [x] is how far it has rolled.
-/// [ghost] draws only the body, see-through (the trail of slow motion). [snow] lies on its roofs.
+/// [ghost] draws only the body, see-through (the trail of slow motion). [cover] lies on its roofs.
 void paintSideLoco(
   Canvas canvas,
   ArtPalette c,
@@ -174,7 +175,7 @@ void paintSideLoco(
   double x = 0,
   double bob = 0,
   double? ghost,
-  bool snow = false,
+  RoofCover? cover,
 }) {
   final LocoGear gear = LocoGear.of(l);
   void wheels() => gear.paint(canvas, c, x, _livery(c.loco, l).wheel);
@@ -187,8 +188,8 @@ void paintSideLoco(
     wheels();
   }
   _locoBody(c, l).paint(canvas, -_half, -_top + bob, alpha: ghost ?? 1, colors: c);
-  if (snow) {
-    locoSnow(c, l).paint(canvas, -_half, -_top + bob, alpha: ghost ?? 1, colors: c);
+  if (cover != null) {
+    locoCover(c, l, cover).paint(canvas, -_half, -_top + bob, alpha: ghost ?? 1, colors: c);
   }
   if (ghost == null && gear.front) {
     wheels();
