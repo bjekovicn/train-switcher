@@ -7,6 +7,7 @@ import '/ui/home/state/home_cubit.dart';
 import '/ui/home/state/home_state.dart';
 import '/ui/home/widgets/leaderboard/leaderboard_list.dart';
 import '/ui/home/widgets/leaderboard/leaderboard_message.dart';
+import '/ui/home/widgets/leaderboard/leaderboard_public_note.dart';
 import '/ui/home/widgets/leaderboard/leaderboard_pull.dart';
 import '/ui/home/widgets/leaderboard/track_loader.dart';
 
@@ -76,6 +77,7 @@ class LeaderboardPanel extends StatelessWidget {
                       },
                     ),
             ),
+            if (s.status == LeaderboardStatus.ready) const LeaderboardPublicNote(),
           ],
         ),
       ),

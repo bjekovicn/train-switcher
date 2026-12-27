@@ -111,6 +111,7 @@
   "lbOffline": "Kein Internet. Dein Ergebnis wird gesendet, sobald du wieder online bist.",
   "lbEmpty": "Noch keine Ergebnisse. Sei der Erste!",
   "lbNoScoreYet": "Du bist noch nicht auf der Liste. Beende eine Fahrt, um deinen Platz zu bekommen.",
+  "lbPublicNote": "Auf der Liste stehen nur Spieler mit öffentlichem Play Games-Profil. So kommst du dazu: Google Play öffnen > Profilbild > Einstellungen > Allgemein > Play Games-Profil > Datenschutz & Einstellungen > Profil auf öffentlich stellen.",
   "retry": "Erneut versuchen",
   "errorNetwork": "Keine Internetverbindung. Versuch es später.",
   "errorServiceUnavailable": "Die Bestenliste ist gerade nicht verfügbar. Versuch es später noch einmal.",

@@ -111,6 +111,7 @@
   "lbOffline": "Sin internet. Tu puntuación se enviará cuando vuelvas a estar en línea.",
   "lbEmpty": "Aún no hay puntuaciones. ¡Sé el primero!",
   "lbNoScoreYet": "Aún no estás en la lista. Termina un viaje para conseguir tu puesto.",
+  "lbPublicNote": "En la lista solo aparecen jugadores con un perfil público de Play Games. Para aparecer, abre Google Play: foto de perfil > Ajustes > General > Perfil de Play Games > Privacidad y ajustes > Pon tu perfil como público.",
   "retry": "Reintentar",
   "errorNetwork": "Sin conexión a internet. Inténtalo más tarde.",
   "errorServiceUnavailable": "La clasificación no está disponible ahora. Inténtalo más tarde.",

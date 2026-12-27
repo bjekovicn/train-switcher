@@ -111,6 +111,7 @@
   "lbOffline": "İnternet yok. Puanın tekrar çevrimiçi olduğunda gönderilecek.",
   "lbEmpty": "Henüz puan yok. İlk sen ol!",
   "lbNoScoreYet": "Henüz listede değilsin. Yerini almak için bir yolculuğu bitir.",
+  "lbPublicNote": "Listede yalnızca Play Games profili herkese açık olan oyuncular yer alır. Sen de görünmek için Google Play'i aç: profil resmi > Ayarlar > Genel > Play Games profili > Gizlilik ve Ayarlar > Profilini herkese açık yap.",
   "retry": "Tekrar dene",
   "errorNetwork": "İnternet bağlantısı yok. Daha sonra tekrar dene.",
   "errorServiceUnavailable": "Skor tablosu şu anda kullanılamıyor. Daha sonra tekrar dene.",
