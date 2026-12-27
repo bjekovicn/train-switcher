@@ -9,6 +9,7 @@ import '/app/ride/domain/logic/ride_config.dart';
 import '/app/ride/domain/logic/ride_game.dart';
 import '/ui/ride/widgets/scene/particle.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
+import '/ui/shared/widgets/painting/side/car_side_paint.dart';
 import '/ui/shared/widgets/painting/side/loco_side_paint.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 import '/ui/shared/widgets/painting/side/track_art.dart';
@@ -125,7 +126,7 @@ class RideScene {
   };
 
   // The pictures of the next world, one per frame while the train rides, so nothing stutters in the tunnel.
-  void _prepare(World next, RideConfig cfg, ArtPalette c) {
+  void _prepare(World next, RideConfig cfg, ArtPalette c, Locomotive loco) {
     _ready = next;
     _toDraw
       ..clear()
@@ -134,6 +135,7 @@ class RideScene {
         for (final List<double> offsets in cfg.armOffsets.values)
           () => TrackArt.junction(c, next, offsets: offsets, length: cfg.armLength, shape: _game!.armShape),
         for (final TrainColor color in TrainColor.values) () => TrackArt.station(c, color, snow: next == World.winter),
+        if (next == World.winter) ...[() => locoSnow(c, loco), () => carSnow(c)],
       ]);
   }
 
@@ -166,7 +168,7 @@ class RideScene {
     shake = math.max(0, shake - dt * 2.4);
     flash = math.max(0, flash - dt);
     tilt = towards(tilt, (game.cfg.trackY - cars.first.y) * 0.2, 4);
-    _tunnels(dt, game, colors);
+    _tunnels(dt, game, colors, loco);
     for (final Junction j in game.junctions) {
       final double to = j.arms > 1 ? j.current / (j.arms - 1) : 0.5;
       levers[j.index] = towards(levers[j.index] ?? to, to, 18);
@@ -192,10 +194,10 @@ class RideScene {
     }
   }
 
-  void _tunnels(double dt, RideGame game, ArtPalette c) {
+  void _tunnels(double dt, RideGame game, ArtPalette c, Locomotive loco) {
     final (double, double)? now = game.tunnelAt(game.headX);
     if (_ready != world.next && game.junctions.any((j) => j.tunnel != null && j.tunnel!.$1 > game.headX)) {
-      _prepare(world.next, game.cfg, c);
+      _prepare(world.next, game.cfg, c, loco);
     }
     if (now != null && _tunnel == null) {
       _tunnel = now;

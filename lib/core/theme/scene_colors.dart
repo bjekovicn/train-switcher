@@ -93,6 +93,7 @@ class SceneColors extends ThemeExtension<SceneColors> {
     required this.palm,
     required this.post,
     required this.snow,
+    required this.snowShade,
     required this.leaf,
     required this.houseRoofs,
     required this.smoke,
@@ -159,6 +160,7 @@ class SceneColors extends ThemeExtension<SceneColors> {
     palm: Color(0xFF9A6B45),
     post: Color(0xFF3A4270),
     snow: Color(0xFFFFFFFF),
+    snowShade: Color(0xFFBFD6EE),
     leaf: Color(0xFFE98A3A),
     houseRoofs: [Color(0xFFC2574A), Color(0xFFD96B4F)],
     smoke: Color(0xFF7882BE),
@@ -312,6 +314,9 @@ class SceneColors extends ThemeExtension<SceneColors> {
   /// What falls in winter, autumn and spring.
   final Color snow;
   final Color leaf;
+
+  /// The lower edge of the snow on a roof.
+  final Color snowShade;
   final List<Color> houseRoofs;
   final Color smoke;
   final Color smokeNight;

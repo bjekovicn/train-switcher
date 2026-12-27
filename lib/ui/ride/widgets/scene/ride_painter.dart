@@ -20,6 +20,7 @@ import '/ui/shared/widgets/painting/scene/light_paint.dart';
 import '/ui/shared/widgets/painting/scene/scene_frame.dart';
 import '/ui/shared/widgets/painting/scene/sky_paint.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
+import '/ui/shared/widgets/painting/side/world.dart';
 import '/ui/shared/widgets/painting/side/car_side_paint.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
@@ -276,7 +277,7 @@ class RidePainter extends CustomPainter {
             ..save()
             ..translate(at.dx, at.dy)
             ..rotate(e.angle);
-          paintSideCar(canvas, colors, e.color!, alpha: (1 - k).clamp(0.0, 0.999));
+          paintSideCar(canvas, colors, e.color!, alpha: (1 - k).clamp(0.0, 0.999), snow: f.world == World.winter);
           canvas.restore();
         case ScoreEffectKind.miss:
           text('✕', _app.danger);

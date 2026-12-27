@@ -4,6 +4,7 @@ import 'dart:ui';
 import '/app/railway/domain/entities/train_color.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
+import '/ui/shared/widgets/painting/side/snow_paint.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 
 // Trains from the side. (0, 0) is the rail under the middle of the vehicle; every vehicle has the same floor, roof
@@ -62,8 +63,23 @@ Sprite _carBody(ArtPalette c, TrainColor color) => SpriteCache.shared.get(('car'
   }
 });
 
-/// A passenger car in the colour of its passengers. [x] is how far it has rolled, [bob] its small shake.
-void paintSideCar(Canvas canvas, ArtPalette c, TrainColor color, {double x = 0, double bob = 0, double alpha = 1}) {
+/// The snow on the roof of a car, laid over its body in winter.
+Sprite carSnow(ArtPalette c) => SpriteCache.shared.get('car snow', 48, 36, (canvas, _) {
+  canvas.translate(24, 34);
+  paintRoofSnow(canvas, c, const [(-19.5, -22), (-17, -24.8), (-14, -25.5), (14, -25.5), (17, -24.8), (19.5, -22)]);
+});
+
+/// A passenger car in the colour of its passengers. [x] is how far it has rolled, [bob] its small shake; [snow] lies
+/// on its roof.
+void paintSideCar(
+  Canvas canvas,
+  ArtPalette c,
+  TrainColor color, {
+  double x = 0,
+  double bob = 0,
+  double alpha = 1,
+  bool snow = false,
+}) {
   canvas
     ..save()
     ..scale(trainScale);
@@ -73,6 +89,9 @@ void paintSideCar(Canvas canvas, ArtPalette c, TrainColor color, {double x = 0, 
     }
   }
   _carBody(c, color).paint(canvas, -24, -30 + bob, alpha: alpha, colors: c);
+  if (snow) {
+    carSnow(c).paint(canvas, -24, -34 + bob, alpha: alpha, colors: c);
+  }
   canvas.restore();
 }
 

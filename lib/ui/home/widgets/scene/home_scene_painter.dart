@@ -78,6 +78,7 @@ class HomeScenePainter extends CustomPainter {
     ];
     paintDarkness(canvas, f, trainSpots(f, train, 0));
     paintWindows(canvas, f, 0.7);
+    final bool snow = world == World.winter;
     for (int i = train.length - 1; i >= 0; i--) {
       final double bob = math.sin(t * 7 + i) * 0.35;
       canvas
@@ -97,9 +98,9 @@ class HomeScenePainter extends CustomPainter {
           ..translate(trainLampShift.dx, trainLampShift.dy);
         paintBeam(canvas, colors, (1.15 - f.light).clamp(0.0, 1.0));
         canvas.restore();
-        paintTrainLoco(canvas, colors, loco, x: rolled, bob: bob);
+        paintTrainLoco(canvas, colors, loco, x: rolled, bob: bob, snow: snow);
       } else {
-        paintSideCar(canvas, colors, _cars[i - 1], x: rolled, bob: bob);
+        paintSideCar(canvas, colors, _cars[i - 1], x: rolled, bob: bob, snow: snow);
       }
       canvas.restore();
     }
