@@ -111,7 +111,7 @@
   "lbOffline": "没有网络。恢复联网后会发送你的分数。",
   "lbEmpty": "还没有分数。来做第一名吧！",
   "lbNoScoreYet": "你还不在榜上。完成一次行程即可获得名次。",
-  "lbPublicNote": "榜单只显示 Play Games 个人资料为公开的玩家。想上榜，请打开 Google Play：头像 > 设置 > 常规 > Play Games 个人资料 > 隐私和设置 > 公开。",
+  "lbPublicNote": "榜单只显示 Play Games 个人资料为公开的玩家。想上榜，请打开 Google Play：头像 > 设置 > 常规 > Play Games 个人资料 > 隐私和设置 > 将个人资料设为公开。",
   "retry": "重试",
   "errorNetwork": "没有网络连接，请稍后再试。",
   "errorServiceUnavailable": "排行榜暂时不可用，请稍后再试。",
