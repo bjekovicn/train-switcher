@@ -14,7 +14,7 @@ import '/ui/shared/widgets/painting/side/loco_side_paint.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 import '/ui/shared/widgets/painting/side/track_art.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
-import '/ui/shared/widgets/painting/side/winter_passenger_paint.dart';
+import '/ui/shared/widgets/painting/side/winter/winter_passenger_paint.dart';
 import '/ui/shared/widgets/painting/side/world_art.dart';
 
 /// A ring of light that runs over the land from a right station (world units).

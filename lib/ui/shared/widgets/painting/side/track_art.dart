@@ -6,7 +6,7 @@ import '/app/ride/domain/logic/ride_game.dart';
 import '/core/theme/scene_colors.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
-import '/ui/shared/widgets/painting/side/snow_paint.dart';
+import '/ui/shared/widgets/painting/side/winter/snow_paint.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
 

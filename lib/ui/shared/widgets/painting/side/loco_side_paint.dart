@@ -11,7 +11,7 @@ import '/ui/shared/widgets/painting/side/loco/loco_pen.dart';
 import '/ui/shared/widgets/painting/side/loco/loco_roofs.dart';
 import '/ui/shared/widgets/painting/side/loco/steam_locos.dart';
 import '/ui/shared/widgets/painting/side/loco/world_locos.dart';
-import '/ui/shared/widgets/painting/side/snow_paint.dart';
+import '/ui/shared/widgets/painting/side/winter/snow_paint.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 
 // A locomotive is longer than a car: this much of it is ahead of its place on the track.

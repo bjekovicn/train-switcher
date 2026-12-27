@@ -4,9 +4,9 @@ import 'dart:ui';
 import '/app/railway/domain/entities/train_color.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
-import '/ui/shared/widgets/painting/side/snow_paint.dart';
+import '/ui/shared/widgets/painting/side/winter/snow_paint.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
-import '/ui/shared/widgets/painting/side/winter_passenger_paint.dart';
+import '/ui/shared/widgets/painting/side/winter/winter_passenger_paint.dart';
 
 // Trains from the side. (0, 0) is the rail under the middle of the vehicle; every vehicle has the same floor, roof
 // height and outline.

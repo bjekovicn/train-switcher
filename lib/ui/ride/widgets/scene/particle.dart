@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import '/app/railway/domain/entities/train_color.dart';
-import '/ui/shared/widgets/painting/side/winter_passenger_paint.dart';
+import '/ui/shared/widgets/painting/side/winter/winter_passenger_paint.dart';
 
 enum ParticleKind {
   /// A round spark; [Particle.add] makes it glow.

@@ -1,5 +1,5 @@
 import '/app/garage/domain/entities/locomotive.dart';
-import '/ui/shared/widgets/painting/side/snow_paint.dart';
+import '/ui/shared/widgets/painting/side/winter/snow_paint.dart';
 
 /// Where snow lies on [l]: its roofs, seen from the rail under its middle. Never on a chimney, a lamp or a windscreen.
 List<RoofLine> locoRoofs(Locomotive l) => switch (l) {
