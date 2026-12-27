@@ -4,21 +4,24 @@ import 'package:material_ui/material_ui.dart';
 
 import '/ui/home/widgets/leaderboard/track_loader.dart';
 
-/// Pull to refresh on the leaderboard (Nick 8.12.): pulling the list down shows the junction loader in the gap, and
-/// letting go past [reach] reloads while the loader stays above the list (at least [minShow], so it is seen). A
-/// [child] that does not scroll by itself (a message) is made pullable too.
+/// Pull to refresh on the leaderboard (Nick 27.12.): the list follows the finger and fades; let go past [reach], it is
+/// gone and only the junction loader shows in the middle (at least [minShow], one whole pass of its train), then the results come
+/// back all at once. A [child] that does not scroll by itself (a message) is made pullable too.
 class LeaderboardPull extends StatefulWidget {
   const LeaderboardPull({required this.child, required this.onRefresh, this.scrolls = false, super.key});
 
   final Widget child;
   final Future<void> Function() onRefresh;
 
-  /// True when [child] holds its own vertical list (with bouncing physics).
+  /// True when [child] holds its own vertical list (with [physics]).
   final bool scrolls;
 
   static const double reach = 64;
-  static const double strip = 64;
-  static const Duration minShow = Duration(milliseconds: 1500);
+  static const Duration minShow = Duration(milliseconds: 1900);
+  static const Duration fade = Duration(milliseconds: 200);
+
+  /// How much of the list is still seen when letting go would reload.
+  static const double pulledOpacity = 0.35;
 
   /// The physics a list inside needs, so it can be pulled past its top.
   static const ScrollPhysics physics = AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics());
@@ -46,10 +49,10 @@ class _LeaderboardPullState extends State<LeaderboardPull> {
       if (n.dragDetails != null) {
         _armed = pull >= LeaderboardPull.reach;
       } else {
-        _release(n);
+        _release();
       }
     } else if (n is ScrollEndNotification) {
-      _release(n);
+      _release();
       if (_pull != 0) {
         setState(() => _pull = 0);
       }
@@ -57,13 +60,11 @@ class _LeaderboardPullState extends State<LeaderboardPull> {
     return false;
   }
 
-  void _release(ScrollNotification n) {
+  // the list springs back to its top by itself while it fades out
+  void _release() {
     if (_armed && !_busy) {
       _armed = false;
       _start();
-      // the list settles at its top under the loader (no leftover fling)
-      final ScrollPosition? p = n.context == null ? null : Scrollable.maybeOf(n.context!)?.position;
-      p?.animateTo(p.minScrollExtent, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
     }
   }
 
@@ -77,41 +78,35 @@ class _LeaderboardPullState extends State<LeaderboardPull> {
 
   @override
   Widget build(BuildContext context) {
-    final Widget content = widget.scrolls
-        ? widget.child
-        : LayoutBuilder(
-            builder: (context, box) => SingleChildScrollView(
-              physics: LeaderboardPull.physics,
-              child: SizedBox(height: box.maxHeight, child: widget.child),
-            ),
-          );
-    final double shown = _busy ? LeaderboardPull.strip : math.min(_pull, LeaderboardPull.strip);
-    return ClipRect(
-      child: NotificationListener<ScrollNotification>(
-        onNotification: _onScroll,
-        child: Stack(
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: LeaderboardPull.strip,
-              child: Opacity(
-                opacity: _busy ? 1 : (_pull / LeaderboardPull.reach).clamp(0, 1),
-                child: Transform.translate(
-                  offset: Offset(0, shown - LeaderboardPull.strip),
-                  child: const FittedBox(fit: BoxFit.scaleDown, child: TrackLoader()),
+    final double pulled = (_pull / LeaderboardPull.reach).clamp(0, 1);
+    return NotificationListener<ScrollNotification>(
+      onNotification: _onScroll,
+      child: Stack(
+        // the list fills the panel, so a pulled short list is never cut at its last row
+        fit: StackFit.expand,
+        children: [
+          IgnorePointer(
+            ignoring: _busy,
+            child: ExcludeSemantics(
+              excluding: _busy,
+              child: AnimatedOpacity(
+                duration: _pull > 0 && !_busy ? Duration.zero : LeaderboardPull.fade,
+                opacity: _busy ? 0 : 1 - pulled * (1 - LeaderboardPull.pulledOpacity),
+                // always the same tree, so the list keeps its place when a message turns into it
+                child: LayoutBuilder(
+                  builder: (context, box) => SingleChildScrollView(
+                    physics: widget.scrolls ? const NeverScrollableScrollPhysics() : LeaderboardPull.physics,
+                    child: SizedBox(height: box.maxHeight, child: widget.child),
+                  ),
                 ),
               ),
             ),
-            AnimatedPadding(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOut,
-              padding: EdgeInsets.only(top: _busy ? LeaderboardPull.strip : 0),
-              child: content,
+          ),
+          if (_busy)
+            const Center(
+              child: FittedBox(fit: BoxFit.scaleDown, child: TrackLoader()),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }

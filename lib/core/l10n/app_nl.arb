@@ -111,7 +111,7 @@
   "lbOffline": "Geen internet. Je score wordt verstuurd zodra je weer online bent.",
   "lbEmpty": "Nog geen scores. Wees de eerste!",
   "lbNoScoreYet": "Je staat nog niet op de lijst. Maak een rit af om je plaats te krijgen.",
-  "lbPublicNote": "Op de lijst staan alleen spelers met een openbaar Play Games-profiel. Wil je erbij, open dan Google Play: profielfoto > Instellingen > Algemeen > Play Games-profiel > Privacy en instellingen > Stel je profiel in op openbaar.",
+  "lbPublicNote": "Op de lijst staan alleen spelers met een openbaar Play Games-profiel. Wil je erbij, open dan Google Play: Profielfoto > Instellingen > Algemeen > Play Games-profiel > Privacy en instellingen > Stel je profiel in op openbaar.",
   "retry": "Opnieuw proberen",
   "errorNetwork": "Geen internetverbinding. Probeer het later opnieuw.",
   "errorServiceUnavailable": "De ranglijst is nu niet beschikbaar. Probeer het later opnieuw.",

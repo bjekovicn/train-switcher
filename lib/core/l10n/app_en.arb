@@ -204,7 +204,7 @@
   "lbOffline": "No internet. Your score will be sent when you are back online.",
   "lbEmpty": "No scores yet. Be the first!",
   "lbNoScoreYet": "You are not on the list yet. Finish a ride to get your place.",
-  "lbPublicNote": "Only players with a public Play Games profile are on the list. To join them, open Google Play: profile picture > Settings > General > Play Games profile > Privacy & Settings > Set your profile to public.",
+  "lbPublicNote": "Only players with a public Play Games profile are on the list. To join them, open Google Play: Profile picture > Settings > General > Play Games profile > Privacy & Settings > Set your profile to public.",
   "retry": "Try again",
   "errorNetwork": "No internet connection. Try again later.",
   "errorServiceUnavailable": "The leaderboard is not available right now. Try again later.",

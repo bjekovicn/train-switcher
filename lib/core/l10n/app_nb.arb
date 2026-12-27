@@ -111,7 +111,7 @@
   "lbOffline": "Ikke noe internett. Poengene sendes når du er på nett igjen.",
   "lbEmpty": "Ingen resultater ennå. Bli den første!",
   "lbNoScoreYet": "Du er ikke på listen ennå. Fullfør en tur for å få en plassering.",
-  "lbPublicNote": "Listen viser bare spillere med en offentlig Play Games-profil. Vil du være med, åpner du Google Play: profilbilde > Innstillinger > Generelt > Play Games-profil > Personvern og innstillinger > Gjør profilen din offentlig.",
+  "lbPublicNote": "Listen viser bare spillere med en offentlig Play Games-profil. Vil du være med, åpner du Google Play: Profilbilde > Innstillinger > Generelt > Play Games-profil > Personvern og innstillinger > Gjør profilen din offentlig.",
   "retry": "Prøv igjen",
   "errorNetwork": "Ingen internettforbindelse. Prøv igjen senere.",
   "errorServiceUnavailable": "Topplisten er ikke tilgjengelig akkurat nå. Prøv igjen senere.",
