@@ -137,6 +137,7 @@
   "recordDetails": "最高時速 {kmh} km/h · 最長連續 {streak}",
   "rankSending": "正在上傳到排行榜…",
   "rankOffline": "連上網路後，分數就會上傳到排行榜。",
+  "rankSignedOut": "在排行榜中登入即可上傳分數。",
   "rankFirst": "你是世界第 1 名！",
   "rankBehind": "你是世界第 {rank} 名。再得 {points} 分就到第 {next} 名。",
   "rankToList": "再得 {points} 分就到第 {rank} 名。",

@@ -137,6 +137,7 @@
   "recordDetails": "Velocidad máxima {kmh} km/h · mejor racha {streak}",
   "rankSending": "Enviando a la clasificación…",
   "rankOffline": "Tu puntuación irá a la clasificación en cuanto tengas conexión.",
+  "rankSignedOut": "Inicia sesión en la clasificación para enviar tu puntuación.",
   "rankFirst": "¡Eres el n.º 1 del mundo!",
   "rankBehind": "Eres el n.º {rank} del mundo. {points} puntos más para el n.º {next}.",
   "rankToList": "{points} puntos más para el n.º {rank}.",

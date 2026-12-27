@@ -770,15 +770,18 @@ class RideCubit extends Cubit<RideState> {
       const Duration(seconds: 4),
       onTimeout: () => left(const Failure(FailureType.network)),
     );
-    return rows.fold((_) => const RideRank(status: RankStatus.offline), (top) {
-      final RideRank rank = rankIn(top.entries, score);
-      final LeaderboardEntryEntity? me = top.me;
-      // outside the top 20: Play Games knows the exact place of this score once it is the player's best
-      if (rank.status == RankStatus.belowList && top.meBelow && me != null && me.score == score && me.rank > 0) {
-        return RideRank(status: RankStatus.ranked, rank: me.rank);
-      }
-      return rank;
-    });
+    return rows.fold(
+      (f) => RideRank(status: f.type == FailureType.notSignedIn ? RankStatus.signedOut : RankStatus.offline),
+      (top) {
+        final RideRank rank = rankIn(top.entries, score);
+        final LeaderboardEntryEntity? me = top.me;
+        // outside the top 20: Play Games knows the exact place of this score once it is the player's best
+        if (rank.status == RankStatus.belowList && top.meBelow && me != null && me.score == score && me.rank > 0) {
+          return RideRank(status: RankStatus.ranked, rank: me.rank);
+        }
+        return rank;
+      },
+    );
   }
 
   /// Rank of [score] in [list] (best first), and the points to the place above.

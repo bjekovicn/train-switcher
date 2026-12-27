@@ -137,6 +137,7 @@
   "recordDetails": "最高速度 {kmh} km/h · 最长连击 {streak}",
   "rankSending": "正在上传排行榜…",
   "rankOffline": "联网后成绩会自动上传排行榜。",
+  "rankSignedOut": "在排行榜中登录即可上传成绩。",
   "rankFirst": "你是世界第 1！",
   "rankBehind": "你是世界第 {rank} 名。再得 {points} 分就到第 {next} 名。",
   "rankToList": "再得 {points} 分就到第 {rank} 名。",

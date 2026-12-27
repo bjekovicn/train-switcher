@@ -137,6 +137,7 @@
   "recordDetails": "Toppfart {kmh} km/t · beste rekke {streak}",
   "rankSending": "Sender til topplisten…",
   "rankOffline": "Poengene havner på topplisten så snart du er på nett.",
+  "rankSignedOut": "Logg inn på topplisten for å sende poengene dine.",
   "rankFirst": "Du er nummer 1 i verden!",
   "rankBehind": "Du er nummer {rank} i verden. {points} poeng til nummer {next}.",
   "rankToList": "{points} poeng til nummer {rank}.",

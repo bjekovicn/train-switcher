@@ -137,6 +137,7 @@
   "recordDetails": "Velocidade máxima {kmh} km/h · maior sequência {streak}",
   "rankSending": "Enviando ao ranking…",
   "rankOffline": "Sua pontuação vai para o ranking assim que você estiver online.",
+  "rankSignedOut": "Entre no ranking para enviar sua pontuação.",
   "rankFirst": "Você é o nº 1 do mundo!",
   "rankBehind": "Você é o nº {rank} do mundo. Faltam {points} pontos para o nº {next}.",
   "rankToList": "Faltam {points} pontos para o nº {rank}.",

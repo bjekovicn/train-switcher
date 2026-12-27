@@ -137,6 +137,7 @@
   "recordDetails": "Topsnelheid {kmh} km/u · beste reeks {streak}",
   "rankSending": "Naar de ranglijst versturen…",
   "rankOffline": "Je score gaat naar de ranglijst zodra je online bent.",
+  "rankSignedOut": "Log in bij de ranglijst om je score te versturen.",
   "rankFirst": "Je bent nummer 1 van de wereld!",
   "rankBehind": "Je bent nummer {rank} van de wereld. Nog {points} punten tot nummer {next}.",
   "rankToList": "Nog {points} punten tot nummer {rank}.",

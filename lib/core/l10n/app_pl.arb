@@ -137,6 +137,7 @@
   "recordDetails": "Najwyższa prędkość {kmh} km/h · najdłuższa seria {streak}",
   "rankSending": "Wysyłanie do rankingu…",
   "rankOffline": "Twój wynik trafi do rankingu, gdy tylko połączysz się z internetem.",
+  "rankSignedOut": "Zaloguj się w rankingu, aby wysłać swój wynik.",
   "rankFirst": "Zajmujesz 1. miejsce na świecie!",
   "rankBehind": "Zajmujesz {rank}. miejsce na świecie. Do {next}. miejsca brakuje {points} pkt.",
   "rankToList": "Do {rank}. miejsca brakuje {points} pkt.",
