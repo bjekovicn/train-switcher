@@ -84,7 +84,8 @@ void paintSky(Canvas canvas, SceneFrame f) {
   }
 }
 
-/// Slow motion: a great clock opens in the sky; its hand is the time that is left ([left] 1..0), [open] 0..1.
+/// Slow motion: a great clock opens in the sky, [open] 0..1. It runs with the time that is left ([left] 1..0): the big
+/// hand goes round once and takes the white ring with it, and when both hands meet at twelve, slow motion is over.
 void paintSkyClock(Canvas canvas, SceneFrame f, Offset at, double open, double left) {
   if (open < 0.02) {
     return;
@@ -113,7 +114,7 @@ void paintSkyClock(Canvas canvas, SceneFrame f, Offset at, double open, double l
     ..drawCircle(Offset.zero, r, pen(white(0.4), 7))
     ..drawArc(
       Rect.fromCircle(center: Offset.zero, radius: r),
-      -math.pi / 2,
+      -math.pi / 2 - math.pi * 2 * left,
       math.pi * 2 * left,
       false,
       pen(white(1), 7),
@@ -123,8 +124,8 @@ void paintSkyClock(Canvas canvas, SceneFrame f, Offset at, double open, double l
   ticks(24, r + 4, (_) => 9, 5, white(0.5));
   canvas.restore();
   ticks(12, r - 22, (i) => i % 3 == 0 ? 13 : 6, 3, white(1));
-  hand(math.pi * 2 * left, r * 0.7, 5);
-  hand(math.pi * 2 * left / 12 + 2, r * 0.45, 7);
+  hand(-math.pi * 2 * left, r * 0.7, 5);
+  hand(-math.pi * 2 * left / 12, r * 0.45, 7);
   canvas
     ..disc(0, 0, 7, c.scene.gold.withValues(alpha: open))
     ..restore();
