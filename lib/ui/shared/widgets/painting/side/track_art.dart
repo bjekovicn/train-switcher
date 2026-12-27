@@ -6,7 +6,10 @@ import '/app/ride/domain/logic/ride_game.dart';
 import '/core/theme/scene_colors.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
-import '/ui/shared/widgets/painting/side/winter/snow_paint.dart';
+import '/ui/shared/widgets/painting/side/decor/roof_cover.dart';
+import '/ui/shared/widgets/painting/side/decor/snow_paint.dart';
+import '/ui/shared/widgets/painting/side/decor/station_decor.dart';
+import '/ui/shared/widgets/painting/side/decor/window_light.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
 
@@ -51,9 +54,10 @@ abstract final class TrackArt {
     );
   }
 
-  /// A station: one small house; its colour is the roof and the platform. (74, 54) of the picture is its foot.
-  static Sprite station(ArtPalette c, TrainColor color, {required bool snow}) =>
-      SpriteCache.shared.get(('station', color, snow), 148, 66, (canvas, _) {
+  /// A station: one small house; its colour is the roof and the platform. (74, 54) of the picture is its foot. On its
+  /// roof lies what falls in [world]; on holidays ([festive]) it has fairy lights.
+  static Sprite station(ArtPalette c, World world, TrainColor color, {required bool festive}) =>
+      SpriteCache.shared.get((world, 'station', (color, festive)), 148, 66, (canvas, _) {
         canvas.translate(74, 54);
         final Color base = c.car(color);
         final bool black = color == TrainColor.black;
@@ -62,8 +66,8 @@ abstract final class TrackArt {
           ..inked(roundedPath(-66, -3, 132, 9, 4.5), base, line)
           ..inked(roundedPath(-23, -31, 46, 28, 2), c.scene.wall, c.ink)
           ..box(-22.5, -7, 45, 4, c.scene.wallShade)
-          ..box(-17, -23, 9, 10, c.scene.window, 2)
-          ..box(8, -23, 9, 10, c.scene.window, 2)
+          ..drawRRect(stationWindows.first, Paint()..color = c.scene.window)
+          ..drawRRect(stationWindows.last, Paint()..color = c.scene.window)
           ..drawRRect(
             RRect.fromLTRBAndCorners(
               -5,
@@ -80,9 +84,13 @@ abstract final class TrackArt {
             polygon(const [(-20.6, -45), (20.6, -45), (22.5, -42), (-22.5, -42)]),
             c.lighter(base, black ? 0.28 : 0.4),
           );
-        if (snow) {
-          // only along the top: the colour of the roof is the colour of the station
-          paintRoofSnow(canvas, c, const [(-25, -38.3), (-20, -46), (20, -46), (25, -38.3)]);
+        // only along the top: the colour of the roof is the colour of the station
+        RoofCover.of(world)?.paint(canvas, c, const [(-25, -38.3), (-20, -46), (20, -46), (25, -38.3)]);
+        if (world == World.winter) {
+          paintIcicles(canvas, c);
+        }
+        if (festive) {
+          paintFairyLights(canvas, c);
         }
         canvas
           ..inkedDisc(0, -36.5, 5.8, c.white, c.ink, 1)

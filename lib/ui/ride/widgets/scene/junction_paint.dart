@@ -8,7 +8,10 @@ import '/ui/shared/widgets/painting/board/board_switch_paint.dart';
 import '/ui/shared/widgets/painting/gift_icon_paint.dart';
 import '/ui/shared/widgets/painting/scene/scene_frame.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
-import '/ui/shared/widgets/painting/side/car_side_paint.dart';
+import '/ui/shared/widgets/painting/side/decor/station_decor.dart';
+import '/ui/shared/widgets/painting/side/decor/window_light.dart';
+import '/ui/shared/widgets/painting/side/passenger/passenger_look.dart';
+import '/ui/shared/widgets/painting/side/passenger/passenger_paint.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 import '/ui/shared/widgets/painting/side/track_art.dart';
@@ -93,15 +96,13 @@ class JunctionPaint {
       final bool here = j.served && (j.cargo ?? j.locked) == a;
       final double pop = here ? math.max(0, 1 - (game.headX - j.split - j.length / 2) / game.speed * 2.4) : 0;
       paintGlow(canvas, c, mid, y - 28, 56, c.glow(color), 0.12 + 0.3 * (1 - f.light));
-      TrackArt.station(
-        c,
-        color,
-        snow: f.world == World.winter,
-      ).paint(canvas, mid - 74, y - 54 - pop.clamp(0.0, 1.0) * 5, colors: c);
+      _station(color, mid, y - pop.clamp(0.0, 1.0) * 5, snowman: a == j.index % j.arms);
       if (here || j.pulledAt != null) {
         continue;
       }
-      for (int i = 0; i < j.waiting[a]; i++) {
+      // from right to left, so a suitcase stands in front of the next passenger
+      for (int i = j.waiting[a] - 1; i >= 0; i--) {
+        final PassengerLook look = scene.lookOf(j, a, i);
         canvas
           ..save()
           ..translate(mid + RideScene.spot(i), y - 3);
@@ -109,13 +110,34 @@ class JunctionPaint {
           canvas,
           c,
           color,
+          look,
           scale: 1.25,
           hop: math.sin(f.time * 6 + i * 2 + a),
-          hat: f.world == World.winter ? RideScene.hatOf(j, a, i) : null,
           blink: (f.time * 0.7 + i * 0.37 + a * 0.21) % 1 > 0.93,
         );
+        if (f.world == World.winter) {
+          paintBreath(canvas, c, look, f.time + i * 0.9 + a * 1.7 + j.index, scale: 1.25);
+        }
         canvas.restore();
       }
+    }
+  }
+
+  // The house, lit from the inside in the dark, with its fairy lights and, at one station of a junction, a snowman.
+  void _station(TrainColor color, double x, double y, {required bool snowman}) {
+    TrackArt.station(c, f.world, color, festive: scene.festive).paint(canvas, x - 74, y - 54, colors: c);
+    if (f.night > 0.02) {
+      stationLight(c).paint(canvas, x - 30, y - 34, alpha: f.night, colors: c);
+    }
+    if (scene.festive) {
+      // the bulbs shine in turns, slowly
+      for (int phase = 0; phase < fairyPhases; phase++) {
+        final double shine = 0.5 + 0.5 * math.sin(f.time * 2.4 + phase * math.pi);
+        fairyGlow(c, phase).paint(canvas, x - 74, y - 54, alpha: 0.15 + shine * 0.85, colors: c);
+      }
+    }
+    if (snowman && f.world == World.winter) {
+      paintSnowman(canvas, c, color, x - 46, y - 3);
     }
   }
 

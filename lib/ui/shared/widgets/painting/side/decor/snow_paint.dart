@@ -17,7 +17,7 @@ void paintRoofSnow(Canvas canvas, ArtPalette c, RoofLine roof) {
   for (int i = 0; i <= steps; i++) {
     final double along = length * i / steps;
     final double x = from + along;
-    final double y = _heightAt(roof, x);
+    final double y = roofHeight(roof, x);
     // thin at both ends, full a few units further in
     final double full = math.sqrt((math.min(along, length - along) / 3.5).clamp(0.0, 1.0));
     top.add((x, y - 1 - (2.3 + 0.5 * math.sin(x * 0.46) + 0.3 * math.sin(x * 0.97 + 2)) * full));
@@ -36,7 +36,8 @@ void paintRoofSnow(Canvas canvas, ArtPalette c, RoofLine roof) {
     ..restore();
 }
 
-double _heightAt(RoofLine roof, double x) {
+/// How high [roof] is at [x].
+double roofHeight(RoofLine roof, double x) {
   for (int i = 1; i < roof.length; i++) {
     final (double x0, double y0) = roof[i - 1];
     final (double x1, double y1) = roof[i];

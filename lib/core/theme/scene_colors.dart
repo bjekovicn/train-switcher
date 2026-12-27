@@ -99,6 +99,21 @@ class SceneColors extends ThemeExtension<SceneColors> {
     required this.furHatLight,
     required this.feltHat,
     required this.tweed,
+    required this.straw,
+    required this.linen,
+    required this.leather,
+    required this.tie,
+    required this.hair,
+    required this.hairLight,
+    required this.suitcase,
+    required this.backpack,
+    required this.santaRed,
+    required this.ice,
+    required this.breath,
+    required this.wire,
+    required this.petal,
+    required this.fairyLights,
+    required this.fallenLeaves,
     required this.leaf,
     required this.houseRoofs,
     required this.smoke,
@@ -171,6 +186,21 @@ class SceneColors extends ThemeExtension<SceneColors> {
     furHatLight: Color(0xFFB98A62),
     feltHat: Color(0xFF5B6079),
     tweed: Color(0xFF9A8F86),
+    straw: Color(0xFFF3D27A),
+    linen: Color(0xFFFFF6E3),
+    leather: Color(0xFF9C6238),
+    tie: Color(0xFFE2455A),
+    hair: Color(0xFF5A3A2C),
+    hairLight: Color(0xFFC98B4B),
+    suitcase: Color(0xFFA9683C),
+    backpack: Color(0xFF5F7F74),
+    santaRed: Color(0xFFE5293B),
+    ice: Color(0xFFD3ECFF),
+    breath: Color(0xFFFFFFFF),
+    wire: Color(0xFF2E3B52),
+    petal: Color(0xFFFFFDF4),
+    fairyLights: [Color(0xFFFF4D5E), Color(0xFFFFD24A), Color(0xFF4FD67A), Color(0xFF5AB4FF)],
+    fallenLeaves: [Color(0xFFE98A3A), Color(0xFFD4553A), Color(0xFFF4BE4A), Color(0xFFB9702F)],
     leaf: Color(0xFFE98A3A),
     houseRoofs: [Color(0xFFC2574A), Color(0xFFD96B4F)],
     smoke: Color(0xFF7882BE),
@@ -334,6 +364,29 @@ class SceneColors extends ThemeExtension<SceneColors> {
   final Color furHatLight;
   final Color feltHat;
   final Color tweed;
+
+  /// Clothes and luggage of the passengers in the other worlds.
+  final Color straw;
+  final Color linen;
+  final Color leather;
+  final Color tie;
+  final Color hair;
+  final Color hairLight;
+  final Color suitcase;
+  final Color backpack;
+
+  /// The holidays: Santa hats and the wire and bulbs of the fairy lights.
+  final Color santaRed;
+  final Color wire;
+  final List<Color> fairyLights;
+
+  /// The cold: icicles and the breath of the passengers.
+  final Color ice;
+  final Color breath;
+
+  /// What lies on the roofs in spring and autumn.
+  final Color petal;
+  final List<Color> fallenLeaves;
   final List<Color> houseRoofs;
   final Color smoke;
   final Color smokeNight;

@@ -12,6 +12,7 @@ import '/ui/shared/widgets/painting/scene/scene_frame.dart';
 import '/ui/shared/widgets/painting/scene/sky_paint.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/car_side_paint.dart';
+import '/ui/shared/widgets/painting/side/decor/roof_cover.dart';
 import '/ui/shared/widgets/painting/side/loco_side_paint.dart';
 import '/ui/shared/widgets/painting/side/track_art.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
@@ -78,7 +79,8 @@ class HomeScenePainter extends CustomPainter {
     ];
     paintDarkness(canvas, f, trainSpots(f, train, 0));
     paintWindows(canvas, f, 0.7);
-    final bool snow = world == World.winter;
+    final RoofCover? cover = RoofCover.of(world);
+    final double night = f.night;
     for (int i = train.length - 1; i >= 0; i--) {
       final double bob = math.sin(t * 7 + i) * 0.35;
       canvas
@@ -98,9 +100,9 @@ class HomeScenePainter extends CustomPainter {
           ..translate(trainLampShift.dx, trainLampShift.dy);
         paintBeam(canvas, colors, (1.15 - f.light).clamp(0.0, 1.0));
         canvas.restore();
-        paintTrainLoco(canvas, colors, loco, x: rolled, bob: bob, snow: snow);
+        paintTrainLoco(canvas, colors, loco, x: rolled, bob: bob, cover: cover);
       } else {
-        paintSideCar(canvas, colors, _cars[i - 1], x: rolled, bob: bob, snow: snow);
+        paintSideCar(canvas, colors, _cars[i - 1], x: rolled, bob: bob, cover: cover, night: night);
       }
       canvas.restore();
     }
