@@ -111,6 +111,7 @@
   "lbOffline": "Žádný internet. Skóre se odešle, až budeš zase online.",
   "lbEmpty": "Zatím žádné výsledky. Buď první!",
   "lbNoScoreYet": "Ještě nejsi na seznamu. Dokonči jízdu a získáš své místo.",
+  "lbPublicNote": "Na seznamu jsou jen hráči s veřejným profilem Play Games. Chceš tam být taky? Otevři Google Play: profilová fotka > Nastavení > Obecné > Profil Play Games > Ochrana soukromí a nastavení > Veřejný.",
   "retry": "Zkusit znovu",
   "errorNetwork": "Žádné připojení k internetu. Zkus to později.",
   "errorServiceUnavailable": "Žebříček teď není dostupný. Zkus to později.",
