@@ -5,6 +5,7 @@ import '/app/railway/domain/entities/train_color.dart';
 import '/core/theme/scene_colors.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
+import '/ui/shared/widgets/painting/side/snow_paint.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
 
@@ -76,8 +77,13 @@ abstract final class TrackArt {
           ..inked(polygon(const [(-31, -29), (-20, -46), (20, -46), (31, -29)]), base, line)
           ..fillPath(
             polygon(const [(-20.6, -45), (20.6, -45), (22.5, -42), (-22.5, -42)]),
-            snow ? c.white : c.lighter(base, black ? 0.28 : 0.4),
-          )
+            c.lighter(base, black ? 0.28 : 0.4),
+          );
+        if (snow) {
+          // only along the top: the colour of the roof is the colour of the station
+          paintRoofSnow(canvas, c, const [(-25, -38.3), (-20, -46), (20, -46), (25, -38.3)]);
+        }
+        canvas
           ..inkedDisc(0, -36.5, 5.8, c.white, c.ink, 1)
           ..line(0, -40, 0, -36.5, c.ink, 1.3)
           ..line(0, -36.5, 2.6, -35.5, c.ink, 1.3);
