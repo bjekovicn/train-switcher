@@ -128,9 +128,9 @@
           <li>Ako je trader: igra → <b>Monitor and improve</b> → <b>Policy and programs</b> → <b>App content</b> → potvrdi trader status za igru i daj link na uslove korišćenja.</li>
         </ol>
       </li>
-      <li class="item" id="p10" data-status="open" data-prio="mid">
-        <span class="what"><span class="num">P10</span><span class="tag">mid</span>Play Games: drugi SHA-1 credential za post-quantum ključ (ako nije urađeno)</span>
-        <span class="why">5.12. je predloženo, nije potvrđeno da je urađeno. Ako Play nekad potpiše drugim ključem, prijava u Play Games bez njega daje DEVELOPER_ERROR (vidi stavku o OAuth clientu u <a href="#izdanje">Prije javnog izdanja</a>).</span>
+      <li class="item" id="p10" data-status="done" data-prio="mid">
+        <span class="what"><span class="num">P10</span><span class="tag">done</span>Play Games: drugi SHA-1 credential za post-quantum ključ (ako nije urađeno)</span>
+        <span class="why">Urađeno 27.12.: client za <code>D3:32…CA:E2</code> je dodat i objavljen. Ako Play nekad potpiše drugim ključem, prijava u Play Games bez njega daje DEVELOPER_ERROR (vidi stavku o OAuth clientu u <a href="#izdanje">Prije javnog izdanja</a>).</span>
         <ol class="steps">
           <li>Igra → <b>Test and release</b> → <b>App integrity</b> → <b>App signing</b>: prepiši SHA-1 drugog (post-quantum) ključa.</li>
           <li><b>Grow users</b> → <b>Play Games Services</b> → <b>Setup and management</b> → <b>Configuration</b> → <b>Credentials</b>: ako tog SHA-1 nema, <b>Add credential</b> → Android → OAuth client sa tim SHA-1 → <b>Save</b>.</li>
@@ -272,6 +272,10 @@
       <li class="item" data-status="done" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Noćni nivoi Čvorišta: svjetlije trake lijevo i desno na širokim telefonima</span>
         <span class="why"><code>NightPainter</code> zatamnjuje samo scenu 720 × 400, a na ekranu širem od 16:9 sa strane ostaje obična pozadina, pa se vidi oštra ivica (nađeno 25.12. renderom nivoa 9). Urađeno 25.12.: zatamnjenje ide i preko ivica scene.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Provjeriti prijavu na rang listu nalogom koji nije tester</span>
+        <span class="why">OAuth ekran je do 27.12. bio na „Testing“, što je glavni kandidat za to što su na listi samo testeri. Objavljen je 27.12.; uzrok potvrđuje tek prijava na telefonu i manje grešaka <code>leaderboard: signIn</code> u Crashlyticsu.</span>
       </li>
       <li class="item" data-status="open" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Podsjetnik: novi OAuth client kad Play promijeni ključ za potpisivanje</span>

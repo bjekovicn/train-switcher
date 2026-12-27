@@ -111,15 +111,16 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
   }
 
   /// Google's sign-in. A player who closes it (or has no games profile) is simply not signed in: the plugin reports
-  /// that as an error without a message, and it must not look like a leaderboard that is down.
+  /// that as an error without a message, and it must not look like a leaderboard that is down. A wrong setup in the
+  /// Google console closes the same way, so it still goes to Crashlytics.
   Future<void> _askSignIn() async {
     try {
       await GamesServices.signIn();
-    } on PlatformException catch (e) {
+    } on PlatformException catch (e, st) {
       if ((e.message ?? '').isNotEmpty) {
         rethrow;
       }
-      Diagnostics.log('leaderboard', 'sign-in closed: ${e.code}');
+      unawaited(Diagnostics.report(e, st, reason: 'leaderboard: signIn'));
     }
   }
 
@@ -287,6 +288,10 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
         token: tag,
       ),
     );
+    // a better game may have ended while this one was being sent: that one stays pending
+    if (_prefs.getInt(_pendingScoreKey) != score) {
+      return;
+    }
     await _prefs.remove(_pendingScoreKey);
     await _prefs.remove(_pendingKmhKey);
     await _prefs.remove(_pendingLocoKey);
