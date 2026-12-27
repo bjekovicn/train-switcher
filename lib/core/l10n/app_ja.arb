@@ -137,6 +137,7 @@
   "recordDetails": "最高速度 {kmh} km/h · 最長コンボ {streak}",
   "rankSending": "ランキングに送信中…",
   "rankOffline": "オンラインになるとスコアがランキングに送られます。",
+  "rankSignedOut": "ランキングでログインするとスコアを送れます。",
   "rankFirst": "世界1位です！",
   "rankBehind": "世界{rank}位です。{next}位まであと{points}点。",
   "rankToList": "{rank}位まであと{points}点。",

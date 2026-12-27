@@ -399,7 +399,7 @@
 
     <h3>Kraj partije i rekord</h3>
     <ul>
-      <li><b>Novi rekord:</b> konfete, fanfara i vibracija, „+N više od starog rekorda“, najveća brzina i najduži niz, pa mjesto na rang listi i koliko bodova fali do sljedećeg mjesta. Bez interneta piše da rezultat ide čim bude interneta. Dugme Podijeli (tekst sa bodovima i brzinom, a u novom redu link igre na Google Playu, isti za sve jezike).</li>
+      <li><b>Novi rekord:</b> konfete, fanfara i vibracija, „+N više od starog rekorda“, najveća brzina i najduži niz, pa mjesto na rang listi i koliko bodova fali do sljedećeg mjesta. Bez interneta piše da rezultat ide čim bude interneta, a bez prijave u Play Games da se treba prijaviti na rang listi. Dugme Podijeli (tekst sa bodovima i brzinom, a u novom redu link igre na Google Playu, isti za sve jezike).</li>
       <li><b>Bez rekorda:</b> ispod bodova „Do rekorda je falilo N“.</li>
       <li>Dugmad na kraju rade tek 0,8 s poslije kraja, da slučajni tap ne pokrene novu partiju.</li>
       <li>Ocjena u Google Playu: pita se poslije novog rekorda, tek od 5. partije i najviše jednom u 30 dana.</li>
@@ -553,7 +553,8 @@
       <li><b>Keš (Nick, 6.12.):</b> posljednja učitana lista se čuva na telefonu i prikazuje odmah, bez čekanja. U pozadini se provjeri nova lista i prikaže samo ako se nešto promijenilo. Indikator učitavanja ide samo prije prvog učitavanja. Ako provjera ne uspije (bez interneta), ostaje sačuvana lista; bez prijave piše da se prijavi.</li>
       <li><b>Učitavanje (Nick, 8.12.):</b> mala raskrsnica kao u meniju web prototipa: pruga se razdvoji i spoji, a obična lokomotiva (ne iz garaže) sa tri vagona projuri; svaki prolaz ide drugim krakom.</li>
       <li><b>Povuci za osvježavanje (Nick, 8.12.):</b> povlačenje liste nadolje pokazuje istu raskrsnicu iznad liste; pušteno dovoljno daleko, lista se učita ponovo, a raskrsnica ostaje bar 1,5 s.</li>
-      <li>Bez interneta (a bez sačuvane liste) ili bez prijave piše da rang lista nije dostupna. Najbolji neposlati rezultat se čuva i šalje kad ima interneta.</li>
+      <li>Bez interneta (a bez sačuvane liste) piše da nema interneta; bez prijave (i kad igrač zatvori Googleovu prijavu) piše da se prijavi, sa dugmetom. Najbolji neposlati rezultat se čuva i šalje kad ima interneta.</li>
+      <li>Lista prikazuje samo igrače sa <b>javnim</b> Play Games profilom (<a href="https://developer.android.com/games/pgs/leaderboards">Google</a>), a svaki novi profil je <b>privatan</b> dok ga igrač sam ne promijeni (<a href="https://support.google.com/googleplay/answer/16562063">Google</a>). Zato na listi ima mnogo manje igrača nego što ih igra; rezultat privatnog igrača se šalje, ali ga drugi ne vide. Ostaje tako (Nick, 27.12.): bez poruke u igri i bez svoje liste.</li>
       <li>Kad servis odbije, ekran pokazuje kod greške koji je vratio Play Games.</li>
       <li>Dok ID-jevi nisu uneseni, piše „Rang lista stiže uskoro“ i ništa se ne šalje.</li>
     </ul>

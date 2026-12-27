@@ -7,8 +7,11 @@ enum RankStatus {
   /// The score is being sent and the list loaded.
   waiting,
 
-  /// No internet or not signed in: the score goes up later.
+  /// No internet: the score goes up later.
   offline,
+
+  /// Not signed in to the games account: the score waits on the phone until the player signs in.
+  signedOut,
 
   /// [rank] is known; [behind] = points to the place above (null when first).
   ranked,

@@ -17,6 +17,7 @@ class RankLine extends StatelessWidget {
       RankStatus.none => null,
       RankStatus.waiting => context.l10n.rankSending,
       RankStatus.offline => context.l10n.rankOffline,
+      RankStatus.signedOut => context.l10n.rankSignedOut,
       RankStatus.ranked when rank.behind == null => context.l10n.rankFirst,
       RankStatus.ranked => context.l10n.rankBehind(rank.rank!, rank.behind! + 1, rank.rank! - 1),
       RankStatus.belowList => context.l10n.rankToList(rank.behind! + 1, rank.rank!),
@@ -24,7 +25,10 @@ class RankLine extends StatelessWidget {
     if (text == null) {
       return const SizedBox(height: 22);
     }
-    final bool quiet = rank.status == RankStatus.waiting || rank.status == RankStatus.offline;
+    final bool quiet = switch (rank.status) {
+      RankStatus.waiting || RankStatus.offline || RankStatus.signedOut => true,
+      _ => false,
+    };
     return Text(
       text,
       textAlign: TextAlign.center,

@@ -137,6 +137,7 @@
   "recordDetails": "최고 속도 {kmh} km/h · 최장 연속 {streak}",
   "rankSending": "순위표에 보내는 중…",
   "rankOffline": "온라인이 되면 점수가 순위표에 올라가요.",
+  "rankSignedOut": "순위표에서 로그인하면 점수를 보낼 수 있어요.",
   "rankFirst": "세계 1위예요!",
   "rankBehind": "세계 {rank}위예요. {next}위까지 {points}점 남았어요.",
   "rankToList": "{rank}위까지 {points}점 남았어요.",

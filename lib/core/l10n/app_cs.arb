@@ -137,6 +137,7 @@
   "recordDetails": "Nejvyšší rychlost {kmh} km/h · nejdelší série {streak}",
   "rankSending": "Odesílání do žebříčku…",
   "rankOffline": "Skóre se dostane do žebříčku, jakmile budeš online.",
+  "rankSignedOut": "Přihlas se v žebříčku a odešli své skóre.",
   "rankFirst": "Jsi na 1. místě na světě!",
   "rankBehind": "Jsi na {rank}. místě na světě. Do {next}. místa chybí {points} b.",
   "rankToList": "Do {rank}. místa chybí {points} b.",

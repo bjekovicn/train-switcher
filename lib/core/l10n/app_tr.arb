@@ -137,6 +137,7 @@
   "recordDetails": "En yüksek hız {kmh} km/sa · en uzun seri {streak}",
   "rankSending": "Liderlik tablosuna gönderiliyor…",
   "rankOffline": "Puanın internete bağlandığında liderlik tablosuna gidecek.",
+  "rankSignedOut": "Puanını göndermek için liderlik tablosunda oturum aç.",
   "rankFirst": "Dünyada 1 numarasın!",
   "rankBehind": "Dünyada {rank}. sıradasın. {next}. sıraya {points} puan kaldı.",
   "rankToList": "{rank}. sıraya {points} puan kaldı.",

@@ -87,7 +87,7 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
     }
     try {
       if (prompt && !await _signedIn()) {
-        await GamesServices.signIn().timeout(const Duration(seconds: 30));
+        await _askSignIn().timeout(const Duration(seconds: 30));
       }
       if (!await _signedIn()) {
         return left(const Failure(FailureType.notSignedIn));
@@ -108,6 +108,19 @@ class LeaderboardRepositoryImpl implements LeaderboardRepository {
       Diagnostics.log('leaderboard', 'pending score: $e');
     }
     return right(unit);
+  }
+
+  /// Google's sign-in. A player who closes it (or has no games profile) is simply not signed in: the plugin reports
+  /// that as an error without a message, and it must not look like a leaderboard that is down.
+  Future<void> _askSignIn() async {
+    try {
+      await GamesServices.signIn();
+    } on PlatformException catch (e) {
+      if ((e.message ?? '').isNotEmpty) {
+        rethrow;
+      }
+      Diagnostics.log('leaderboard', 'sign-in closed: ${e.code}');
+    }
   }
 
   Future<bool> _signedIn() async => _isAndroid

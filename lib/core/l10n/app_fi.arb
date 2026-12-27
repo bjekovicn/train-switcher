@@ -137,6 +137,7 @@
   "recordDetails": "Huippunopeus {kmh} km/h · paras putki {streak}",
   "rankSending": "Lähetetään tulostaulukkoon…",
   "rankOffline": "Pisteesi menevät tulostaulukkoon heti, kun olet verkossa.",
+  "rankSignedOut": "Kirjaudu sisään tulostaulukossa, niin pisteesi lähetetään.",
   "rankFirst": "Olet maailman ykkönen!",
   "rankBehind": "Sijoituksesi maailmassa: {rank}. Vielä {points} pistettä sijaan {next}.",
   "rankToList": "Vielä {points} pistettä sijaan {rank}.",

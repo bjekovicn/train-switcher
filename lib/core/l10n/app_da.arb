@@ -137,6 +137,7 @@
   "recordDetails": "Topfart {kmh} km/t · bedste stime {streak}",
   "rankSending": "Sender til ranglisten…",
   "rankOffline": "Dine point kommer på ranglisten, så snart du er online.",
+  "rankSignedOut": "Log ind på ranglisten for at sende dine point.",
   "rankFirst": "Du er nummer 1 i verden!",
   "rankBehind": "Du er nummer {rank} i verden. {points} point mere til nummer {next}.",
   "rankToList": "{points} point mere til nummer {rank}.",

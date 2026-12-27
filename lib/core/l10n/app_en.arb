@@ -264,6 +264,7 @@
   },
   "rankSending": "Sending to the leaderboard…",
   "rankOffline": "Your score goes to the leaderboard as soon as you are online.",
+  "rankSignedOut": "Sign in on the leaderboard to send your score.",
   "rankFirst": "You're #1 in the world!",
   "rankBehind": "You're #{rank} in the world. {points} more points to #{next}.",
   "@rankBehind": {

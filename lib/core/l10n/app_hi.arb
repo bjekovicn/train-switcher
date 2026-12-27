@@ -137,6 +137,7 @@
   "recordDetails": "सबसे तेज़ {kmh} km/h · सबसे लंबा कॉम्बो {streak}",
   "rankSending": "लीडरबोर्ड पर भेजा जा रहा है…",
   "rankOffline": "ऑनलाइन होते ही तुम्हारा स्कोर लीडरबोर्ड पर जाएगा।",
+  "rankSignedOut": "अपना स्कोर भेजने के लिए लीडरबोर्ड में साइन इन करो।",
   "rankFirst": "तुम दुनिया में नंबर 1 हो!",
   "rankBehind": "तुम दुनिया में #{rank} हो। #{next} तक {points} अंक और।",
   "rankToList": "#{rank} तक {points} अंक और।",

@@ -137,6 +137,7 @@
   "recordDetails": "Toppfart {kmh} km/h · bästa svit {streak}",
   "rankSending": "Skickar till topplistan…",
   "rankOffline": "Dina poäng skickas till topplistan så snart du är online.",
+  "rankSignedOut": "Logga in på topplistan för att skicka dina poäng.",
   "rankFirst": "Du är etta i världen!",
   "rankBehind": "Du är nummer {rank} i världen. {points} poäng till nummer {next}.",
   "rankToList": "{points} poäng till nummer {rank}.",

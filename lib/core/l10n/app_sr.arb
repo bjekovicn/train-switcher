@@ -137,6 +137,7 @@
   "recordDetails": "Najveća brzina {kmh} km/h · najduži niz {streak}",
   "rankSending": "Šaljem na rang listu…",
   "rankOffline": "Rezultat ide na rang listu čim budeš na internetu.",
+  "rankSignedOut": "Prijavi se na rang listi da pošalješ rezultat.",
   "rankFirst": "Ti si prvi na svetu!",
   "rankBehind": "Ti si {rank}. na svetu. Još {points} poena do {next}. mesta.",
   "rankToList": "Još {points} poena do {rank}. mesta.",
