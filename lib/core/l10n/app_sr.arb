@@ -111,7 +111,7 @@
   "lbOffline": "Nema interneta. Rezultat se šalje čim se veza vrati.",
   "lbEmpty": "Još nema rezultata. Budi prvi!",
   "lbNoScoreYet": "Još nisi na listi. Završi vožnju i dobićeš svoje mesto.",
-  "lbPublicNote": "Na listi su samo igrači sa javnim Play Games profilom. Da se i ti vidiš, otvori Google Play: slika profila > Podešavanja > Opšte > Play Games profil > Privatnost i podešavanja > podesi profil kao javan.",
+  "lbPublicNote": "Na listi su samo igrači sa javnim Play Games profilom. Da se i ti vidiš, otvori Google Play: slika profila > Podešavanja > Opšte > Play Games profil > Privatnost i podešavanja > Podesi profil kao javan.",
   "retry": "Pokušaj ponovo",
   "errorNetwork": "Nema internet veze. Pokušaj kasnije.",
   "errorServiceUnavailable": "Rang lista trenutno nije dostupna. Pokušaj ponovo kasnije.",

@@ -111,7 +111,7 @@
   "lbOffline": "Pas d'internet. Ton score sera envoyé dès que tu seras en ligne.",
   "lbEmpty": "Pas encore de scores. Sois le premier !",
   "lbNoScoreYet": "Tu n'es pas encore au classement. Termine un trajet pour avoir ta place.",
-  "lbPublicNote": "La liste ne montre que les joueurs ayant un profil Play Games public. Pour y figurer, ouvre Google Play : photo de profil > Paramètres > Général > Profil Play Games > Confidentialité et paramètres > mets ton profil en public.",
+  "lbPublicNote": "La liste ne montre que les joueurs ayant un profil Play Games public. Pour y figurer, ouvre Google Play : photo de profil > Paramètres > Général > Profil Play Games > Confidentialité et paramètres > Mets ton profil en public.",
   "retry": "Réessayer",
   "errorNetwork": "Pas de connexion internet. Réessaie plus tard.",
   "errorServiceUnavailable": "Le classement n'est pas disponible pour le moment. Réessaie plus tard.",
