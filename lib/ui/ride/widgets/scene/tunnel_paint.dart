@@ -10,7 +10,7 @@ import '/ui/shared/widgets/painting/side/track_art.dart';
 
 /// A tunnel is a whole mountain cut open, from above the screen down to its bottom, and the next world waits behind
 /// it. The mountain is the same from outside and from inside: it never grows. The canvas is on the ground.
-void paintTunnels(Canvas canvas, SceneFrame f, RideGame game, RideScene scene, {required double slowLeft}) {
+void paintTunnels(Canvas canvas, SceneFrame f, RideGame game, RideScene scene) {
   for (final Junction j in game.junctions) {
     final (double, double)? t = j.tunnel;
     if (t == null || t.$1 > f.to + 160 || t.$2 < f.from - 160) {
