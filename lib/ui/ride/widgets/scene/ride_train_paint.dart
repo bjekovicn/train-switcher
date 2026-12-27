@@ -13,6 +13,7 @@ import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/car_side_paint.dart';
 import '/ui/shared/widgets/painting/side/loco_side_paint.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
+import '/ui/shared/widgets/painting/side/world.dart';
 
 /// The player's train with what its gifts do to it: the trail of slow motion, the bubble of a
 /// shield, the waves of a magnet. The canvas is on the ground.
@@ -27,6 +28,7 @@ class RideTrainPaint {
 
   ArtPalette get c => f.colors;
   List<TrackPoint> get _cars => scene.cars;
+  bool get _snow => f.world == World.winter;
 
   void paint() {
     if (scene.slow > 0.05) {
@@ -83,9 +85,9 @@ class RideTrainPaint {
         ..rotate(p.angle);
       final double bob = math.sin(p.x * 0.09 + i) * 0.35;
       if (i == 0) {
-        paintTrainLoco(canvas, c, loco, x: p.x, bob: bob, ghost: ghost);
+        paintTrainLoco(canvas, c, loco, x: p.x, bob: bob, ghost: ghost, snow: _snow);
       } else {
-        paintSideCar(canvas, c, game.cars[i - 1], x: p.x, bob: bob, alpha: ghost ?? 1);
+        paintSideCar(canvas, c, game.cars[i - 1], x: p.x, bob: bob, alpha: ghost ?? 1, snow: _snow);
         if (ghost == null && i == last && game.extra?.color == game.cars[i - 1]) {
           canvas
             ..translate(0, -36)

@@ -2,9 +2,11 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import '/app/railway/domain/entities/train_color.dart';
+import '/app/ride/domain/logic/ride_game.dart';
 import '/core/theme/scene_colors.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
+import '/ui/shared/widgets/painting/side/winter/snow_paint.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
 
@@ -76,12 +78,29 @@ abstract final class TrackArt {
           ..inked(polygon(const [(-31, -29), (-20, -46), (20, -46), (31, -29)]), base, line)
           ..fillPath(
             polygon(const [(-20.6, -45), (20.6, -45), (22.5, -42), (-22.5, -42)]),
-            snow ? c.white : c.lighter(base, black ? 0.28 : 0.4),
-          )
+            c.lighter(base, black ? 0.28 : 0.4),
+          );
+        if (snow) {
+          // only along the top: the colour of the roof is the colour of the station
+          paintRoofSnow(canvas, c, const [(-25, -38.3), (-20, -46), (20, -46), (25, -38.3)]);
+        }
+        canvas
           ..inkedDisc(0, -36.5, 5.8, c.white, c.ink, 1)
           ..line(0, -40, 0, -36.5, c.ink, 1.3)
           ..line(0, -36.5, 2.6, -35.5, c.ink, 1.3);
       });
+
+  /// The snow on top of a sign starts this far left of and above its panel.
+  static const double signSnowMargin = 8;
+
+  /// Snow along the upper edge of a sign; it never reaches the rows.
+  static Sprite signSnow(ArtPalette c) {
+    const double w = RideGame.signWidth / RideGame.signScale;
+    return SpriteCache.shared.get('sign snow', w + signSnowMargin * 2, 20, (canvas, _) {
+      canvas.translate(signSnowMargin, signSnowMargin);
+      paintRoofSnow(canvas, c, const [(-2.5, 4), (0.5, -0.5), (6, -2.2), (w - 6, -2.2), (w - 0.5, -0.5), (w + 2.5, 4)]);
+    });
+  }
 
   /// A whole junction: the highest track on arches, the lowest in an open cave, all tracks. [offsets] are the heights
   /// of the tracks, [shape] goes 0 → 1 → 0 along a track.

@@ -9,10 +9,12 @@ import '/app/ride/domain/logic/ride_config.dart';
 import '/app/ride/domain/logic/ride_game.dart';
 import '/ui/ride/widgets/scene/particle.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
+import '/ui/shared/widgets/painting/side/car_side_paint.dart';
 import '/ui/shared/widgets/painting/side/loco_side_paint.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 import '/ui/shared/widgets/painting/side/track_art.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
+import '/ui/shared/widgets/painting/side/winter/winter_passenger_paint.dart';
 import '/ui/shared/widgets/painting/side/world_art.dart';
 
 /// A ring of light that runs over the land from a right station (world units).
@@ -125,7 +127,7 @@ class RideScene {
   };
 
   // The pictures of the next world, one per frame while the train rides, so nothing stutters in the tunnel.
-  void _prepare(World next, RideConfig cfg, ArtPalette c) {
+  void _prepare(World next, RideConfig cfg, ArtPalette c, Locomotive loco) {
     _ready = next;
     _toDraw
       ..clear()
@@ -134,6 +136,17 @@ class RideScene {
         for (final List<double> offsets in cfg.armOffsets.values)
           () => TrackArt.junction(c, next, offsets: offsets, length: cfg.armLength, shape: _game!.armShape),
         for (final TrainColor color in TrainColor.values) () => TrackArt.station(c, color, snow: next == World.winter),
+        if (next == World.winter) ...[
+          () => locoSnow(c, loco),
+          () => carSnow(c),
+          () => TrackArt.signSnow(c),
+          for (final TrainColor color in TrainColor.values)
+            () {
+              for (final WinterHat hat in WinterHat.values) {
+                winterPassenger(c, color, hat);
+              }
+            },
+        ],
       ]);
   }
 
@@ -166,7 +179,7 @@ class RideScene {
     shake = math.max(0, shake - dt * 2.4);
     flash = math.max(0, flash - dt);
     tilt = towards(tilt, (game.cfg.trackY - cars.first.y) * 0.2, 4);
-    _tunnels(dt, game, colors);
+    _tunnels(dt, game, colors, loco);
     for (final Junction j in game.junctions) {
       final double to = j.arms > 1 ? j.current / (j.arms - 1) : 0.5;
       levers[j.index] = towards(levers[j.index] ?? to, to, 18);
@@ -192,10 +205,10 @@ class RideScene {
     }
   }
 
-  void _tunnels(double dt, RideGame game, ArtPalette c) {
+  void _tunnels(double dt, RideGame game, ArtPalette c, Locomotive loco) {
     final (double, double)? now = game.tunnelAt(game.headX);
     if (_ready != world.next && game.junctions.any((j) => j.tunnel != null && j.tunnel!.$1 > game.headX)) {
-      _prepare(world.next, game.cfg, c);
+      _prepare(world.next, game.cfg, c, loco);
     }
     if (now != null && _tunnel == null) {
       _tunnel = now;
@@ -301,6 +314,7 @@ class RideScene {
           gravity: 300,
           life: 0.95,
           passenger: j.stations[arm],
+          hat: hatOf(j, arm, i),
         ),
       );
     }
@@ -314,6 +328,9 @@ class RideScene {
       up: 50,
     );
   }
+
+  /// What passenger [i] of a station wears on the head in winter; the same on the platform and on the way into the car.
+  static WinterHat hatOf(Junction j, int arm, int i) => WinterHat.of(j.index + arm * 2 + i);
 
   /// Where passenger [i] stands on a platform, from its middle.
   static double spot(int i) => const [33.0, 44.0, 55.0][i % 3];
@@ -329,6 +346,7 @@ class RideScene {
           life: 0.55 + i * 0.07 + delay,
           wait: i * 0.05 + delay * 0.4,
           passenger: j.stations[arm],
+          hat: hatOf(j, arm, i),
           car: 1 + i % math.max(1, cars.length - 1),
         ),
       );
