@@ -111,7 +111,7 @@
   "lbOffline": "Ei nettiyhteyttä. Pisteesi lähetetään, kun olet taas verkossa.",
   "lbEmpty": "Ei vielä tuloksia. Ole ensimmäinen!",
   "lbNoScoreYet": "Et ole vielä listalla. Aja yksi ajo loppuun, niin saat sijoituksen.",
-  "lbPublicNote": "Listalla näkyvät vain pelaajat, joiden Play Games ‑profiili on julkinen. Jos haluat mukaan, avaa Google Play: profiilikuva > Asetukset > Yleiset > Play Games ‑profiili > Yksityisyys ja asetukset > Aseta profiilisi julkiseksi.",
+  "lbPublicNote": "Listalla näkyvät vain pelaajat, joiden Play Games ‑profiili on julkinen. Jos haluat mukaan, avaa Google Play: Profiilikuva > Asetukset > Yleiset > Play Games ‑profiili > Yksityisyys ja asetukset > Aseta profiilisi julkiseksi.",
   "retry": "Yritä uudelleen",
   "errorNetwork": "Ei nettiyhteyttä. Yritä myöhemmin uudelleen.",
   "errorServiceUnavailable": "Tulostaulukko ei ole nyt käytettävissä. Yritä myöhemmin uudelleen.",

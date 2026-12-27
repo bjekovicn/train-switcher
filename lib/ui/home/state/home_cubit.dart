@@ -70,8 +70,31 @@ class HomeCubit extends Cubit<HomeState> {
   final ReminderTextEntity? _reminderText;
   late final StreamSubscription<void> _adsChanged;
 
-  /// The navigation bar: home or the leaderboard.
-  void showTab(HomeTab tab) => emit(state.copyWith(tab: tab));
+  /// The navigation bar: home or the leaderboard. Opening the leaderboard shows the last list at once and checks for a
+  /// fresh one in the background (Nick, 27.12.); the screen changes only when the list did.
+  void showTab(HomeTab tab) {
+    emit(state.copyWith(tab: tab));
+    final bool stale = switch (state.status) {
+      LeaderboardStatus.ready || LeaderboardStatus.offline || LeaderboardStatus.unavailable => true,
+      _ => false,
+    };
+    if (tab == HomeTab.leaderboard && stale && _checks == 0) {
+      reloadLeaderboard();
+    }
+  }
+
+  /// Leaderboard checks running now. Opening the tab starts no second one: while Google's automatic sign-in at the
+  /// start still runs, it would find the player signed out.
+  int _checks = 0;
+
+  Future<void> _check(Future<void> Function() run) async {
+    _checks++;
+    try {
+      await run();
+    } finally {
+      _checks--;
+    }
+  }
 
   // the reward waits until the tutorial game is behind, so the first game stays a plain one
   void _loadDaily() {
@@ -213,7 +236,9 @@ class HomeCubit extends Cubit<HomeState> {
   /// Signs in (automatic at start, or from the button) and loads the leaderboard. With [prompt] false (after
   /// a game) Google's sign-in is not shown again: the list loads only when the player is already signed in.
   /// The cached list shows at once; the fresh one replaces it only when something changed.
-  Future<void> signIn({bool prompt = true}) async {
+  Future<void> signIn({bool prompt = true}) => _check(() => _signIn(prompt));
+
+  Future<void> _signIn(bool prompt) async {
     if (!_leaderboard.isConfigured) {
       emit(state.copyWith(status: LeaderboardStatus.notConfigured));
       return;
@@ -257,7 +282,9 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   // checks in the background; an equal list changes nothing on screen (the state stays equal)
-  Future<void> _load() async {
+  Future<void> _load() => _check(_loadTop);
+
+  Future<void> _loadTop() async {
     final Either<Failure, LeaderboardTopEntity> r = await _leaderboard.top();
     if (isClosed) {
       return;

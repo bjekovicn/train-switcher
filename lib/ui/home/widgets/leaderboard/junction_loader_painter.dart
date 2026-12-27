@@ -18,10 +18,11 @@ class JunctionLoaderPainter extends CustomPainter {
   static const Size world = Size(312, 120);
 
   /// World units a second.
-  static const double speed = 120;
+  static const double speed = 210;
 
-  /// One pass, from far left to far right.
-  static const double lap = 520;
+  /// One pass: from the locomotive coming in on the left to the last car gone on the right, so the track is never
+  /// empty for long.
+  static const double lap = 400;
 
   final double t;
   final ArtPalette colors;
@@ -59,7 +60,7 @@ class JunctionLoaderPainter extends CustomPainter {
     final double run = t * speed;
     final int pass = (run / lap).floor();
     final int branch = pass % 2;
-    final double head = run % lap - 100;
+    final double head = run % lap;
 
     for (final int b in [1 - branch, branch]) {
       final Path rails = Path();
