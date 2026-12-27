@@ -202,9 +202,9 @@
         <span class="what"><span class="num">P16</span><span class="tag">done</span>Poslati zahtjev za produkciju (14. dan testa)</span>
         <span class="why">Poslato 24.12., Google odobrio 25.12.2026.</span>
       </li>
-      <li class="item" id="p17" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P17</span><span class="tag">high</span><code>develop</code> → <code>main</code> i izdanje na produkciju</span>
-        <span class="why">Build 1.0.0 (62) sa pravim reklamama poslat 26.12. na produkciju, svima i u sve zemlje (Nick), istovremeno sa open testingom, pa novi izgled nije prije toga provjeren na telefonu. Čeka se Googleov pregled; ne slati ništa na Play dok traje. Ako u njemu nađemo grešku, ide novi build. Sljedeća izdanja <code>production inProgress 0.2</code>. Ostaje i <code>develop</code> → <code>main</code>: PR pravi Claude, Nick merdžuje.</span>
+      <li class="item" id="p17" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P17</span><span class="tag">done</span><code>develop</code> → <code>main</code> i izdanje na produkciju</span>
+        <span class="why">Urađeno 26.12.: 1.0.0 (62) sa pravim reklamama je na produkciji, svima i u sve zemlje, a prva verzija je u <code>main</code> (PR 103). Novi izgled nije prije toga provjeren na telefonu (P1). Sljedeća izdanja <code>production inProgress 0.2</code>, pa opet PR <code>develop</code> → <code>main</code>.</span>
       </li>
       <li class="item" id="p18" data-status="done" data-prio="high">
         <span class="what"><span class="num">P18</span><span class="tag">done</span>Sve zemlje</span>
@@ -216,15 +216,15 @@
       </li>
       <li class="item" id="p20" data-status="open" data-prio="mid">
         <span class="what"><span class="num">P20</span><span class="tag">mid</span>Zamoliti testere da ocijene igru na dan objave</span>
-        <span class="why">Prve ocjene najviše dižu igru, a za Indie Games Corner treba prosjek 3,8 ili više.</span>
+        <span class="why">Prve ocjene najviše dižu igru, a za Indie Games Corner treba prosjek 3,8 ili više. Tester prvo mora napustiti test, jer su ocjene testera vidljive samo nama (<a href="https://support.google.com/googleplay/answer/7003180?hl=en">Google</a>).</span>
       </li>
     </ul>
 
     <h3>C. Poslije objave</h3>
     <ul class="items">
-      <li class="item" id="p21" data-status="open" data-prio="high">
-        <span class="what"><span class="num">P21</span><span class="tag">high</span>AdMob: povezati aplikaciju sa Google Playem (Link to store)</span>
-        <span class="why">Tek tada AdMob pregleda aplikaciju (2 do 3 dana), pušta pune reklame i <code>app-ads.txt</code> postaje zelen. Google traži da je igra javna, pa open testing vjerovatno nije dovoljan. AdMob je nađe tek 24 do 48 sati poslije objave, nekad i sedmicu.</span>
+      <li class="item" id="p21" data-status="done" data-prio="high">
+        <span class="what"><span class="num">P21</span><span class="tag">done</span>AdMob: povezati aplikaciju sa Google Playem (Link to store)</span>
+        <span class="why">Povezano 26.12., AdMob pregleda igru (2 do 3 dana); provjeriti kad završi. Pregled pušta pune reklame i <code>app-ads.txt</code> postaje zelen. Google traži da je igra javna, pa open testing vjerovatno nije dovoljan. AdMob je nađe tek 24 do 48 sati poslije objave, nekad i sedmicu.</span>
         <ol class="steps">
           <li><a href="https://admob.google.com">admob.google.com</a> (nalog b3rg3r.apps) → <b>Apps</b> → <b>Rail Rush</b> → <b>App settings</b>.</li>
           <li><b>App stores</b> → <b>Add store</b> → pretraži <code>com.nb.trainswitcher</code> → <b>Add</b> → <b>Continue</b> → <b>Add app</b>.</li>
