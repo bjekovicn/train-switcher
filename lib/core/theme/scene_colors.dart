@@ -94,6 +94,11 @@ class SceneColors extends ThemeExtension<SceneColors> {
     required this.post,
     required this.snow,
     required this.snowShade,
+    required this.fur,
+    required this.furHat,
+    required this.furHatLight,
+    required this.feltHat,
+    required this.tweed,
     required this.leaf,
     required this.houseRoofs,
     required this.smoke,
@@ -161,6 +166,11 @@ class SceneColors extends ThemeExtension<SceneColors> {
     post: Color(0xFF3A4270),
     snow: Color(0xFFFFFFFF),
     snowShade: Color(0xFFBFD6EE),
+    fur: Color(0xFFFFF6E8),
+    furHat: Color(0xFF7A5140),
+    furHatLight: Color(0xFFB98A62),
+    feltHat: Color(0xFF5B6079),
+    tweed: Color(0xFF9A8F86),
     leaf: Color(0xFFE98A3A),
     houseRoofs: [Color(0xFFC2574A), Color(0xFFD96B4F)],
     smoke: Color(0xFF7882BE),
@@ -317,6 +327,13 @@ class SceneColors extends ThemeExtension<SceneColors> {
 
   /// The lower edge of the snow on a roof.
   final Color snowShade;
+
+  /// Winter clothes of the passengers: the trim of a coat and the hats.
+  final Color fur;
+  final Color furHat;
+  final Color furHatLight;
+  final Color feltHat;
+  final Color tweed;
   final List<Color> houseRoofs;
   final Color smoke;
   final Color smokeNight;

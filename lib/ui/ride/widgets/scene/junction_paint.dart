@@ -111,6 +111,7 @@ class JunctionPaint {
           color,
           scale: 1.25,
           hop: math.sin(f.time * 6 + i * 2 + a),
+          hat: f.world == World.winter ? RideScene.hatOf(j, a, i) : null,
           blink: (f.time * 0.7 + i * 0.37 + a * 0.21) % 1 > 0.93,
         );
         canvas.restore();
@@ -175,6 +176,9 @@ class JunctionPaint {
     }
     if (!active) {
       canvas.box(0, 0, w, height, c.scene.signPanel.withValues(alpha: 0.3), 9);
+    }
+    if (f.world == World.winter) {
+      TrackArt.signSnow(c).paint(canvas, -TrackArt.signSnowMargin, -TrackArt.signSnowMargin, colors: c);
     }
     canvas.restore();
   }

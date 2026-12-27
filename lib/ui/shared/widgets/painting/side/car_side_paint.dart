@@ -6,6 +6,7 @@ import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
 import '/ui/shared/widgets/painting/side/snow_paint.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
+import '/ui/shared/widgets/painting/side/winter_passenger_paint.dart';
 
 // Trains from the side. (0, 0) is the rail under the middle of the vehicle; every vehicle has the same floor, roof
 // height and outline.
@@ -107,7 +108,8 @@ void paintCoupling(Canvas canvas, ArtPalette c, Offset front, Offset back) {
     ..inkedDisc(mid.dx, mid.dy, 2, c.scene.gold, c.ink, 1.2);
 }
 
-/// A little round passenger; (0, 0) is where the feet stand. [hop] stretches it, [blink] closes its eyes.
+/// A little round passenger; (0, 0) is where the feet stand. [hop] stretches it, [blink] closes its eyes. In
+/// winter it wears a coat and a [hat].
 void paintPassenger(
   Canvas canvas,
   ArtPalette c,
@@ -115,12 +117,20 @@ void paintPassenger(
   double scale = 1,
   double hop = 0,
   bool blink = false,
+  WinterHat? hat,
 }) {
   canvas
     ..save()
-    ..scale(scale, scale * (1 + hop * 0.12))
-    ..inked(roundedPath(-3.4, -10.5, 6.8, 10.5, 3.4), c.car(color), c.line(color), 0.9)
-    ..box(-2.5, -9.4, 5, 4.4, c.scene.skin, 2.2);
+    ..scale(scale, scale * (1 + hop * 0.12));
+  if (hat != null) {
+    paintWinterPassenger(canvas, c, color, hat);
+    // the eyes are on the head
+    canvas.translate(0, -winterLift);
+  } else {
+    canvas
+      ..inked(roundedPath(-3.4, -10.5, 6.8, 10.5, 3.4), c.car(color), c.line(color), 0.9)
+      ..box(-2.5, -9.4, 5, 4.4, c.scene.skin, 2.2);
+  }
   if (blink) {
     canvas
       ..box(-1.6, -7.2, 1.2, 0.5, c.ink)

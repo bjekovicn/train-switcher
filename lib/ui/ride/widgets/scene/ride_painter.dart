@@ -208,6 +208,7 @@ class RidePainter extends CustomPainter {
   }
 
   void _particles(Canvas canvas, SceneFrame f) {
+    final bool winter = f.world == World.winter;
     for (final Particle p in scene.particles) {
       final double x = f.x(p.x);
       final double u = p.done;
@@ -220,13 +221,20 @@ class RidePainter extends CustomPainter {
             ..save()
             ..translate(x + (f.x(car.x) - x) * q * q, p.y + (car.y - 14 - p.y) * q - math.sin(q * math.pi) * 40)
             ..rotate(q * math.pi * 2);
-          paintPassenger(canvas, colors, p.passenger!, scale: 1.25 - q * 0.5);
+          paintPassenger(canvas, colors, p.passenger!, scale: 1.25 - q * 0.5, hat: winter ? p.hat : null);
           canvas.restore();
         case ParticleKind.leaving:
           canvas
             ..save()
             ..translate(x, p.y);
-          paintPassenger(canvas, colors, p.passenger!, scale: 1.25 * math.min(1, (1 - u) * 4), hop: 1);
+          paintPassenger(
+            canvas,
+            colors,
+            p.passenger!,
+            scale: 1.25 * math.min(1, (1 - u) * 4),
+            hop: 1,
+            hat: winter ? p.hat : null,
+          );
           canvas.restore();
         case ParticleKind.smoke:
           canvas.disc(
