@@ -14,6 +14,10 @@ abstract final class JunctionLevels {
   static const int chapters = JunctionLevel.chapters;
   static const List<JunctionLevel> fixed = junctionLevelList;
 
+  /// Every level can be played in any order (Nick 28.12.: to test them at random). Only in a build whose version name
+  /// ends in `-test`; a normal version, so also production, unlocks them one after another.
+  static final bool allOpen = const String.fromEnvironment('FLUTTER_BUILD_NAME').endsWith('-test');
+
   // Twists that can stand alone in a generated level (null = a plain one), and those that can join another.
   static const List<JunctionTwist?> _draw = [null, ...JunctionTwist.values];
   static const List<JunctionTwist> _second = [

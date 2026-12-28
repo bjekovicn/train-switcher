@@ -35,6 +35,9 @@ asks for a release, with the track they named; open testing and production only 
 same request. The workflow refuses closed testing, open testing and production from any branch but `develop` or
 `main`, runs one release at a time, and after a deploy creates the tag `v<version>+<build>` with a GitHub Release
 holding the bundle.
+A version name that ends in `-test` (the workflow input `version`, e.g. `1.0.0-test`) opens every Junction level for testing
+(`JunctionLevels.allOpen`, Nick 28.12.). Such a build goes only to internal or closed testing; never promote it to open
+testing or production.
 
 Read `DECISIONS.html` before changing game rules, values or looks.
 
