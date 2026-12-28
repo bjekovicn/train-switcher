@@ -339,19 +339,34 @@ class RideScene {
   /// What passenger [i] of a station wears and carries; the same on the platform and on the way into the car.
   PassengerLook lookOf(Junction j, int arm, int i) => PassengerLook(world, j.index + arm * 2 + i, festive: festive);
 
-  /// Where passenger [i] stands on a platform, from its middle.
-  static double spot(int i) => const [33.0, 45.0, 57.0][i % 3];
+  /// Where passenger [i] stands on a platform, from its middle. The first three stand right of the house; a crowd stands
+  /// on both sides of it (Nick, 28.12.), with a second row looking over the first. A higher number is further back.
+  static Offset spot(int i) => _spots[i % _spots.length];
+  static const List<Offset> _spots = [
+    Offset(33, 0),
+    Offset(45, 0),
+    Offset(57, 0),
+    Offset(-57, 0),
+    Offset(-45, 0),
+    Offset(-33, 0),
+    Offset(39, -9),
+    Offset(51, -9),
+    Offset(-51, -9),
+    Offset(-39, -9),
+  ];
 
   void _board(RideGame game, Junction j, int arm, {double delay = 0}) {
     final double x = j.split + j.length / 2;
+    // a crowd boards in the same time as three people: at high speed the train is soon far away
+    final double pace = math.min(1, 3 / j.waiting[arm]);
     for (int i = 0; i < j.waiting[arm]; i++) {
       particles.add(
         Particle(
           ParticleKind.boarding,
-          x: x + spot(i),
-          y: game.armY(j, arm, x) - 3,
-          life: 0.55 + i * 0.07 + delay,
-          wait: i * 0.05 + delay * 0.4,
+          x: x + spot(i).dx,
+          y: game.armY(j, arm, x) - 3 + spot(i).dy,
+          life: 0.55 + i * pace * 0.07 + delay,
+          wait: i * pace * 0.05 + delay * 0.4,
           passenger: j.stations[arm],
           look: lookOf(j, arm, i),
           car: 1 + i % math.max(1, cars.length - 1),

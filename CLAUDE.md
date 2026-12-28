@@ -50,7 +50,8 @@ Read `DECISIONS.html` before changing game rules, values or looks.
   Gifts on a track: a life, a rocket (builds up to 350 km/h more and to at least 600, every track right for a few seconds), a shield (no
   mistake costs a life for a few seconds), slow motion (half speed), a magnet (the right station also
   pulls in everyone waiting at the other platforms) or an extra car (a car in a missing colour joins for a while); sometimes two tracks are right and one has a
-  gift, sometimes a gift on a wrong track is bait. Roadworks come only where two tracks
+  gift, sometimes a gift on a wrong track is bait. Rarely, where there is more to choose from, one platform is packed
+  with 10 people: usually a right one, sometimes a wrong one as bait. Roadworks come only where two tracks
   are right. A tap on the speedometer adds speed (up to 100 km/h); the train speeds up on its own to 400.
   Seen from the side: a game always starts by day, then day and night take turns by the time of the game alone (70 s of day, 40 s of night; no mistake, station or tunnel changes it), and a tunnel before
   every 10th junction leads to the next of six worlds (looks only).
