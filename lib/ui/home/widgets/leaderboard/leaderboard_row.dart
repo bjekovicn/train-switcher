@@ -6,8 +6,8 @@ import '/core/extensions/context_extensions.dart';
 import '/ui/common/common_flap.dart';
 import '/ui/shared/widgets/loco_view.dart';
 
-/// One player: rank (a medal for the first three), nickname, the locomotive of the record, top speed and points. The signed-in player's
-/// row is outlined in the accent colour.
+/// One player under the podium: rank, nickname, the locomotive of the record, top speed and points. The signed-in
+/// player's row is outlined in the accent colour.
 class LeaderboardRow extends StatelessWidget {
   const LeaderboardRow({required this.entry, super.key});
 
@@ -23,7 +23,6 @@ class LeaderboardRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme t = context.textTheme;
     final Color main = entry.isMe ? context.colors.accent : context.colors.text;
-    final List<Color> medals = [context.colors.trainYellow, context.colors.leverRod, context.colors.trainOrange];
     return Container(
       margin: const EdgeInsets.only(top: 3),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -36,19 +35,14 @@ class LeaderboardRow extends StatelessWidget {
         children: [
           SizedBox(
             width: LeaderboardRow.rankWidth,
-            child: entry.rank >= 1 && entry.rank <= 3
-                ? Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Icon(Icons.emoji_events_rounded, size: 18, color: medals[entry.rank - 1]),
-                  )
-                : FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      entry.rank > 0 ? '${entry.rank}' : '–',
-                      style: t.labelLarge?.copyWith(color: entry.isMe ? main : context.colors.textMuted),
-                    ),
-                  ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                entry.rank > 0 ? '${entry.rank}' : '–',
+                style: t.labelLarge?.copyWith(color: entry.isMe ? main : context.colors.textMuted),
+              ),
+            ),
           ),
           Expanded(
             child: Text(
