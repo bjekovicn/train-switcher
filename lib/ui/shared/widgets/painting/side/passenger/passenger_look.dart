@@ -15,8 +15,9 @@ class PassengerLook {
   /// How many different clothes the passengers of [world] have.
   static int kinds(World world) => switch (world) {
     World.spring => 1,
-    World.summer || World.desert || World.autumn || World.city => 3,
+    World.summer || World.autumn || World.city => 3,
     World.winter => 4,
+    World.desert => 5,
   };
 
   int get kind => n % kinds(world);
@@ -32,10 +33,16 @@ class PassengerLook {
   /// Sunglasses cover the eyes.
   bool get shades => world == World.summer && kind != 0;
 
+  /// White robes with a white head cloth, with a cloak or without one.
+  bool get gulf => world == World.desert && kind > 2;
+
   bool get umbrella => world == World.autumn && kind == 1;
 
-  /// About every second passenger carries something; an umbrella needs the hand.
-  Bag? get bag => umbrella
+  /// The gentleman with the top hat.
+  bool get cane => world == World.city && kind == 1;
+
+  /// About every second passenger carries something; an umbrella or a cane needs the hand.
+  Bag? get bag => umbrella || cane
       ? null
       : switch ((n * 3 + n ~/ 4) % 5) {
           0 || 4 => world == World.city ? Bag.briefcase : Bag.suitcase,

@@ -5,6 +5,7 @@ import '/app/railway/domain/entities/train_color.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/passenger/city_clothes.dart';
 import '/ui/shared/widgets/painting/side/passenger/clothes_pen.dart';
+import '/ui/shared/widgets/painting/side/passenger/gulf_clothes.dart';
 import '/ui/shared/widgets/painting/side/passenger/luggage_paint.dart';
 import '/ui/shared/widgets/painting/side/passenger/passenger_look.dart';
 import '/ui/shared/widgets/painting/side/passenger/rain_clothes.dart';
@@ -35,7 +36,7 @@ void _dress(ClothesPen pen, PassengerLook look) {
     case World.spring || World.summer:
       pen.plainBody();
     case World.desert:
-      pen.robe(lift);
+      look.gulf ? pen.whiteRobe(lift, cloak: look.kind == 3) : pen.robe(lift);
     case World.autumn:
       pen.raincoat(lift);
     case World.winter:
@@ -45,6 +46,9 @@ void _dress(ClothesPen pen, PassengerLook look) {
   }
   if (look.umbrella) {
     pen.umbrella();
+  }
+  if (look.cane) {
+    pen.cane();
   }
   pen.canvas.translate(0, -lift);
   if (look.shades) {
@@ -60,7 +64,7 @@ void _dress(ClothesPen pen, PassengerLook look) {
     case World.summer:
       pen.summerHat(look.kind);
     case World.desert:
-      pen.desertHat(look.kind);
+      look.gulf ? pen.headCloth() : pen.desertHat(look.kind);
     case World.autumn:
       pen.rainHat(look.kind);
     case World.winter:
@@ -84,8 +88,11 @@ void paintPassenger(
   canvas
     ..save()
     ..scale(scale, scale * (1 + hop * 0.12));
-  dressedPassenger(c, color, look).paint(canvas, -_half, -_top, colors: c);
   final Bag? bag = look.bag;
+  if (bag == Bag.backpack) {
+    paintBackpack(canvas, c);
+  }
+  dressedPassenger(c, color, look).paint(canvas, -_half, -_top, colors: c);
   if (bag != null) {
     paintBag(canvas, c, bag);
   }
