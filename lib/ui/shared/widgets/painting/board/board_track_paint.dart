@@ -5,10 +5,6 @@ import '/app/railway/domain/logic/vec.dart';
 import '/ui/shared/widgets/painting/paint_kit.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
-import '/ui/shared/widgets/painting/side/world.dart';
-
-/// The board is painted this far past the stage, on phones wider or higher than it.
-const double boardOverscan = 220;
 
 const double _gauge = 4.5;
 
@@ -23,29 +19,6 @@ Path _railsOf(TrackEdge e) => _rails[e] ??= Path()
 Path _lineOf(TrackEdge e) => _line[e] ??= PaintKit.offsetPath(_points(e), 0);
 
 List<Offset> _points(TrackEdge e) => [for (final Vec v in e.pts) Offset(v.x, v.y)];
-
-/// The map lies on a signal box board: dark enamel like the menus, tinted by the [world] of the chapter, so the
-/// rails, the trains and the stations are what shines.
-void paintBoard(Canvas canvas, ArtPalette c, World world, Size size) {
-  final Rect all = (Offset.zero & size).inflate(boardOverscan);
-  canvas.drawRect(
-    all,
-    Paint()
-      ..shader = Gradient.radial(
-        Offset(size.width / 2, size.height * 0.48),
-        size.width * 0.62,
-        world.colors(c).board,
-        const [0.08, 1],
-      ),
-  );
-  final List<Offset> dots = [];
-  for (double x = size.width / 2 % 36 - 216; x < all.right; x += 36) {
-    for (double y = size.height / 2 % 36 - 216; y < all.bottom; y += 36) {
-      dots.add(Offset(x, y));
-    }
-  }
-  canvas.drawPoints(PointMode.points, dots, pen(c.scene.boardDot, 2.2));
-}
 
 /// The beds of [tracks], in layers, so that they join without seams.
 void paintTrackBeds(Canvas canvas, ArtPalette c, Iterable<TrackEdge> tracks, {double alpha = 1}) {

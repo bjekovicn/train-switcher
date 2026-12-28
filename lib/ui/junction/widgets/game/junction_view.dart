@@ -5,9 +5,9 @@ import '/app/endless/domain/events/endless_event.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/junction/state/junction/junction_cubit.dart';
 import '/ui/junction/state/junction/junction_state.dart';
-import '/ui/junction/widgets/game/chapter_world.dart';
 import '/ui/junction/widgets/game/junction_end_overlay.dart';
 import '/ui/junction/widgets/game/junction_hud.dart';
+import '/ui/junction/widgets/game/level_painter.dart';
 import '/ui/junction/widgets/game/night_painter.dart';
 import '/ui/junction/widgets/game/pause_info.dart';
 import '/ui/junction/widgets/game/swap_painter.dart';
@@ -23,6 +23,7 @@ import '/ui/shared/widgets/overlays/continue_offer.dart';
 import '/ui/shared/widgets/overlays/new_loco_card.dart';
 import '/ui/shared/widgets/overlays/pause_overlay.dart';
 import '/ui/shared/widgets/painting/endless_painter.dart';
+import '/ui/shared/widgets/painting/land/land.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 
 /// A Junction level: the endless map, the level's goal on top, the start banner, pause, the continue offer and the
@@ -86,7 +87,7 @@ class _JunctionViewState extends State<JunctionView> {
                               painter: EndlessPainter(
                                 game: cubit.game.sim,
                                 art: ArtPalette.of(context),
-                                world: state.level.world,
+                                land: Land.of(state.level),
                                 scoreStyle: context.textTheme.titleMedium!,
                                 clock: () => cubit.now,
                                 flips: cubit.flips,
@@ -110,6 +111,13 @@ class _JunctionViewState extends State<JunctionView> {
                           child: CustomPaint(
                             size: board.size,
                             painter: SwapPainter(game: () => cubit.game, colors: context.colors, repaint: _frame),
+                            foregroundPainter: LevelPainter(
+                              game: () => cubit.game,
+                              colors: ArtPalette.of(context),
+                              clock: () => cubit.now,
+                              broken: cubit.broken,
+                              repaint: _frame,
+                            ),
                           ),
                         ),
                       ),
@@ -141,7 +149,7 @@ class _JunctionViewState extends State<JunctionView> {
                                         : context.l10n.junctionChangeBorrow(context.l10n.colorName(state.swapBorrow!))))
                             : (state.level.boss
                                   ? context.l10n.junctionBoss
-                                  : context.l10n.junctionLevelTitle(state.level)),
+                                  : context.l10n.junctionOpening(state.level)),
                       ),
                     ),
                     if (state.offer)

@@ -57,6 +57,9 @@ class JunctionCubit extends Cubit<JunctionState> {
   /// Wall clock seconds, for lever swings and pulses.
   double now = 0;
   final Map<String, (double, int)> flips = {};
+
+  /// When the ice on a switch was broken (wall clock seconds), for its shards.
+  final Map<String, double> broken = {};
   double _overAt = -1;
   double _wonAt = -1;
   bool _leaving = false;
@@ -68,6 +71,7 @@ class JunctionCubit extends Cubit<JunctionState> {
     final JunctionLevel lv = level ?? state.level;
     game = JunctionGame(lv);
     flips.clear();
+    broken.clear();
     _overAt = -1;
     _wonAt = -1;
     _leaving = false;
@@ -103,7 +107,6 @@ class JunctionCubit extends Cubit<JunctionState> {
     }
     final String? sw = game.sim.map.switchAt(x, y, 48);
     if (sw != null) {
-      flips[sw] = (now, game.sim.switches[sw] ?? 0);
       game.sim.tap(sw);
     }
   }
@@ -118,19 +121,23 @@ class JunctionCubit extends Cubit<JunctionState> {
     final bool exclusive = sim.trains.any((t) => t.type == TrainType.fast && t.state == TrainState.run);
     for (final EndlessEvent e in sim.events) {
       switch (e) {
-        case SwitchFlipped():
+        case SwitchFlipped(:final String switchId):
+          flips[switchId] = (wallClock, 1 - (sim.switches[switchId] ?? 0));
           if (!exclusive) {
             _sounds.play(AudioSound.lever);
           }
+        case IceBroken(:final String switchId):
+          broken[switchId] = wallClock;
+          _sounds.play(AudioSound.shieldPop);
         case TrainLeft():
           if (!exclusive) {
             _sounds.play(AudioSound.whistle);
           }
         case ExpressAnnounced():
           _sounds.play(AudioSound.express);
-        case TrainDelivered():
+        case TrainDelivered(:final bool gold):
           if (!exclusive) {
-            _sounds.play(AudioSound.ding1);
+            _sounds.play(gold ? AudioSound.gift : AudioSound.ding1);
           }
         case EndlessLifeLost(:final LifeReason reason):
           if (!exclusive) {

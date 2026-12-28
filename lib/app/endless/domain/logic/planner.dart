@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '/app/endless/domain/logic/endless_config.dart';
 import '/app/endless/domain/logic/track_map.dart';
 import '/app/railway/domain/entities/train_color.dart';
@@ -35,12 +37,15 @@ class Plan {
 
 /// A tap the player has to make (also what the autopilot does).
 class TapJob {
-  TapJob({required this.sw, required this.dir, required this.ready, required this.deadline});
+  TapJob({required this.sw, required this.dir, required this.ready, required this.deadline, this.onIce = false});
 
   final String sw;
   final int dir;
   final double ready;
   final double deadline;
+
+  /// The switch is frozen: the first tap only breaks the ice, a second one turns it.
+  final bool onIce;
   double at = 0;
   bool done = false;
 }
@@ -130,14 +135,17 @@ bool pairConflict(PlannedTrain a, PlannedTrain b, PlannerConfig cfg) {
   return false;
 }
 
-/// The one-finger tap schedule for all trains, or null when none exists.
+/// The one-finger tap schedule for all trains, or null when none exists. The first turn of a switch in [frozen] takes
+/// two taps; nobody is expected to tap a switch before its time in [notBefore] (it just froze or turned by itself).
 List<TapJob>? planTaps(
   TrackMap map,
   List<PlannedTrain> trains,
   Map<String, int> switches,
   double now,
-  PlannerConfig cfg,
-) {
+  PlannerConfig cfg, {
+  Set<String> frozen = const {},
+  Map<String, double> notBefore = const {},
+}) {
   final List<TapJob> jobs = [];
   for (final TrackNode n in map.nodes.values) {
     if (n.type != NodeType.switchNode) {
@@ -148,7 +156,8 @@ List<TapJob>? planTaps(
         if (tr.plan.visits[n.id] != null && tr.plan.visits[n.id]!.tOut > now) (tr, tr.plan.visits[n.id]!),
     ]..sort((a, b) => a.$2.tIn.compareTo(b.$2.tIn));
     int state = switches[n.id] ?? 0;
-    double free = now;
+    double free = math.max(now, notBefore[n.id] ?? now);
+    bool ice = frozen.contains(n.id);
     for (final (PlannedTrain tr, Visit v) in list) {
       // No locks: once a train's head is past the switch its way is fixed, so the switch is free again.
       final double busyTill = v.tIn;
@@ -158,7 +167,8 @@ List<TapJob>? planTaps(
       }
       if (v.dir != state) {
         final double r = [free + cfg.unlockReact, tr.seenAt + tr.react, now].reduce((a, b) => a > b ? a : b);
-        jobs.add(TapJob(sw: n.id, dir: v.dir!, ready: r, deadline: v.tIn - cfg.tapLead));
+        jobs.add(TapJob(sw: n.id, dir: v.dir!, ready: r, deadline: v.tIn - cfg.tapLead, onIce: ice));
+        ice = false;
         state = v.dir!;
       }
       free = free > busyTill ? free : busyTill;
@@ -168,11 +178,12 @@ List<TapJob>? planTaps(
   double last = double.negativeInfinity;
   for (final TapJob j in jobs) {
     final double tau = j.ready > last + cfg.tapSpacing ? j.ready : last + cfg.tapSpacing;
-    if (tau > j.deadline) {
+    final double end = j.onIce ? tau + cfg.tapSpacing : tau;
+    if (end > j.deadline) {
       return null;
     }
     j.at = tau;
-    last = tau;
+    last = end;
   }
   return jobs;
 }

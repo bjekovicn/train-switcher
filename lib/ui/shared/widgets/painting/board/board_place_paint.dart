@@ -6,7 +6,6 @@ import '/ui/shared/widgets/painting/scene/scene_frame.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
-import '/ui/shared/widgets/painting/side/world.dart';
 
 /// The front of a station: walls in its colour, a darker roof with a clock, a big door. [at] is its middle.
 void paintBoardStation(Canvas canvas, ArtPalette c, TrainColor color, Offset at, double scale, {double alpha = 1}) =>
@@ -54,8 +53,8 @@ void _hall(Canvas canvas, ArtPalette c, TrainColor color) {
     ..line(0, -18, 3, -18, c.ink, 1.6);
 }
 
-/// The mouth of a tunnel at the left edge. [lit]: a train is about to leave, its rim shines in [glow].
-void paintBoardTunnel(Canvas canvas, ArtPalette c, World world, Offset at, {Color? glow, double alpha = 1}) {
+/// The mouth of a tunnel at the left edge, its arch of [stone]. [lit]: a train is about to leave, its rim shines in [glow].
+void paintBoardTunnel(Canvas canvas, ArtPalette c, Color stone, Offset at, {Color? glow, double alpha = 1}) {
   if (alpha <= 0) {
     return;
   }
@@ -73,7 +72,7 @@ void paintBoardTunnel(Canvas canvas, ArtPalette c, World world, Offset at, {Colo
   }
   Color a(Color x) => x.withValues(alpha: alpha);
   canvas
-    ..inked(arch(6), a(glow ?? world.colors(c).stone.first), a(c.ink), 1.7)
+    ..inked(arch(6), a(glow ?? stone), a(c.ink), 1.7)
     ..inked(arch(0), a(c.app.tunnel), a(c.ink), 1.2)
     ..restore();
 }

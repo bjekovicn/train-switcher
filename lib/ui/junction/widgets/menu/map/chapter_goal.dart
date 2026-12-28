@@ -6,14 +6,15 @@ import '/ui/common/common_plate.dart';
 import '/ui/shared/extensions/locomotive_texts.dart';
 import '/ui/shared/widgets/loco_view.dart';
 
-/// What waits at the end of a chapter: its locomotive for clearing all 10 levels and 3 gifts for all 30 stars; on the
+/// What waits at the end of a chapter: its locomotive for clearing all 10 levels (most chapters have one) and 3 gifts for all 30 stars; on the
 /// extra lines, a gift for every new level.
 class ChapterGoal extends StatelessWidget {
-  const ChapterGoal({required this.loco, required this.owned, super.key});
+  const ChapterGoal({required this.loco, required this.owned, required this.extra, super.key});
 
-  /// The chapter's locomotive, null on the extra lines.
+  /// The chapter's locomotive, null when it has none and on the extra lines.
   final Locomotive? loco;
   final bool owned;
+  final bool extra;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +25,12 @@ class ChapterGoal extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: l == null
             ? Center(
-                child: Text(context.l10n.junctionExtraRewards, textAlign: TextAlign.center, maxLines: 2, style: small),
+                child: Text(
+                  extra ? context.l10n.junctionExtraRewards : context.l10n.junctionChapterBonus,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  style: small,
+                ),
               )
             : Row(
                 children: [

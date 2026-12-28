@@ -6,6 +6,7 @@ import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/car_side_paint.dart';
 import '/ui/shared/widgets/painting/side/loco/classic_locos.dart';
 import '/ui/shared/widgets/painting/side/loco/fast_locos.dart';
+import '/ui/shared/widgets/painting/side/loco/land_locos.dart';
 import '/ui/shared/widgets/painting/side/loco/loco_gear.dart';
 import '/ui/shared/widgets/painting/side/loco/loco_pen.dart';
 import '/ui/shared/widgets/painting/side/loco/loco_roofs.dart';
@@ -40,6 +41,10 @@ LocoLivery _livery(LocoColors c, Locomotive l) => switch (l) {
   Locomotive.shunter => c.shunter,
   Locomotive.hauler => c.hauler,
   Locomotive.comet => c.comet,
+  Locomotive.caravan => c.caravan,
+  Locomotive.plough => c.plough,
+  Locomotive.petal => c.petal,
+  Locomotive.aurora => c.aurora,
   Locomotive.bullet64 => c.bullet64,
   Locomotive.kyoto => c.kyoto,
   Locomotive.chrome => c.chrome,
@@ -76,6 +81,10 @@ void _paintBody(LocoPen pen, Locomotive l) => switch (l) {
   Locomotive.shunter => pen.gecko(),
   Locomotive.hauler => pen.freightHauler(),
   Locomotive.comet => pen.rocketComet(),
+  Locomotive.caravan => pen.desertCaravan(),
+  Locomotive.plough => pen.snowPlough(),
+  Locomotive.petal => pen.blossomTram(),
+  Locomotive.aurora => pen.northernLights(),
   Locomotive.bullet64 => pen.firstBullet(),
   Locomotive.kyoto => pen.lacquerCruiser(),
   Locomotive.chrome => pen.chromeStreak(),
@@ -119,6 +128,8 @@ Offset locoChimney(Locomotive l) {
     Locomotive.streamliner => const Offset(9, -34),
     Locomotive.shunter => const Offset(6, -27),
     Locomotive.hauler => const Offset(-10.5, -30),
+    Locomotive.caravan => const Offset(18, -39),
+    Locomotive.plough => const Offset(-24, -32),
     Locomotive.titan => const Offset(5, -37),
     Locomotive.manhattan => const Offset(8, -32),
     Locomotive.pioneer => const Offset(22.8, -41),

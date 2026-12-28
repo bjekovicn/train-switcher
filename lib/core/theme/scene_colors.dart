@@ -37,6 +37,23 @@ class WorldColors {
   final List<Color> board;
 }
 
+/// Colours of a land of Junction, seen from above.
+@immutable
+class LandColors {
+  const LandColors({required this.ground, required this.stone, required this.plants, required this.board});
+
+  final Color ground;
+
+  /// The arch of a tunnel.
+  final Color stone;
+
+  /// Two kinds of things that grow there: the main colour and the light one.
+  final List<(Color, Color)> plants;
+
+  /// The evening over a level's board, centre and edge.
+  final List<Color> board;
+}
+
 /// Colours of the side-view scene (the ride, home) and of the Junction board, read with `context.scenePalette`.
 @immutable
 class SceneColors extends ThemeExtension<SceneColors> {
@@ -116,8 +133,9 @@ class SceneColors extends ThemeExtension<SceneColors> {
     required this.smokeNight,
     required this.boardBed,
     required this.boardBallast,
-    required this.boardDot,
+    required this.coastBoard,
     required this.worlds,
+    required this.lands,
   });
 
   static const List<Color> _night = [Color(0xFF0C1546), Color(0xFF25377F), Color(0xFF5868B4)];
@@ -199,7 +217,7 @@ class SceneColors extends ThemeExtension<SceneColors> {
     smokeNight: Color(0xFF968CC8),
     boardBed: Color(0xFF0B0F30),
     boardBallast: Color(0xFF333D74),
-    boardDot: Color(0x1AC8D7FF),
+    coastBoard: [Color(0xFF006C93), Color(0xFF0A2A5C)],
     worlds: [
       WorldColors(
         night: _night,
@@ -272,6 +290,32 @@ class SceneColors extends ThemeExtension<SceneColors> {
         cave: Color(0xFF262B4A),
         plants: [(Color(0xFF4FA36A), Color(0xFF74BE80)), (Color(0xFFFFE3A0), Color(0xFFFFE3A0))],
         board: [Color(0xFF2C3680), Color(0xFF15194A)],
+      ),
+    ],
+    lands: [
+      LandColors(
+        ground: Color(0xFF2F9A63),
+        stone: Color(0xFFB9C79A),
+        plants: [(Color(0xFF13693F), Color(0xFF2B9150)), (Color(0xFF1C8248), Color(0xFF7CCB5B))],
+        board: [Color(0xFF0F4740), Color(0xFF0D2140)],
+      ),
+      LandColors(
+        ground: Color(0xFFEBC7DA),
+        stone: Color(0xFFF1DCE4),
+        plants: [(Color(0xFFE0639A), Color(0xFFFFA9CB)), (Color(0xFF6FB46A), Color(0xFF9BD489))],
+        board: [Color(0xFF6B2F66), Color(0xFF2C1A4E)],
+      ),
+      LandColors(
+        ground: Color(0xFF7B5560),
+        stone: Color(0xFF9C8791),
+        plants: [(Color(0xFF33222F), Color(0xFF33222F)), (Color(0xFF45303F), Color(0xFFFF7B35))],
+        board: [Color(0xFF4A2138), Color(0xFF1E1234)],
+      ),
+      LandColors(
+        ground: Color(0xFF5A78BC),
+        stone: Color(0xFFB79CF0),
+        plants: [(Color(0xFF2F6483), Color(0xFFFFFFFF)), (Color(0xFF6FE0C8), Color(0xFFD6FFF4))],
+        board: [Color(0xFF16305F), Color(0xFF0D1440)],
       ),
     ],
   );
@@ -378,13 +422,16 @@ class SceneColors extends ThemeExtension<SceneColors> {
   final Color smoke;
   final Color smokeNight;
 
-  /// The Junction board: the bed of a track, its ballast, the dots of the grid.
+  /// The Junction board: the bed of a track, its ballast, the evening on the coast.
   final Color boardBed;
   final Color boardBallast;
-  final Color boardDot;
+  final List<Color> coastBoard;
 
   /// Spring, summer, desert, autumn, winter, city.
   final List<WorldColors> worlds;
+
+  /// The lands only Junction has: jungle, cherry blossoms, volcano, northern lights.
+  final List<LandColors> lands;
 
   @override
   SceneColors copyWith() => this;

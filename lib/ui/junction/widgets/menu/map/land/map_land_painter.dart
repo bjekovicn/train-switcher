@@ -4,14 +4,15 @@ import '/app/railway/domain/entities/train_color.dart';
 import '/ui/junction/widgets/menu/map/land/map_land_paint.dart';
 import '/ui/junction/widgets/menu/map/land/map_layout.dart';
 import '/ui/shared/widgets/painting/board/board_place_paint.dart';
+import '/ui/shared/widgets/painting/land/land.dart';
+import '/ui/shared/widgets/painting/land/land_paint.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
-import '/ui/shared/widgets/painting/side/world.dart';
 
 /// The land under one section of the map (or under its end when [end]), with the line up to where the player is.
 class MapLandPainter extends CustomPainter {
   const MapLandPainter({
     required this.colors,
-    required this.world,
+    required this.land,
     required this.index,
     required this.done,
     required this.locked,
@@ -19,7 +20,7 @@ class MapLandPainter extends CustomPainter {
   });
 
   final ArtPalette colors;
-  final World world;
+  final Land land;
   final int index;
 
   /// Legs of the line that are open, 0 to 11.
@@ -31,11 +32,15 @@ class MapLandPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    paintMapLand(canvas, colors, world, size.height, index * 100);
+    paintMapLand(canvas, colors, land, size.height, index * 100);
     if (!end) {
       paintMapLine(canvas, colors, MapLayout.legs, done);
-      paintMapBuildings(canvas, colors, world);
-      paintMapPlants(canvas, colors, world, MapLayout.plants(index));
+      for (final (int i, Offset at) in MapLayout.houses.indexed) {
+        paintLandBuilding(canvas, colors, land, at, i);
+      }
+      for (final (Offset at, int kind) in MapLayout.plants(index)) {
+        paintLandPlant(canvas, colors, land, at, kind);
+      }
     }
     if (locked) {
       canvas.drawRect(
@@ -55,5 +60,5 @@ class MapLandPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(MapLandPainter old) =>
-      old.done != done || old.locked != locked || old.world != world || old.index != index || old.colors != colors;
+      old.done != done || old.locked != locked || old.land != land || old.index != index || old.colors != colors;
 }

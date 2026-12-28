@@ -28,6 +28,7 @@ class Train implements PlannedTrain {
     required this.seenAt,
     required this.react,
     required this.plan,
+    this.gold = false,
   });
 
   final int id;
@@ -48,6 +49,7 @@ class Train implements PlannedTrain {
   final double react;
   @override
   final Plan plan;
+  final bool gold;
 
   final List<String> route = [];
   final List<double> routeCum = [];
@@ -60,12 +62,19 @@ class Train implements PlannedTrain {
 
 /// The train waiting in the tunnel.
 class NextTrain {
-  const NextTrain({required this.tunnel, required this.type, required this.colors, required this.rainbow});
+  const NextTrain({
+    required this.tunnel,
+    required this.type,
+    required this.colors,
+    required this.rainbow,
+    this.gold = false,
+  });
 
   final String tunnel;
   final TrainType type;
   final List<TrainColor> colors;
   final bool rainbow;
+  final bool gold;
 }
 
 enum RushPhase { fadeIn, open, fadeOut }
@@ -87,7 +96,8 @@ class EndlessGame {
     this.autopilot = false,
     int startStage = 0,
     int? startDelivered,
-    this.favourColor,
+    this.favour = const {},
+    this.favourChance = 0.3,
   }) : _rng = math.Random(seed ?? DateTime.now().microsecondsSinceEpoch) {
     final int st = startStage.clamp(0, cfg.stages.length - 1);
     stageIdx = st;
@@ -102,8 +112,16 @@ class EndlessGame {
   final EndlessConfig cfg;
   final bool autopilot;
 
-  /// Junction colour task: about every third normal train takes this colour, so the level does not drag.
-  final TrainColor? favourColor;
+  /// Junction, the colours the goal still needs: a normal train takes one of them more often ([favourChance]), so the
+  /// level does not drag.
+  Set<TrainColor> favour;
+  final double favourChance;
+
+  /// Junction winter: frozen switches; the first tap breaks the ice, the next one turns the switch.
+  final Set<String> frozen = {};
+
+  // when the player can first be expected to tap a switch that froze or turned by itself
+  final Map<String, double> _notBefore = {};
 
   /// No new train leaves while this is on (a Junction level reached its goal and the track empties).
   bool holdSpawns = false;
@@ -284,34 +302,54 @@ class EndlessGame {
       picked.sort((a, b) => opts.indexOf(a).compareTo(opts.indexOf(b)));
       colors = picked;
     }
-    final TrainColor? fav = favourColor;
-    if (fav != null &&
+    final bool gold = cfg.goldChance > 0 && type == TrainType.normal && _rng.nextDouble() < cfg.goldChance;
+    final List<TrainColor> wanted = opts.where(favour.contains).toSet().toList();
+    if (wanted.isNotEmpty &&
         type == TrainType.normal &&
-        colors.first != fav &&
-        opts.contains(fav) &&
-        _rng.nextDouble() < 0.3) {
-      next = NextTrain(tunnel: tunnel, type: type, colors: [fav], rainbow: false);
+        !favour.contains(colors.first) &&
+        _rng.nextDouble() < favourChance) {
+      final TrainColor c = wanted[_rng.nextInt(wanted.length)];
+      next = NextTrain(tunnel: tunnel, type: type, colors: [c], rainbow: false, gold: gold);
       return;
     }
-    next = NextTrain(tunnel: tunnel, type: type, colors: colors, rainbow: want == 0);
+    next = NextTrain(tunnel: tunnel, type: type, colors: colors, rainbow: want == 0, gold: gold);
   }
 
-  /// After Junction stations changed colour: picks the waiting train again when one of its colours has no station.
+  /// After Junction stations changed colour: picks the waiting train again when one of its colours has no station that
+  /// its tunnel reaches.
   void repickIfGone() {
-    final Set<TrainColor> have = {
-      for (final TrackNode n in map.nodes.values)
-        if (n.type == NodeType.station) n.color!,
-    };
+    final Set<TrainColor> have = {for (final Route r in map.paths[next.tunnel]!) r.color};
     if (!next.colors.every(have.contains)) {
       _pickNext();
     }
+  }
+
+  void _released() {
+    _lastT0 = trains.last.t0;
+    _pickNext();
+    _nextSpawnAt = math.max(time + _diff('spawnGap'), trains.last.t0);
+  }
+
+  // The waiting train cannot leave fairly: another one takes its place. With more tries the first that can leave does,
+  // so the track never stays empty for long.
+  void _repick() {
+    for (int i = 0; i < cfg.planner.repickTries; i++) {
+      _pickNext();
+      final TrainTypeConfig tt = cfg.trainTypes[next.type]!;
+      final bool quiet = tt.quietBefore == 0 || time >= (_lastT0 ?? double.negativeInfinity) + tt.quietBefore;
+      if (cfg.planner.repickTries > 1 && quiet && _tryRelease()) {
+        _released();
+        return;
+      }
+    }
+    _nextSpawnAt = time;
   }
 
   /// Can the waiting train leave the tunnel now (planner guarantees)?
   bool _tryRelease() {
     final NextTrain nx = next;
     final TrainTypeConfig tt = cfg.trainTypes[nx.type]!;
-    final double v = _diff('speed') * tt.speedMul;
+    final double v = _diff('speed') * tt.speedMul * (nx.gold ? cfg.goldSpeedMul : 1);
     final double len = tt.cars * cfg.car.spacing;
     final double t0 = time + tt.announce;
     final Train cand = Train(
@@ -327,6 +365,7 @@ class EndlessGame {
       seenAt: t0,
       react: _diff('react'),
       plan: safePlan(map, nx.tunnel, nx.colors, t0, v, len),
+      gold: nx.gold,
     );
     // Every train reserves ALL ways it could take, so trains never meet, also after a wrong turn.
     for (final Train t in trains) {
@@ -335,7 +374,15 @@ class EndlessGame {
       }
     }
     final List<PlannedTrain> active = [...trains.where((t) => !t.lost), cand];
-    final List<TapJob>? plan = planTaps(map, active, switches, time, cfg.planner);
+    final List<TapJob>? plan = planTaps(
+      map,
+      active,
+      switches,
+      time,
+      cfg.planner,
+      frozen: frozen,
+      notBefore: _notBefore,
+    );
     if (plan == null) {
       return false;
     }
@@ -362,9 +409,59 @@ class EndlessGame {
     if (mode == EndlessMode.over) {
       return;
     }
+    if (frozen.remove(switchId)) {
+      events.add(IceBroken(switchId));
+      return;
+    }
     switches[switchId] = 1 - (switches[switchId] ?? 0);
     events.add(SwitchFlipped(switchId));
   }
+
+  // The tap schedule if [sw] turned ([turn]) or froze right now; null when the player could not make it any more, or
+  // when a train is too close to it.
+  List<TapJob>? _planWith(String sw, {required bool turn}) {
+    final List<Train> active = trains.where((t) => t.state == TrainState.run && !t.lost).toList();
+    for (final Train t in active) {
+      final double at = t.plan.visits[sw]?.tIn ?? double.negativeInfinity;
+      if (at > time && at < time + 1.5) {
+        return null;
+      }
+    }
+    return planTaps(
+      map,
+      active,
+      {...switches, if (turn) sw: 1 - (switches[sw] ?? 0)},
+      time,
+      cfg.planner,
+      frozen: {...frozen, if (!turn) sw},
+      notBefore: {..._notBefore, sw: time + _diff('react')},
+    );
+  }
+
+  /// The wind may turn (or the frost may take) [sw] now and the player still has time for everything.
+  bool canDisturb(String sw, {required bool turn}) =>
+      mode == EndlessMode.play && (turn || !frozen.contains(sw)) && _planWith(sw, turn: turn) != null;
+
+  /// Turns [sw] by itself (wind) or freezes it, only when that is fair. False when nothing happened.
+  bool disturb(String sw, {required bool turn}) {
+    if (!canDisturb(sw, turn: turn)) {
+      return false;
+    }
+    _tapPlan = _planWith(sw, turn: turn)!;
+    _notBefore[sw] = time + _diff('react');
+    if (turn) {
+      switches[sw] = 1 - (switches[sw] ?? 0);
+      events.add(SwitchFlipped(sw));
+    } else {
+      frozen.add(sw);
+    }
+    return true;
+  }
+
+  /// A train that still has to pass [sw] is on the track.
+  bool isAwaited(String sw) => trains.any(
+    (t) => t.state == TrainState.run && !t.lost && (t.plan.visits[sw]?.dir != null) && t.plan.visits[sw]!.tIn > time,
+  );
 
   void _setSwitch(String id, int dir) {
     if (switches[id] != dir) {
@@ -454,12 +551,9 @@ class EndlessGame {
       } else if (qb > 0 && time < (_lastT0 ?? double.negativeInfinity) + qb) {
         // quiet before the express
       } else if (_tryRelease()) {
-        _lastT0 = trains.last.t0;
-        _pickNext();
-        _nextSpawnAt = math.max(time + _diff('spawnGap'), trains.last.t0);
+        _released();
       } else if (time - _nextSpawnAt > cfg.planner.repickAfter) {
-        _pickNext();
-        _nextSpawnAt = time;
+        _repick();
       }
     }
 
@@ -502,7 +596,7 @@ class EndlessGame {
       final int pts = cfg.trainTypes[t.type]!.points * mult;
       score += pts;
       delivered++;
-      events.add(TrainDelivered(points: pts, multiplier: mult, station: node.color!));
+      events.add(TrainDelivered(points: pts, multiplier: mult, station: node.color!, gold: t.gold));
       effects.add(
         ScoreEffect(
           kind: ScoreEffectKind.points,
@@ -589,6 +683,11 @@ class EndlessGame {
   void botStep() {
     for (final TapJob j in _tapPlan) {
       if (!j.done && time >= j.at) {
+        if (frozen.contains(j.sw) && switches[j.sw] != j.dir) {
+          tap(j.sw);
+          j.at = time + cfg.planner.tapSpacing;
+          continue;
+        }
         j.done = true;
         _setSwitch(j.sw, j.dir);
       }

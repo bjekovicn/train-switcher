@@ -59,6 +59,10 @@ class LocoColors extends ThemeExtension<LocoColors> {
     required this.shunter,
     required this.hauler,
     required this.comet,
+    required this.caravan,
+    required this.plough,
+    required this.petal,
+    required this.aurora,
     required this.bullet64,
     required this.kyoto,
     required this.chrome,
@@ -251,6 +255,31 @@ class LocoColors extends ThemeExtension<LocoColors> {
       accent: Color(0xFFFFE9A3),
       trim: Color(0xFFE0B45A),
     ),
+    caravan: LocoLivery(
+      main: Color(0xFFB98A55),
+      second: Color(0xFF5C3B34),
+      accent: Color(0xFF2F8C8A),
+      trim: Color(0xFFE9C069),
+      wheel: Color(0xFFD9A441),
+    ),
+    plough: LocoLivery(
+      main: Color(0xFF5B7A99),
+      second: Color(0xFF2C3E57),
+      accent: Color(0xFFF0A14A),
+      trim: Color(0xFFD5E1EE),
+    ),
+    petal: LocoLivery(
+      main: Color(0xFFEBD9DF),
+      second: Color(0xFF8C4A6E),
+      accent: Color(0xFFF7B4CC),
+      trim: Color(0xFFE9C069),
+    ),
+    aurora: LocoLivery(
+      main: Color(0xFF23315F),
+      second: Color(0xFF4FD8B8),
+      accent: Color(0xFFA68CF2),
+      trim: Color(0xFFC9FFE9),
+    ),
     bullet64: LocoLivery(
       main: Color(0xFFB9B0C9),
       second: Color(0xFF4B3F73),
@@ -394,6 +423,10 @@ class LocoColors extends ThemeExtension<LocoColors> {
   final LocoLivery shunter;
   final LocoLivery hauler;
   final LocoLivery comet;
+  final LocoLivery caravan;
+  final LocoLivery plough;
+  final LocoLivery petal;
+  final LocoLivery aurora;
   final LocoLivery bullet64;
   final LocoLivery kyoto;
   final LocoLivery chrome;

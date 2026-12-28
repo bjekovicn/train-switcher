@@ -4,10 +4,10 @@ import '/core/extensions/context_extensions.dart';
 import '/ui/common/common_plate.dart';
 import '/ui/junction/widgets/menu/map/land/map_land_painter.dart';
 import '/ui/junction/widgets/menu/map/land/map_layout.dart';
-import '/ui/junction/widgets/menu/map/land/section_world.dart';
+import '/ui/shared/widgets/painting/land/land.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 
-/// The top of the map, behind the last mountains: the extra lines wait here until level 30 is cleared; after that a
+/// The top of the map, behind the last mountains: the extra lines wait here until level 100 is cleared; after that a
 /// note that they never end.
 class MapEnd extends StatelessWidget {
   const MapEnd({required this.index, required this.extraOpen, super.key});
@@ -28,7 +28,7 @@ class MapEnd extends StatelessWidget {
             child: CustomPaint(
               painter: MapLandPainter(
                 colors: ArtPalette.of(context),
-                world: sectionWorld(index),
+                land: Land.ofSection(index),
                 index: index,
                 done: 0,
                 locked: true,
