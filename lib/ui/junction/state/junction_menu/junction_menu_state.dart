@@ -10,7 +10,6 @@ class JunctionMenuState extends Equatable {
     required this.next,
     required this.daily,
     this.stars = const {},
-    this.tab = 0,
     this.dailyStars,
     this.streak = 0,
     this.stash = const {},
@@ -23,8 +22,6 @@ class JunctionMenuState extends Equatable {
   /// The first level not played yet.
   final JunctionLevel next;
 
-  /// 0–2 the chapters, 3 the extra lines.
-  final int tab;
   final JunctionLevel daily;
 
   /// Stars of today's daily level, null while it is not won.
@@ -41,7 +38,6 @@ class JunctionMenuState extends Equatable {
   JunctionMenuState copyWith({
     Map<int, int>? stars,
     JunctionLevel? next,
-    int? tab,
     JunctionLevel? daily,
     int? Function()? dailyStars,
     int? streak,
@@ -51,7 +47,6 @@ class JunctionMenuState extends Equatable {
   }) => JunctionMenuState(
     stars: stars ?? this.stars,
     next: next ?? this.next,
-    tab: tab ?? this.tab,
     daily: daily ?? this.daily,
     dailyStars: dailyStars != null ? dailyStars() : this.dailyStars,
     streak: streak ?? this.streak,
@@ -61,5 +56,5 @@ class JunctionMenuState extends Equatable {
   );
 
   @override
-  List<Object?> get props => [stars, next, tab, daily, dailyStars, streak, stash, owned, banner];
+  List<Object?> get props => [stars, next, daily, dailyStars, streak, stash, owned, banner];
 }

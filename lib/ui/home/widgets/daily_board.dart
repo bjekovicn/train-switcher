@@ -11,7 +11,7 @@ import '/ui/home/widgets/missions/missions_dialog.dart';
 import '/ui/home/widgets/reward/streak_badge.dart';
 import '/ui/home/widgets/stash/stash_ad_link.dart';
 import '/ui/home/widgets/stash/stash_pick_dialog.dart';
-import '/ui/home/widgets/stash/stash_slots.dart';
+import '/ui/shared/widgets/gifts/stash_slots.dart';
 import '/ui/shared/extensions/game_texts.dart';
 
 /// Under Junction, on one sign: the streak of days, today's missions and the stash; below it "Free power-up for your

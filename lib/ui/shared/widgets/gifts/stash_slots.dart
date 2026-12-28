@@ -6,7 +6,7 @@ import '/ui/common/common_flap.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/gifts/gift_icon.dart';
 
-/// The stash on home: every item in its own equal place with a split-flap count; the items are used during a ride,
+/// The stash (home, the Junction menu): every item in its own equal place with a split-flap count; the items are used during a ride,
 /// not here.
 class StashSlots extends StatelessWidget {
   const StashSlots({required this.stash, super.key});

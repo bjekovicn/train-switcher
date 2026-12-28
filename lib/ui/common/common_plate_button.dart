@@ -11,6 +11,7 @@ class CommonPlateButton extends StatefulWidget {
     this.face,
     this.radius = 14,
     this.rim = 2.5,
+    this.rimColor,
     super.key,
   });
 
@@ -24,6 +25,7 @@ class CommonPlateButton extends StatefulWidget {
   final List<Color>? face;
   final double radius;
   final double rim;
+  final Color? rimColor;
 
   @override
   State<CommonPlateButton> createState() => _CommonPlateButtonState();
@@ -57,6 +59,7 @@ class _CommonPlateButtonState extends State<CommonPlateButton> {
           face: widget.face,
           radius: widget.radius,
           rim: widget.rim,
+          rimColor: widget.rimColor,
           pressed: _down,
           child: widget.child,
         ),
