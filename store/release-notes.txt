@@ -1,78 +1,78 @@
 <en-US>
 Welcome aboard! Pick the right track, deliver your passengers and race up to 400 km/h.
 • Ride: gifts, combos, day and night
-• Junction: 30 levels and a new one every day
+• Junction: 100 levels and a new one every day
 • Garage, daily missions and a leaderboard
 </en-US>
 <de-DE>
 Willkommen an Bord! Wähle das richtige Gleis, bring deine Fahrgäste ans Ziel und rase mit bis zu 400 km/h.
 • Fahrt: Geschenke, Kombos, Tag und Nacht
-• Knotenpunkt: 30 Level und jeden Tag ein neues
+• Knotenpunkt: 100 Level und jeden Tag ein neues
 • Lokschuppen, tägliche Aufgaben und Bestenliste
 </de-DE>
 <es-ES>
 ¡Bienvenidos a bordo! Elige la vía correcta, lleva a tus pasajeros y alcanza los 400 km/h.
 • Viaje: regalos, combos, día y noche
-• Cruce: 30 niveles y uno nuevo cada día
+• Cruce: 100 niveles y uno nuevo cada día
 • Garaje, misiones diarias y clasificación
 </es-ES>
 <fr-FR>
 Bienvenue à bord ! Choisis la bonne voie, livre tes passagers et fonce jusqu'à 400 km/h.
 • Trajet : cadeaux, combos, jour et nuit
-• Aiguillage : 30 niveaux et un nouveau chaque jour
+• Aiguillage : 100 niveaux et un nouveau chaque jour
 • Garage, missions du jour et classement
 </fr-FR>
 <it-IT>
 Benvenuti a bordo! Scegli il binario giusto, porta i passeggeri e corri fino a 400 km/h.
 • Corsa: regali, combo, giorno e notte
-• Snodo: 30 livelli e uno nuovo ogni giorno
+• Snodo: 100 livelli e uno nuovo ogni giorno
 • Deposito, missioni giornaliere e classifica
 </it-IT>
 <pt-BR>
 Boas-vindas a bordo! Escolha o trilho certo, leve seus passageiros e chegue a 400 km/h.
 • Viagem: presentes, combos, dia e noite
-• Entroncamento: 30 fases e uma nova todo dia
+• Entroncamento: 100 fases e uma nova todo dia
 • Garagem, missões diárias e classificação
 </pt-BR>
 <ru-RU>
 Добро пожаловать! Выбирай нужный путь, развози пассажиров и разгоняйся до 400 км/ч.
 • Поездка: подарки, комбо, день и ночь
-• Узел: 30 уровней и новый каждый день
+• Узел: 100 уровней и новый каждый день
 • Депо, задания на день и таблица лидеров
 </ru-RU>
 <tr-TR>
 Trene hoş geldin! Doğru rayı seç, yolcularını taşı ve 400 km/s hıza ulaş.
 • Yolculuk: hediyeler, kombolar, gece ve gündüz
-• Kavşak: 30 bölüm ve her gün yeni bir bölüm
+• Kavşak: 100 bölüm ve her gün yeni bir bölüm
 • Garaj, günlük görevler ve liderlik tablosu
 </tr-TR>
 <zh-CN>
 欢迎上车！选对轨道，接送乘客，最高飙到 400 公里/小时。
 • 行驶：礼物、连击、白天与黑夜
-• 枢纽：30 个关卡，每天还有新关卡
+• 枢纽：100 个关卡，每天还有新关卡
 • 车库、每日任务和排行榜
 </zh-CN>
 <ja-JP>
 ご乗車ありがとうございます！正しい線路を選んで乗客を運び、時速400kmを目指そう。
 • 走行：ギフト、コンボ、昼と夜
-• ジャンクション：30レベルと毎日の新レベル
+• ジャンクション：100レベルと毎日の新レベル
 • 車庫、デイリーミッション、ランキング
 </ja-JP>
 <ko-KR>
 탑승을 환영합니다! 올바른 선로를 골라 승객을 태우고 시속 400km까지 달려 보세요.
 • 주행: 선물, 콤보, 낮과 밤
-• 분기점: 30개 레벨과 매일 새로운 레벨
+• 분기점: 100개 레벨과 매일 새로운 레벨
 • 차고, 일일 미션, 순위표
 </ko-KR>
 <hi-IN>
 ट्रेन में स्वागत है! सही पटरी चुनें, यात्रियों को पहुँचाएँ और 400 किमी/घंटा तक दौड़ें।
 • सफ़र: उपहार, कॉम्बो, दिन और रात
-• जंक्शन: 30 लेवल और हर दिन एक नया लेवल
+• जंक्शन: 100 लेवल और हर दिन एक नया लेवल
 • गैराज, रोज़ के मिशन और लीडरबोर्ड
 </hi-IN>
 <sr>
 Dobro došli u voz! Izaberi pravu prugu, prevezi putnike i juri do 400 km/h.
 • Vožnja: pokloni, kombo, dan i noć
-• Čvorište: 30 nivoa i novi nivo svaki dan
+• Čvorište: 100 nivoa i novi nivo svaki dan
 • Garaža, dnevni zadaci i rang lista
 </sr>

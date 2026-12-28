@@ -32,7 +32,7 @@ Kyltti ei koskaan valehtele, ja aikaa reagoida on aina tarpeeksi, myös täydess
 • Päivä ja yö, ratatöitä ja tunneleita
 • Kombokerroin jopa x5
 • Kaikkien aikojen tulostaulukko Google Play Gamesissa: 20 parasta ja oma sijoituksesi sekä huippunopeutesi
-• Junction: 30 tasoa, tähtiä ja lahjoja sekä uusi taso joka päivä
+• Junction: 100 tasoa kymmenessä maisemassa, tähtiä, lahjoja, tuulta ja jäätä sekä uusi taso joka päivä
 • Toimii ilman nettiyhteyttä
 • Ilmainen pelata, ei sovelluksen sisäisiä ostoja
 • 23 kieltä, myös suomi
