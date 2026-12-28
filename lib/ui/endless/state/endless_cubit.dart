@@ -73,7 +73,7 @@ class EndlessCubit extends Cubit<EndlessState> {
     EndlessState next = state;
     for (final EndlessEvent e in game.events) {
       switch (e) {
-        case SwitchFlipped():
+        case SwitchFlipped() || IceBroken():
           if (!exclusive) {
             _sounds.play(AudioSound.lever);
           }

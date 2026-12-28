@@ -47,6 +47,7 @@ class PlannerConfig {
     this.tapLead = 0.1,
     this.tapSpacing = 0.3,
     this.repickAfter = 2.0,
+    this.repickTries = 1,
   });
 
   /// Minimum free distance between two trains at any shared point.
@@ -63,6 +64,9 @@ class PlannerConfig {
 
   /// If the waiting train still cannot leave fairly, pick a different one.
   final double repickAfter;
+
+  /// How many different trains are tried then; 1 waits again with the first one.
+  final int repickTries;
 }
 
 class CarConfig {
@@ -158,6 +162,8 @@ class EndlessConfig {
     this.stages = defaultStages,
     this.rush = const RushConfig(),
     this.maps = defaultMaps,
+    this.goldChance = 0,
+    this.goldSpeedMul = 1.25,
   });
 
   final int lives;
@@ -176,6 +182,10 @@ class EndlessConfig {
   final List<EndlessStage> stages;
   final RushConfig rush;
   final Map<String, MapDef> maps;
+
+  /// Junction: how often a normal train is a golden one, and how much faster it is.
+  final double goldChance;
+  final double goldSpeedMul;
 
   static const Map<TrainType, TrainTypeConfig> defaultTrainTypes = {
     TrainType.normal: TrainTypeConfig(cars: 3, speedMul: 1.0, points: 10),

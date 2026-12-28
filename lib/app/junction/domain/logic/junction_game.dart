@@ -5,12 +5,10 @@ import '/app/endless/domain/logic/endless_config.dart';
 import '/app/endless/domain/logic/endless_game.dart';
 import '/app/endless/domain/logic/track_map.dart';
 import '/app/junction/domain/logic/junction_level.dart';
+import '/app/junction/domain/logic/junction_maps.dart';
 import '/app/railway/domain/entities/train_color.dart';
 import '/app/railway/domain/logic/score_effect.dart';
 
-/// One Junction level on top of the endless simulation (same planner, so the same guarantees: no collisions, a
-/// perfect player never loses a life). Counts the trains that meet the goal; after the goal no new train leaves, and
-/// the level is won when the track is empty.
 enum ChangePhase { announce, show, borrowed, back }
 
 /// A change of a swap level: [ids] take the colours [to] (and later [back], when they [borrowed] a colour).
@@ -29,6 +27,9 @@ class StationChange {
   final String? source;
 }
 
+/// One Junction level on top of the endless simulation (same planner, so the same guarantees: no collisions, a
+/// perfect player never loses a life). Counts the trains that meet the goal; after the goal no new train leaves, and
+/// the level is won when the track is empty.
 class JunctionGame {
   JunctionGame(this.level, {int? seed, bool autopilot = false})
     : sim = EndlessGame(
@@ -36,10 +37,13 @@ class JunctionGame {
         seed: seed,
         autopilot: autopilot,
         startDelivered: level.start,
-        favourColor: level.color,
+        favour: {?level.color, if (level.has(JunctionTwist.everyStation)) ...JunctionMaps.colors(level.map)},
+        favourChance: level.has(JunctionTwist.everyStation) ? 0.8 : 0.55,
       ),
       _rng = math.Random(seed ?? DateTime.now().microsecondsSinceEpoch) {
     _swapAt = level.has(JunctionTwist.swap) ? 14 : double.infinity;
+    _gustAt = level.has(JunctionTwist.wind) ? 7 : double.infinity;
+    _frostAt = level.has(JunctionTwist.ice) ? 4 : double.infinity;
   }
 
   final JunctionLevel level;
@@ -48,6 +52,9 @@ class JunctionGame {
   /// Trains that count toward the goal so far.
   int counted = 0;
 
+  /// Trains that reached each station ([JunctionTwist.everyStation]).
+  final Map<TrainColor, int> perStation = {};
+
   /// Lives went to 0 once and a rewarded ad brought one back (then at most 1 star).
   bool revived = false;
   bool won = false;
@@ -55,6 +62,20 @@ class JunctionGame {
   final math.Random _rng;
   double _swapAt = double.infinity;
   double _swapT = 0;
+
+  // wind and frost: the switch they are about to take, since when, and when the next one comes
+  double _gustAt = double.infinity;
+  double _frostAt = double.infinity;
+  double _since = 0;
+
+  /// The switch the wind blows at ([frost]: that freezes over), announced before anything happens to it.
+  String? threatened;
+  bool frost = false;
+
+  /// How far the wind or the frost has come, 0 to 1.
+  double get threat => threatened == null ? 0 : ((sim.time - _since) / _warning).clamp(0, 1);
+
+  static const double _warning = 1.2;
 
   /// The change being announced or in effect (a swap level), null otherwise.
   StationChange? change;
@@ -80,18 +101,87 @@ class JunctionGame {
     sim.update(dt);
     for (int i = from; i < sim.events.length; i++) {
       final EndlessEvent e = sim.events[i];
-      if (e is TrainDelivered && (level.color == null || e.station == level.color)) {
-        counted++;
+      if (e is TrainDelivered) {
+        _count(e);
       }
     }
-    // no points in Junction: only the poof of a wrong station stays
-    sim.effects.removeWhere((e) => e.kind == ScoreEffectKind.points);
+    // no points in Junction: only the poof of a wrong station stays, and what a golden train was worth
+    sim.effects.removeWhere((e) => e.kind == ScoreEffectKind.points && e.color != null);
     _swapTick();
+    _weatherTick();
     final bool goal = counted >= level.goal;
     sim.holdSpawns = goal || _holding;
     if (goal && sim.trains.isEmpty && sim.mode == EndlessMode.play) {
       won = true;
     }
+  }
+
+  void _count(TrainDelivered e) {
+    if (level.has(JunctionTwist.everyStation)) {
+      perStation.update(e.station, (n) => n + 1, ifAbsent: () => 1);
+      final int each = level.each;
+      counted = perStation.values.fold(0, (sum, n) => sum + math.min(n, each));
+      sim.favour = {
+        for (final TrainColor c in JunctionMaps.colors(level.map))
+          if ((perStation[c] ?? 0) < each) c,
+      };
+    } else if (level.color == null || e.station == level.color) {
+      counted += e.gold ? JunctionLevel.goldWorth : 1;
+      if (e.gold) {
+        final TrackNode at = sim.map.nodes.values.firstWhere((n) => n.color == e.station);
+        sim.effects.add(
+          ScoreEffect(
+            kind: ScoreEffectKind.points,
+            x: at.x + 26,
+            y: at.y - 22,
+            time: sim.time,
+            points: JunctionLevel.goldWorth,
+          ),
+        );
+      }
+    }
+  }
+
+  // Wind and ice (Nick 28.12.: more interesting levels). Announced 1.2 s ahead on the switch itself, and done only when
+  // the planner finds a tap schedule for it, so the player always has time to answer.
+  void _weatherTick() {
+    final double t = sim.time;
+    final String? at = threatened;
+    if (at != null) {
+      if (t - _since < _warning) {
+        return;
+      }
+      // a train came too close meanwhile: wait a little, then let it go
+      if (sim.disturb(at, turn: !frost) || t - _since > _warning + 1.5) {
+        threatened = null;
+        if (frost) {
+          _frostAt = t + 3 + _rng.nextDouble() * 3;
+        } else {
+          _gustAt = t + 3 + _rng.nextDouble() * 3;
+        }
+      }
+      return;
+    }
+    if (sim.mode != EndlessMode.play || counted >= level.goal || t < math.min(_gustAt, _frostAt)) {
+      return;
+    }
+    final bool cold = _frostAt <= _gustAt;
+    final List<String> can = sim.switches.keys.where((s) => sim.canDisturb(s, turn: !cold)).toList();
+    // never more than half of the switches under ice
+    if (can.isEmpty || (cold && sim.frozen.length >= (sim.switches.length / 2).ceil())) {
+      if (cold) {
+        _frostAt = t + 0.5;
+      } else {
+        _gustAt = t + 0.5;
+      }
+      return;
+    }
+    // where a train is coming it matters
+    final List<String> awaited = can.where(sim.isAwaited).toList();
+    final List<String> from = awaited.isNotEmpty && _rng.nextDouble() < 0.7 ? awaited : can;
+    threatened = from[_rng.nextInt(from.length)];
+    frost = cold;
+    _since = t;
   }
 
   // Swap levels (Nick 10.12.: sudden and often): every 10-15 s the stations change, announced 1.5 s ahead with the
@@ -205,22 +295,20 @@ class JunctionGame {
 
   /// The endless config for [level]: one stage, its lives, its rush, the side tunnels open for three tunnels.
   static EndlessConfig configFor(JunctionLevel level) {
-    const EndlessConfig base = EndlessConfig();
     final bool three = level.has(JunctionTwist.threeTunnels);
-    final bool firstBig = level.map == 'Y8' && level.number == 21;
     final StageEase? ease = three
         ? const StageEase(speedMul: 0.85, gapMul: 1.15, reactMul: 1.1, over: 6)
-        : level.map != 'Y8'
+        : level.intro
+        ? const StageEase(speedMul: 0.7, gapMul: 1.5, reactMul: 1.3, over: 10)
+        : !JunctionMaps.busy.contains(level.map)
         ? null
-        : firstBig
-        ? const StageEase(speedMul: 0.65, gapMul: 1.6, reactMul: 1.3, over: 10)
         : const StageEase(speedMul: 0.85, gapMul: 1.2, reactMul: 1.15, over: 8);
     final int? rush = three ? null : level.rushFirst;
     return EndlessConfig(
       lives: level.lives,
       // bigger trains than the endless mode (Nick 10.12.), with gaps to match, so the planner's guarantees hold
       car: const CarConfig(length: 22, spacing: 26, width: 17, collisionDist: 17),
-      planner: const PlannerConfig(marginPx: 40),
+      planner: const PlannerConfig(marginPx: 40, repickAfter: 1, repickTries: 8),
       trainTypes: _trainTypes,
       stages: [
         EndlessStage(at: level.start, level: EndlessLevel.start, map: level.map, types: level.types, ease: ease),
@@ -228,7 +316,8 @@ class JunctionGame {
       rush: rush == null
           ? const RushConfig(firstAt: 1 << 30)
           : RushConfig(firstAt: rush, every: rush + 4, doubleFrom: 45),
-      maps: three ? {for (final e in base.maps.entries) e.key: _openTunnels(e.value)} : base.maps,
+      maps: three ? {level.map: _openTunnels(JunctionMaps.all[level.map]!)} : JunctionMaps.all,
+      goldChance: level.has(JunctionTwist.gold) ? 0.22 : 0,
     );
   }
 

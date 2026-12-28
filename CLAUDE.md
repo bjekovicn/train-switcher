@@ -56,10 +56,11 @@ Read `DECISIONS.html` before changing game rules, values or looks.
   Seen from the side: a game always starts by day, then day and night take turns by the time of the game alone (70 s of day, 40 s of night; no mistake, station or tunnel changes it), and a tunnel before
   every 10th junction leads to the next of six worlds (looks only).
 - **Junction**: levels on the Endless map (same planner and guarantees): deliver N trains with one life (one mistake ends the level, Nick 11.12.), 3 stars, 1 after a rewarded continue,
-  no score or leaderboard. 30 fixed levels in 3 chapters (every 5th a boss), endless generated "extra lines" after
-  30, and an offline daily level (the same for everyone by date). Twists: colour task, night, dusk, express
+  no score or leaderboard. 100 fixed levels in 10 chapters, each its own landscape on the map and on the board (every 5th a boss, Nick 28.12.), endless generated "extra lines" after
+  100, and an offline daily level (the same for everyone by date). Twists: colour task, night, dusk, express
   only, three tunnels, stations that change colour (only colours no train on the track carries; nothing leaves
-  during the announcement). First clear: a stash gift (shield, magnet or car, never a rocket); each chapter unlocks a
+  during the announcement), golden trains (worth 3), the same number for every station, wind (turns a switch) and ice (the first tap
+  only breaks it), both announced and only when the planner still finds a way to save every train. First clear: a stash gift (shield, magnet or car, never a rocket); seven chapters unlock a
   locomotive found only there. The tunnel glows neutral before a train leaves.
 
 ## Features in `app/`
@@ -81,7 +82,7 @@ it) goes to Crashlytics with the scene (ride speed, score, junction) and breadcr
 `FrameWatch` reports frozen frames, stutter and main-thread stalls. Expected failures (offline, not signed in)
 are only breadcrumbs, except a closed Google sign-in, which is reported (a wrong console setup looks the same). Nothing there may call a platform channel per frame.
 | `audio` | none | every sound is synthesized in Dart and played with audioplayers; station announcements use the phone's voice (flutter_tts) |
-| `garage` | shared_preferences | 29 locomotives unlocked by milestones (never bought); look, horn, announcement and start speed only |
+| `garage` | shared_preferences | 29 locomotives unlocked by milestones and 7 from Junction (never bought); look, horn, announcement and start speed only |
 | `haptics` | none | vibration (package vibration), switch in settings |
 | `stats` | shared_preferences | lifetime ride statistics (statistics screen) |
 | `achievements` | Play Games (games_services), shared_preferences | 17 achievements sent at the end of a game; IDs in `achievement_ids.dart` |

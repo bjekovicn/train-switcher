@@ -23,18 +23,21 @@ void paintPlant(Canvas canvas, ArtPalette c, World world, int kind) {
     case World.desert:
       kind == 0 ? _cactus(canvas, leaf) : _rock(canvas, leaf, 16, 13);
     case World.winter:
-      _pine(canvas, c, leaf, light);
+      paintPine(canvas, c, leaf, light);
     case World.city when kind == 1:
       canvas
         ..line(0, 0, 0, -46, c.scene.post, 3)
         ..disc(0, -49, 5, leaf);
     case World.spring || World.autumn || World.city:
-      canvas
-        ..box(-2.5, -24, 5, 24, c.scene.trunk, 1)
-        ..disc(0, -36, 17, leaf)
-        ..disc(-4, -40, 10, light);
+      paintRoundTree(canvas, c, leaf, light);
   }
 }
+
+/// A tree with a round crown; (0, 0) is its foot.
+void paintRoundTree(Canvas canvas, ArtPalette c, Color leaf, Color light) => canvas
+  ..box(-2.5, -24, 5, 24, c.scene.trunk, 1)
+  ..disc(0, -36, 17, leaf)
+  ..disc(-4, -40, 10, light);
 
 void _palm(Canvas canvas, ArtPalette c, Color leaf) {
   canvas.drawPath(
@@ -79,7 +82,7 @@ void _cactus(Canvas canvas, Color color) => canvas
     pen(color, 6),
   );
 
-void _pine(Canvas canvas, ArtPalette c, Color leaf, Color snow) => canvas
+void paintPine(Canvas canvas, ArtPalette c, Color leaf, Color snow) => canvas
   ..box(-2.5, -9, 5, 9, c.scene.trunk)
   ..fillPath(polygon(const [(-15, -7), (0, -40), (15, -7)]), leaf)
   ..fillPath(polygon(const [(-11, -26), (0, -57), (11, -26)]), leaf)

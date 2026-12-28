@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Image;
 
 import '/app/endless/domain/logic/endless_config.dart';
 import '/app/endless/domain/logic/endless_game.dart';
@@ -11,16 +11,18 @@ import '/app/railway/domain/logic/vec.dart';
 import '/core/theme/app_colors.dart';
 import '/ui/shared/extensions/train_color_values.dart';
 import '/ui/shared/widgets/painting/board/board_car_paint.dart';
+import '/ui/shared/widgets/painting/board/board_land_paint.dart';
 import '/ui/shared/widgets/painting/board/board_place_paint.dart';
 import '/ui/shared/widgets/painting/board/board_switch_paint.dart';
 import '/ui/shared/widgets/painting/board/board_track_paint.dart';
 import '/ui/shared/widgets/painting/effect_paint.dart';
+import '/ui/shared/widgets/painting/land/land.dart';
+import '/ui/shared/widgets/painting/land/land_air_paint.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
-import '/ui/shared/widgets/painting/side/world.dart';
 
-/// Draws the endless map (Junction) in world units (720 × 400): a dark signal box board with tunnels on the left and
-/// stations on the right.
+/// Draws the endless map (Junction) in world units (720 × 400): tunnels on the left, stations on the right, and the land
+/// of the level round them in the evening.
 class EndlessPainter extends CustomPainter {
   EndlessPainter({
     required this.game,
@@ -29,7 +31,7 @@ class EndlessPainter extends CustomPainter {
     required this.clock,
     required this.flips,
     required super.repaint,
-    this.world = World.spring,
+    this.land = Land.spring,
     this.neutralTunnels = false,
   });
 
@@ -41,8 +43,8 @@ class EndlessPainter extends CustomPainter {
   final TextStyle scoreStyle;
   final double Function() clock;
 
-  /// Tints the board.
-  final World world;
+  /// The land the map lies in.
+  final Land land;
 
   AppColors get colors => art.app;
 
@@ -52,22 +54,36 @@ class EndlessPainter extends CustomPainter {
   /// When each lever was last flipped (wall clock seconds) and from which side, for its swing.
   final Map<String, (double, int)> flips;
 
-  // The board with every track that is always there, recorded once for each map.
-  static final Expando<(World, Size, Picture)> _boards = Expando();
+  // The land with every track that is always there: hundreds of shapes, so it is made into one image. One for the whole
+  // app, because only one map is on the screen.
+  static (MapDef, Land, Size, Image)? _board;
 
-  Picture _board(TrackMap map, Size size) {
-    final (World, Size, Picture)? known = _boards[map];
-    if (known != null && known.$1 == world && known.$2 == size) {
-      return known.$3;
+  /// Sharper than the units of the stage, which is drawn larger on every phone.
+  static const double _sharp = 2.4;
+
+  Image _boardOf(TrackMap map, Size size) {
+    final (MapDef, Land, Size, Image)? known = _board;
+    if (known != null && known.$1 == map.def && known.$2 == land && known.$3 == size) {
+      return known.$4;
     }
+    known?.$4.dispose();
+    final Rect all = _area(size);
     final PictureRecorder recorder = PictureRecorder();
-    final Canvas canvas = Canvas(recorder);
-    paintBoard(canvas, art, world, size);
+    final Canvas canvas = Canvas(recorder)
+      ..scale(_sharp)
+      ..translate(-all.left, -all.top);
+    paintBoardLand(canvas, art, land, map, size);
     paintTrackBeds(canvas, art, map.edges.values.where((e) => !map.nodes[e.from]!.rush));
-    final Picture made = recorder.endRecording();
-    _boards[map] = (world, size, made);
+    final Picture picture = recorder.endRecording();
+    final Image made = picture.toImageSync((all.width * _sharp).round(), (all.height * _sharp).round());
+    picture.dispose();
+    _board = (map.def, land, size, made);
     return made;
   }
+
+  // As far as phones wider or higher than the stage show; the edges of the image go on past it.
+  static Rect _area(Size size) =>
+      Rect.fromLTRB(-boardOverscan, -boardOverscan / 2, size.width + boardOverscan, size.height + boardOverscan / 2);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -78,7 +94,7 @@ class EndlessPainter extends CustomPainter {
       final double t = game.morphT;
       final double e = t < 0.5 ? 2 * t * t : 1 - math.pow(-2 * t + 2, 2) / 2;
       map = _morph(game.morphFrom!, game.morphTo!, e, nodeAlpha, edgeAlpha);
-      paintBoard(canvas, art, world, size);
+      paintBoardLand(canvas, art, land, map, size);
       for (final TrackEdge e in map.edges.values) {
         paintTrackBeds(canvas, art, [e], alpha: edgeAlpha[e.id] ?? 1);
       }
@@ -89,13 +105,20 @@ class EndlessPainter extends CustomPainter {
       for (final TrackEdge e in map.edges.values) {
         edgeAlpha[e.id] = nodeAlpha[e.from]!;
       }
-      canvas.drawPicture(_board(map, size));
+      final Image board = _boardOf(map, size);
+      canvas.drawImageRect(
+        board,
+        Rect.fromLTWH(0, 0, board.width.toDouble(), board.height.toDouble()),
+        _area(size),
+        Paint()..filterQuality = FilterQuality.medium,
+      );
       for (final TrackEdge e in map.edges.values) {
         if (map.nodes[e.from]!.rush && edgeAlpha[e.id]! > 0) {
           paintTrackBeds(canvas, art, [e], alpha: edgeAlpha[e.id]!);
         }
       }
     }
+    paintLandAir(canvas, art, land, now, (Offset.zero & size).inflate(110));
     for (final TrackEdge e in map.edges.values) {
       final TrackNode from = map.nodes[e.from]!;
       final double a = edgeAlpha[e.id] ?? 1;
@@ -114,7 +137,14 @@ class EndlessPainter extends CustomPainter {
     }
     for (final TrackNode n in map.nodes.values) {
       if (n.type == NodeType.tunnel) {
-        paintBoardTunnel(canvas, art, world, Offset(n.x, n.y), glow: _glow(n), alpha: nodeAlpha[n.id] ?? 1);
+        paintBoardTunnel(
+          canvas,
+          art,
+          land.colors(art).stone,
+          Offset(n.x, n.y),
+          glow: _glow(n),
+          alpha: nodeAlpha[n.id] ?? 1,
+        );
       }
     }
     for (final TrackNode n in map.nodes.values) {
@@ -189,6 +219,32 @@ class EndlessPainter extends CustomPainter {
       paintBoardCar(canvas, art, t.colors[i % t.colors.length], kind, alpha: blink);
       canvas.restore();
     }
+    if (t.gold) {
+      _gold(canvas, cars, blink);
+    }
+  }
+
+  // A golden train: a golden frame round every car and stars on the wagons, all glinting.
+  void _gold(Canvas canvas, List<(int, TrackPoint)> cars, double alpha) {
+    final double shine = 0.5 + 0.5 * math.sin(now * 6);
+    final Color gold = Color.lerp(art.scene.gold, art.scene.lampLight, shine * 0.6)!.withValues(alpha: alpha);
+    for (final (int i, TrackPoint p) in cars) {
+      canvas
+        ..save()
+        ..translate(p.x, p.y)
+        ..rotate(p.angle)
+        ..drawPath(roundedPath(-11.5, -9.5, i == 0 ? 25 : 23, 19, 5), pen(gold, 3));
+      if (i > 0) {
+        final Path star = Path();
+        for (int k = 0; k < 10; k++) {
+          final double r = k.isEven ? 6.6 : 2.9;
+          final double a = -math.pi / 2 + k * math.pi / 5 - p.angle;
+          k == 0 ? star.moveTo(math.cos(a) * r, math.sin(a) * r) : star.lineTo(math.cos(a) * r, math.sin(a) * r);
+        }
+        canvas.inked(star..close(), gold, art.ink.withValues(alpha: alpha), 1.3);
+      }
+      canvas.restore();
+    }
   }
 
   void _effects(Canvas canvas) {
@@ -199,7 +255,7 @@ class EndlessPainter extends CustomPainter {
           canvas,
           colors,
           '+${e.points}',
-          scoreStyle.copyWith(color: colors.train(e.color!)),
+          scoreStyle.copyWith(color: e.color == null ? art.scene.gold : colors.train(e.color!)),
           Offset(e.x, e.y),
           k,
         );

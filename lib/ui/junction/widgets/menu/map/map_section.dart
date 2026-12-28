@@ -11,11 +11,11 @@ import '/ui/junction/widgets/menu/map/level_stop.dart';
 import '/ui/junction/widgets/menu/map/land/map_land_painter.dart';
 import '/ui/junction/widgets/menu/map/land/map_layout.dart';
 import '/ui/junction/widgets/menu/map/map_train.dart';
-import '/ui/junction/widgets/menu/map/land/section_world.dart';
+import '/ui/shared/widgets/painting/land/land.dart';
 import '/ui/shared/extensions/junction_texts.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 
-/// Ten levels of the map: a chapter, or ten of the extra lines ([index] 3 and up), each in its own world.
+/// Ten levels of the map: a chapter, or ten of the extra lines ([index] 10 and up), each in its own world.
 class MapSection extends StatelessWidget {
   const MapSection({required this.index, required this.state, required this.onPlay, super.key});
 
@@ -29,8 +29,7 @@ class MapSection extends StatelessWidget {
     final int next = state.next.number;
     final int at = next - first;
     final bool here = at >= 0 && at < MapLayout.stops.length;
-    final List<Locomotive> locos = Locomotive.values.where((l) => l.fromJunction).toList();
-    final Locomotive? loco = index < locos.length ? locos[index] : null;
+    final Locomotive? loco = Locomotive.ofChapter(index);
     final int chapter = index < JunctionLevels.chapters ? index : JunctionLevels.chapters;
     int stars = 0;
     for (int i = 0; i < MapLayout.stops.length; i++) {
@@ -47,7 +46,7 @@ class MapSection extends StatelessWidget {
               child: CustomPaint(
                 painter: MapLandPainter(
                   colors: ArtPalette.of(context),
-                  world: sectionWorld(index),
+                  land: Land.ofSection(index),
                   index: index,
                   done: (at + 1).clamp(0, MapLayout.legs.length),
                   locked: at < 0,
@@ -62,7 +61,11 @@ class MapSection extends StatelessWidget {
           ),
           Positioned.fromRect(
             rect: MapLayout.goal,
-            child: ChapterGoal(loco: loco, owned: loco != null && state.owned.contains(loco)),
+            child: ChapterGoal(
+              loco: loco,
+              extra: index >= JunctionLevels.chapters,
+              owned: loco != null && state.owned.contains(loco),
+            ),
           ),
           for (final (int i, Offset stop) in MapLayout.stops.indexed)
             Positioned(

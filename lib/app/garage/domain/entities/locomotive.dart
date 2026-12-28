@@ -227,10 +227,14 @@ enum Locomotive {
       'Neste stasjon nærmer seg. Gjør dere klare til å gå av.',
     ),
   ),
-  // Junction (Nick 10.12.): one for each chapter cleared, only from there
+  // Junction (Nick 10.12.): for clearing a chapter, only from there; seven of the ten chapters have one
   shunter(AudioSound.hornDiesel, unlock: [UnlockWayEntity(UnlockKind.junction, 1)]),
-  hauler(AudioSound.hornUsa, unlock: [UnlockWayEntity(UnlockKind.junction, 2)]),
-  comet(AudioSound.hornStreamliner, unlock: [UnlockWayEntity(UnlockKind.junction, 3)]),
+  caravan(AudioSound.hornSteam, unlock: [UnlockWayEntity(UnlockKind.junction, 3)]),
+  hauler(AudioSound.hornUsa, unlock: [UnlockWayEntity(UnlockKind.junction, 4)]),
+  plough(AudioSound.hornDiesel, unlock: [UnlockWayEntity(UnlockKind.junction, 5)]),
+  comet(AudioSound.hornStreamliner, unlock: [UnlockWayEntity(UnlockKind.junction, 6)]),
+  petal(AudioSound.hornNight, unlock: [UnlockWayEntity(UnlockKind.junction, 8)]),
+  aurora(AudioSound.hornMaglev, unlock: [UnlockWayEntity(UnlockKind.junction, 10)]),
   gold(AudioSound.hornGold, unlock: [UnlockWayEntity(UnlockKind.others, 27), UnlockWayEntity(UnlockKind.week, 1)]);
 
   const Locomotive(this.horn, {this.country, this.startKmh = 0, this.unlock = const [], this.announcement});
@@ -260,6 +264,8 @@ enum Locomotive {
     usa,
     shunter,
     hauler,
+    caravan,
+    plough,
     titan,
     manhattan,
     pioneer,
@@ -270,4 +276,8 @@ enum Locomotive {
 
   /// Unlocked in Junction, not by a ride milestone (Gold does not wait for these).
   bool get fromJunction => unlock.any((w) => w.kind == UnlockKind.junction);
+
+  /// The one for clearing Junction chapter [index] (0 is the first); some chapters have none.
+  static Locomotive? ofChapter(int index) =>
+      values.where((l) => l.unlock.any((w) => w.kind == UnlockKind.junction && w.goal == index + 1)).firstOrNull;
 }

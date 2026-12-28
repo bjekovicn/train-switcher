@@ -45,6 +45,7 @@ class LocoGear {
       front: true,
     ),
     Locomotive.shunter => const LocoGear([(-14, 5.2), (1, 5.2), (16, 5.2)], rods: [(-14, 16)], front: true),
+    Locomotive.caravan => const LocoGear([(-20, 4.4), (-8, 5.6), (4, 5.6), (16, 5.6)], rods: [(-8, 16)], front: true),
     Locomotive.hauler || Locomotive.german => _heavy,
     Locomotive.titan => const LocoGear(
       [(-22, 5), (-11.5, 5), (0.5, 5), (11, 5), (21, 3)],

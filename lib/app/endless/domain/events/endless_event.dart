@@ -14,6 +14,13 @@ class SwitchFlipped extends EndlessEvent {
   final String switchId;
 }
 
+/// A tap broke the ice on a frozen switch (Junction): it did not turn yet.
+class IceBroken extends EndlessEvent {
+  const IceBroken(this.switchId);
+
+  final String switchId;
+}
+
 class TrainLeft extends EndlessEvent {
   const TrainLeft(this.trainId);
 
@@ -28,13 +35,16 @@ class ExpressAnnounced extends EndlessEvent {
 }
 
 class TrainDelivered extends EndlessEvent {
-  const TrainDelivered({required this.points, required this.multiplier, required this.station});
+  const TrainDelivered({required this.points, required this.multiplier, required this.station, this.gold = false});
 
   final int points;
   final int multiplier;
 
   /// The colour of the station the train reached.
   final TrainColor station;
+
+  /// A golden train (Junction).
+  final bool gold;
 }
 
 class EndlessLifeLost extends EndlessEvent {

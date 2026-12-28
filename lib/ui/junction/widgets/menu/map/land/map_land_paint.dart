@@ -1,10 +1,10 @@
 import 'dart:ui';
 
-import '/app/railway/domain/entities/train_color.dart';
 import '/ui/junction/widgets/menu/map/land/map_layout.dart';
 import '/ui/shared/widgets/painting/paint_kit.dart';
+import '/ui/shared/widgets/painting/land/land.dart';
+import '/ui/shared/widgets/painting/land/land_paint.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
-import '/ui/shared/widgets/painting/side/plant_paint.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
 import '/ui/shared/widgets/painting/side/world.dart';
 
@@ -13,114 +13,9 @@ const double mapOverscan = 400;
 
 const double _gauge = 5;
 
-/// The land of [world] over [height]: flat, with a few large soft patches.
-void paintMapLand(Canvas canvas, ArtPalette c, World world, double height, int seed) {
-  final Color land = mapLand(c, world);
-  final Rect all = Rect.fromLTRB(-mapOverscan, 0, MapLayout.width + mapOverscan, height + 1);
-  canvas
-    ..save()
-    ..clipRect(all)
-    ..drawRect(all, Paint()..color = land);
-  final Paint light = Paint()..color = c.lighter(land, 0.1);
-  final Paint dark = Paint()..color = c.darker(land, 0.07);
-  for (int i = 0; i < 12; i++) {
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(noise(seed + i * 3) * 520 - 60, (i + noise(seed + i * 5)) * height / 12),
-        width: 150 + noise(seed + i * 7) * 130,
-        height: 50 + noise(seed + i * 11) * 50,
-      ),
-      i.isEven ? light : dark,
-    );
-  }
-  canvas.restore();
-}
-
-/// The colour of the land seen from above; the city stands on pavement.
-Color mapLand(ArtPalette c, World world) => switch (world) {
-  World.city => world.colors(c).layers[1],
-  World.winter => world.colors(c).layers[2],
-  _ => world.colors(c).top,
-};
-
-void paintMapPlants(Canvas canvas, ArtPalette c, World world, List<(Offset, int)> plants) {
-  for (final (Offset at, int kind) in plants) {
-    canvas
-      ..save()
-      ..translate(at.dx, at.dy)
-      ..scale(0.72)
-      ..drawOval(
-        Rect.fromCenter(center: const Offset(2, 1), width: 30, height: 9),
-        Paint()..color = c.ink.withValues(alpha: 0.16),
-      );
-    paintPlant(canvas, c, world, kind);
-    canvas.restore();
-  }
-}
-
-/// What people built in a world: houses, crates and containers of a freight yard in autumn, towers in the city.
-void paintMapBuildings(Canvas canvas, ArtPalette c, World world) {
-  for (final (int i, Offset at) in MapLayout.houses.indexed) {
-    canvas
-      ..save()
-      ..translate(at.dx, at.dy)
-      ..scale(0.88)
-      ..box(-24, -3, 50, 7, c.ink.withValues(alpha: 0.16), 3.5);
-    switch (world) {
-      case World.city:
-        _towers(canvas, c, i);
-      case World.autumn:
-        _containers(canvas, c, i);
-      case World.desert:
-        break;
-      case World.spring || World.summer || World.winter:
-        _house(canvas, c, i, world == World.winter);
-    }
-    canvas.restore();
-  }
-}
-
-void _house(Canvas canvas, ArtPalette c, int i, bool snow) => canvas
-  ..inked(Path()..addRect(const Rect.fromLTWH(-17, -20, 34, 20)), c.scene.wall, c.ink, 1.3)
-  ..inked(
-    polygon(const [(-22, -19), (-12, -34), (12, -34), (22, -19)]),
-    snow ? c.white : c.scene.houseRoofs[i % 2],
-    c.ink,
-    1.3,
-  )
-  ..box(-12, -14, 7, 8, c.scene.window, 1)
-  ..box(5, -14, 7, 8, c.scene.window, 1)
-  ..box(-3, -13, 6, 13, c.scene.trunk, 1);
-
-void _containers(Canvas canvas, ArtPalette c, int i) {
-  const List<TrainColor> colors = [TrainColor.red, TrainColor.blue, TrainColor.green, TrainColor.yellow];
-  void container(double x, double y, TrainColor color) {
-    canvas.inked(roundedPath(x, y, 28, 13, 1.5), c.car(color), c.ink, 1.3);
-    for (double k = x + 5; k < x + 26; k += 4.5) {
-      canvas.line(k, y + 2.5, k, y + 10.5, c.darker(c.car(color), 0.25), 1.3);
-    }
-  }
-
-  container(-28, -13, colors[i % 4]);
-  container(2, -13, colors[(i + 1) % 4]);
-  container(-15, -27, colors[(i + 2) % 4]);
-}
-
-void _towers(Canvas canvas, ArtPalette c, int i) {
-  final List<Color> walls = [c.scene.wall, c.scene.pale, c.scene.wallShade];
-  for (final (int k, (double x, double w, double h)) in const [
-    (-24.0, 16.0, 34.0),
-    (-7.0, 17.0, 50.0),
-    (11.0, 15.0, 27.0),
-  ].indexed) {
-    canvas.inked(Path()..addRect(Rect.fromLTWH(x, -h, w, h)), walls[(i + k) % 3], c.ink, 1.3);
-    for (double y = -h + 5; y < -7; y += 8) {
-      canvas
-        ..box(x + 3, y, 3.6, 4.4, c.scene.windowDark)
-        ..box(x + w - 6.6, y, 3.6, 4.4, noise(y + i + k) > 0.5 ? c.scene.window : c.scene.windowDark);
-    }
-  }
-}
+/// The land under one section of the map over [height], also past its sides.
+void paintMapLand(Canvas canvas, ArtPalette c, Land land, double height, int seed) =>
+    paintLandGround(canvas, c, land, Rect.fromLTRB(-mapOverscan, 0, MapLayout.width + mapOverscan, height + 1), seed);
 
 /// The whole line of a section; the first [done] legs have white rails, like the set way on a Junction board.
 void paintMapLine(Canvas canvas, ArtPalette c, List<List<Offset>> legs, int done) {

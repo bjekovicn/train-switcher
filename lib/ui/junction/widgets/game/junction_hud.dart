@@ -71,10 +71,16 @@ class JunctionHud extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  context.l10n.junctionTask(level),
-                  textAlign: TextAlign.center,
-                  style: t.titleSmall?.copyWith(color: context.colors.accent),
+                // between the stations of the widest maps
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 330),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      context.l10n.junctionHint(level),
+                      style: t.titleSmall?.copyWith(color: context.colors.accent),
+                    ),
+                  ),
                 ),
               ],
             ),
