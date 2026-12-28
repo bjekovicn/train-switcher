@@ -96,16 +96,16 @@ class JunctionPaint {
       final bool here = j.served && (j.cargo ?? j.locked) == a;
       final double pop = here ? math.max(0, 1 - (game.headX - j.split - j.length / 2) / game.speed * 2.4) : 0;
       paintGlow(canvas, c, mid, y - 28, 56, c.glow(color), 0.12 + 0.3 * (1 - f.light));
-      _station(color, mid, y - pop.clamp(0.0, 1.0) * 5, snowman: a == j.index % j.arms);
+      _station(color, mid, y - pop.clamp(0.0, 1.0) * 5, snowman: a == j.index % j.arms && a != j.crowd);
       if (here || j.pulledAt != null) {
         continue;
       }
-      // from right to left, so a suitcase stands in front of the next passenger
+      // the back row first, then from right to left, so a suitcase stands in front of the next passenger
       for (int i = j.waiting[a] - 1; i >= 0; i--) {
         final PassengerLook look = scene.lookOf(j, a, i);
         canvas
           ..save()
-          ..translate(mid + RideScene.spot(i), y - 3);
+          ..translate(mid + RideScene.spot(i).dx, y - 3 + RideScene.spot(i).dy);
         paintPassenger(
           canvas,
           c,

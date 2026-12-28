@@ -105,6 +105,9 @@ class Junction {
   /// People waiting on each platform.
   List<int> waiting = const [];
 
+  /// The track whose platform is packed with people (null: none). It can be a wrong track.
+  int? crowd;
+
   /// A dark stretch of line before the split: world x where it starts and ends.
   (double, double)? tunnel;
   double? tunnelIn;
@@ -481,6 +484,9 @@ class RideGame {
       ];
       j.gift = _makeGift(j, wrongArms[_rng.nextInt(wrongArms.length)], bait: true);
     }
+    if (tut == 0) {
+      _placeCrowd(j);
+    }
     if (works) {
       j.roadworks = true;
       j._closedPick = _rng.nextDouble();
@@ -492,6 +498,24 @@ class RideGame {
     }
     junctions.add(j);
     return j;
+  }
+
+  // Now and then one platform is packed, only where there is more to choose from: on a right track without the gift, or
+  // on a wrong one as bait.
+  void _placeCrowd(Junction j) {
+    if ((j.arms < 3 && j.needs0.length < 2) || _rng.nextDouble() >= cfg.crowdChance) {
+      return;
+    }
+    final List<int> free = [
+      for (int a = 0; a < j.arms; a++)
+        if (a != j.gift?.arm) a,
+    ];
+    final List<int> right = free.where(j.needs0.contains).toList();
+    final List<int> wrong = free.where((a) => !j.needs0.contains(a)).toList();
+    final bool bait = wrong.isNotEmpty && _rng.nextDouble() < cfg.crowdBaitShare;
+    final int arm = _pick(bait ? wrong : right);
+    j.crowd = arm;
+    j.waiting[arm] = cfg.crowd;
   }
 
   Gift _makeGift(Junction j, int arm, {required bool bait}) {
