@@ -5,7 +5,7 @@ import '/core/config/dependencies_config.dart';
 import '/ui/junction/state/junction_menu/junction_menu_cubit.dart';
 import '/ui/junction/widgets/menu/junction_menu_view.dart';
 
-/// The Junction menu, in portrait: the daily level, the chapters and their levels.
+/// The Junction menu, in portrait: the map of the levels and the daily level.
 class JunctionMenuScreen extends StatelessWidget {
   const JunctionMenuScreen({super.key});
 

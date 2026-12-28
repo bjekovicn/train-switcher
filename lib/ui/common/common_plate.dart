@@ -10,6 +10,7 @@ class CommonPlate extends StatelessWidget {
     this.face,
     this.radius = 14,
     this.rim = 2.5,
+    this.rimColor,
     this.outline = 2.5,
     this.drop = 4,
     this.pressed = false,
@@ -22,6 +23,9 @@ class CommonPlate extends StatelessWidget {
   final List<Color>? face;
   final double radius;
   final double rim;
+
+  /// The white of the signs when null.
+  final Color? rimColor;
   final double outline;
   final double drop;
 
@@ -44,7 +48,7 @@ class CommonPlate extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(outline),
           child: DecoratedBox(
-            decoration: BoxDecoration(color: context.colors.rim, borderRadius: round(outline)),
+            decoration: BoxDecoration(color: rimColor ?? context.colors.rim, borderRadius: round(outline)),
             child: Padding(
               padding: EdgeInsets.all(rim),
               child: DecoratedBox(

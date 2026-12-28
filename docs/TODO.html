@@ -477,6 +477,10 @@
         <span class="what"><span class="tag">high</span>Poslije prvog builda sa dijagnostikom pogledati Crashlytics</span>
         <span class="why">Od 9.12. idu non-fatali <code>performance: frozen frame</code>, <code>performance: stutter</code>, <code>performance: main thread stall</code>, <code>memory</code> i <code>caught: ...</code>, uz ključeve (<code>scene_kmh</code>, <code>scene_junction</code>, <code>screen</code>, <code>rss_mb</code>, <code>frames_slow</code>) i logove. Provjereno samo analizom i testovima; na telefonu vidjeti da stižu, da ih nema previše i podesiti pragove u <code>core/diagnostics/frame_watch.dart</code>.</span>
       </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Mapa nivoa Čvorišta: provjeriti na telefonu</span>
+        <span class="why">Od 28.12. meni Čvorišta je mapa koja se skroluje. Provjereno samo na slikama iz testa; na telefonu vidjeti da li skrolovanje ide glatko (i na slabijem), kako izgleda sa banerom i da li voz glatko dođe do novog nivoa.</span>
+      </li>
       <li class="item" data-status="open" data-prio="low">
         <span class="what"><span class="tag">low</span>Crtanje vožnje: zamućeni sjaji i mnogo krugova po frejmu</span>
         <span class="why">Brojevi su od prije redizajna (26.12.), izmjeriti ponovo. Izmjereno 9.12.: oko 690 poziva crtanja po frejmu (prije ~1000; pragovi spojeni u jednu putanju), od toga ~230 krugova (drveće, zvijezde) i ~6 sjaja sa blur filterom koji su skupi za GPU. Ako Crashlytics pokaže zastoje na raster niti, keširati pozadinu (brda, drveće) ili smanjiti blur.</span>
