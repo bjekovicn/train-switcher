@@ -31,6 +31,9 @@ class RideResult {
   int signBeforeTunnel = 0;
   int shortTunnels = 0;
   int extraCars = 0;
+  int crowdsRight = 0;
+  int crowdsBait = 0;
+  int oddCrowds = 0;
   int worksOnSingle = 0;
   int maxKmh = 0;
   Set<int> armCounts = {};
@@ -47,6 +50,7 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
       startKmh: startKmh == 0 ? 0 : startKmh + 10 * (seed % 5),
     );
     final math.Random r = math.Random(seed * 13);
+    final Set<int> crowds = {};
     while (g.time < seconds && !g.over) {
       if (player == 'random' && r.nextDouble() < 0.03) {
         g.tap(r.nextBool() ? null : r.nextInt(4));
@@ -75,6 +79,13 @@ RideResult ride(RideConfig cfg, String player, int seeds, double seconds, {int s
         res.armCounts.add(j.arms);
         if (j.closed != null && j.needs0.length < 2) {
           res.worksOnSingle++;
+        }
+        final int? crowd = j.crowd;
+        if (crowd != null && crowds.add(j.index)) {
+          j.needs0.contains(crowd) ? res.crowdsRight++ : res.crowdsBait++;
+          if (j.gift?.arm == crowd || (j.arms < 3 && j.needs0.length < 2)) {
+            res.oddCrowds++;
+          }
         }
         // a tunnel is a long dark stretch at any speed, never a stub whose darkness only flashes
         final (double, double)? t = j.tunnel;
@@ -120,6 +131,11 @@ void main() {
     expect(r.extraCars, greaterThan(0));
     expect(r.worksOnSingle, 0);
     expect(r.magnetPulls, greaterThan(0));
+    // a packed platform is rare, mostly right and sometimes bait
+    expect(r.crowdsRight, greaterThan(r.crowdsBait));
+    expect(r.crowdsBait, greaterThan(0));
+    expect(r.crowdsRight + r.crowdsBait, lessThan(r.junctions / 10));
+    expect(r.oddCrowds, 0);
   });
 
   test('a player who taps the speedometer: still fair, no life lost, speed capped at 400', () {

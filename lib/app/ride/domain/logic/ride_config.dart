@@ -125,6 +125,9 @@ class RideConfig {
     this.slowMinKmh = 200,
     this.giftAt = 0.28,
     this.maxWaiting = 3,
+    this.crowdChance = 0.12,
+    this.crowdBaitShare = 0.35,
+    this.crowd = 10,
     this.tunnelsFrom = 10,
     this.tunnelEvery = 10,
     this.tunnelExitLead = 0.15,
@@ -258,9 +261,16 @@ class RideConfig {
   /// Gift position along a track (0..1), before the station.
   final double giftAt;
 
-  /// People waiting on each platform (1..[maxWaiting]). They board when the station is served;
+  /// People waiting on each platform (1..[maxWaiting], or [crowd]). They board when the station is served;
   /// points = [points] × waiting × combo.
   final int maxWaiting;
+
+  /// Now and then, where there is more to choose from (3 or 4 tracks, or two right ones), one platform is packed with
+  /// [crowd] people ([crowdChance] of those junctions). It is a right track, or, in [crowdBaitShare] of the cases, a
+  /// wrong one as bait. The sign never lies, so it always tells which. Never on the track with a gift.
+  final double crowdChance;
+  final double crowdBaitShare;
+  final int crowd;
 
   /// Tunnels: a long dark stretch of line before every [tunnelEvery]th junction from [tunnelsFrom]; behind it
   /// waits the next world (season or city). The sign is never seen before or inside a tunnel: it stands after the exit, and
