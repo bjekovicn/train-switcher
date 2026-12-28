@@ -123,18 +123,11 @@ class JunctionPaint {
     }
   }
 
-  // The house, lit from the inside in the dark, with its fairy lights and, at one station of a junction, a snowman.
+  // The house, lit from the inside in the dark, and in winter, at one station of a junction, a snowman.
   void _station(TrainColor color, double x, double y, {required bool snowman}) {
-    TrackArt.station(c, f.world, color, festive: scene.festive).paint(canvas, x - 74, y - 54, colors: c);
+    TrackArt.station(c, f.world, color).paint(canvas, x - 74, y - 54, colors: c);
     if (f.night > 0.02) {
       stationLight(c).paint(canvas, x - 30, y - 34, alpha: f.night, colors: c);
-    }
-    if (scene.festive) {
-      // the bulbs shine in turns, slowly
-      for (int phase = 0; phase < fairyPhases; phase++) {
-        final double shine = 0.5 + 0.5 * math.sin(f.time * 2.4 + phase * math.pi);
-        fairyGlow(c, phase).paint(canvas, x - 74, y - 54, alpha: 0.15 + shine * 0.85, colors: c);
-      }
     }
     if (snowman && f.world == World.winter) {
       paintSnowman(canvas, c, color, x - 46, y - 3);

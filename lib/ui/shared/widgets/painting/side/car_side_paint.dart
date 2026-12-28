@@ -4,7 +4,7 @@ import 'dart:ui';
 import '/app/railway/domain/entities/train_color.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
-import '/ui/shared/widgets/painting/side/decor/roof_cover.dart';
+import '/ui/shared/widgets/painting/side/decor/snow_paint.dart';
 import '/ui/shared/widgets/painting/side/decor/window_light.dart';
 import '/ui/shared/widgets/painting/side/sprite_cache.dart';
 
@@ -64,13 +64,13 @@ Sprite _carBody(ArtPalette c, TrainColor color) => SpriteCache.shared.get(('car'
   }
 });
 
-/// What lies on the roof of a car, laid over its body.
-Sprite carCover(ArtPalette c, RoofCover cover) => SpriteCache.shared.get(('car cover', cover), 48, 36, (canvas, _) {
+/// The snow on the roof of a car, laid over its body in winter.
+Sprite carSnow(ArtPalette c) => SpriteCache.shared.get('car snow', 48, 36, (canvas, _) {
   canvas.translate(24, 34);
-  cover.paint(canvas, c, const [(-19.5, -22), (-17, -24.8), (-14, -25.5), (14, -25.5), (17, -24.8), (19.5, -22)]);
+  paintRoofSnow(canvas, c, const [(-19.5, -22), (-17, -24.8), (-14, -25.5), (14, -25.5), (17, -24.8), (19.5, -22)]);
 });
 
-/// A passenger car in the colour of its passengers. [x] is how far it has rolled, [bob] its small shake; [cover] lies
+/// A passenger car in the colour of its passengers. [x] is how far it has rolled, [bob] its small shake; [snow] lies
 /// on its roof, and its windows shine in the [night] (0..1).
 void paintSideCar(
   Canvas canvas,
@@ -79,7 +79,7 @@ void paintSideCar(
   double x = 0,
   double bob = 0,
   double alpha = 1,
-  RoofCover? cover,
+  bool snow = false,
   double night = 0,
 }) {
   canvas
@@ -94,8 +94,8 @@ void paintSideCar(
   if (night > 0.02) {
     carLight(c).paint(canvas, -24, -34 + bob, alpha: alpha * night, colors: c);
   }
-  if (cover != null) {
-    carCover(c, cover).paint(canvas, -24, -34 + bob, alpha: alpha, colors: c);
+  if (snow) {
+    carSnow(c).paint(canvas, -24, -34 + bob, alpha: alpha, colors: c);
   }
   canvas.restore();
 }

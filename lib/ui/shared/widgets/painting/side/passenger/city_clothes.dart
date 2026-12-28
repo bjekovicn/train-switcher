@@ -18,6 +18,15 @@ extension CityClothes on ClothesPen {
       ..disc(1, -2.2, 0.45, fold);
   }
 
+  /// A straight black cane from the hand to the ground; the hand rests on its top.
+  void cane() => canvas
+    // the light edge keeps the cane visible in front of a dark cutting
+    ..line(6, -5.4, 6, -0.7, c.scene.snowShade, 1.9)
+    ..line(6, -5.4, 6, -0.5, ink, 1.2)
+    // the arm over it
+    ..line(2.8, -6.3, 6, -5.7, line, 2.7)
+    ..line(2.8, -6.3, 6, -5.7, main, 1.5);
+
   void cityHat(int kind) {
     switch (kind) {
       case 0:
@@ -35,10 +44,21 @@ extension CityClothes on ClothesPen {
           0.6,
         );
       case 1:
-        // a bowler
-        crown(c.scene.feltHat, ink, top: -14.6);
-        canvas.box(-3.5, -11.6, 7, 1.2, main);
-        brim(4.9, c.scene.feltHat);
+        // a top hat, a little wider at the top
+        canvas
+          ..inked(
+            Path()
+              ..moveTo(-3, -10)
+              ..lineTo(-3.5, -17.2)
+              ..quadraticBezierTo(0, -18, 3.5, -17.2)
+              ..lineTo(3, -10)
+              ..close(),
+            c.scene.feltHat,
+            ink,
+            0.7,
+          )
+          ..box(-3, -12, 6, 1.6, main);
+        brim(5.2, c.scene.feltHat);
       default:
         // hair in a bun, and glasses
         canvas

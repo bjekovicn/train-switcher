@@ -46,6 +46,9 @@ void _dress(ClothesPen pen, PassengerLook look) {
   if (look.umbrella) {
     pen.umbrella();
   }
+  if (look.cane) {
+    pen.cane();
+  }
   pen.canvas.translate(0, -lift);
   if (look.shades) {
     pen.sunglasses();
@@ -84,8 +87,11 @@ void paintPassenger(
   canvas
     ..save()
     ..scale(scale, scale * (1 + hop * 0.12));
-  dressedPassenger(c, color, look).paint(canvas, -_half, -_top, colors: c);
   final Bag? bag = look.bag;
+  if (bag == Bag.backpack) {
+    paintBackpack(canvas, c);
+  }
+  dressedPassenger(c, color, look).paint(canvas, -_half, -_top, colors: c);
   if (bag != null) {
     paintBag(canvas, c, bag);
   }

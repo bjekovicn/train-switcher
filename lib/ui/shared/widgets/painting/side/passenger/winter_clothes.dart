@@ -62,16 +62,40 @@ extension WinterClothes on ClothesPen {
     brim(5.6, c.scene.feltHat);
   }
 
+  // A newsboy cap: a full crown of eight panels that hangs over the head, a button on top and a short stiff peak.
   void _flatCap() => canvas
+    // the peak, low over the forehead
     ..inked(
       Path()
-        ..moveTo(-3.8, -9.8)
-        ..cubicTo(-4.6, -14, 2.4, -14.6, 4.2, -10.4)
-        ..lineTo(4.2, -9.8)
+        ..moveTo(-0.6, -10.4)
+        ..quadraticBezierTo(4.4, -11, 6.2, -8.6)
+        ..quadraticBezierTo(3.4, -9.4, -0.6, -8.9)
+        ..close(),
+      c.darker(c.scene.tweed, 0.25),
+      ink,
+      0.6,
+    )
+    ..inked(
+      Path()
+        ..moveTo(-4, -9.4)
+        ..cubicTo(-6.4, -10.4, -5, -14.2, -0.4, -14.2)
+        ..cubicTo(3.6, -14.2, 6.2, -12.2, 5, -10.4)
+        ..quadraticBezierTo(1, -11, -4, -9.4)
         ..close(),
       c.scene.tweed,
       ink,
       0.7,
     )
-    ..inked(roundedPath(0.8, -10.6, 5, 1.3, 0.6), c.scene.tweed, ink, 0.7);
+    // the seams
+    ..drawPath(
+      Path()
+        ..moveTo(-0.2, -13.9)
+        ..quadraticBezierTo(-3, -13, -3.4, -10.2)
+        ..moveTo(-0.2, -13.9)
+        ..quadraticBezierTo(0.4, -12.6, 0.2, -10.9)
+        ..moveTo(-0.2, -13.9)
+        ..quadraticBezierTo(3, -13.2, 3.4, -11),
+      pen(c.darker(c.scene.tweed, 0.25), 0.45),
+    )
+    ..inkedDisc(-0.2, -14.3, 0.7, c.scene.tweed, ink, 0.45);
 }

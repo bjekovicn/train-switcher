@@ -110,10 +110,6 @@ class SceneColors extends ThemeExtension<SceneColors> {
     required this.santaRed,
     required this.ice,
     required this.breath,
-    required this.wire,
-    required this.petal,
-    required this.fairyLights,
-    required this.fallenLeaves,
     required this.leaf,
     required this.houseRoofs,
     required this.smoke,
@@ -197,10 +193,6 @@ class SceneColors extends ThemeExtension<SceneColors> {
     santaRed: Color(0xFFE5293B),
     ice: Color(0xFFD3ECFF),
     breath: Color(0xFFFFFFFF),
-    wire: Color(0xFF2E3B52),
-    petal: Color(0xFFFFFDF4),
-    fairyLights: [Color(0xFFFF4D5E), Color(0xFFFFD24A), Color(0xFF4FD67A), Color(0xFF5AB4FF)],
-    fallenLeaves: [Color(0xFFE98A3A), Color(0xFFD4553A), Color(0xFFF4BE4A), Color(0xFFB9702F)],
     leaf: Color(0xFFE98A3A),
     houseRoofs: [Color(0xFFC2574A), Color(0xFFD96B4F)],
     smoke: Color(0xFF7882BE),
@@ -375,18 +367,13 @@ class SceneColors extends ThemeExtension<SceneColors> {
   final Color suitcase;
   final Color backpack;
 
-  /// The holidays: Santa hats and the wire and bulbs of the fairy lights.
+  /// The Santa hats of the holidays.
   final Color santaRed;
-  final Color wire;
-  final List<Color> fairyLights;
 
   /// The cold: icicles and the breath of the passengers.
   final Color ice;
   final Color breath;
 
-  /// What lies on the roofs in spring and autumn.
-  final Color petal;
-  final List<Color> fallenLeaves;
   final List<Color> houseRoofs;
   final Color smoke;
   final Color smokeNight;
