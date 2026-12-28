@@ -35,10 +35,21 @@ extension CityClothes on ClothesPen {
           0.6,
         );
       case 1:
-        // a bowler
-        crown(c.scene.feltHat, ink, top: -14.6);
-        canvas.box(-3.5, -11.6, 7, 1.2, main);
-        brim(4.9, c.scene.feltHat);
+        // a top hat, a little wider at the top
+        canvas
+          ..inked(
+            Path()
+              ..moveTo(-3, -10)
+              ..lineTo(-3.5, -17.2)
+              ..quadraticBezierTo(0, -18, 3.5, -17.2)
+              ..lineTo(3, -10)
+              ..close(),
+            c.scene.feltHat,
+            ink,
+            0.7,
+          )
+          ..box(-3, -12, 6, 1.6, main);
+        brim(5.2, c.scene.feltHat);
       default:
         // hair in a bun, and glasses
         canvas

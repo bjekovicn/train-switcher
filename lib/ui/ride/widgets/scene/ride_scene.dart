@@ -11,7 +11,6 @@ import '/ui/ride/widgets/scene/particle.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/car_side_paint.dart';
 import '/ui/shared/widgets/painting/side/decor/holidays.dart';
-import '/ui/shared/widgets/painting/side/decor/roof_cover.dart';
 import '/ui/shared/widgets/painting/side/decor/station_decor.dart';
 import '/ui/shared/widgets/painting/side/passenger/passenger_look.dart';
 import '/ui/shared/widgets/painting/side/passenger/passenger_paint.dart';
@@ -55,7 +54,7 @@ class RideScene {
 
   World world = World.spring;
 
-  /// Santa hats and fairy lights; the date is read when a game starts.
+  /// The holidays: Santa hats in winter. The date is read when a game starts.
   bool festive = false;
 
   /// Called when the train rides into a new world (inside a tunnel).
@@ -137,22 +136,22 @@ class RideScene {
   // The pictures of the next world, one per frame while the train rides, so nothing stutters in the tunnel.
   void _prepare(World next, RideConfig cfg, ArtPalette c, Locomotive loco) {
     _ready = next;
-    final RoofCover? cover = RoofCover.of(next);
     _toDraw
       ..clear()
       ..addAll(WorldArt.all(c, next))
       ..addAll([
         for (final List<double> offsets in cfg.armOffsets.values)
           () => TrackArt.junction(c, next, offsets: offsets, length: cfg.armLength, shape: _game!.armShape),
-        for (final TrainColor color in TrainColor.values) () => TrackArt.station(c, next, color, festive: festive),
-        if (cover != null) ...[() => locoCover(c, loco, cover), () => carCover(c, cover)],
+        for (final TrainColor color in TrainColor.values) () => TrackArt.station(c, next, color),
         if (next == World.winter) ...[
+          () => locoSnow(c, loco),
+          () => carSnow(c),
           () => TrackArt.signSnow(c),
           for (final TrainColor color in TrainColor.values) () => snowman(c, color),
         ],
-        // one picture per call: every kind of clothes, and the same with a Santa hat on holidays
+        // one picture per call: every kind of clothes, in winter also with a Santa hat on holidays
         for (final TrainColor color in TrainColor.values)
-          for (int n = 0; n < PassengerLook.kinds(next) * (festive ? 2 : 1); n++)
+          for (int n = 0; n < PassengerLook.kinds(next) * (festive && next == World.winter ? 2 : 1); n++)
             () => dressedPassenger(c, color, PassengerLook(next, n, festive: festive)),
       ]);
   }

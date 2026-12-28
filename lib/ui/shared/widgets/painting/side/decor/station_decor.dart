@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui';
 
 import '/app/railway/domain/entities/train_color.dart';
@@ -23,47 +22,6 @@ void paintIcicles(Canvas canvas, ArtPalette c) {
       ..line(x - 0.2, _eaveY + 0.6, x - 0.1, _eaveY + length * 0.5, c.white, 0.5);
   }
 }
-
-/// How many bulbs of the fairy lights shine at the same time: every second one.
-const int fairyPhases = 2;
-
-const int _bulbs = 11;
-
-// The wire hangs in three bows from the edge of the roof.
-Offset _bulb(double i) {
-  final double u = i / (_bulbs - 1);
-  return Offset(-_eave + u * _eave * 2, _eaveY + 1 + math.sin(u * 3 % 1 * math.pi) * 3);
-}
-
-/// Fairy lights along the edge of the roof: the wire and its bulbs, not shining.
-void paintFairyLights(Canvas canvas, ArtPalette c) {
-  canvas.drawPath(
-    Path()..addPolygon([for (double i = 0; i < _bulbs - 0.9; i += 0.2) _bulb(i)], false),
-    pen(c.scene.wire, 0.8),
-  );
-  for (int i = 0; i < _bulbs; i++) {
-    final Offset at = _bulb(i.toDouble());
-    canvas.inkedDisc(at.dx, at.dy + 1, 1.25, _bulbColor(c, i), c.ink, 0.5);
-  }
-}
-
-Color _bulbColor(ArtPalette c, int i) => c.scene.fairyLights[i % c.scene.fairyLights.length];
-
-/// Half of the bulbs shining ([phase] 0 or 1), laid over the station. (74, 54) of the picture is its foot.
-Sprite fairyGlow(ArtPalette c, int phase) => SpriteCache.shared.get(('fairy glow', phase), 148, 66, (canvas, _) {
-  canvas.translate(74, 54);
-  for (int i = phase; i < _bulbs; i += fairyPhases) {
-    final Offset at = _bulb(i.toDouble()) + const Offset(0, 1);
-    final Color color = _bulbColor(c, i);
-    canvas
-      ..drawCircle(
-        at,
-        5,
-        Paint()..shader = Gradient.radial(at, 5, [color.withValues(alpha: 0.85), color.withValues(alpha: 0)]),
-      )
-      ..disc(at.dx, at.dy, 1.3, c.lighter(color, 0.65));
-  }
-});
 
 // The size of the picture of a snowman; its foot is in the middle, one unit above the lower edge.
 const Size _snowmanSize = Size(24, 30);

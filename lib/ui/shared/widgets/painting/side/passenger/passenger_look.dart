@@ -4,7 +4,7 @@ import '/ui/shared/widgets/painting/side/world.dart';
 enum Bag { suitcase, backpack, briefcase }
 
 /// How passenger number [n] of a [world] is dressed: neighbours have numbers next to each other and never wear the
-/// same. Every other passenger has a Santa hat when it is [festive].
+/// same. In winter every other passenger has a Santa hat when it is [festive].
 class PassengerLook {
   const PassengerLook(this.world, this.n, {this.festive = false});
 
@@ -21,7 +21,7 @@ class PassengerLook {
 
   int get kind => n % kinds(world);
 
-  bool get santa => festive && n.isEven;
+  bool get santa => festive && world == World.winter && n.isEven;
 
   /// A coat, a robe or a suit needs room under the head.
   bool get tall => world != World.spring && world != World.summer;
@@ -32,7 +32,7 @@ class PassengerLook {
   /// Sunglasses cover the eyes.
   bool get shades => world == World.summer && kind != 0;
 
-  bool get umbrella => world == World.autumn && kind == 1 && !santa;
+  bool get umbrella => world == World.autumn && kind == 1;
 
   /// About every second passenger carries something; an umbrella needs the hand.
   Bag? get bag => umbrella
