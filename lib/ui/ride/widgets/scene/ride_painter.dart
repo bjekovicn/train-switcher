@@ -21,6 +21,7 @@ import '/ui/shared/widgets/painting/scene/scene_frame.dart';
 import '/ui/shared/widgets/painting/scene/sky_paint.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/car_side_paint.dart';
+import '/ui/shared/widgets/painting/side/decor/cave_lamp.dart';
 import '/ui/shared/widgets/painting/side/decor/roof_cover.dart';
 import '/ui/shared/widgets/painting/side/passenger/passenger_paint.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
@@ -105,8 +106,7 @@ class RidePainter extends CustomPainter {
     paintWindows(canvas, f, 1 - scene.light, clear: (x) => _isJunction(x + f.camera));
     onGround(() {
       for (final Offset l in lamps) {
-        paintGlow(canvas, colors, l.dx, l.dy, 18, colors.scene.lamp, 0.8, add: true);
-        canvas.disc(l.dx, l.dy, 1.9, colors.scene.lampLight);
+        CaveLamp.paint(canvas, colors, l.dx, l.dy);
       }
       JunctionPaint(canvas, f, game, scene).paint();
       paintTunnels(canvas, f, game, scene, slowLeft: slowLeft);
@@ -160,7 +160,7 @@ class RidePainter extends CustomPainter {
   Iterable<LightSpot> _spots(SceneFrame f, List<Offset> lamps) sync* {
     yield* trainSpots(f, [for (final car in scene.cars) Offset(f.x(car.x), car.y)], scene.cars.first.angle);
     for (final Offset l in lamps) {
-      yield (x: l.dx, y: l.dy + 8, radius: 46, color: colors.scene.lamp, alpha: 0.8);
+      yield (x: l.dx, y: l.dy + CaveLamp.drop + 6, radius: 54, color: colors.scene.lamp, alpha: 0.8);
     }
     for (final Junction j in game.junctions) {
       if (j.split > f.to + 60 || j.join < f.from) {
