@@ -18,16 +18,14 @@ extension CityClothes on ClothesPen {
       ..disc(1, -2.2, 0.45, fold);
   }
 
-  /// A straight black cane with a gold knob, held at the side.
+  /// A straight black cane, held at the side.
   void cane() => canvas
-    // the light edge keeps it visible in front of a dark cutting
-    ..line(5.7, -6, 5.7, -0.7, c.scene.snowShade, 1.9)
-    ..line(5.7, -6, 5.7, -0.5, ink, 1.2)
-    ..inkedDisc(5.7, -6.6, 0.95, c.scene.gold, ink, 0.5)
-    // the arm and the hand
-    ..line(3, -6, 5, -5, line, 2.2)
-    ..line(3, -6, 5, -5, main, 1.2)
-    ..inkedDisc(5.5, -4.8, 0.9, c.scene.skin, ink, 0.45);
+    // the arm
+    ..line(3, -6, 5.2, -4.9, line, 2.2)
+    ..line(3, -6, 5.2, -4.9, main, 1.2)
+    // the light edge keeps the cane visible in front of a dark cutting
+    ..line(5.7, -6.9, 5.7, -0.7, c.scene.snowShade, 1.9)
+    ..line(5.7, -6.9, 5.7, -0.5, ink, 1.2);
 
   void cityHat(int kind) {
     switch (kind) {

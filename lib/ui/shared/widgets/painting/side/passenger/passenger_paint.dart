@@ -5,7 +5,6 @@ import '/app/railway/domain/entities/train_color.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/passenger/city_clothes.dart';
 import '/ui/shared/widgets/painting/side/passenger/clothes_pen.dart';
-import '/ui/shared/widgets/painting/side/passenger/gulf_clothes.dart';
 import '/ui/shared/widgets/painting/side/passenger/luggage_paint.dart';
 import '/ui/shared/widgets/painting/side/passenger/passenger_look.dart';
 import '/ui/shared/widgets/painting/side/passenger/rain_clothes.dart';
@@ -36,7 +35,7 @@ void _dress(ClothesPen pen, PassengerLook look) {
     case World.spring || World.summer:
       pen.plainBody();
     case World.desert:
-      look.gulf ? pen.whiteRobe(lift, cloak: look.kind == 3) : pen.robe(lift);
+      pen.robe(lift);
     case World.autumn:
       pen.raincoat(lift);
     case World.winter:
@@ -64,7 +63,7 @@ void _dress(ClothesPen pen, PassengerLook look) {
     case World.summer:
       pen.summerHat(look.kind);
     case World.desert:
-      look.gulf ? pen.headCloth() : pen.desertHat(look.kind);
+      pen.desertHat(look.kind);
     case World.autumn:
       pen.rainHat(look.kind);
     case World.winter:
