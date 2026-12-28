@@ -133,11 +133,12 @@ abstract final class TrackArt {
       final WorldColors w = world.colors(c);
       final double highest = offsets.reduce(math.min);
       final double lowest = offsets.reduce(math.max);
+      final double through = offsets.where((y) => y < lowest).reduce(math.max);
       if (highest < -20) {
         _arches(canvas, c, w, track(offsets.indexOf(highest), 6), highest, length, ground, shape);
       }
       if (lowest > 20) {
-        _cave(canvas, marks, c, w, track(offsets.indexOf(lowest), 9), lowest, length, ground);
+        _cave(canvas, marks, c, w, track(offsets.indexOf(lowest), 9), lowest, length, ground, through);
       }
       final List<int> order = [for (int a = 0; a < offsets.length; a++) a]
         ..sort((a, b) => offsets[b].abs().compareTo(offsets[a].abs()));
@@ -191,6 +192,7 @@ abstract final class TrackArt {
     double depth,
     double length,
     double ground,
+    double through,
   ) {
     final Path cave = Path()..addPolygon(floor, true);
     canvas
@@ -201,9 +203,12 @@ abstract final class TrackArt {
       ..restore()
       ..box(6, ground, length - 12, 7.5, c.ink)
       ..box(6, ground, length - 12, 5.5, w.top);
-    marks.lamps.addAll([const Offset(128, 26), Offset(length - 128, 26)]);
-    if (depth > 90) {
-      marks.lamps.addAll([const Offset(150, 62), Offset(length - 150, 62)]);
-    }
+    // on both sides of the lowest station, over the roofs of its trains; with four tracks they hang from the track above
+    final double middle = length / 2;
+    marks.lamps.addAll(
+      through > 20
+          ? [Offset(middle - 50, through + 8), Offset(middle + 50, through + 8)]
+          : [Offset(middle - 62, ground + 7), Offset(middle + 62, ground + 7)],
+    );
   }
 }
