@@ -67,6 +67,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.flap,
     required this.onFlap,
     required this.ticketEdge,
+    required this.medals,
   });
 
   static const AppColors dark = AppColors(
@@ -131,6 +132,11 @@ class AppColors extends ThemeExtension<AppColors> {
     flap: [AppPalette.flapTop, AppPalette.flapFold, AppPalette.flapBottom],
     onFlap: AppPalette.white,
     ticketEdge: AppPalette.paperEdge,
+    medals: [
+      [AppPalette.goldLight, AppPalette.goldDeep],
+      [AppPalette.silverLight, AppPalette.silverDeep],
+      [AppPalette.bronzeLight, AppPalette.bronzeDeep],
+    ],
   );
 
   /// The same roles printed on a paper ticket (pause, the end of a game).
@@ -236,6 +242,9 @@ class AppColors extends ThemeExtension<AppColors> {
   /// The perforated edge of a ticket (pause, the end of a game).
   final Color ticketEdge;
 
+  /// The first three places (gold, silver, bronze), each light to dark.
+  final List<List<Color>> medals;
+
   @override
   AppColors copyWith({
     Color? background,
@@ -310,6 +319,7 @@ class AppColors extends ThemeExtension<AppColors> {
     flap: flap,
     onFlap: onFlap,
     ticketEdge: ticketEdge,
+    medals: medals,
   );
 
   @override

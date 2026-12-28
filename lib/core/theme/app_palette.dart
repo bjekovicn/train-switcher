@@ -50,6 +50,10 @@ abstract final class AppPalette {
   static const Color slowLavender = Color(0xFF7A5CFF);
   static const Color goldLight = Color(0xFFFFE66B);
   static const Color goldDeep = Color(0xFFFFB31A);
+  static const Color silverLight = Color(0xFFF4F7FF);
+  static const Color silverDeep = Color(0xFFA9B6DC);
+  static const Color bronzeLight = Color(0xFFFFC08A);
+  static const Color bronzeDeep = Color(0xFFDD7A34);
   static const Color blueLight = Color(0xFF3F8CFF);
   static const Color blueDeep = Color(0xFF1B57D8);
   static const Color flapTop = Color(0xFF313B77);

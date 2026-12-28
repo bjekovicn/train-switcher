@@ -4,6 +4,7 @@ import '/app/garage/domain/entities/locomotive.dart';
 import '/app/leaderboard/domain/entities/leaderboard_entry_entity.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/common/common_flap.dart';
+import '/ui/home/widgets/leaderboard/player_name.dart';
 import '/ui/shared/widgets/loco_view.dart';
 
 /// One player under the podium: rank, nickname, the locomotive of the record, top speed and points. The signed-in
@@ -38,16 +39,19 @@ class LeaderboardRow extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                entry.rank > 0 ? '${entry.rank}' : '–',
-                style: t.labelLarge?.copyWith(color: entry.isMe ? main : context.colors.textMuted),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: 6),
+                child: Text(
+                  entry.rank > 0 ? '${entry.rank}' : '–',
+                  style: t.labelLarge?.copyWith(color: entry.isMe ? main : context.colors.textMuted),
+                ),
               ),
             ),
           ),
           Expanded(
-            child: Text(
+            child: PlayerName(
               entry.isMe ? '${entry.name} (${context.l10n.lbYou})' : entry.name,
-              overflow: TextOverflow.ellipsis,
+              alignment: AlignmentDirectional.centerStart,
               style: t.bodyMedium?.copyWith(color: main),
             ),
           ),
