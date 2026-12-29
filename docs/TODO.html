@@ -493,6 +493,10 @@
         <span class="what"><span class="tag">mid</span>Čvorište na slabijem telefonu: provjeriti da li je sada tečno</span>
         <span class="why">Crtanje je rasterećeno 29.12., ali je na emulatoru (bez prave grafičke kartice) razlika u nivou samo oko 4%. Ako iz novog builda i dalje stižu <code>stutter</code> prijave sa ekrana <code>/junction/play</code>, izmjeriti na tom telefonu šta je skupo.</span>
       </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Vožnja uspori poslije 10 do 20 raskrsnica: potvrditi na telefonu da je riješeno</span>
+        <span class="why">U izvještaju iz builda 74 (29.12.) prva polovina vožnje ima 1 do 3% sporih frejmova, a kasnije 24 do 40%. Izmjereno na emulatoru: noćno zatamnjenje (počinje poslije 70 s) crtalo je kadar skoro 3 puta duže nego danju (oko 380 prema 140 ms). Popravljeno 29.12. drugim načinom miješanja boja (oko 180 ms, ista slika). U novom buildu provjeriti red <code>perf: ride frames</code>: ako je kasnije u vožnji i dalje mnogo sporih, uzrok nije samo noć.</span>
+      </li>
       <li class="item" data-status="done" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Muzika ostaje nijema poslije greške plejera</span>
         <span class="why">Poslije <code>MEDIA_ERROR_UNKNOWN {what:-38}</code> audioplayers više ne pušta tu melodiju do novog pokretanja igre. Urađeno 29.12.: pravi se novi plejer, najviše 3 puta po pokretanju.</span>

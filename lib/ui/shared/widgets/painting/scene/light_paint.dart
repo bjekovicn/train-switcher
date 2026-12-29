@@ -13,8 +13,10 @@ void paintDarkness(Canvas canvas, SceneFrame f, Iterable<LightSpot> spots) {
   }
   final ArtPalette c = f.colors;
   final Rect all = f.view.inflate(10);
+  // Everything here is opaque, so modulate gives the same picture as multiply, and the GPU can blend it directly;
+  // multiply reads the whole screen back first (on an emulator a night frame took almost three times as long).
   canvas
-    ..saveLayer(all, Paint()..blendMode = BlendMode.multiply)
+    ..saveLayer(all, Paint()..blendMode = BlendMode.modulate)
     ..drawRect(all, Paint()..color = f.ambient);
   final (Offset, double)? heavenly = f.heavenly;
   if (heavenly != null) {

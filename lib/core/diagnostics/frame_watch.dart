@@ -31,6 +31,10 @@ abstract final class FrameWatch {
   /// While the app starts (first pictures, sounds, ads, sign-in) slow and frozen frames are only breadcrumbs; every
   /// start had them and they hid the real ones. A stall is always reported.
   static const Duration startup = Duration(seconds: 10);
+
+  /// After the app comes back (a full-screen ad closed, a dialog of the phone, another app) the first frames still wait
+  /// for Android.
+  static const Duration _afterReturn = Duration(seconds: 2);
   static const Duration _tickEvery = Duration(milliseconds: 250);
 
   /// Of each kind at most this many reports per session, and a burst at most once a minute.
@@ -50,6 +54,11 @@ abstract final class FrameWatch {
   static String _section = 'app';
   static int _frames = 0;
   static int _slow = 0;
+
+  // what took the slow frames most of their time
+  static int _slowBuild = 0;
+  static int _slowRaster = 0;
+  static int _slowWaiting = 0;
   static int _frozen = 0;
   static double _worst = 0;
   static double _worstBuild = 0;
@@ -87,6 +96,9 @@ abstract final class FrameWatch {
     _section = name;
     _frames = 0;
     _slow = 0;
+    _slowBuild = 0;
+    _slowRaster = 0;
+    _slowWaiting = 0;
     _frozen = 0;
     _worst = 0;
     _worstBuild = 0;
@@ -94,14 +106,24 @@ abstract final class FrameWatch {
     _slowAt.clear();
   }
 
-  /// "frames 5400, slow 12 (0.2%), frozen 0, worst 140 ms (build 120, raster 18)".
+  /// "frames 5400, slow 12 (0.2%: Dart 2, drawing 9, waiting 1), frozen 0, worst 140 ms (build 120, raster 18)".
   static String summary() {
     final String pct = _frames == 0 ? '0' : (100 * _slow / _frames).toStringAsFixed(1);
-    return '$_section frames $_frames, slow $_slow ($pct%), frozen $_frozen, worst ${_worst.round()} ms '
+    return '$_section frames $_frames, slow $_slow ($pct%: Dart $_slowBuild, drawing $_slowRaster, waiting $_slowWaiting), frozen $_frozen, worst ${_worst.round()} ms '
         '(build ${_worstBuild.round()}, raster ${_worstRaster.round()})';
   }
 
+  static Duration _returnedAt = Duration.zero;
+
+  /// Something else is over the game, or was a moment ago: the player does not see its frames.
+  static bool get _covered =>
+      _state != AppLifecycleState.resumed ||
+      (_returnedAt > Duration.zero && _clock.elapsed - _returnedAt < _afterReturn);
+
   static void _onState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed && _state != s) {
+      _returnedAt = _clock.elapsed;
+    }
     _state = s;
     _lastTick = _clock.elapsed;
     Diagnostics.log('app', s.name);
@@ -114,6 +136,11 @@ abstract final class FrameWatch {
       final double total = t.totalSpan.inMicroseconds / 1000;
       final double build = t.buildDuration.inMicroseconds / 1000;
       final double raster = t.rasterDuration.inMicroseconds / 1000;
+      if (_covered) {
+        _slowAt.clear();
+        _crumb(total, build, raster);
+        continue;
+      }
       _frames++;
       if (total > _worst) {
         _worst = total;
@@ -131,9 +158,14 @@ abstract final class FrameWatch {
       while (_slowAt.isNotEmpty && now - _slowAt.first > burstWindow) {
         _slowAt.removeFirst();
       }
-      if (total >= 100) {
-        Diagnostics.log('frame', '${total.round()} ms (build ${build.round()}, raster ${raster.round()})');
+      if (build + raster < total / 2) {
+        _slowWaiting++;
+      } else if (build >= raster) {
+        _slowBuild++;
+      } else {
+        _slowRaster++;
       }
+      _crumb(total, build, raster);
       if (total >= frozenMs) {
         _frozen++;
       }
@@ -151,6 +183,12 @@ abstract final class FrameWatch {
     Diagnostics.setKey('frames_slow', _slow);
     Diagnostics.setKey('frames_frozen', _frozen);
     Diagnostics.setKey('frame_worst_ms', _worst.round());
+  }
+
+  static void _crumb(double total, double build, double raster) {
+    if (total >= 100) {
+      Diagnostics.log('frame', '${total.round()} ms (build ${build.round()}, raster ${raster.round()})');
+    }
   }
 
   /// A long frame whose build and raster were short waited for something else: the main thread was busy with Android or
