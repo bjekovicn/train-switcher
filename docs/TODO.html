@@ -451,7 +451,7 @@
       </li>
       <li class="item" data-status="done" data-prio="high">
         <span class="what"><span class="tag">high</span>Uključiti Remote Config u Firebase konzoli i objaviti parametre reklama</span>
-        <span class="why">Igra radi i bez toga (podrazumijevane vrijednosti u kodu), ali A/B Testing traži Remote Config u projektu. Firebase → Run → Remote Config → „Create configuration“, dodati 9 parametara tipa Number sa istim vrijednostima kao u kodu: <code>inter_first_after_rides</code> 5, <code>inter_every_rides</code> 3, <code>inter_min_gap_s</code> 180, <code>inter_after_reward_s</code> 60, <code>shield_ads_per_day</code> 3, <code>continue_offer_s</code> 5, <code>end_gift_ads_per_day</code> 2, <code>inter_skip_after_rewards</code> 0, <code>banners_on</code> 1, pa „Publish changes“. Vrijednost van opsega iz <code>DECISIONS.html</code> (sekcija 14) igra sama pomjeri na granicu. Nove vrijednosti stižu najranije 12 h poslije i važe od sljedećeg pokretanja.</span>
+        <span class="why">Igra radi i bez toga (podrazumijevane vrijednosti u kodu), ali A/B Testing traži Remote Config u projektu. Firebase → Run → Remote Config → „Create configuration“, dodati 9 parametara tipa Number sa istim vrijednostima kao u kodu: <code>inter_first_after_rides</code> 5, <code>inter_every_rides</code> 3, <code>inter_min_gap_s</code> 180, <code>inter_after_reward_s</code> 60, <code>shield_ads_per_day</code> 3, <code>continue_offer_s</code> 5, <code>end_gift_ads_per_day</code> 2, <code>inter_skip_after_rewards</code> 0, <code>banners_on</code> 1, pa „Publish changes“. Od 29.12. igra uzima vrijednosti kakve jesu, bez granica u kodu; nove stižu najkasnije pri prvom pokretanju poslije 12 h i važe odmah.</span>
       </li>
       <li class="item" data-status="open" data-prio="high">
         <span class="what"><span class="tag">high</span>Dodati ID-jeve AdMob jedinica (i baner) u secret <code>ADMOB_ENV_JSON</code></span>
@@ -476,6 +476,22 @@
       <li class="item" data-status="open" data-prio="high">
         <span class="what"><span class="tag">high</span>Poslije prvog builda sa dijagnostikom pogledati Crashlytics</span>
         <span class="why">Od 9.12. idu non-fatali <code>performance: frozen frame</code>, <code>performance: stutter</code>, <code>performance: main thread stall</code>, <code>memory</code> i <code>caught: ...</code>, uz ključeve (<code>scene_kmh</code>, <code>scene_junction</code>, <code>screen</code>, <code>rss_mb</code>, <code>frames_slow</code>) i logove. Provjereno samo analizom i testovima; na telefonu vidjeti da stižu, da ih nema previše i podesiti pragove u <code>core/diagnostics/frame_watch.dart</code>.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>ANR: glas telefona se pali pri svakom pokretanju igre</span>
+        <span class="why"><code>flutter_tts</code> pravi <code>TextToSpeech</code> čim se aplikacija otvori i na glavnoj niti čeka odgovor telefona (Crashlytics 27.12., build 62, 1 igrač, 3 puta), i kad lokomotiva nema najave. Paliti ga tek pred prvu najavu i van glavne niti.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Zastoji od 2 do 13 s na početku prve vožnje: naći uzrok</span>
+        <span class="why">U logu nema traga o pokretanju i učitavanju reklama, pa se ne zna da li koči reklama ili glas. Dodati tragove, a zvukove praviti van glavnog isolate-a (na najsporijem telefonu spremni tek poslije 33 s).</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Mjerač <code>stutter</code> pretjeruje, a Čvorište i garaža su spori na slabijem telefonu</span>
+        <span class="why">Prag je 17 ms na ekranu od 120 Hz i broji se i pokretanje igre (46 igrača). U Čvorištu je na jednom telefonu bilo oko 44 slike u sekundi, a u garaži 15 do 23% sporih.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="mid">
+        <span class="what"><span class="tag">mid</span>Muzika ostaje nijema poslije greške plejera</span>
+        <span class="why">Poslije <code>MEDIA_ERROR_UNKNOWN {what:-38}</code> audioplayers više ne pušta tu melodiju do novog pokretanja igre. Napraviti novi plejer za nju.</span>
       </li>
       <li class="item" data-status="open" data-prio="high">
         <span class="what"><span class="tag">high</span>Novih 100 nivoa Čvorišta: proći ih na telefonu</span>

@@ -100,7 +100,7 @@ class AdsRepositoryImpl implements AdsRepository {
         _changes.add(null);
         return right(unit);
       }
-      await _policies.initialize();
+      await _policies.initialize(onChanged: () => _changes.add(null));
       await MobileAds.instance.initialize();
       _enabled = true;
       _loadRewarded();
