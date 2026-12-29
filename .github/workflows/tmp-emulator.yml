@@ -1,0 +1,69 @@
+name: TMP emulator check
+on:
+  push:
+    branches: [claude/project-thread-9e5vr3]
+    paths: [.github/workflows/tmp-emulator.yml]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [new, old]
+    steps:
+      - uses: actions/checkout@v5
+        with: {fetch-depth: 0}
+      - if: matrix.side == 'old'
+        run: git rm -rqf lib android && git checkout 933e244 -- lib android pubspec.yaml pubspec.lock
+      - name: Print frame times and breadcrumbs to logcat (only for this check)
+        run: |
+          python3 - <<'P'
+          p='lib/core/diagnostics/frame_watch.dart'; s=open(p).read()
+          a='    final double budget = 1000 / _refreshRate;\n'; assert s.count(a)==1
+          s=s.replace(a,a+'    _dbg(timings);\n')
+          a='  static void _onTimings('; assert s.count(a)==1
+          s=s.replace(a,'''  static final List<FrameTiming> _all = [];
+            static void _dbg(List<FrameTiming> t) {
+              _all.addAll(t);
+              if (_all.length < 120) return;
+              double avg(Duration Function(FrameTiming) f) => _all.fold(0, (a, x) => a + f(x).inMicroseconds) / _all.length / 1000;
+              print('FRAMES $_section n=${_all.length} build=${avg((x) => x.buildDuration).toStringAsFixed(2)} raster=${avg((x) => x.rasterDuration).toStringAsFixed(2)} total=${avg((x) => x.totalSpan).toStringAsFixed(2)}');
+              _all.clear();
+            }
+
+          '''+a)
+          open(p,'w').write(s)
+          p='lib/core/diagnostics/diagnostics.dart'; s=open(p).read()
+          import re
+          s,n=re.subn(r"(static void log\(String (\w+), String (\w+)[^{]*\{\n)",r"\1    print('CRUMB $\2: $\3');\n",s); assert n==1
+          open(p,'w').write(s)
+          P
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: "21"}
+      - uses: gradle/actions/setup-gradle@v5
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, flutter-version: 3.50.1, cache: true}
+      - run: flutter pub get && flutter gen-l10n && dart run build_runner build --delete-conflicting-outputs
+      - run: flutter build apk --release --target-platform android-x64
+      - name: KVM and disk
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
+          script: bash .github/tmp-emulator.sh
+      - if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar czf ${{ matrix.side }}.tgz out
+          gh release create tmp-emulator-${{ matrix.side }}-${{ github.run_number }} --draft --title tmp --notes tmp ${{ matrix.side }}.tgz
