@@ -423,7 +423,16 @@ class RideCubit extends Cubit<RideState> {
     }
     if (!_tmpTicked) {
       _tmpTicked = true;
-      Diagnostics.log('tmp', 'FIRST TICK ${WidgetsBinding.instance.platformDispatcher.views.first.physicalSize}');
+      final Size size = WidgetsBinding.instance.platformDispatcher.views.first.physicalSize;
+      Diagnostics.log('tmp', 'FIRST TICK ${size.width.round()}x${size.height.round()}');
+      Future<void>.delayed(const Duration(seconds: 6), () {
+        Diagnostics.log('tmp', 'BACK');
+        WidgetsBinding.instance.handlePopRoute();
+        Future<void>.delayed(const Duration(milliseconds: 1500), () {
+          Diagnostics.log('tmp', 'BACK');
+          WidgetsBinding.instance.handlePopRoute();
+        });
+      });
     }
     game.update(dt);
     if (!game.over && game.time >= _hornAt) {

@@ -11,7 +11,7 @@ one() {
   L=$!
   timeout 40 adb shell am start -W -n $P/.MainActivity
   for i in $(seq 1 15); do grep -q 'push . /ride' log$1.txt && break; timeout 10 adb shell input tap 540 790; sleep 1; done
-  sleep 15; timeout 10 adb shell input keyevent 4; sleep 2; timeout 10 adb shell input tap 780 760; sleep 1; timeout 10 adb shell input keyevent 4
+  sleep 24
   wait $L
   echo "===== RUN $1 network=$2"
   grep -E 'flutter .*CRUMB|I/STALL|FATAL|ANR in' log$1.txt | grep -v 'CRUMB frame:' | cut -c1-2600

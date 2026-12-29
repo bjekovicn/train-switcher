@@ -1,4 +1,4 @@
-name: TMP turn check
+name: TMP turn check 2
 on:
   push:
     branches: [claude/project-thread-9e5vr3]
@@ -13,6 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [30, 35]
+        n: [1, 2]
     steps:
       - uses: actions/checkout@v5
         with: {fetch-depth: 0}
