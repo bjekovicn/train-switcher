@@ -238,7 +238,10 @@ class RideCubit extends Cubit<RideState> {
   }
 
   /// "Go" on the tutorial intro: the guided ride starts.
-  void startTutorial() => emit(state.copyWith(intro: false));
+  void startTutorial() {
+    Diagnostics.log('tmp', 'GO');
+    emit(state.copyWith(intro: false));
+  }
 
   /// Skip the guided junctions; they never come back unless "Replay tutorial" is chosen.
   void skipTutorial() {

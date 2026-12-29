@@ -117,10 +117,10 @@ object TmpWatch {
                 val seen = java.util.concurrent.CountDownLatch(1)
                 handler.postAtFrontOfQueue { seen.countDown() }
                 var n = 0
-                while (!seen.await(if (n == 0) 200L else 150L, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                while (!seen.await(if (n == 0) 150L else 150L, java.util.concurrent.TimeUnit.MILLISECONDS)) {
                     n++
                     val at = android.os.SystemClock.uptimeMillis() - sent
-                    android.util.Log.i("STALL", "at $at ms: " + main.thread.stackTrace.take(28).joinToString(" < ") { it.className + "." + it.methodName })
+                    android.util.Log.i("STALL", "at $at ms: " + main.thread.stackTrace.take(32).joinToString(" < ") { it.className + "." + it.methodName })
                 }
                 if (n > 0) android.util.Log.i("STALL", "END after ${android.os.SystemClock.uptimeMillis() - sent} ms")
                 Thread.sleep(40)
