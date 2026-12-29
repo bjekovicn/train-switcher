@@ -1,6 +1,9 @@
 package com.nb.trainswitcher
 
+import android.content.pm.ActivityInfo
 import android.os.Bundle
+import android.os.Handler
+import android.os.HandlerThread
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.games.PlayGames
 import com.google.android.gms.games.PlayGamesSdk
@@ -18,6 +21,14 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var voice: Voice? = null
 
+    /**
+     * Turns the screen for the ride and back. The call to Android returns only when Android has done its part of the
+     * turn, which takes seconds on a slow phone, so it is made here and not on the main thread, where the game runs
+     * (Flutter's own call is made there). One thread, so the requests keep their order.
+     */
+    private val screenThread = HandlerThread("screen").apply { start() }
+    private val screenHandler = Handler(screenThread.looper)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Play Games v2 must be initialized before any sign-in or leaderboard call (the games_services plugin
         // does not do it); it also starts Google's automatic sign-in at launch.
@@ -28,6 +39,27 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         voice = Voice(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "trainswitcher/screen")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "orientation") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                // the same two values Flutter uses for "landscape, either way up" and "portrait"
+                val wanted = if (call.arguments == true) {
+                    ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE
+                } else {
+                    ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                }
+                screenHandler.post {
+                    try {
+                        requestedOrientation = wanted
+                    } catch (_: Exception) {
+                        // a window that cannot turn stays as it is; the game waits a moment and starts anyway
+                    }
+                    runOnUiThread { result.success(null) }
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "trainswitcher/leaderboard")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -38,6 +70,11 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun onDestroy() {
+        screenThread.quitSafely()
+        super.onDestroy()
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

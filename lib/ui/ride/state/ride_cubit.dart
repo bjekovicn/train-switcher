@@ -677,6 +677,7 @@ class RideCubit extends Cubit<RideState> {
     Diagnostics.scene('ride', null);
     FrameWatch.section('app');
     _adsChanged.cancel();
+    _ads.hold(on: false);
     _sounds
       ..music(on: false)
       ..hum(on: false)
@@ -689,6 +690,8 @@ class RideCubit extends Cubit<RideState> {
     final bool record = (await _scores.submit(GameMode.ride, game.score)).getOrElse((_) => false);
     final RideSummary summary = game.summary;
     await _stats.record(PlayerStatsEntity.ofGame(summary));
+    // a new player's first game is over: the ads may start now
+    _ads.hold(on: false);
     await _ads.gameEnded();
     final List<MissionProgressEntity> before = _daily.missions;
     final MissionsResultEntity missions = await _daily.recordGame(summary);

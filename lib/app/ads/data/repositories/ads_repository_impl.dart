@@ -49,6 +49,8 @@ class AdsRepositoryImpl implements AdsRepository {
   final StreamController<AdEvent> _events = StreamController<AdEvent>.broadcast(sync: true);
   bool _enabled = false;
   bool _privacy = false;
+  bool _held = false;
+  Completer<void>? _released;
   RewardedAd? _rewarded;
   InterstitialAd? _interstitial;
   bool _loadingRewarded = false;
@@ -81,6 +83,22 @@ class AdsRepositoryImpl implements AdsRepository {
   bool get privacyOptionsRequired => _privacy;
 
   @override
+  void hold({required bool on}) {
+    if (_held == on) {
+      return;
+    }
+    _held = on;
+    if (on) {
+      return;
+    }
+    _log('released');
+    _released?.complete();
+    _released = null;
+    _loadRewarded();
+    _loadInterstitial();
+  }
+
+  @override
   Future<Either<Failure, Unit>> initialize() async {
     if (!_android) {
       return right(unit);
@@ -103,6 +121,10 @@ class AdsRepositoryImpl implements AdsRepository {
         return right(unit);
       }
       await _policies.initialize(onChanged: () => _changes.add(null));
+      if (_held) {
+        _log('sdk waits for the first game');
+        await (_released ??= Completer<void>()).future;
+      }
       _log('sdk starts');
       await MobileAds.instance.initialize();
       _log('sdk ready');
@@ -121,7 +143,7 @@ class AdsRepositoryImpl implements AdsRepository {
   static void _log(String message) => Diagnostics.log('ads', message);
 
   void _loadRewarded() {
-    if (!_enabled || _rewarded != null || _loadingRewarded) {
+    if (!_enabled || _held || _rewarded != null || _loadingRewarded) {
       return;
     }
     _loadingRewarded = true;
@@ -151,7 +173,7 @@ class AdsRepositoryImpl implements AdsRepository {
   }
 
   void _loadInterstitial() {
-    if (!_enabled || _interstitial != null || _loadingInterstitial) {
+    if (!_enabled || _held || _interstitial != null || _loadingInterstitial) {
       return;
     }
     _loadingInterstitial = true;

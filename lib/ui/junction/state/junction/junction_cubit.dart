@@ -234,6 +234,8 @@ class JunctionCubit extends Cubit<JunctionState> {
     final int stars = won ? game.stars : 0;
     final JunctionRecordEntity rec = await _junction.record(level, won: won, stars: stars);
     await _daily.addToStash([...rec.gifts, ...rec.bonus]);
+    // a new player's first game is over: the ads may start now
+    _ads.hold(on: false);
     await _ads.gameEnded();
     final List<Locomotive> fresh = rec.chapterDone == null
         ? const []
@@ -344,6 +346,7 @@ class JunctionCubit extends Cubit<JunctionState> {
   @override
   Future<void> close() {
     _adsChanged.cancel();
+    _ads.hold(on: false);
     return super.close();
   }
 }
