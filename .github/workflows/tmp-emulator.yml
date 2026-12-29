@@ -1,4 +1,4 @@
-name: TMP stall check 2
+name: TMP stall check 3
 on:
   push:
     branches: [claude/project-thread-9e5vr3]

@@ -68,9 +68,17 @@ class RideCubit extends Cubit<RideState> {
       super(const RideState()) {
     _adsChanged = _ads.changes.listen((_) => _updateGiftOffer());
     _start();
+    if (state.intro) {
+      Future<void>.delayed(const Duration(seconds: 5), () {
+        if (!isClosed && state.intro) {
+          startTutorial();
+        }
+      });
+    }
   }
 
   late final StreamSubscription<void> _adsChanged;
+  bool _tmpTicked = false;
 
   /// "Gift for your stash" was offered this game (logged once).
   bool _giftOffered = false;
@@ -413,6 +421,10 @@ class RideCubit extends Cubit<RideState> {
       ..hum(on: riding && loco == Locomotive.maglev);
     if (state.paused || state.over || state.intro) {
       return;
+    }
+    if (!_tmpTicked) {
+      _tmpTicked = true;
+      Diagnostics.log('tmp', 'FIRST TICK');
     }
     game.update(dt);
     if (!game.over && game.time >= _hornAt) {
