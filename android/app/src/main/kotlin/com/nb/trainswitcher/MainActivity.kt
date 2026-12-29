@@ -22,6 +22,7 @@ class MainActivity : FlutterActivity() {
         // Play Games v2 must be initialized before any sign-in or leaderboard call (the games_services plugin
         // does not do it); it also starts Google's automatic sign-in at launch.
         PlayGamesSdk.initialize(this)
+        TmpWatch.start()
         super.onCreate(savedInstanceState)
     }
 
@@ -103,5 +104,27 @@ class MainActivity : FlutterActivity() {
     private fun fail(result: MethodChannel.Result, e: Exception) {
         val code = if (e is ApiException) "${e.statusCode}" else e.javaClass.simpleName
         result.error(code, e.localizedMessage ?: e.toString(), null)
+    }
+}
+
+object TmpWatch {
+    fun start() {
+        val main = android.os.Looper.getMainLooper()
+        val handler = android.os.Handler(main)
+        Thread {
+            while (true) {
+                val sent = android.os.SystemClock.uptimeMillis()
+                val seen = java.util.concurrent.CountDownLatch(1)
+                handler.postAtFrontOfQueue { seen.countDown() }
+                var n = 0
+                while (!seen.await(if (n == 0) 200L else 150L, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                    n++
+                    val at = android.os.SystemClock.uptimeMillis() - sent
+                    android.util.Log.i("STALL", "at $at ms: " + main.thread.stackTrace.take(28).joinToString(" < ") { it.className + "." + it.methodName })
+                }
+                if (n > 0) android.util.Log.i("STALL", "END after ${android.os.SystemClock.uptimeMillis() - sent} ms")
+                Thread.sleep(40)
+            }
+        }.apply { isDaemon = true }.start()
     }
 }
