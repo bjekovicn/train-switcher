@@ -67,6 +67,10 @@ class EndlessPainter extends CustomPainter {
       return known.$4;
     }
     known?.$4.dispose();
+    for (final (Image image, _) in _setTracks.values) {
+      image.dispose();
+    }
+    _setTracks.clear();
     final Rect all = _area(size);
     final PictureRecorder recorder = PictureRecorder();
     final Canvas canvas = Canvas(recorder)
@@ -81,6 +85,40 @@ class EndlessPainter extends CustomPainter {
     return made;
   }
 
+  // The white rails of every track of the board, each drawn once: strokes along a curve are the dearest thing on the map,
+  // and all of them were drawn again every frame.
+  static final Map<String, (Image, Rect)> _setTracks = {};
+
+  /// One pixel of the picture to about one of the phone: the rails are thin.
+  static const double _sharpRails = 3;
+
+  void _paintSetTrack(Canvas canvas, TrackEdge e, double alpha) {
+    final (Image image, Rect area) = _setTracks[e.id] ??= _setTrackOf(e);
+    canvas.drawImageRect(
+      image,
+      Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+      area,
+      Paint()
+        ..filterQuality = FilterQuality.low
+        ..color = art.white.withValues(alpha: alpha),
+    );
+  }
+
+  (Image, Rect) _setTrackOf(TrackEdge e) {
+    final Rect track = setTrackArea(e);
+    final int width = (track.width * _sharpRails).ceil();
+    final int height = (track.height * _sharpRails).ceil();
+    final PictureRecorder recorder = PictureRecorder();
+    final Canvas canvas = Canvas(recorder)
+      ..scale(_sharpRails)
+      ..translate(-track.left, -track.top);
+    paintSetTrack(canvas, art, e);
+    final Picture picture = recorder.endRecording();
+    final Image made = picture.toImageSync(width, height);
+    picture.dispose();
+    return (made, track.topLeft & Size(width / _sharpRails, height / _sharpRails));
+  }
+
   // As far as phones wider or higher than the stage show; the edges of the image go on past it.
   static Rect _area(Size size) =>
       Rect.fromLTRB(-boardOverscan, -boardOverscan / 2, size.width + boardOverscan, size.height + boardOverscan / 2);
@@ -90,7 +128,8 @@ class EndlessPainter extends CustomPainter {
     TrackMap map = game.map;
     final Map<String, double> nodeAlpha = {};
     final Map<String, double> edgeAlpha = {};
-    if (game.mode == EndlessMode.morph && game.morphFrom != null) {
+    final bool morphing = game.mode == EndlessMode.morph && game.morphFrom != null;
+    if (morphing) {
       final double t = game.morphT;
       final double e = t < 0.5 ? 2 * t * t : 1 - math.pow(-2 * t + 2, 2) / 2;
       map = _morph(game.morphFrom!, game.morphTo!, e, nodeAlpha, edgeAlpha);
@@ -123,7 +162,7 @@ class EndlessPainter extends CustomPainter {
       final TrackNode from = map.nodes[e.from]!;
       final double a = edgeAlpha[e.id] ?? 1;
       if (a > 0 && (from.type != NodeType.switchNode || from.outs[game.switches[from.id] ?? 0] == e.id)) {
-        paintSetTrack(canvas, art, e, alpha: a);
+        morphing ? paintSetTrack(canvas, art, e, alpha: a) : _paintSetTrack(canvas, e, a);
       }
     }
     final double scale = map.def.stationScale;

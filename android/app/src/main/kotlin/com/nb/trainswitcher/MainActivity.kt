@@ -16,6 +16,8 @@ import io.flutter.plugin.common.MethodChannel
  * as soon as Play Games has them, with the real error code when it refuses.
  */
 class MainActivity : FlutterActivity() {
+    private var voice: Voice? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Play Games v2 must be initialized before any sign-in or leaderboard call (the games_services plugin
         // does not do it); it also starts Google's automatic sign-in at launch.
@@ -25,6 +27,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        voice = Voice(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "trainswitcher/leaderboard")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -35,6 +38,12 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        voice?.close()
+        voice = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     private fun isSignedIn(result: MethodChannel.Result) {

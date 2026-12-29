@@ -58,7 +58,6 @@ dependencies:
   flutter_local_notifications: ^23.0.4
   timezone: ^0.11.2
   google_mobile_ads: ^9.2.0
-  flutter_tts: ^4.2.5
   firebase_remote_config: ^7.1.0
 
 dev_dependencies:

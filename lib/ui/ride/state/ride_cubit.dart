@@ -229,6 +229,7 @@ class RideCubit extends Cubit<RideState> {
     if (a == null) {
       return;
     }
+    _sounds.prepareAnnouncement();
     Future<void>.delayed(const Duration(milliseconds: 1100), () {
       if (!isClosed && !state.over && !state.paused) {
         _sounds.announce(a.language, departing ? a.departing : a.nextStation);

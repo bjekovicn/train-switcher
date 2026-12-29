@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/scheduler.dart';
@@ -11,7 +12,7 @@ import '/core/diagnostics/diagnostics.dart';
 ///
 /// * a frozen frame (one frame of [frozenMs] or more), with whether the UI thread (Dart: game logic, layout,
 ///   building the picture) or the raster thread (GPU: drawing it) took the time;
-/// * a burst of stutter ([burstFrames] slow frames within [burstWindow]);
+/// * a burst of stutter ([burstFrames] visibly slow frames within [burstWindow]);
 /// * a stall of the main isolate (a timer that should tick every [_tickEvery] comes [stallMs] late), which also
 ///   catches a hang that never produces a frame.
 ///
@@ -22,6 +23,14 @@ abstract final class FrameWatch {
   static const int burstFrames = 20;
   static const Duration burstWindow = Duration(seconds: 5);
   static const double stallMs = 2000;
+
+  /// A frame counts as slow when it missed a vsync and took longer than this: on a 120 Hz screen a frame of 17 ms is
+  /// still 60 a second, which nobody sees.
+  static const double visibleMs = 34;
+
+  /// While the app starts (first pictures, sounds, ads, sign-in) slow and frozen frames are only breadcrumbs; every
+  /// start had them and they hid the real ones. A stall is always reported.
+  static const Duration startup = Duration(seconds: 10);
   static const Duration _tickEvery = Duration(milliseconds: 250);
 
   /// Of each kind at most this many reports per session, and a burst at most once a minute.
@@ -112,7 +121,8 @@ abstract final class FrameWatch {
         _worstRaster = raster;
       }
       // a frame that missed at least one vsync is a visible stutter
-      if (total <= budget * 2) {
+      final double limit = math.max(budget * 2, visibleMs);
+      if (total <= limit) {
         continue;
       }
       _slow++;
@@ -126,10 +136,16 @@ abstract final class FrameWatch {
       }
       if (total >= frozenMs) {
         _frozen++;
+      }
+      if (now < startup) {
+        _slowAt.clear();
+        continue;
+      }
+      if (total >= frozenMs) {
         _reportFrozen(total, build, raster);
       } else if (_slowAt.length >= burstFrames) {
         _slowAt.clear();
-        _reportBurst(now, budget);
+        _reportBurst(now, limit);
       }
     }
     Diagnostics.setKey('frames_slow', _slow);
@@ -137,8 +153,13 @@ abstract final class FrameWatch {
     Diagnostics.setKey('frame_worst_ms', _worst.round());
   }
 
-  static String _thread(double build, double raster) =>
-      build >= raster ? 'UI thread (Dart: game logic, layout, building the picture)' : 'raster thread (GPU drawing)';
+  /// A long frame whose build and raster were short waited for something else: the main thread was busy with Android or
+  /// a plugin (ads, sign-in, sound), or the phone with another app.
+  static String _slowest(double total, double build, double raster) => build + raster < total / 2
+      ? 'waiting (main thread busy outside Dart: a plugin or Android)'
+      : build >= raster
+      ? 'UI thread (Dart: game logic, layout, building the picture)'
+      : 'raster thread (GPU drawing)';
 
   static void _reportFrozen(double total, double build, double raster) {
     if (++_frozenReports > _maxReports) {
@@ -149,11 +170,11 @@ abstract final class FrameWatch {
       StackTrace.current,
       reason: 'performance: frozen frame',
       issue: 'frozen frame',
-      info: ['slowest part: ${_thread(build, raster)}', summary()],
+      info: ['slowest part: ${_slowest(total, build, raster)}', summary()],
     );
   }
 
-  static void _reportBurst(Duration now, double budget) {
+  static void _reportBurst(Duration now, double limit) {
     final Duration? last = _lastBurst;
     if (_bursts >= _maxReports || (last != null && now - last < _burstPause)) {
       return;
@@ -161,11 +182,11 @@ abstract final class FrameWatch {
     _lastBurst = now;
     _bursts++;
     Diagnostics.report(
-      JankBurst(burstFrames, burstWindow, budget),
+      JankBurst(burstFrames, burstWindow, limit),
       StackTrace.current,
       reason: 'performance: stutter',
       issue: 'stutter',
-      info: ['slowest frame so far: ${_thread(_worstBuild, _worstRaster)}', summary()],
+      info: ['slowest frame so far: ${_slowest(_worst, _worstBuild, _worstRaster)}', summary()],
     );
   }
 
@@ -204,14 +225,14 @@ class FrozenFrame implements Exception {
 
 /// [frames] frames missed their vsync within [window].
 class JankBurst implements Exception {
-  const JankBurst(this.frames, this.window, this.budgetMs);
+  const JankBurst(this.frames, this.window, this.limitMs);
 
   final int frames;
   final Duration window;
-  final double budgetMs;
+  final double limitMs;
 
   @override
-  String toString() => 'Stutter: $frames frames over ${(budgetMs * 2).round()} ms within ${window.inSeconds} s';
+  String toString() => 'Stutter: $frames frames over ${limitMs.round()} ms within ${window.inSeconds} s';
 }
 
 /// The main isolate did not run for [ms] (no frames, no input): a hang.

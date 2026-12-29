@@ -84,14 +84,14 @@ Diagnostics (`core/diagnostics/`): every uncaught error and every unexpected cau
 it) goes to Crashlytics with the scene (ride speed, score, junction) and breadcrumbs (`Diagnostics.log`);
 `FrameWatch` reports frozen frames, stutter and main-thread stalls. Expected failures (offline, not signed in)
 are only breadcrumbs, except a closed Google sign-in, which is reported (a wrong console setup looks the same). Nothing there may call a platform channel per frame.
-| `audio` | none | every sound is synthesized in Dart and played with audioplayers; station announcements use the phone's voice (flutter_tts) |
+| `audio` | none | every sound is synthesized in Dart and played with audioplayers; station announcements use the phone's voice (`Voice.kt`, started only before the first announcement, never on the main thread) |
 | `garage` | shared_preferences | 29 locomotives unlocked by milestones and 7 from Junction (never bought); look, horn, announcement and start speed only |
 | `haptics` | none | vibration (package vibration), switch in settings |
 | `stats` | shared_preferences | lifetime ride statistics (statistics screen) |
 | `achievements` | Play Games (games_services), shared_preferences | 17 achievements sent at the end of a game; IDs in `achievement_ids.dart` |
 | `daily` | shared_preferences | 7-day daily reward into the stash (used with buttons during a ride), streak, 3 daily missions (easy/medium/hard, 1–3 stars) |
 | `reminder` | flutter_local_notifications | a local notification at 6 PM only after 3, 7 and 14 days without opening the game, then none (Remote Config) |
-| `ads` | google_mobile_ads (AdMob + UMP), shared_preferences, Firebase Remote Config | rewarded, full-screen and banner ads from 1.1 (the banner widget is `core/ads/ad_banner.dart`); IDs from `config/env.json`; ad timing from Remote Config within fixed ranges (`ad_policy_remote_config_service.dart`, defaults `AppBehaviorConfig`) |
+| `ads` | google_mobile_ads (AdMob + UMP), shared_preferences, Firebase Remote Config | rewarded, full-screen and banner ads from 1.1 (the banner widget is `core/ads/ad_banner.dart`); IDs from `config/env.json`; ad timing from Remote Config, which decides without limits in code (Nick 29.12., `ad_policy_remote_config_service.dart`, defaults `AppBehaviorConfig`) |
 | `analytics` | Firebase Analytics | own events for the ad model (rides, rewarded ads, revenue per impression); list in `DECISIONS.html` section 14. `ads` and `reminder` only report what happened (synchronous streams); `LogAdEvents` and `LogAppOpens`, started in `main.dart`, log it |
 | `sharing` | none | share a record with the game's Play link (share_plus) |
 | `review` | shared_preferences | ask for a review at most once in 30 days (in_app_review) |
@@ -117,7 +117,7 @@ a power-up of the player's choice for the stash on home (shield, magnet, car or 
 Junction: continue after the mistake (once per level, then 1 star), double the gifts of a first clear, skip a level
 after 3 fails (Nick 10.12.). A banner
 at the bottom of home and under the end screen (Nick, 8.12.; `banners_on` in Remote Config). A full-screen ad only when leaving the end screen: at most every
-3rd game (rides and Junction levels counted together), 3 minutes apart, never in the first 5 games or within a minute of a rewarded ad (`AppBehaviorConfig`, the defaults; Remote Config may change them within the ranges in `DECISIONS.html`). Never during a ride.
+3rd game (rides and Junction levels counted together), 3 minutes apart, never in the first 5 games or within a minute of a rewarded ad (`AppBehaviorConfig`, the defaults; Remote Config decides, without limits in code, Nick 29.12.). Never during a ride.
 
 A game is recorded when it ends: best score on the device, statistics, daily missions, achievements, and the leaderboard
 (points, top speed).

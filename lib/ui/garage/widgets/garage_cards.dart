@@ -42,15 +42,19 @@ class _GarageCardsState extends State<GarageCards> {
           initialScrollOffset: (s.index ~/ GarageCards.perRow * (cardH + GarageCards.spacing) - box.maxHeight / 3)
               .clamp(0, double.infinity),
         );
-        return ShaderMask(
-          // the cards fade out at the bottom edge, so it shows the list goes on
-          shaderCallback: (r) => LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.transparent, context.colors.text, context.colors.text, Colors.transparent],
-            stops: [0, 16 / r.height, 1 - 24 / r.height, 1],
-          ).createShader(r),
-          blendMode: BlendMode.dstIn,
+        final Color back = context.colors.background;
+        return DecoratedBox(
+          // the cards fade out at both edges, so it shows the list goes on. The colour of the garage over them, not a
+          // mask: a mask draws the whole list on a layer of its own in every frame of the train on the stage
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [back, back.withValues(alpha: 0), back.withValues(alpha: 0), back],
+              stops: [0, 16 / box.maxHeight, 1 - 24 / box.maxHeight, 1],
+            ),
+          ),
           child: GridView.count(
             controller: _scroll,
             crossAxisCount: GarageCards.perRow,

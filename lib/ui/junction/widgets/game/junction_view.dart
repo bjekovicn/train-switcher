@@ -107,16 +107,19 @@ class _JunctionViewState extends State<JunctionView> {
                     ),
                     Positioned.fill(
                       child: IgnorePointer(
-                        child: Center(
-                          child: CustomPaint(
-                            size: board.size,
-                            painter: SwapPainter(game: () => cubit.game, colors: context.colors, repaint: _frame),
-                            foregroundPainter: LevelPainter(
-                              game: () => cubit.game,
-                              colors: ArtPalette.of(context),
-                              clock: () => cubit.now,
-                              broken: cubit.broken,
-                              repaint: _frame,
+                        // apart, so the counters over it are not drawn again every frame
+                        child: RepaintBoundary(
+                          child: Center(
+                            child: CustomPaint(
+                              size: board.size,
+                              painter: SwapPainter(game: () => cubit.game, colors: context.colors, repaint: _frame),
+                              foregroundPainter: LevelPainter(
+                                game: () => cubit.game,
+                                colors: ArtPalette.of(context),
+                                clock: () => cubit.now,
+                                broken: cubit.broken,
+                                repaint: _frame,
+                              ),
                             ),
                           ),
                         ),
