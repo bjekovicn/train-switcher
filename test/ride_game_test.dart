@@ -331,4 +331,36 @@ void main() {
       expect(used, greaterThan(40));
     },
   );
+  test('a magnet pulls in and scores everyone at the junction, also when it is turned on during a rocket', () {
+    int inRocket = 0, wrong = 0;
+    for (int seed = 1; seed <= 20; seed++) {
+      final RideGame g = RideGame(seed: seed, bonus: const [RideBonus(GiftKind.rocket)]);
+      while (g.time < 40 && !g.over) {
+        if (g.rocket) {
+          g.useStash(GiftKind.magnet);
+        }
+        final bool on = g.magnet;
+        final int passengers = g.passengers;
+        g.effects.clear();
+        g.update(1 / 60);
+        for (final PassengersDelivered e in g.events.whereType<PassengersDelivered>()) {
+          final Junction j = g.junction(e.junction)!;
+          if (!on && !j.magnet) {
+            continue;
+          }
+          final int all = j.waiting.reduce((a, b) => a + b);
+          final int points = g.cfg.points * all * e.multiplier;
+          if (g.passengers - passengers != all || !g.effects.any((s) => s.points == points)) {
+            wrong++;
+          }
+          if (j.rocket) {
+            inRocket++;
+          }
+        }
+        g.events.clear();
+      }
+    }
+    expect(inRocket, greaterThan(20));
+    expect(wrong, 0);
+  });
 }
