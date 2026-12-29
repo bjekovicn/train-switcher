@@ -20,7 +20,6 @@ const List<(String, double, int)> runs = [
   ('dusk t=74 multiply', 74, 0),
   ('night t=90 multiply', 90, 0),
   ('night t=90 modulate', 90, 1),
-  ('night t=90 small image', 90, 3),
   ('night t=90 no darkness', 90, 2),
   ('night t=90 multiply again', 90, 0),
   ('day t=160', 160, 0),
@@ -89,14 +88,14 @@ class _BenchState extends State<Bench> with SingleTickerProviderStateMixin {
     step();
     update += w.elapsedMicroseconds / 1000;
     frame.value++;
-    if (now - since > const Duration(seconds: 6)) {
+    if (now - since > const Duration(seconds: 8)) {
       final List<FrameTiming> f = all.skip(5).toList();
       double avg(Duration Function(FrameTiming) of) =>
           f.fold(0.0, (a, x) => a + of(x).inMicroseconds) / f.length / 1000;
       final List<int> r = [for (final x in f) x.rasterDuration.inMicroseconds]..sort();
       // ignore: avoid_print
       print(
-        'BENCH ${runs[run].$1}: frames=${f.length} fps=${(f.length / 6).toStringAsFixed(1)} '
+        'BENCH ${runs[run].$1}: frames=${f.length} fps=${(f.length / 8).toStringAsFixed(1)} '
         'build=${avg((x) => x.buildDuration).toStringAsFixed(2)} '
         'raster=${avg((x) => x.rasterDuration).toStringAsFixed(2)} '
         'median=${(r[r.length ~/ 2] / 1000).toStringAsFixed(2)} world=${scene.world.name} light=${scene.light.toStringAsFixed(2)}',

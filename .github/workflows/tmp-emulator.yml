@@ -25,6 +25,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
       - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 9
         with:
           api-level: 30
           target: google_apis
@@ -32,3 +33,5 @@ jobs:
           profile: pixel_2
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot
           script: bash .github/tmp-emulator.sh
+      - if: always()
+        run: cut -c1-300 bench.txt
