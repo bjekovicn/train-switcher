@@ -5,8 +5,6 @@ import '/ui/shared/widgets/painting/scene/scene_frame.dart';
 import '/ui/shared/widgets/painting/side/art_palette.dart';
 import '/ui/shared/widgets/painting/side/side_kit.dart';
 
-int benchDark = 0;
-
 /// Darkens the land painted so far to the light of the frame, and lets every spot shine into the dark. Screen
 /// coordinates; the heights of [spots] are on the ground canvas.
 void paintDarkness(Canvas canvas, SceneFrame f, Iterable<LightSpot> spots) {
@@ -15,48 +13,20 @@ void paintDarkness(Canvas canvas, SceneFrame f, Iterable<LightSpot> spots) {
   }
   final ArtPalette c = f.colors;
   final Rect all = f.view.inflate(10);
-  if (benchDark == 2) {
-    return;
+  // Everything here is opaque, so modulate gives the same picture as multiply, and the GPU can blend it directly;
+  // multiply reads the whole screen back first (on an emulator a night frame took almost three times as long).
+  canvas
+    ..saveLayer(all, Paint()..blendMode = BlendMode.modulate)
+    ..drawRect(all, Paint()..color = f.ambient);
+  final (Offset, double)? heavenly = f.heavenly;
+  if (heavenly != null) {
+    paintGlow(canvas, c, heavenly.$1.dx, heavenly.$1.dy, heavenly.$2, c.scene.warm, 0.9, add: true);
   }
-  void lights(Canvas canvas) {
-    canvas.drawRect(all, Paint()..color = f.ambient);
-    final (Offset, double)? heavenly = f.heavenly;
-    if (heavenly != null) {
-      paintGlow(canvas, c, heavenly.$1.dx, heavenly.$1.dy, heavenly.$2, c.scene.warm, 0.9, add: true);
+  for (final LightSpot s in spots) {
+    if (f.sees(s.x, s.radius)) {
+      paintGlow(canvas, c, s.x, s.y + f.lift, s.radius, s.color, s.alpha, add: true);
     }
-    for (final LightSpot s in spots) {
-      if (f.sees(s.x, s.radius)) {
-        paintGlow(canvas, c, s.x, s.y + f.lift, s.radius, s.color, s.alpha, add: true);
-      }
-    }
   }
-
-  if (benchDark == 3) {
-    const double k = 0.5;
-    final PictureRecorder r = PictureRecorder();
-    lights(
-      Canvas(r)
-        ..scale(k)
-        ..translate(-all.left, -all.top),
-    );
-    final Picture p = r.endRecording();
-    final int w = (all.width * k).ceil();
-    final int h = (all.height * k).ceil();
-    final Image i = p.toImageSync(w, h);
-    p.dispose();
-    canvas.drawImageRect(
-      i,
-      Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
-      all.topLeft & Size(w / k, h / k),
-      Paint()
-        ..blendMode = BlendMode.modulate
-        ..filterQuality = FilterQuality.low,
-    );
-    i.dispose();
-    return;
-  }
-  canvas.saveLayer(all, Paint()..blendMode = benchDark == 1 ? BlendMode.modulate : BlendMode.multiply);
-  lights(canvas);
   canvas.restore();
 }
 
