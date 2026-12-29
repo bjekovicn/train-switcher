@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show Offset, Rect;
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
@@ -69,18 +68,9 @@ class RideCubit extends Cubit<RideState> {
       super(const RideState()) {
     _adsChanged = _ads.changes.listen((_) => _updateGiftOffer());
     _start();
-    if (state.intro) {
-      Future<void>.delayed(const Duration(seconds: 5), () {
-        if (!isClosed && state.intro) {
-          Diagnostics.log('tmp', 'GO');
-          startTutorial();
-        }
-      });
-    }
   }
 
   late final StreamSubscription<void> _adsChanged;
-  bool _tmpTicked = false;
 
   /// "Gift for your stash" was offered this game (logged once).
   bool _giftOffered = false;
@@ -420,19 +410,6 @@ class RideCubit extends Cubit<RideState> {
       ..hum(on: riding && loco == Locomotive.maglev);
     if (state.paused || state.over || state.intro) {
       return;
-    }
-    if (!_tmpTicked) {
-      _tmpTicked = true;
-      final Size size = WidgetsBinding.instance.platformDispatcher.views.first.physicalSize;
-      Diagnostics.log('tmp', 'FIRST TICK ${size.width.round()}x${size.height.round()}');
-      Future<void>.delayed(const Duration(seconds: 6), () {
-        Diagnostics.log('tmp', 'BACK');
-        WidgetsBinding.instance.handlePopRoute();
-        Future<void>.delayed(const Duration(milliseconds: 1500), () {
-          Diagnostics.log('tmp', 'BACK');
-          WidgetsBinding.instance.handlePopRoute();
-        });
-      });
     }
     game.update(dt);
     if (!game.over && game.time >= _hornAt) {

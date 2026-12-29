@@ -53,8 +53,6 @@ abstract final class Diagnostics {
 
   /// A breadcrumb: "[area] message", with the seconds since the app started.
   static void log(String area, String message) {
-    // ignore: avoid_print
-    print('CRUMB $area: $message');
     final String line = '${(_clock.elapsedMilliseconds / 1000).toStringAsFixed(1)}s $area: $message';
     _trail.addLast(line);
     if (_trail.length > _trailSize) {
