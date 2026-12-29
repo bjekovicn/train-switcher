@@ -68,17 +68,9 @@ class RideCubit extends Cubit<RideState> {
       super(const RideState()) {
     _adsChanged = _ads.changes.listen((_) => _updateGiftOffer());
     _start();
-    if (state.intro) {
-      Future<void>.delayed(const Duration(seconds: 5), () {
-        if (!isClosed && state.intro) {
-          startTutorial();
-        }
-      });
-    }
   }
 
   late final StreamSubscription<void> _adsChanged;
-  bool _tmpTicked = false;
 
   /// "Gift for your stash" was offered this game (logged once).
   bool _giftOffered = false;
@@ -246,10 +238,7 @@ class RideCubit extends Cubit<RideState> {
   }
 
   /// "Go" on the tutorial intro: the guided ride starts.
-  void startTutorial() {
-    Diagnostics.log('tmp', 'GO');
-    emit(state.copyWith(intro: false));
-  }
+  void startTutorial() => emit(state.copyWith(intro: false));
 
   /// Skip the guided junctions; they never come back unless "Replay tutorial" is chosen.
   void skipTutorial() {
@@ -421,10 +410,6 @@ class RideCubit extends Cubit<RideState> {
       ..hum(on: riding && loco == Locomotive.maglev);
     if (state.paused || state.over || state.intro) {
       return;
-    }
-    if (!_tmpTicked) {
-      _tmpTicked = true;
-      Diagnostics.log('tmp', 'FIRST TICK');
     }
     game.update(dt);
     if (!game.over && game.time >= _hornAt) {
@@ -692,6 +677,7 @@ class RideCubit extends Cubit<RideState> {
     Diagnostics.scene('ride', null);
     FrameWatch.section('app');
     _adsChanged.cancel();
+    _ads.hold(on: false);
     _sounds
       ..music(on: false)
       ..hum(on: false)
@@ -704,6 +690,8 @@ class RideCubit extends Cubit<RideState> {
     final bool record = (await _scores.submit(GameMode.ride, game.score)).getOrElse((_) => false);
     final RideSummary summary = game.summary;
     await _stats.record(PlayerStatsEntity.ofGame(summary));
+    // a new player's first game is over: the ads may start now
+    _ads.hold(on: false);
     await _ads.gameEnded();
     final List<MissionProgressEntity> before = _daily.missions;
     final MissionsResultEntity missions = await _daily.recordGame(summary);

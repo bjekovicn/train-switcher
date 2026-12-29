@@ -115,10 +115,27 @@ abstract final class FrameWatch {
 
   static Duration _returnedAt = Duration.zero;
 
+  // turns asked and not yet taken by Android (two can follow each other: a screen closes, the one under it asks again)
+  static int _turning = 0;
+
   /// Something else is over the game, or was a moment ago: the player does not see its frames.
   static bool get _covered =>
+      _turning > 0 ||
       _state != AppLifecycleState.resumed ||
       (_returnedAt > Duration.zero && _clock.elapsed - _returnedAt < _afterReturn);
+
+  /// Android turns the screen between portrait and landscape: it shows its own picture of the turn, and the frames
+  /// of the app wait for it, also a moment after it took the request.
+  static void screenTurns({required bool turning}) {
+    if (turning) {
+      _turning++;
+      Diagnostics.log('screen', 'turn asked');
+      return;
+    }
+    _turning = math.max(0, _turning - 1);
+    _returnedAt = _clock.elapsed;
+    Diagnostics.log('screen', 'turn taken');
+  }
 
   static void _onState(AppLifecycleState s) {
     if (s == AppLifecycleState.resumed && _state != s) {

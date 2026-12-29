@@ -482,8 +482,8 @@
         <span class="why"><code>flutter_tts</code> pravi <code>TextToSpeech</code> čim se aplikacija otvori i na glavnoj niti čeka odgovor telefona (Crashlytics 27.12., build 62, 1 igrač, 3 puta), i kad lokomotiva nema najave. Urađeno 29.12.: <code>Voice.kt</code> pali glas tek pred prvu najavu, na svojoj niti.</span>
       </li>
       <li class="item" data-status="open" data-prio="high">
-        <span class="what"><span class="tag">high</span>Zastoji od 2 do 13 s na početku prve vožnje: naći uzrok</span>
-        <span class="why">Uzrok nije dokazan. Od 29.12. glas i pravljenje zvukova ne rade na glavnoj niti, a pokretanje i učitavanje reklama ostavlja trag <code>ads: ...</code> u logu. Ako prijava <code>main thread stall</code> stigne i iz novog builda, vidjeti šta joj prethodi; ako je reklama, učitavati je van vožnje.</span>
+        <span class="what"><span class="tag">high</span>Zastoji od 2 do 13 s na početku prve vožnje: potvrditi na telefonu da su riješeni</span>
+        <span class="why">Izmjereno na emulatoru 29.12.: igra stoji dok Android okreće ekran (Flutter to traži na glavnoj niti, a poziv se vraća tek kad Android završi svoj dio), a novom igraču u isto vrijeme na glavnoj niti rade i reklame koje se tek pokreću. Urađeno 29.12.: ekran se okreće sa posebne niti (<code>MainActivity</code>, <code>ScreenOrientation</code>), a novom igraču reklame kreću tek poslije prve partije. Samo okretanje i dalje traje koliko Androidu treba. Ako <code>main thread stall</code> stigne i iz novog builda, vidjeti da li mu prethodi <code>screen: turn asked</code> ili <code>ads: ...</code>.</span>
       </li>
       <li class="item" data-status="done" data-prio="mid">
         <span class="what"><span class="tag">mid</span>Mjerač <code>stutter</code> pretjeruje, a Čvorište i garaža su spori na slabijem telefonu</span>

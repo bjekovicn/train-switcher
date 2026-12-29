@@ -12,6 +12,11 @@ abstract interface class AdsRepository {
   /// Asks for consent (UMP) on every launch, then starts the Mobile Ads SDK when consent allows ads.
   Future<Either<Failure, Unit>> initialize();
 
+  /// While on, the ads SDK is not started and no ad is loaded (consent is still asked). For a new player it is on until
+  /// the first game ends or its screen closes: no ad is shown before that, and starting the SDK works on the main
+  /// thread just when the first ride starts.
+  void hold({required bool on});
+
   /// Fires when ads become available or a rewarded ad finishes loading.
   Stream<void> get changes;
 

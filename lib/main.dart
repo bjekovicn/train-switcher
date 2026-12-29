@@ -6,6 +6,7 @@ import '/app/ads/domain/repositories/ads_repository.dart';
 import '/app/analytics/domain/logic/log_ad_events.dart';
 import '/app/analytics/domain/logic/log_app_opens.dart';
 import '/app/reminder/domain/repositories/reminder_repository.dart';
+import '/app/settings/domain/repositories/settings_repository.dart';
 import '/core/config/app_router.dart';
 import '/core/config/dependencies_config.dart';
 import '/core/config/firebase_config.dart';
@@ -26,8 +27,11 @@ Future<void> main() async {
   runApp(const TrainSwitcherApp());
   getIt<LogAdEvents>().start();
   getIt<LogAppOpens>().start();
-  // consent first (UMP), over the home screen; ads load only when it allows them
-  getIt<AdsRepository>().initialize();
+  // consent first (UMP), over the home screen; ads load only when it allows them, and for a new player only after the
+  // first game, so that the first ride does not start together with the ads SDK
+  getIt<AdsRepository>()
+    ..hold(on: !getIt<SettingsRepository>().tutorialDone)
+    ..initialize();
   // opened from the daily reminder or not (Analytics app_open_source)
   getIt<ReminderRepository>().checkLaunch();
 }

@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '/core/extensions/context_extensions.dart';
+import '/core/screen/screen_orientation.dart';
 
 /// The ride is played in landscape, the menus in portrait. While [child] is shown the phone turns to [landscape] or
 /// portrait, and when it closes, back to what the screen under it needs (portrait at the bottom: home). [child] is
-/// built once the screen has turned (or after a short wait, in case the device does not turn), so a game never starts
-/// on a portrait screen.
+/// built once the screen has turned (or a short wait after Android took the request, in case the device does not
+/// turn), so a game never starts on a portrait screen.
 class OrientationLock extends StatefulWidget {
   const OrientationLock({required this.landscape, required this.child, super.key});
 
@@ -18,11 +18,7 @@ class OrientationLock extends StatefulWidget {
   // what the open locks need, the newest last
   static final List<bool> _open = [];
 
-  static Future<void> _apply() => SystemChrome.setPreferredOrientations(
-    _open.isNotEmpty && _open.last
-        ? [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]
-        : [DeviceOrientation.portraitUp],
-  );
+  static Future<void> _apply() => ScreenOrientation.set(landscape: _open.isNotEmpty && _open.last);
 
   @override
   State<OrientationLock> createState() => _OrientationLockState();
@@ -36,8 +32,13 @@ class _OrientationLockState extends State<OrientationLock> {
   void initState() {
     super.initState();
     OrientationLock._open.add(widget.landscape);
-    OrientationLock._apply();
-    _timer = Timer(const Duration(milliseconds: 900), () => mounted ? setState(() => _ready = true) : null);
+    // The wait starts when Android has taken the request: on a slow phone that alone takes seconds, and the game must
+    // not run behind a screen that has not turned yet.
+    OrientationLock._apply().whenComplete(() {
+      if (mounted && !_ready) {
+        _timer = Timer(const Duration(milliseconds: 900), () => mounted ? setState(() => _ready = true) : null);
+      }
+    });
   }
 
   @override
