@@ -36,6 +36,9 @@ void paintTrackBeds(Canvas canvas, ArtPalette c, Iterable<TrackEdge> tracks, {do
   }
 }
 
+/// Where [paintSetTrack] draws.
+Rect setTrackArea(TrackEdge e) => _railsOf(e).getBounds().inflate(4);
+
 /// White rails: where the next train really goes.
 void paintSetTrack(Canvas canvas, ArtPalette c, TrackEdge e, {double alpha = 1}) {
   final Path rails = _railsOf(e);

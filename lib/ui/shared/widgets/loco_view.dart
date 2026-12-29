@@ -1,5 +1,7 @@
+import 'dart:ui';
+
 import 'package:flutter/scheduler.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Image;
 
 import '/app/garage/domain/entities/locomotive.dart';
 import '/ui/shared/widgets/painting/loco_view_paint.dart';
@@ -55,6 +57,7 @@ class _LocoViewState extends State<LocoView> with SingleTickerProviderStateMixin
 
   @override
   void dispose() {
+    _shade?.dispose();
     _ticker?.dispose();
     _t.dispose();
     super.dispose();
@@ -68,23 +71,55 @@ class _LocoViewState extends State<LocoView> with SingleTickerProviderStateMixin
     0, 0, 0, 1, 0, //
   ];
 
+  // A locked locomotive is still, so it is dimmed once and kept as a picture. As a filter over the drawing, every locked
+  // card of the garage was drawn on a layer of its own in every frame.
+  Image? _shade;
+  Object? _shadeOf;
+
+  Image _shadeFor(LocoViewPainter painter, double pixels) {
+    final Size size = Size(widget.width, widget.height);
+    final Object key = (widget.loco, size, widget.scale, widget.cars, widget.bare, pixels, painter.colors);
+    if (_shadeOf == key) {
+      return _shade!;
+    }
+    _shade?.dispose();
+    final PictureRecorder recorder = PictureRecorder();
+    final Canvas canvas = Canvas(recorder)
+      ..scale(pixels)
+      ..saveLayer(Offset.zero & size, Paint()..colorFilter = const ColorFilter.matrix(_dim));
+    painter.paint(canvas, size);
+    canvas.restore();
+    final Picture picture = recorder.endRecording();
+    final Image made = picture.toImageSync((size.width * pixels).ceil(), (size.height * pixels).ceil());
+    picture.dispose();
+    _shadeOf = key;
+    return _shade = made;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final Widget paint = CustomPaint(
-      size: Size(widget.width, widget.height),
-      painter: LocoViewPainter(
-        loco: widget.loco,
-        colors: ArtPalette.of(context),
-        time: _t,
-        scale: widget.scale * 0.8,
-        cars: widget.cars,
-        run: widget.run,
-        bare: widget.bare,
-      ),
+    final Size size = Size(widget.width, widget.height);
+    final LocoViewPainter painter = LocoViewPainter(
+      loco: widget.loco,
+      colors: ArtPalette.of(context),
+      time: _t,
+      scale: widget.scale * 0.8,
+      cars: widget.cars,
+      run: widget.run,
+      bare: widget.bare,
     );
     return ExcludeSemantics(
       child: RepaintBoundary(
-        child: widget.locked ? ColorFiltered(colorFilter: const ColorFilter.matrix(_dim), child: paint) : paint,
+        child: widget.locked && !widget.run && !size.isEmpty
+            // a little sharper than the screen, because the stage of the menus is stretched to fit it
+            ? RawImage(
+                image: _shadeFor(painter, MediaQuery.devicePixelRatioOf(context) * 1.25),
+                width: size.width,
+                height: size.height,
+                fit: BoxFit.fill,
+                filterQuality: FilterQuality.medium,
+              )
+            : CustomPaint(size: size, painter: painter),
       ),
     );
   }

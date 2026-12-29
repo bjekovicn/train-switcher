@@ -4,8 +4,7 @@ import 'dart:isolate';
 import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter_tts/flutter_tts.dart';
+import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -14,7 +13,7 @@ import '/app/audio/domain/entities/audio_sound.dart';
 import '/app/audio/domain/repositories/audio_repository.dart';
 import '/core/diagnostics/diagnostics.dart';
 
-/// Every sound is synthesized once at start and kept in two players, so the same sound can
+/// Every sound is synthesized once at start, off the main thread, and kept in two players, so the same sound can
 /// overlap itself (two quick lever taps).
 ///
 /// Sound effects play in `PlayerMode.lowLatency` (Android SoundPool), not through MediaPlayer. MediaPlayer crashed
@@ -37,7 +36,11 @@ class AudioRepositoryImpl implements AudioRepository {
 
   /// Both music loops, loaded; [_music] is the one this game plays.
   final List<AudioPlayer> _tracks = [];
+  final List<String> _trackFiles = [];
   int _track = math.Random().nextInt(2);
+  static const int _maxRepairs = 3;
+  int _repairs = 0;
+  bool _repairing = false;
   bool _musicWanted = false;
   bool _musicPlaying = false;
 
@@ -135,10 +138,16 @@ class AudioRepositoryImpl implements AudioRepository {
       _report(e, st, 'temporary folder');
       return;
     }
-    final AudioSynthService synth = AudioSynthService();
+    final Map<String, String> files;
+    try {
+      files = await _build(dir.path);
+    } catch (e, st) {
+      // No sound files: the game runs silent.
+      _report(e, st, 'build sounds');
+      return;
+    }
     for (final AudioSound s in AudioSound.values) {
       try {
-        final String path = await _write(dir, 'sfx_${s.name}', synth.build(s));
         final List<AudioPlayer> list = [];
         // a locomotive's horn and the chime never overlap themselves: one player is enough
         final int players = s.index >= AudioSound.hornSteam.index ? 1 : 2;
@@ -146,7 +155,7 @@ class AudioRepositoryImpl implements AudioRepository {
           final AudioPlayer p = _player('sfx ${s.name}');
           await p.setPlayerMode(PlayerMode.lowLatency);
           await p.setReleaseMode(ReleaseMode.stop);
-          await p.setSource(DeviceFileSource(path, mimeType: 'audio/wav'));
+          await p.setSource(DeviceFileSource(files[s.name]!, mimeType: 'audio/wav'));
           list.add(p);
         }
         _players[s] = list;
@@ -157,35 +166,25 @@ class AudioRepositoryImpl implements AudioRepository {
     }
     _log('sounds loaded: ${_players.length}/${AudioSound.values.length} effects (lowLatency)');
     try {
-      // the two loops are built off the main thread (32 kHz is plenty for them)
-      final (Uint8List, Uint8List) music = await Isolate.run(() {
-        final AudioSynthService s = AudioSynthService(rate: 32000);
-        return (s.buildMusicClassic(), s.buildMusicPlayful());
-      });
-      for (final (String name, Uint8List wav) in [('music_classic', music.$1), ('music_playful', music.$2)]) {
-        final AudioPlayer m = _player(name);
-        await m.setReleaseMode(ReleaseMode.loop);
-        await m.setVolume(0.3);
-        await m.setSource(DeviceFileSource(await _write(dir, name, wav), mimeType: 'audio/wav'));
-        _tracks.add(m);
+      _trackFiles.addAll(await _buildMusic(dir.path));
+      for (int i = 0; i < _trackFiles.length; i++) {
+        _tracks.add(await _loadTrack(i));
       }
+    } catch (e, st) {
+      // No music is fine (or only the first loop).
+      _report(e, st, 'load music');
+    }
+    if (_tracks.isNotEmpty) {
       _track %= _tracks.length;
       _music = _tracks[_track];
       _applyMusic();
-    } catch (e, st) {
-      // No music is fine (or only the first loop).
-      if (_tracks.isNotEmpty) {
-        _track = 0;
-        _music = _tracks.first;
-        _applyMusic();
-      }
-      _report(e, st, 'load music');
+      _log('music loaded: ${_tracks.length}');
     }
     try {
       final AudioPlayer h = _player('hum');
       await h.setReleaseMode(ReleaseMode.loop);
       await h.setVolume(0.3);
-      await h.setSource(DeviceFileSource(await _write(dir, 'hum', synth.buildHum()), mimeType: 'audio/wav'));
+      await h.setSource(DeviceFileSource(files[_humFile]!, mimeType: 'audio/wav'));
       _hum = h;
       _applyHum();
     } catch (e, st) {
@@ -201,9 +200,15 @@ class AudioRepositoryImpl implements AudioRepository {
   /// effect that was ever played kept a per-frame platform call (and a forced frame) running forever: with dozens
   /// of players the main thread choked, the game stuttered, sounds were dropped and the end of a ride hung. The
   /// game never reads positions, so nothing polls them.
-  AudioPlayer _player(String name) {
+  AudioPlayer _player(String name, {void Function()? onError}) {
     final AudioPlayer p = AudioPlayer()..positionUpdater = null;
-    p.eventStream.listen((_) {}, onError: (Object e, StackTrace? st) => _report(e, st, 'player $name'));
+    p.eventStream.listen(
+      (_) {},
+      onError: (Object e, StackTrace? st) {
+        _report(e, st, 'player $name');
+        onError?.call();
+      },
+    );
     return p;
   }
 
@@ -214,62 +219,103 @@ class AudioRepositoryImpl implements AudioRepository {
   static void _report(Object e, StackTrace? st, String where) =>
       unawaited(Diagnostics.report(e, st, reason: 'audio: $where'));
 
-  Future<String> _write(Directory dir, String name, Uint8List wav) async {
-    final File f = File('${dir.path}/ts_$name.wav');
-    await f.writeAsBytes(wav, flush: true);
+  static const String _humFile = 'hum';
+
+  /// Synthesizes every effect and the hum and writes them to [dir], off the main thread: on a slow phone this takes
+  /// seconds, just when the first ride starts. Returns the path of each by name.
+  static Future<Map<String, String>> _build(String dir) => Isolate.run(() {
+    final AudioSynthService synth = AudioSynthService();
+    return {
+      for (final AudioSound s in AudioSound.values) s.name: _write(dir, 'sfx_${s.name}', synth.build(s)),
+      _humFile: _write(dir, _humFile, synth.buildHum()),
+    };
+  });
+
+  /// The two music loops, also off the main thread (32 kHz is plenty for them).
+  static Future<List<String>> _buildMusic(String dir) => Isolate.run(() {
+    final AudioSynthService synth = AudioSynthService(rate: 32000);
+    return [
+      _write(dir, 'music_classic', synth.buildMusicClassic()),
+      _write(dir, 'music_playful', synth.buildMusicPlayful()),
+    ];
+  });
+
+  static String _write(String dir, String name, Uint8List wav) {
+    final File f = File('$dir/ts_$name.wav')..writeAsBytesSync(wav, flush: true);
     return f.path;
   }
 
-  FlutterTts? _tts;
+  Future<AudioPlayer> _loadTrack(int i) async {
+    final AudioPlayer m = _player(const ['music_classic', 'music_playful'][i], onError: () => _repairTrack(i));
+    await m.setReleaseMode(ReleaseMode.loop);
+    await m.setVolume(0.3);
+    await m.setSource(DeviceFileSource(_trackFiles[i], mimeType: 'audio/wav'));
+    return m;
+  }
 
-  /// Languages asked before: the voice to use for each (or null when the phone has none close enough).
-  final Map<String, String?> _voiceLang = {};
+  /// After an error Android's player stays silent for good (audioplayers no longer counts it as prepared), so the loop
+  /// gets a new player. At most [_maxRepairs] times: a phone that cannot play it at all stays without music.
+  Future<void> _repairTrack(int i) async {
+    if (_repairing || _repairs >= _maxRepairs || i >= _tracks.length) {
+      return;
+    }
+    _repairing = true;
+    _repairs++;
+    try {
+      final AudioPlayer broken = _tracks[i];
+      final AudioPlayer fresh = await _loadTrack(i);
+      _tracks[i] = fresh;
+      if (identical(_music, broken)) {
+        _music = fresh;
+        _musicPlaying = false;
+        _applyMusic();
+      }
+      _log('music track $i repaired');
+      await broken.dispose();
+    } catch (e, st) {
+      _report(e, st, 'repair music');
+    } finally {
+      _repairing = false;
+    }
+  }
+
+  /// The phone's voice: `Voice.kt`, which works on its own thread and answers at once.
+  static const MethodChannel _voice = MethodChannel('trainswitcher/voice');
+
+  // Without the channel (not on Android) the chime alone is fine.
+  Future<void> _askVoice(String method, [Map<String, String>? arguments]) async {
+    try {
+      await _voice.invokeMethod<void>(method, arguments);
+    } catch (e) {
+      _log('announcement: $e');
+    }
+  }
+
+  @override
+  void prepareAnnouncement() {
+    if (_effectsOn) {
+      unawaited(_askVoice('prepare'));
+    }
+  }
 
   @override
   Future<void> announce(String language, String text) async {
     if (!_effectsOn) {
       return;
     }
-    try {
-      final FlutterTts tts = _tts ??= FlutterTts();
-      final String? lang = _voiceLang.containsKey(language)
-          ? _voiceLang[language]
-          : _voiceLang[language] = await _pickLanguage(tts, language);
-      if (lang == null) {
-        return;
-      }
-      await tts.setLanguage(lang);
-      await tts.setSpeechRate(0.45);
-      await tts.setVolume(0.85);
-      await tts.stop();
-      await tts.speak(text);
-    } catch (e) {
-      // No voice: the chime alone is fine.
-      _log('announcement: $e');
-    }
+    _log('announcement $language');
+    _announced = true;
+    await _askVoice('speak', {'language': language, 'text': text});
   }
 
-  // The exact language when the phone has it, else the same language of another country (de-CH -> de-DE).
-  Future<String?> _pickLanguage(FlutterTts tts, String language) async {
-    if (await tts.isLanguageAvailable(language) == true) {
-      return language;
-    }
-    final String base = language.split('-').first;
-    final Object? all = await tts.getLanguages;
-    if (all is List) {
-      for (final Object? l in all) {
-        final String tag = '$l'.replaceAll('_', '-');
-        if (tag.toLowerCase().startsWith('$base-') || tag.toLowerCase() == base) {
-          return tag;
-        }
-      }
-    }
-    return null;
-  }
+  bool _announced = false;
 
   @override
   void stopAnnouncement() {
-    _tts?.stop().catchError((Object _) => 0);
+    if (_announced) {
+      _announced = false;
+      unawaited(_askVoice('stop'));
+    }
   }
 
   @override

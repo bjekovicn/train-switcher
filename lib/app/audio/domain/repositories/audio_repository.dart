@@ -4,6 +4,10 @@ abstract interface class AudioRepository {
   /// Prepares every sound. Safe to call more than once.
   Future<void> init();
 
+  /// An announcement comes soon: starts the phone's voice in the background, so it is ready in time. The voice is never
+  /// started before a ride needs it.
+  void prepareAnnouncement();
+
   /// Speaks [text] in [language] (BCP 47) with the phone's own voice, when sound effects are on and the phone has a
   /// voice for that language (or the same language of another country). Never waits for the speech to end.
   Future<void> announce(String language, String text);

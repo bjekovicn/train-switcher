@@ -13,6 +13,7 @@ import '/app/ads/domain/entities/ad_place.dart';
 import '/app/ads/domain/entities/ad_policy_entity.dart';
 import '/app/ads/domain/events/ad_event.dart';
 import '/app/ads/domain/repositories/ads_repository.dart';
+import '/core/diagnostics/diagnostics.dart';
 import '/core/error_handling/failure.dart';
 import '/core/error_handling/failure_mapper.dart';
 
@@ -92,6 +93,7 @@ class AdsRepositoryImpl implements AdsRepository {
         (_) => consent.isCompleted ? null : consent.complete(),
       );
       await consent.future;
+      _log('consent answered');
       _privacy =
           await ConsentInformation.instance.getPrivacyOptionsRequirementStatus() ==
           PrivacyOptionsRequirementStatus.required;
@@ -101,7 +103,9 @@ class AdsRepositoryImpl implements AdsRepository {
         return right(unit);
       }
       await _policies.initialize(onChanged: () => _changes.add(null));
+      _log('sdk starts');
       await MobileAds.instance.initialize();
+      _log('sdk ready');
       _enabled = true;
       _loadRewarded();
       _loadInterstitial();
@@ -112,11 +116,16 @@ class AdsRepositoryImpl implements AdsRepository {
     }
   }
 
+  /// A breadcrumb in the next Crashlytics report: the ads SDK works partly on the main thread, so a stall right after
+  /// one of these is its doing.
+  static void _log(String message) => Diagnostics.log('ads', message);
+
   void _loadRewarded() {
     if (!_enabled || _rewarded != null || _loadingRewarded) {
       return;
     }
     _loadingRewarded = true;
+    _log('rewarded loads');
     RewardedAd.load(
       adUnitId: AdIds.rewarded,
       request: const AdRequest(),
@@ -124,13 +133,15 @@ class AdsRepositoryImpl implements AdsRepository {
         onAdLoaded: (ad) {
           _loadingRewarded = false;
           _rewardedRetries = 0;
+          _log('rewarded ready');
           ad.onPaidEvent = (_, value, precision, currency) =>
               _paid('rewarded', _place?.key ?? 'unknown', value, precision, currency);
           _rewarded = ad;
           _changes.add(null);
         },
-        onAdFailedToLoad: (_) {
+        onAdFailedToLoad: (e) {
           _loadingRewarded = false;
+          _log('rewarded failed: ${e.code} ${e.message}');
           if (++_rewardedRetries <= _maxRetries) {
             Future<void>.delayed(_retryAfter, _loadRewarded);
           }
@@ -144,6 +155,7 @@ class AdsRepositoryImpl implements AdsRepository {
       return;
     }
     _loadingInterstitial = true;
+    _log('interstitial loads');
     InterstitialAd.load(
       adUnitId: AdIds.interstitial,
       request: const AdRequest(),
@@ -151,12 +163,14 @@ class AdsRepositoryImpl implements AdsRepository {
         onAdLoaded: (ad) {
           _loadingInterstitial = false;
           _interstitialRetries = 0;
+          _log('interstitial ready');
           ad.onPaidEvent = (_, value, precision, currency) =>
               _paid('interstitial', 'ride_end', value, precision, currency);
           _interstitial = ad;
         },
-        onAdFailedToLoad: (_) {
+        onAdFailedToLoad: (e) {
           _loadingInterstitial = false;
+          _log('interstitial failed: ${e.code} ${e.message}');
           if (++_interstitialRetries <= _maxRetries) {
             Future<void>.delayed(_retryAfter, _loadInterstitial);
           }

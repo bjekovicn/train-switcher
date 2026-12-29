@@ -84,7 +84,7 @@ Diagnostics (`core/diagnostics/`): every uncaught error and every unexpected cau
 it) goes to Crashlytics with the scene (ride speed, score, junction) and breadcrumbs (`Diagnostics.log`);
 `FrameWatch` reports frozen frames, stutter and main-thread stalls. Expected failures (offline, not signed in)
 are only breadcrumbs, except a closed Google sign-in, which is reported (a wrong console setup looks the same). Nothing there may call a platform channel per frame.
-| `audio` | none | every sound is synthesized in Dart and played with audioplayers; station announcements use the phone's voice (flutter_tts) |
+| `audio` | none | every sound is synthesized in Dart and played with audioplayers; station announcements use the phone's voice (`Voice.kt`, started only before the first announcement, never on the main thread) |
 | `garage` | shared_preferences | 29 locomotives unlocked by milestones and 7 from Junction (never bought); look, horn, announcement and start speed only |
 | `haptics` | none | vibration (package vibration), switch in settings |
 | `stats` | shared_preferences | lifetime ride statistics (statistics screen) |

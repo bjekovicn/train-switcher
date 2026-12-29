@@ -71,7 +71,7 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
-        <!-- the phone's own voice for the garage locomotives' station announcements (flutter_tts) -->
+        <!-- the phone's own voice for the garage locomotives' station announcements (Voice.kt) -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>

@@ -43,8 +43,8 @@ class NightPainter extends CustomPainter {
       return;
     }
     final Rect all = (Offset.zero & size).inflate(_overscan);
+    // one layer for the dark, its holes and its fading: a second one would cost a whole screen more every frame
     canvas.saveLayer(all, Paint()..color = colors.app.darkness.withValues(alpha: a));
-    canvas.saveLayer(all, Paint());
     canvas.drawRect(all, Paint()..color = colors.app.darkness.withValues(alpha: 0.93));
     for (final TrackNode n in game.map.nodes.values) {
       switch (n.type) {
@@ -70,7 +70,6 @@ class NightPainter extends CustomPainter {
         _hole(canvas, cars[i].x, cars[i].y, i == 0 ? 80 : 46);
       }
     }
-    canvas.restore();
     canvas.restore();
     for (final Train t in game.trains) {
       if (t.t0 > game.time) {
