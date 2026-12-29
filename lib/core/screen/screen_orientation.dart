@@ -10,12 +10,14 @@ import '/core/diagnostics/frame_watch.dart';
 /// call on a thread of its own. Where it is missing (not Android), Flutter's own call is used.
 abstract final class ScreenOrientation {
   static const MethodChannel _channel = MethodChannel('trainswitcher/screen');
+  static const Duration _longest = Duration(seconds: 6);
 
   /// Completes when Android has taken the request; the screen itself turns a moment later.
   static Future<void> set({required bool landscape}) async {
     FrameWatch.screenTurns(turning: true);
     try {
-      await _channel.invokeMethod<void>('orientation', landscape);
+      // an answer that never comes must not keep a screen waiting for good
+      await _channel.invokeMethod<void>('orientation', landscape).timeout(_longest, onTimeout: () {});
     } catch (_) {
       await SystemChrome.setPreferredOrientations(
         landscape
