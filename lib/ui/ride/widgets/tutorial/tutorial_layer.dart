@@ -1,94 +1,90 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/app/ride/domain/entities/gift_kind.dart';
-import '/app/ride/domain/logic/ride_config.dart';
 import '/core/extensions/context_extensions.dart';
+import '/ui/ride/state/tutorial_step.dart';
+import '/ui/ride/widgets/tutorial/spotlight_painter.dart';
 import '/ui/ride/widgets/tutorial/tap_finger.dart';
-import '/ui/shared/extensions/game_texts.dart';
+import '/ui/ride/widgets/tutorial/tutorial_phrase.dart';
 
-/// The guided first junctions: a light dim, a ring on the sign row to tap, a tapping finger, one
-/// sentence, and "Skip tutorial". Taps go through to the game.
+/// The guided first ride (Nick, 31.12.): a few big words at a time and nothing to read before it. While the train
+/// waits, the car and the station of its colour are lit and joined, with a tapping finger. Taps go through to the game.
 class TutorialLayer extends StatelessWidget {
-  const TutorialLayer({required this.step, required this.onSkip, this.ring, this.finger, this.gift, super.key});
+  const TutorialLayer({required this.step, required this.onSkip, this.pair, super.key});
 
-  /// 1 = tap the sign row, 2 = tap anywhere, 3 = on your own, 4 = the speedometer, 5 = a gift on the right track.
-  final int step;
+  final TutorialStep step;
 
-  /// Stage coordinates.
-  final Rect? ring;
-  final Offset? finger;
-
-  /// The gift on the track in front (step 5).
-  final GiftKind? gift;
+  /// While the train waits: the car and its row on the sign, in stage coordinates.
+  final (Rect car, Rect row)? pair;
   final VoidCallback onSkip;
+
+  String? _text(BuildContext context) => switch (step) {
+    TutorialStep.none => null,
+    TutorialStep.start => context.l10n.tutorialStart,
+    TutorialStep.match => context.l10n.tutorialMatch,
+    TutorialStep.anywhere => context.l10n.tutorialAnywhere,
+    TutorialStep.yourTurn => context.l10n.tutorialYourTurn,
+    TutorialStep.praise => context.l10n.tutorialPraise,
+    TutorialStep.gift => context.l10n.tutorialGift,
+    TutorialStep.rocket => context.l10n.tipRocket,
+    TutorialStep.lives => context.l10n.tutorialLives,
+    TutorialStep.speed => context.l10n.tutorialSpeed,
+  };
 
   @override
   Widget build(BuildContext context) {
-    final String text = switch (step) {
-      1 => context.l10n.tutorialSign,
-      2 => context.l10n.tutorialAnywhere,
-      3 => context.l10n.tutorialYourTurn,
-      5 => switch (gift) {
-        final GiftKind g => context.l10n.giftText(g, const RideConfig()),
-        null => context.l10n.tutorialYourTurn,
+    final String? text = _text(context);
+    final (Rect, Rect)? p = pair;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final Offset? finger = switch (step) {
+          TutorialStep.match || TutorialStep.gift => p?.$2.centerRight.translate(-6, 0),
+          TutorialStep.anywhere => Offset(box.maxWidth * 0.3, box.maxHeight * 0.68),
+          TutorialStep.speed => Offset(box.maxWidth - 62, 48),
+          _ => null,
+        };
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            if (p != null)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CustomPaint(
+                    painter: SpotlightPainter(
+                      car: p.$1,
+                      row: p.$2,
+                      dim: context.colors.overlay.withValues(alpha: 0.5),
+                      accent: context.colors.accent,
+                    ),
+                  ),
+                ),
+              ),
+            if (finger != null) Positioned(left: finger.dx, top: finger.dy, child: const TapFinger()),
+            if (text != null)
+              Positioned(
+                left: 130,
+                right: 130,
+                bottom: 18,
+                child: TutorialPhrase(key: ValueKey(step), text: text),
+              ),
+            // from the lives on there is nothing left to skip
+            if (step != TutorialStep.lives && step != TutorialStep.speed)
+              Positioned(
+                left: 8,
+                bottom: 12,
+                child: TextButton(
+                  onPressed: onSkip,
+                  child: Text(
+                    context.l10n.tutorialSkip,
+                    style: context.textTheme.bodySmall?.copyWith(
+                      color: context.colors.textMuted,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
       },
-      _ => context.l10n.tutorialSpeedometer,
-    };
-    final Rect? r = ring;
-    final Offset? f = finger;
-    return Stack(
-      children: [
-        if (step <= 2)
-          Positioned.fill(
-            child: IgnorePointer(child: ColoredBox(color: context.colors.overlay.withValues(alpha: 0.4))),
-          ),
-        if (r != null)
-          Positioned.fromRect(
-            rect: r,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: context.colors.accent, width: 3),
-                  boxShadow: [BoxShadow(color: context.colors.accent.withValues(alpha: 0.6), blurRadius: 12)],
-                ),
-              ),
-            ),
-          ),
-        if (f != null) Positioned(left: f.dx, top: f.dy, child: const TapFinger()),
-        Positioned(
-          left: 130,
-          right: 130,
-          bottom: 16,
-          child: IgnorePointer(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: context.colors.plate,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: context.colors.rim, width: 2.5),
-                boxShadow: [BoxShadow(color: context.colors.ink, spreadRadius: 2.5, offset: const Offset(0, 2))],
-              ),
-              child: Text(text, textAlign: TextAlign.center, style: context.textTheme.bodyLarge),
-            ),
-          ),
-        ),
-        if (step <= 3 || step == 5)
-          Positioned(
-            left: 8,
-            bottom: 12,
-            child: TextButton(
-              onPressed: onSkip,
-              child: Text(
-                context.l10n.tutorialSkip,
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: context.colors.textMuted,
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

@@ -83,7 +83,7 @@ extension GameTexts on AppLocalizations {
     GiftKind.car => giftNameCar,
   };
 
-  /// What a gift does, with its seconds from [cfg]: on how to play, the tutorial intro and the gift lesson.
+  /// What a gift does, with its seconds from [cfg]: on how to play.
   String giftText(GiftKind g, RideConfig cfg) => switch (g) {
     GiftKind.life => giftLife,
     GiftKind.rocket => giftRocket(cfg.rocketDuration.round()),

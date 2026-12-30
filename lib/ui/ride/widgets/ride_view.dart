@@ -64,7 +64,7 @@ class _RideViewState extends State<RideView> {
 
   void _tick(RideCubit cubit, ArtPalette art, double dt, double now) {
     cubit.tick(dt, now);
-    if (!cubit.state.paused && !cubit.state.intro) {
+    if (!cubit.state.paused) {
       _scene.update(dt, cubit.game, colors: art, loco: cubit.loco, served: cubit.served, hurtAt: cubit.hurtAt);
     }
   }
@@ -118,6 +118,11 @@ class _RideViewState extends State<RideView> {
     RideTip.tunnel => context.l10n.tipTunnel,
     RideTip.combo => context.l10n.tipCombo,
     RideTip.tutorialMiss => context.l10n.tipTutorialMiss,
+    RideTip.rocket => context.l10n.tipRocket,
+    RideTip.shield => context.l10n.tipShield,
+    RideTip.slow => context.l10n.tipSlow,
+    RideTip.magnet => context.l10n.tipMagnet,
+    RideTip.car => context.l10n.tipCar,
   };
 
   /// Below the best: how far it was; always the top speed.
@@ -259,17 +264,13 @@ class _RideViewState extends State<RideView> {
                               bottom: 14,
                               child: TipLine(key: ValueKey(state.tipId), text: _tipText(context, state.tip!)),
                             ),
-                          if (state.tutorialStep > 0 && !state.paused && !state.over)
+                          if (cubit.game.tutorial && !state.paused && !state.over)
                             Positioned.fill(
                               child: TutorialLayer(
                                 step: state.tutorialStep,
-                                ring: cubit.tutorialRing()?.translate(0, _top(size) + _scene.tilt),
-                                finger: state.tutorialStep == 1
-                                    ? cubit
-                                          .tutorialFinger(size.width, size.height)
-                                          ?.translate(0, _top(size) + _scene.tilt)
-                                    : cubit.tutorialFinger(size.width, size.height),
-                                gift: cubit.tutorialGift(),
+                                pair: state.tutorialStep.holds
+                                    ? cubit.tutorialPair(Offset(0, _top(size) + _scene.tilt))
+                                    : null,
                                 onSkip: cubit.skipTutorial,
                               ),
                             ),
@@ -370,8 +371,7 @@ class _RideViewState extends State<RideView> {
             ],
           ),
           BlocBuilder<RideCubit, RideState>(
-            buildWhen: (a, b) =>
-                a.paused != b.paused || a.intro != b.intro || a.stageIdx != b.stageIdx || a.missions != b.missions,
+            buildWhen: (a, b) => a.paused != b.paused || a.stageIdx != b.stageIdx || a.missions != b.missions,
             builder: (context, state) => state.paused
                 ? PauseOverlay(
                     levels: levels,

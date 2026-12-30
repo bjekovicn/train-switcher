@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '/core/extensions/context_extensions.dart';
+import '/ui/shared/widgets/game/outlined_title.dart';
 
 /// Big yellow text that pops in and fades out (new level, rush). A new [key] plays it again.
 class BannerPop extends StatelessWidget {
@@ -25,17 +25,7 @@ class BannerPop extends StatelessWidget {
             child: Transform.scale(scale: scale, child: child),
           );
         },
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: context.textTheme.headlineMedium?.copyWith(
-            color: context.colors.accent,
-            shadows: [
-              for (final Offset o in const [Offset(2, 0), Offset(-2, 0), Offset(0, -2), Offset(0, 2), Offset(0, 5)])
-                Shadow(color: context.colors.ink, offset: o),
-            ],
-          ),
-        ),
+        child: OutlinedTitle(text),
       ),
     );
   }

@@ -7,6 +7,7 @@ import '/app/ride/domain/entities/gift_kind.dart';
 import '/app/ride/domain/events/ride_event.dart';
 import '/ui/ride/state/ride_rank.dart';
 import '/ui/ride/state/ride_tip.dart';
+import '/ui/ride/state/tutorial_step.dart';
 
 /// What the HUD and the overlays show. The track itself is drawn straight from the simulation.
 class RideState extends Equatable {
@@ -36,7 +37,7 @@ class RideState extends Equatable {
     this.bannerCombo = 0,
     this.tip,
     this.tipId = 0,
-    this.tutorialStep = 0,
+    this.tutorialStep = TutorialStep.none,
     this.prevBest = 0,
     this.bestStreak = 0,
     this.rank = const RideRank(),
@@ -52,7 +53,6 @@ class RideState extends Equatable {
     this.giftOffer = false,
     this.gift,
     this.adBanner,
-    this.intro = false,
   });
 
   final int score;
@@ -92,8 +92,8 @@ class RideState extends Equatable {
   final RideTip? tip;
   final int tipId;
 
-  /// 0 = no tutorial; 1 = tap the sign row, 2 = tap anywhere, 3 = on your own, 4 = the speedometer, 5 = a gift on the right track.
-  final int tutorialStep;
+  /// What the guided first ride says now.
+  final TutorialStep tutorialStep;
 
   /// Game over: the best before this game, and the longest streak of this game.
   final int prevBest;
@@ -128,9 +128,6 @@ class RideState extends Equatable {
   final GiftKind? gift;
   final String? adBanner;
 
-  /// Before the tutorial: the short text about the game is on screen and the train waits.
-  final bool intro;
-
   RideState copyWith({
     int? score,
     int? lives,
@@ -156,7 +153,7 @@ class RideState extends Equatable {
     int? bannerCombo,
     RideTip? tip,
     int? tipId,
-    int? tutorialStep,
+    TutorialStep? tutorialStep,
     int? prevBest,
     int? bestStreak,
     RideRank? rank,
@@ -172,7 +169,6 @@ class RideState extends Equatable {
     bool? giftOffer,
     GiftKind? Function()? gift,
     String? Function()? adBanner,
-    bool? intro,
   }) => RideState(
     score: score ?? this.score,
     lives: lives ?? this.lives,
@@ -215,7 +211,6 @@ class RideState extends Equatable {
     giftOffer: giftOffer ?? this.giftOffer,
     gift: gift == null ? this.gift : gift(),
     adBanner: adBanner == null ? this.adBanner : adBanner(),
-    intro: intro ?? this.intro,
   );
 
   @override
@@ -261,7 +256,6 @@ class RideState extends Equatable {
     giftOffer,
     gift,
     adBanner,
-    intro,
   ];
 }
 

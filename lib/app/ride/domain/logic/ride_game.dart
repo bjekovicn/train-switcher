@@ -125,7 +125,7 @@ class Junction {
   /// The track whose passengers get off at the station (null: none).
   int? cargo;
 
-  /// Tutorial step of this junction (1..3, 0 = none): two plain tracks, nothing else.
+  /// Tutorial junction (1..[RideGame.tutorialJunctions], 0 = none): two plain tracks, nothing else.
   int tut = 0;
 
   double get join => split + length;
@@ -186,30 +186,14 @@ class RideGame {
   final List<Junction> junctions = [];
   final List<RideEvent> events = [];
 
-  /// First game ever: the first [tutorialJunctions] junctions are guided (2 plain tracks, no life lost). The first 3
-  /// teach the lever; after them every other junction carries one gift on the right track, in the order of
-  /// [tutorialGifts], so every gift can be taken and seen working at once. Between two gifts comes one plain junction,
-  /// so the player has time to read what the gift does.
-  /// At the first two everything holds while the sign is on screen and the lever points to a wrong
-  /// track ([holding]). The UI turns it off when the player skips it.
+  /// First game ever: the first [tutorialJunctions] junctions are guided (2 plain tracks, no life lost). The first
+  /// teaches the colours, the second the tap anywhere, the third is the player's own and the last has a rocket on the
+  /// right track (Nick, 31.12.: a short, simple intro). At all but the third everything holds while the sign is on
+  /// screen and the lever points to a wrong track ([holding]). The UI turns it off when the player skips it.
   late bool tutorial;
-  static const int tutorialLeverJunctions = 3;
-  static const int tutorialJunctions = tutorialLeverJunctions + 5 * 2 - 1;
-  // The rocket is last: while it runs every track is right, so a player would no longer steer to the gifts after it.
-  static const List<GiftKind> tutorialGifts = [
-    GiftKind.shield,
-    GiftKind.slow,
-    GiftKind.magnet,
-    GiftKind.car,
-    GiftKind.rocket,
-  ];
+  static const int tutorialOwnJunction = 3;
+  static const int tutorialJunctions = 4;
   Junction? holding;
-
-  /// The gift of tutorial junction [tut] (1..[tutorialJunctions]), null on a lever or a pause junction.
-  static GiftKind? tutorialGiftAt(int tut) {
-    final int k = tut - tutorialLeverJunctions - 1;
-    return k < 0 || k.isOdd || k ~/ 2 >= tutorialGifts.length ? null : tutorialGifts[k ~/ 2];
-  }
 
   /// Per game, for the end screen and the statistics.
   int bestStreak = 0;
@@ -394,9 +378,7 @@ class RideGame {
     while (needCols.length < (twoRight || works ? 2 : 1)) {
       needCols.add(surely.removeAt(_rng.nextInt(surely.length)));
     }
-    // tutorial: one colour no tutorial junction uses, so the extra car of the gift lesson can always join
-    final TrainColor? lesson = tut > 0 ? _lessonColour(pal) : null;
-    final List<TrainColor> others = pal.where((c) => !maybe.contains(c) && c != lesson).toList();
+    final List<TrainColor> others = pal.where((c) => !maybe.contains(c)).toList();
     // The first junction of a level that brings more tracks always shows the most it allows.
     final bool intro = cfg.stages.any((s) => s.at == i && s.arms != null);
     // right after a tunnel: only 2 tracks
@@ -414,7 +396,7 @@ class RideGame {
         if (needCols.contains(stations[a])) a,
     ];
     final Set<TrainColor> held = _heldColours;
-    final List<TrainColor> boardOff = pal.where((c) => !maybe.contains(c) && c != lesson).toList();
+    final List<TrainColor> boardOff = pal.where((c) => !maybe.contains(c)).toList();
     final List<TrainColor> boardFrom = boardOff.where((c) => !held.contains(c)).toList();
     final TrainColor board = _pick(boardFrom.isEmpty ? boardOff : boardFrom);
 
@@ -473,9 +455,8 @@ class RideGame {
     if (hasTunnel) {
       tunnels++;
     }
-    final GiftKind? lessonGift = tutorialGiftAt(tut);
-    if (lessonGift != null) {
-      j.gift = _tutorialGift(j, needs.first, lessonGift);
+    if (tut == tutorialJunctions) {
+      j.gift = Gift(arm: needs.first, kind: GiftKind.rocket, bait: false, x: j.split + j.length * cfg.giftAt);
     } else if (twoRight) {
       j.gift = _makeGift(j, needs[_rng.nextInt(needs.length)], bait: false);
     } else if (tut == 0 && !works && giftsOn && arms > 1 && _rng.nextDouble() < cfg.baitChance) {
@@ -525,23 +506,6 @@ class RideGame {
     final Gift g = Gift(arm: arm, kind: kind, bait: bait, x: j.split + j.length * cfg.giftAt);
     if (kind == GiftKind.car) {
       g.reserved = _pick(free);
-    }
-    return g;
-  }
-
-  TrainColor? _lesson;
-
-  TrainColor _lessonColour(List<TrainColor> pal) {
-    final TrainColor c = _lesson ?? _pick(pal.where((c) => !cars.contains(c)).toList());
-    _lesson = c;
-    return c;
-  }
-
-  // A tutorial gift: the kind is fixed (slow motion too, although the train is still slow), always on the right track.
-  Gift _tutorialGift(Junction j, int arm, GiftKind kind) {
-    final Gift g = Gift(arm: arm, kind: kind, bait: false, x: j.split + j.length * cfg.giftAt);
-    if (kind == GiftKind.car) {
-      g.reserved = _lesson;
     }
     return g;
   }
@@ -914,12 +878,12 @@ class RideGame {
       return;
     }
     if (tutorial) {
-      // tutorial steps 1 and 2: everything waits while the sign is well on screen and the lever is wrong
+      // tutorial, all but the player's own junction: everything waits while the sign is well on screen and the lever is wrong
       final Junction? a = active;
       holding =
           a != null &&
               a.tut > 0 &&
-              a.tut <= 2 &&
+              a.tut != tutorialOwnJunction &&
               a.signT != null &&
               headX >= a.split - a.signLead - visibleAhead + 170 &&
               a.lever != a.need

@@ -26,6 +26,7 @@ import '/app/haptics/domain/repositories/haptics_repository.dart';
 import '/app/junction/domain/repositories/junction_repository.dart';
 import '/app/leaderboard/domain/entities/leaderboard_entry_entity.dart';
 import '/app/leaderboard/domain/repositories/leaderboard_repository.dart';
+import '/app/railway/domain/logic/vec.dart';
 import '/app/review/domain/repositories/review_repository.dart';
 import '/app/ride/domain/entities/gift_kind.dart';
 import '/app/ride/domain/events/ride_event.dart';
@@ -44,6 +45,7 @@ import '/core/error_handling/failure.dart';
 import '/ui/ride/state/ride_rank.dart';
 import '/ui/ride/state/ride_state.dart';
 import '/ui/ride/state/ride_tip.dart';
+import '/ui/ride/state/tutorial_step.dart';
 
 /// Runs the ride simulation: the screen calls [tick] every frame and [tap] on a tap.
 @injectable
@@ -117,8 +119,13 @@ class RideCubit extends Cubit<RideState> {
   /// The rating window comes after a record, from this many games on.
   static const int _reviewFromGames = 5;
 
-  /// Game time the third tutorial junction was passed (the speedometer hint stays a few seconds).
-  double? _tutorialDoneAt;
+  /// Game time of the last right choice in the tutorial, and when its last guided junction and the rocket were over
+  /// (then come the lives and the speedometer, a few seconds each).
+  double? _praisedAt;
+  double? _tutorialEndAt;
+  static const double _praiseSeconds = 1.2;
+  static const double _livesSeconds = 3.2;
+  static const double _speedSeconds = 4;
   late RideGame game;
 
   /// Junction, game time and lever position before the last tap (lever swing).
@@ -173,7 +180,8 @@ class RideCubit extends Cubit<RideState> {
     _departing = true;
     _delivered = 0;
     _announcedAt = -1e9;
-    _tutorialDoneAt = null;
+    _praisedAt = null;
+    _tutorialEndAt = null;
     lastFlip = null;
     carFlash.clear();
     served.clear();
@@ -191,7 +199,6 @@ class RideCubit extends Cubit<RideState> {
         comboUpId: state.comboUpId,
         comboLostId: state.comboLostId,
         missionNoteId: state.missionNoteId,
-        intro: tutorial,
       ),
     );
   }
@@ -214,7 +221,7 @@ class RideCubit extends Cubit<RideState> {
       if (game.extra != null) 'car',
       if (game.tunnelAt(game.headX) != null) 'tunnel',
     ].join(','),
-    'state': state.over ? 'over' : (state.paused ? 'paused' : (state.intro ? 'intro' : 'riding')),
+    'state': state.over ? 'over' : (state.paused ? 'paused' : 'riding'),
     'loco': loco.name,
   };
 
@@ -235,42 +242,48 @@ class RideCubit extends Cubit<RideState> {
     });
   }
 
-  /// "Go" on the tutorial intro: the guided ride starts.
-  void startTutorial() => emit(state.copyWith(intro: false));
-
   /// Skip the guided junctions; they never come back unless "Replay tutorial" is chosen.
   void skipTutorial() {
     game.tutorial = false;
     game.holding = null;
     _settings.setTutorialDone(true);
     _analytics.log(AnalyticsEvent.tutorialComplete());
-    emit(state.copyWith(tutorialStep: 0));
+    emit(state.copyWith(tutorialStep: TutorialStep.none));
   }
 
   void share(String text) => _sharing.share(text);
 
-  /// Tutorial step 1: the sign row to tap (stage coordinates).
-  Rect? tutorialRing() {
+  /// While the tutorial holds: the car whose passengers want out and the sign row of their station (stage
+  /// coordinates, moved by [shift]).
+  (Rect car, Rect row)? tutorialPair(Offset shift) {
     final Junction? j = game.holding;
-    if (j == null || j.tut != 1) {
+    if (j == null) {
       return null;
     }
+    final double left = game.headX - game.cfg.trainX;
     final double rowH = game.signRowHeight(j.arms);
     final ({double x, double y, double height}) box = game.signBox(j);
-    final double sx = box.x - (game.headX - game.cfg.trainX);
-    return Rect.fromLTWH(sx, box.y + RideGame.signPadding - 2 + rowH * j.need, RideGame.signWidth, rowH + 4);
+    final TrackPoint car = game.carPositions()[game.cars.indexOf(j.stations[j.need]) + 1];
+    return (
+      Rect.fromCenter(
+        center: Offset(car.x - left, car.y - 14),
+        width: game.cfg.carLength + 12,
+        height: 48,
+      ).shift(shift),
+      Rect.fromLTWH(
+        box.x - left,
+        box.y + RideGame.signPadding - 2 + rowH * j.need,
+        RideGame.signWidth,
+        rowH + 4,
+      ).shift(shift),
+    );
   }
 
-  /// Where the tutorial finger taps on a stage of [width] × [height]: the sign row, anywhere else or the speedometer.
-  Offset? tutorialFinger(double width, double height) => switch (state.tutorialStep) {
-    1 => tutorialRing()?.centerRight.translate(-6, 0),
-    2 => Offset(width * 0.3, height * 0.74),
-    4 => Offset(width - 62, 48),
-    _ => null,
-  };
-
-  /// A tip the first time ever ([always]: every time).
+  /// A tip the first time ever ([always]: every time). The tutorial has its own words: there only its own tip shows.
   RideState _tip(RideState s, RideTip tip, {bool always = false}) {
+    if (game.tutorial && tip != RideTip.tutorialMiss) {
+      return s;
+    }
     if (!always) {
       if (_settings.tipSeen(tip.name)) {
         return s;
@@ -280,37 +293,60 @@ class RideCubit extends Cubit<RideState> {
     return s.copyWith(tip: tip, tipId: s.tipId + 1);
   }
 
-  /// The gift of the tutorial junction in front, for the gift lesson; on the pause junction after it, still that gift.
-  GiftKind? tutorialGift() {
-    final int tut = game.active?.tut ?? 0;
-    return RideGame.tutorialGiftAt(tut) ?? RideGame.tutorialGiftAt(tut - 1);
-  }
-
-  int _tutorialStep() {
+  TutorialStep _tutorialStep() {
     if (!game.tutorial) {
-      return 0;
+      return TutorialStep.none;
     }
     final Junction? h = game.holding;
     if (h != null) {
-      return h.tut;
+      return switch (h.tut) {
+        1 => TutorialStep.match,
+        2 => TutorialStep.anywhere,
+        _ => TutorialStep.gift,
+      };
+    }
+    if (game.rocket) {
+      return TutorialStep.rocket;
+    }
+    final double? end = _tutorialEndAt;
+    if (end != null) {
+      return game.time - end < _livesSeconds ? TutorialStep.lives : TutorialStep.speed;
+    }
+    final double? praised = _praisedAt;
+    if (praised != null && game.time - praised < _praiseSeconds) {
+      return TutorialStep.praise;
     }
     final Junction? a = game.active;
-    if (a != null && a.tut == RideGame.tutorialLeverJunctions && a.signT != null) {
-      return 3;
+    if (a != null && a.tut == 1 && a.lever != a.need) {
+      return TutorialStep.start;
     }
-    if (a != null && a.tut > RideGame.tutorialLeverJunctions && a.signT != null) {
-      return 5;
+    return a != null && a.tut == RideGame.tutorialOwnJunction && a.signT != null
+        ? TutorialStep.yourTurn
+        : TutorialStep.none;
+  }
+
+  // What a gift does, the first time ever it is taken; the tutorial has just shown the rocket.
+  RideState _giftTip(RideState s, GiftKind kind) {
+    if (game.tutorial) {
+      _settings
+        ..markTipSeen(RideTip.gift.name)
+        ..markTipSeen(RideTip.rocket.name);
+      return s;
     }
-    if (game.passed >= game.first + RideGame.tutorialJunctions) {
-      return 4;
-    }
-    return 0;
+    return switch (kind) {
+      GiftKind.life => s,
+      GiftKind.rocket => _tip(s, RideTip.rocket),
+      GiftKind.shield => _tip(s, RideTip.shield),
+      GiftKind.slow => _tip(s, RideTip.slow),
+      GiftKind.magnet => _tip(s, RideTip.magnet),
+      GiftKind.car => _tip(s, RideTip.car),
+    };
   }
 
   void restart() => _start();
 
   void pause() {
-    if (!state.over && !state.offer && !state.intro) {
+    if (!state.over && !state.offer) {
       Diagnostics.log('ride', 'pause at junction ${game.passed}');
       emit(state.copyWith(paused: true, missions: game.tutorial ? const [] : _daily.preview(game.summary)));
     }
@@ -318,7 +354,7 @@ class RideCubit extends Cubit<RideState> {
 
   /// A tap on a stash item at the bottom left: its effect starts now (one of each kind per game).
   Future<void> useStash(GiftKind kind) async {
-    if (state.paused || state.over || state.intro || _stashUsed.contains(kind) || (_stash[kind] ?? 0) <= 0) {
+    if (state.paused || state.over || _stashUsed.contains(kind) || (_stash[kind] ?? 0) <= 0) {
       return;
     }
     if (!game.useStash(kind) || !await _daily.useStash(kind)) {
@@ -365,7 +401,7 @@ class RideCubit extends Cubit<RideState> {
 
   /// Next track down (wrapping), or a given track ([arm], keyboard arrows).
   void tap([int? arm]) {
-    if (state.paused || state.over || state.intro || game.over) {
+    if (state.paused || state.over || game.over) {
       return;
     }
     final Junction? j = game.active;
@@ -402,14 +438,21 @@ class RideCubit extends Cubit<RideState> {
   }
 
   void tick(double dt, double wallClock) {
-    final bool riding = !state.paused && !state.over && !state.intro && !game.over;
+    final bool riding = !state.paused && !state.over && !game.over;
     _sounds
       ..music(on: riding)
       ..hum(on: riding && loco == Locomotive.maglev);
-    if (state.paused || state.over || state.intro) {
+    if (state.paused || state.over) {
       return;
     }
+    final Junction? held = game.holding;
+    final Junction? ahead = game.active;
     game.update(dt);
+    // tutorial: praise comes at once, when the right tap lets the train go or it takes the right track on its own
+    if ((held != null && game.holding == null) ||
+        (ahead != null && ahead.tut == RideGame.tutorialOwnJunction && ahead.locked == ahead.need)) {
+      _praisedAt = game.time;
+    }
     if (!game.over && game.time >= _hornAt) {
       _sounds.play(loco.horn);
       _hornAt = game.time + 18 + _rnd.nextDouble() * 17;
@@ -453,6 +496,7 @@ class RideCubit extends Cubit<RideState> {
             GiftKind.car => AudioSound.carJoin,
           });
           _haptics.play(Haptic.gift);
+          next = _giftTip(next, kind);
           Diagnostics.log('ride', 'gift ${kind.name} at junction ${game.passed}, ${game.kmh} km/h');
         case ShieldSaved():
           _sounds.play(AudioSound.shieldPop);
@@ -515,13 +559,16 @@ class RideCubit extends Cubit<RideState> {
       }
     }
     game.events.clear();
-    // tutorial: done once the third guided junction is behind; the speedometer hint stays 5 s more
-    if (game.tutorial && _tutorialDoneAt == null && game.passed >= game.first + RideGame.tutorialJunctions) {
-      _tutorialDoneAt = game.time;
+    // tutorial: done once the guided junctions and the rocket are behind; two short lines stay a few seconds more
+    if (game.tutorial &&
+        _tutorialEndAt == null &&
+        !game.rocket &&
+        !game.junctions.any((j) => j.tut > 0 && game.headX < j.join)) {
+      _tutorialEndAt = game.time;
       _settings.setTutorialDone(true);
       _analytics.log(AnalyticsEvent.tutorialComplete());
     }
-    if (_tutorialDoneAt != null && game.tutorial && game.time - _tutorialDoneAt! > 5) {
+    if (game.tutorial && _tutorialEndAt != null && game.time - _tutorialEndAt! > _livesSeconds + _speedSeconds) {
       game.tutorial = false;
     }
     next = _missionCheck(next).copyWith(
@@ -661,7 +708,7 @@ class RideCubit extends Cubit<RideState> {
 
   /// A tap on the speedometer.
   void boost() {
-    if (!state.paused && !state.over && !state.intro) {
+    if (!state.paused && !state.over) {
       game.boostTap();
     }
   }
