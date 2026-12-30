@@ -21,10 +21,6 @@ abstract interface class AudioRepository {
   /// music is on in the settings.
   void music({required bool on});
 
-  /// A new game: switches to the other background music (the first, classic one and the playful one take turns;
-  /// each goes on where it stopped).
-  void nextMusic();
-
   /// The maglev's electric hum while it rides (a loop). Plays only while sound effects are on.
   void hum({required bool on});
 

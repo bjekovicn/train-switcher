@@ -155,8 +155,6 @@ class RideCubit extends Cubit<RideState> {
     };
     _missionsAt = 0;
     _leaving = false;
-    // the classic and the playful music take turns, one per game
-    _sounds.nextMusic();
     _giftOffered = false;
     loco = _garage.selected;
     game = RideGame(tutorial: tutorial, bonus: bonus, startKmh: loco.startKmh);
