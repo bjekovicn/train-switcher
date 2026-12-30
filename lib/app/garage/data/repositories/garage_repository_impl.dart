@@ -29,7 +29,13 @@ class GarageRepositoryImpl implements GarageRepository {
   Future<void> _write(String key, Set<Locomotive> set) => _prefs.setStringList(key, [for (final l in set) l.name]);
 
   @override
-  Set<Locomotive> get owned => {Locomotive.classic, ..._read(_owned)};
+  Set<Locomotive> get owned {
+    final Set<Locomotive> unlocked = _read(_owned);
+    return {
+      for (final Locomotive l in Locomotive.values)
+        if (l.isFree || unlocked.contains(l)) l,
+    };
+  }
 
   @override
   Set<Locomotive> get unseen => _read(_unseen);

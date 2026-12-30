@@ -45,7 +45,7 @@ class GarageProgress {
     UnlockKind.tunnels => tunnels,
     UnlockKind.stars => stars,
     UnlockKind.week => week ? 1 : 0,
-    UnlockKind.others => owned.where((l) => l.unlock.isNotEmpty && l != Locomotive.gold && !l.fromJunction).length,
+    UnlockKind.others => owned.where((l) => !l.isFree && l != Locomotive.gold && !l.fromJunction).length,
     UnlockKind.junction => junction,
   };
 
@@ -70,7 +70,7 @@ class GarageProgress {
     final List<Locomotive> out = [];
     for (int pass = 0; pass < 2; pass++) {
       for (final Locomotive l in Locomotive.values) {
-        if (l.unlock.isEmpty || have.contains(l)) {
+        if (l.isFree || have.contains(l)) {
           continue;
         }
         if (l.unlock.any((w) => value(w.kind, have) >= w.goal)) {

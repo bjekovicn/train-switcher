@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '/app/garage/domain/entities/locomotive.dart';
 import '/core/extensions/context_extensions.dart';
 import '/ui/garage/state/garage_cubit.dart';
 import '/ui/garage/state/garage_state.dart';
@@ -80,7 +79,7 @@ class _GarageStageState extends State<GarageStage> {
                   StageArrow(
                     icon: Icons.chevron_right_rounded,
                     label: context.l10n.garageNext,
-                    onPressed: s.index < Locomotive.values.length - 1 ? () => cubit.next(1) : null,
+                    onPressed: s.index < s.order.length - 1 ? () => cubit.next(1) : null,
                   ),
                 ],
               ),
