@@ -10,8 +10,8 @@ import '/ui/garage/widgets/garage_need.dart';
 import '/ui/shared/extensions/locomotive_texts.dart';
 import '/ui/shared/widgets/buttons/big_button.dart';
 
-/// Name (with the flag of a national locomotive), horn and start speed, a short fact; under it the Choose button, or
-/// what unlocks it.
+/// Name (with the flag of a national locomotive), horn and start speed, a few facts about it; under them the Choose
+/// button, or what unlocks it. The height is the same for all of them, so the list below does not jump.
 class GarageInfo extends StatelessWidget {
   const GarageInfo({super.key});
 
@@ -25,11 +25,10 @@ class GarageInfo extends StatelessWidget {
     return Column(
       children: [
         SizedBox(
-          height: 78,
+          height: 108,
           width: double.infinity,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Row(
                 children: [
@@ -46,7 +45,7 @@ class GarageInfo extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 l.fact(context.l10n),
-                maxLines: 2,
+                maxLines: 4,
                 overflow: TextOverflow.ellipsis,
                 style: t.bodySmall?.copyWith(color: context.colors.text, fontStyle: FontStyle.italic),
               ),
