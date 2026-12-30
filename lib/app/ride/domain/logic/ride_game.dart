@@ -115,7 +115,8 @@ class Junction {
   /// Passed during a rocket: every track is right.
   bool rocket = false;
 
-  /// Passed during a magnet: the right station pulls in everyone waiting at this junction.
+  /// The split was passed during a magnet: the right station pulls in everyone waiting at this junction, even
+  /// when the magnet ends before the station.
   bool magnet = false;
 
   /// Game time when a magnet pulled the passengers of the other platforms (looks only).
@@ -1272,8 +1273,9 @@ class RideGame {
       }
       final int m = math.min(cfg.comboMax, 1 + (streak - 1) ~/ cfg.comboEvery);
       int people = j.waiting[j.cargo!];
-      if (j.magnet && !j.rocket) {
-        // magnet: the passengers of every other platform come too
+      if (j.magnet || magnet) {
+        // magnet: the passengers of every other platform come too, also in a rocket and when it was turned on
+        // only after the split
         for (int a = 0; a < j.arms; a++) {
           if (a != j.cargo) {
             people += j.waiting[a];
