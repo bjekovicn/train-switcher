@@ -5,27 +5,33 @@ import '/app/garage/domain/logic/garage_progress.dart';
 
 class GarageState extends Equatable {
   const GarageState({
-    this.index = 0,
-    this.owned = const {Locomotive.classic},
-    this.selected = Locomotive.classic,
-    this.unseen = const {},
-    this.progress = const GarageProgress(),
+    required this.order,
+    required this.loco,
+    required this.owned,
+    required this.selected,
+    required this.unseen,
+    required this.progress,
   });
 
+  /// Every locomotive as the garage lists them: the unlocked ones first, then the locked ones (Nick, 30.12.).
+  final List<Locomotive> order;
+
   /// The locomotive on the stage.
-  final int index;
+  final Locomotive loco;
   final Set<Locomotive> owned;
   final Locomotive selected;
   final Set<Locomotive> unseen;
   final GarageProgress progress;
 
-  Locomotive get loco => Locomotive.values[index];
+  /// Where the locomotive on the stage is in [order].
+  int get index => order.indexOf(loco);
 
   bool get isOwned => owned.contains(loco);
 
-  GarageState copyWith({int? index, Set<Locomotive>? owned, Locomotive? selected, Set<Locomotive>? unseen}) =>
+  GarageState copyWith({Locomotive? loco, Set<Locomotive>? owned, Locomotive? selected, Set<Locomotive>? unseen}) =>
       GarageState(
-        index: index ?? this.index,
+        order: order,
+        loco: loco ?? this.loco,
         owned: owned ?? this.owned,
         selected: selected ?? this.selected,
         unseen: unseen ?? this.unseen,
@@ -33,5 +39,5 @@ class GarageState extends Equatable {
       );
 
   @override
-  List<Object?> get props => [index, owned, selected, unseen];
+  List<Object?> get props => [order, loco, owned, selected, unseen];
 }

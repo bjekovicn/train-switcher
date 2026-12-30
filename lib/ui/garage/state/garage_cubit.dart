@@ -25,7 +25,8 @@ class GarageCubit extends Cubit<GarageState> {
     @factoryParam Locomotive? start,
   ) : super(
         GarageState(
-          index: (start ?? _garage.selected).index,
+          order: _ordered(_garage.owned),
+          loco: start ?? _garage.selected,
           owned: _garage.owned,
           selected: _garage.selected,
           unseen: _garage.unseen,
@@ -40,19 +41,30 @@ class GarageCubit extends Cubit<GarageState> {
     _seen();
   }
 
+  static List<Locomotive> _ordered(Set<Locomotive> owned) => [
+    ...Locomotive.values.where(owned.contains),
+    ...Locomotive.values.where((l) => !owned.contains(l)),
+  ];
+
   final GarageRepository _garage;
   final AudioRepository _sounds;
 
-  /// Shows locomotive [i] on the stage.
-  void show(int i) {
-    if (i < 0 || i >= Locomotive.values.length || i == state.index) {
+  /// Shows [loco] on the stage.
+  void show(Locomotive loco) {
+    if (loco == state.loco) {
       return;
     }
-    emit(state.copyWith(index: i));
+    emit(state.copyWith(loco: loco));
     _seen();
   }
 
-  void next(int delta) => show(state.index + delta);
+  /// Shows the locomotive [delta] places further in the list; at either end nothing happens.
+  void next(int delta) {
+    final int i = state.index + delta;
+    if (i >= 0 && i < state.order.length) {
+      show(state.order[i]);
+    }
+  }
 
   // an unlocked locomotive is no longer new once it was on the stage
   void _seen() {

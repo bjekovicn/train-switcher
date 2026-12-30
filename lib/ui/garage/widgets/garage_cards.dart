@@ -7,8 +7,8 @@ import '/ui/garage/state/garage_cubit.dart';
 import '/ui/garage/state/garage_state.dart';
 import '/ui/garage/widgets/garage_card.dart';
 
-/// Every locomotive as a card, three in a row, in a list that scrolls (Nick 8.12.); it opens with the locomotive on
-/// the stage in view. A tap puts a locomotive on the stage.
+/// Every locomotive as a card, three in a row, the unlocked ones first, in a list that scrolls (Nick 8.12.); it opens
+/// with the locomotive on the stage in view. A tap puts a locomotive on the stage.
 class GarageCards extends StatefulWidget {
   const GarageCards({super.key});
 
@@ -63,14 +63,14 @@ class _GarageCardsState extends State<GarageCards> {
             crossAxisSpacing: GarageCards.spacing,
             padding: const EdgeInsets.only(top: 6, bottom: 24),
             children: [
-              for (final (int i, Locomotive l) in Locomotive.values.indexed)
+              for (final Locomotive l in s.order)
                 GarageCard(
                   loco: l,
-                  current: i == s.index,
+                  current: l == s.loco,
                   selected: l == s.selected,
                   owned: s.owned.contains(l),
                   fresh: s.unseen.contains(l),
-                  onTap: () => cubit.show(i),
+                  onTap: () => cubit.show(l),
                 ),
             ],
           ),

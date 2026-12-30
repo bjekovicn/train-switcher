@@ -9,10 +9,10 @@ import '/app/garage/domain/entities/unlock_way_entity.dart';
 /// Names are generic: no real train, brand or company names and no logos (Soko is the one exception, Nick 6.12.).
 enum Locomotive {
   classic(AudioSound.horn),
-  steam(AudioSound.hornSteam, unlock: [UnlockWayEntity(UnlockKind.passengers, 1000)]),
+  steam(AudioSound.hornSteam),
   diesel(AudioSound.hornDiesel, unlock: [UnlockWayEntity(UnlockKind.games, 25)]),
   electric(AudioSound.hornElectric, unlock: [UnlockWayEntity(UnlockKind.topKmh, 150)]),
-  soko(AudioSound.hornSoko, country: 'rs', startKmh: 20, unlock: [UnlockWayEntity(UnlockKind.topKmh, 200)]),
+  soko(AudioSound.hornSoko, country: 'rs', startKmh: 20, unlock: [UnlockWayEntity(UnlockKind.passengers, 4000)]),
   night(AudioSound.hornNight, unlock: [UnlockWayEntity(UnlockKind.tunnels, 25)]),
   streamliner(
     AudioSound.hornStreamliner,
@@ -235,7 +235,7 @@ enum Locomotive {
   comet(AudioSound.hornStreamliner, unlock: [UnlockWayEntity(UnlockKind.junction, 6)]),
   petal(AudioSound.hornNight, unlock: [UnlockWayEntity(UnlockKind.junction, 8)]),
   aurora(AudioSound.hornMaglev, unlock: [UnlockWayEntity(UnlockKind.junction, 10)]),
-  gold(AudioSound.hornGold, unlock: [UnlockWayEntity(UnlockKind.others, 27), UnlockWayEntity(UnlockKind.week, 1)]);
+  gold(AudioSound.hornGold, unlock: [UnlockWayEntity(UnlockKind.others, 26), UnlockWayEntity(UnlockKind.week, 1)]);
 
   const Locomotive(this.horn, {this.country, this.startKmh = 0, this.unlock = const [], this.announcement});
 
@@ -273,6 +273,9 @@ enum Locomotive {
     fjord,
     gold,
   }.contains(this);
+
+  /// Unlocked from the start, for every player.
+  bool get isFree => unlock.isEmpty;
 
   /// Unlocked in Junction, not by a ride milestone (Gold does not wait for these).
   bool get fromJunction => unlock.any((w) => w.kind == UnlockKind.junction);
