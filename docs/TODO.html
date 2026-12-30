@@ -328,9 +328,9 @@
         <span class="what"><span class="tag">mid</span>Na telefonu provjeriti da li se dodatni vagon vidi na ekranu</span>
         <span class="why">Prijavljeno je da se nikad ne pojavi. Kôd i simulacija kažu da se dodaje i crta, ali na uređaju nije provjereno (vagon se kači pozadi, četvrti iza lokomotive, blizu lijeve ivice).</span>
       </li>
-      <li class="item" data-status="open" data-prio="low">
+      <li class="item" data-status="done" data-prio="low">
         <span class="what"><span class="tag">low</span>Provjeriti trajanje tutoriala i preklapanje teksta poklona sa savjetima</span>
-        <span class="why">Tutorial sada ima uvodni tekst i 12 vođenih raskrsnica (3 poluga + 5 poklona + 4 pauze). Na uređaju provjeriti da li je predug i da li savjet „RideTip.gift“ prekriva tekst na dnu.</span>
+        <span class="why">Urađeno 31.12.: uvodni tekst je izbačen, uvod ima 4 vođene raskrsnice umjesto 12 i dok traje, savjeti se ne pokazuju. Tutorial sada ima uvodni tekst i 12 vođenih raskrsnica (3 poluga + 5 poklona + 4 pauze). Na uređaju provjeriti da li je predug i da li savjet „RideTip.gift“ prekriva tekst na dnu.</span>
       </li>
     </ul>
   </section>
@@ -366,9 +366,13 @@
         <span class="what"><span class="tag">low</span>Font Fredoka nema slovo „đ“</span>
         <span class="why">U srpskom tekstu (npr. „izađe“, „uređaju“) telefon crta „đ“ drugim, sistemskim fontom, pa slovo odskače. Dodati font sa „đ“ ili verziju Fredoke koja ga ima. Urađeno 26.12.: slova č, ć, đ i ostala su dodata u font (<code>tool/font/add_latin_letters.py</code>).</span>
       </li>
-      <li class="item" data-status="open" data-prio="med">
+      <li class="item" data-status="done" data-prio="med">
         <span class="what"><span class="tag">med</span>Uvod pred prvu vožnju na telefonu: uspravno, pa okretanje ekrana</span>
-        <span class="why">Od 26.12. uvod je uspravan i „Kreni“ radi tek na kraju teksta; provjereno samo testom. Na telefonu pogledati okretanje iz uspravnog u položeno kad se krene (i nazad kad se uputstvo ponovi iz postavki) i da nema praznog ekrana duže od sekunde.</span>
+        <span class="why">Više ne važi od 31.12.: uspravnog uvoda sa tekstom nema, „Igraj“ odmah otvara vožnju u položenom. Od 26.12. uvod je uspravan i „Kreni“ radi tek na kraju teksta; provjereno samo testom. Na telefonu pogledati okretanje iz uspravnog u položeno kad se krene (i nazad kad se uputstvo ponovi iz postavki) i da nema praznog ekrana duže od sekunde.</span>
+      </li>
+      <li class="item" data-status="open" data-prio="high">
+        <span class="what"><span class="tag">high</span>Novi kratki uvod (31.12.): proći ga na telefonu</span>
+        <span class="why">Provjeren je samo testom i renderom. Postavke → „Ponovi uputstvo“, pa Igraj: vidjeti da li su fraze jasne bez čitanja, da li se osvijetljeni vagon i red na tabli poklapaju sa slikom i da li je oko 40 s taman. Prevode (23 jezika) je pisao Claude.</span>
       </li>
       <li class="item" data-status="open" data-prio="high">
         <span class="what"><span class="tag">high</span>Vožnja na telefonu: novi tunel i nova raketa</span>

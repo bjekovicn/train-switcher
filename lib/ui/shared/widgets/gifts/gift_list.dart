@@ -6,7 +6,7 @@ import '/core/extensions/context_extensions.dart';
 import '/ui/shared/extensions/game_texts.dart';
 import '/ui/shared/widgets/gifts/gift_line.dart';
 
-/// Every gift with what it does and how long, then the warning about bait: on how to play and the tutorial intro.
+/// Every gift with what it does and how long, then the warning about bait: on how to play.
 class GiftList extends StatelessWidget {
   const GiftList({super.key});
 
