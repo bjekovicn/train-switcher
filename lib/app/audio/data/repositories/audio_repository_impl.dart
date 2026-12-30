@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
@@ -33,11 +32,7 @@ class AudioRepositoryImpl implements AudioRepository {
   bool _effectsOn = true;
   bool _musicOn = true;
   AudioPlayer? _music;
-
-  /// Both music loops, loaded; [_music] is the one this game plays.
-  final List<AudioPlayer> _tracks = [];
-  final List<String> _trackFiles = [];
-  int _track = math.Random().nextInt(2);
+  String? _musicFile;
   static const int _maxRepairs = 3;
   int _repairs = 0;
   bool _repairing = false;
@@ -86,22 +81,6 @@ class AudioRepositoryImpl implements AudioRepository {
       return;
     }
     _musicWanted = on;
-    _applyMusic();
-  }
-
-  @override
-  void nextMusic() {
-    if (_tracks.length < 2) {
-      return;
-    }
-    final AudioPlayer? was = _music;
-    if (was != null && _musicPlaying) {
-      was.pause().catchError((Object e, StackTrace st) => _report(e, st, 'music'));
-    }
-    _track = (_track + 1) % _tracks.length;
-    _music = _tracks[_track];
-    _musicPlaying = false;
-    _log('music track $_track');
     _applyMusic();
   }
 
@@ -166,19 +145,14 @@ class AudioRepositoryImpl implements AudioRepository {
     }
     _log('sounds loaded: ${_players.length}/${AudioSound.values.length} effects (lowLatency)');
     try {
-      _trackFiles.addAll(await _buildMusic(dir.path));
-      for (int i = 0; i < _trackFiles.length; i++) {
-        _tracks.add(await _loadTrack(i));
-      }
-    } catch (e, st) {
-      // No music is fine (or only the first loop).
-      _report(e, st, 'load music');
-    }
-    if (_tracks.isNotEmpty) {
-      _track %= _tracks.length;
-      _music = _tracks[_track];
+      final String file = await _buildMusic(dir.path);
+      _musicFile = file;
+      _music = await _loadMusic(file);
       _applyMusic();
-      _log('music loaded: ${_tracks.length}');
+      _log('music loaded');
+    } catch (e, st) {
+      // No music is fine.
+      _report(e, st, 'load music');
     }
     try {
       final AudioPlayer h = _player('hum');
@@ -231,46 +205,38 @@ class AudioRepositoryImpl implements AudioRepository {
     };
   });
 
-  /// The two music loops, also off the main thread (32 kHz is plenty for them).
-  static Future<List<String>> _buildMusic(String dir) => Isolate.run(() {
-    final AudioSynthService synth = AudioSynthService(rate: 32000);
-    return [
-      _write(dir, 'music_classic', synth.buildMusicClassic()),
-      _write(dir, 'music_playful', synth.buildMusicPlayful()),
-    ];
-  });
+  /// The background music, also off the main thread (32 kHz is plenty for it).
+  static Future<String> _buildMusic(String dir) =>
+      Isolate.run(() => _write(dir, 'music', AudioSynthService(rate: 32000).buildMusic()));
 
   static String _write(String dir, String name, Uint8List wav) {
     final File f = File('$dir/ts_$name.wav')..writeAsBytesSync(wav, flush: true);
     return f.path;
   }
 
-  Future<AudioPlayer> _loadTrack(int i) async {
-    final AudioPlayer m = _player(const ['music_classic', 'music_playful'][i], onError: () => _repairTrack(i));
+  Future<AudioPlayer> _loadMusic(String file) async {
+    final AudioPlayer m = _player('music', onError: _repairMusic);
     await m.setReleaseMode(ReleaseMode.loop);
     await m.setVolume(0.3);
-    await m.setSource(DeviceFileSource(_trackFiles[i], mimeType: 'audio/wav'));
+    await m.setSource(DeviceFileSource(file, mimeType: 'audio/wav'));
     return m;
   }
 
-  /// After an error Android's player stays silent for good (audioplayers no longer counts it as prepared), so the loop
+  /// After an error Android's player stays silent for good (audioplayers no longer counts it as prepared), so the music
   /// gets a new player. At most [_maxRepairs] times: a phone that cannot play it at all stays without music.
-  Future<void> _repairTrack(int i) async {
-    if (_repairing || _repairs >= _maxRepairs || i >= _tracks.length) {
+  Future<void> _repairMusic() async {
+    final AudioPlayer? broken = _music;
+    final String? file = _musicFile;
+    if (_repairing || _repairs >= _maxRepairs || broken == null || file == null) {
       return;
     }
     _repairing = true;
     _repairs++;
     try {
-      final AudioPlayer broken = _tracks[i];
-      final AudioPlayer fresh = await _loadTrack(i);
-      _tracks[i] = fresh;
-      if (identical(_music, broken)) {
-        _music = fresh;
-        _musicPlaying = false;
-        _applyMusic();
-      }
-      _log('music track $i repaired');
+      _music = await _loadMusic(file);
+      _musicPlaying = false;
+      _applyMusic();
+      _log('music repaired');
       await broken.dispose();
     } catch (e, st) {
       _report(e, st, 'repair music');
